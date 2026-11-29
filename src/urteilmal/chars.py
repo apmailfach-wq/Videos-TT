@@ -520,6 +520,13 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
         d.ellipse(box(HX + 52, my + 2, 13, 10), fill=(250, 248, 232), outline=INK, width=S(3))
         d.line(P([(HX + 20, my + 30), (HX + 22, my + 52)]), fill=(250, 248, 232), width=S(9))
         d.line(P([(HX, my - 3), (HX + 30, my - 1)]), fill=INK, width=S(5))
+    if name == "horst":   # Schnurrbart (braun wie die Haarbüschel)
+        c = spec["hair"]
+        mx_, my_ = HX + 2, HY + 80
+        d.polygon(P([(mx_ - 62, my_ + 18), (mx_ - 40, my_ - 6), (mx_, my_ - 10), (mx_ + 40, my_ - 6), (mx_ + 62, my_ + 18),
+                     (mx_ + 32, my_ + 10), (mx_, my_ + 14), (mx_ - 32, my_ + 10)]), fill=c, outline=INK, width=S(5))
+        for k in range(-2, 3):
+            d.line(P([(mx_ + k * 18, my_ - 4), (mx_ + k * 21, my_ + 10)]), fill=darker(c, 0.7), width=S(3))
     if name == "sabine" and mouth == 0 and mk == "chew" and twitch_phase:
         d.ellipse(box(HX + 44, HY + 98, 18, 16), fill=(255, 140, 190), outline=INK, width=S(4))   # Kaugummiblase
     if extra == "sweat":
@@ -607,15 +614,32 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
         d.text((S(px_), S(py_ - 8 * g)), "Finger weg", font=font(F_HAND, S(15 * g)), fill=(30, 30, 120), anchor="mm")
         d.text((S(px_), S(py_ + 10 * g)), "R.", font=font(F_HAND, S(17 * g)), fill=(30, 30, 120), anchor="mm")
         d.ellipse(box(hx, hy, 34, 34), fill=spec["skin"], outline=INK, width=S(6))
+    elif pose == "mop":   # hält einen Wischmopp hoch (Folge 3)
+        hx, hy = draw_arm(d, spec, 1, [(HX + bw / 2 - 30, top + 90), (HX + bw / 2 + 60, top + 170), (HX + bw / 2 + 20, top + 40)])
+        d.line(P([(hx, hy + 300), (hx, hy - 330)]), fill=INK, width=S(22))
+        d.line(P([(hx, hy + 300), (hx, hy - 330)]), fill=(196, 150, 90), width=S(12))
+        d.rounded_rectangle(box(hx, hy - 340, 70, 18), radius=S(8), fill=(60, 120, 200), outline=INK, width=S(5))
+        for k in range(9):
+            x = hx - 60 + k * 15
+            d.line(P([(x, hy - 356), (x + (k - 4) * 4, hy - 430 + (k % 3) * 10)]), fill=INK, width=S(13))
+            d.line(P([(x, hy - 356), (x + (k - 4) * 4, hy - 430 + (k % 3) * 10)]), fill=(236, 236, 230), width=S(7))
+        d.ellipse(box(hx, hy, 34, 34), fill=spec["skin"], outline=INK, width=S(6))
     elif pose == "fork_horst":
         hx, hy = draw_arm(d, spec, 1, [(HX + bw / 2 - 30, top + 100), (HX + bw / 2 + 40, top + 200), (HX + 150, top + 120)])
         prop_fork_doener(d, hx, hy - 20)
         d.ellipse(box(hx, hy, 34, 34), fill=spec["skin"], outline=INK, width=S(6))
 
-    cut = {"sabine": 1100, "klaus": 1260, "dennis": 1220}.get(name)   # Jacke/Sakko enden an der Hüfte, darunter kommen die Beine
+    cut = {"sabine": 1100, "klaus": 1260, "dennis": 1220, "horst": 1120}.get(name)   # Jacke/Sakko enden an der Hüfte, darunter kommen die Beine
     if cut:
         img.paste((0, 0, 0, 0), (0, S(cut), S(SW), S(SH)))
         d = ImageDraw.Draw(img)
         bw = spec["body_w"]
         d.line(P([(HX - bw / 2 - 30, cut - 3), (HX + bw / 2 + 30, cut - 3)]), fill=INK, width=S(6))
+        if name == "horst":   # graue Hose mit Gürtel
+            grey = (126, 130, 140)
+            d.polygon(P([(HX - bw / 2 - 26, cut), (HX + bw / 2 + 26, cut), (HX + bw / 2 + 10, SH), (HX + 14, SH),
+                         (HX, cut + 120), (HX - 14, SH), (HX - bw / 2 - 10, SH)]), fill=grey, outline=INK, width=S(6))
+            d.line(P([(HX, cut + 120), (HX, cut + 20)]), fill=darker(grey, 0.7), width=S(4))
+            d.rectangle(box(HX, cut + 14, bw / 2 + 24, 14), fill=(40, 34, 30), outline=INK, width=S(4))
+            d.rounded_rectangle(box(HX, cut + 14, 22, 18), radius=S(4), fill=(210, 190, 120), outline=INK, width=S(4))
     return img.resize((SW, SH), Image.LANCZOS)

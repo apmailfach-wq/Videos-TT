@@ -12,19 +12,24 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 import chars
 from chars import HX, HY, INK, P, S, box
-from timeline import LAW_CARDS, SPEAKERS
+import importlib
+import os
+
+TL = importlib.import_module(os.environ.get("EP", "timeline"))
+LAW_CARDS = getattr(TL, "LAW_CARDS", [])
+SPEAKERS = TL.SPEAKERS
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / "build" / "doener"
-import os
-OUT_FILE = ROOT / os.environ.get("VIDEO_OUT", "urteil-mal-01-doener-skandal.mp4")
+B = ROOT / "build" / getattr(TL, "BUILD", "doener")
+OUT_FILE = ROOT / os.environ.get("VIDEO_OUT", getattr(TL, "OUT", "urteil-mal-01-doener-skandal.mp4"))
 W, H, FPS = 1080, 1920, 30
 CX = 520   # Mitte der TikTok-Safe-Zone (rechts liegen die Buttons)
 WW, WH = 2160, 3840
+OUTW = 7
 
 F_UNB = str(ROOT / "fonts" / "Unbounded_900Black.ttf")
 F_UNB7 = str(ROOT / "fonts" / "Unbounded_700Bold.ttf")
@@ -34,6 +39,10 @@ F_INTER_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 HEADS = {"richard": (1080, 900), "horst": (2000, 1600), "dennis": (560, 2480),
          "sabine": (1300, 2610), "klaus": (1760, 2440)}
+HEADS.update(getattr(TL, "HEADS", {}))
+CAMS = getattr(TL, "CAMS", {})
+ROBOT_POS = getattr(TL, "ROBOT_POS", None)
+F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 HORST_FINAL = (1500, 930)
 DOENER_POS = (1470, 1196)
 
@@ -196,7 +205,7 @@ def props_layer(doener_state, gavel_up, sparkle):
     d.ellipse(box(gx - 20, gy + 26, 60, 12), fill=(90, 56, 36), outline=INK, width=S(4))
     # Döner
     dx, dy = L(*DOENER_POS)
-    if doener_state == "held":
+    if doener_state in ("held", "none"):
         pass
     elif doener_state == "full":
         d.polygon(P([(dx - 70, dy - 40), (dx + 70, dy - 40), (dx + 20, dy + 40), (dx - 20, dy + 40)]),
@@ -212,6 +221,43 @@ def props_layer(doener_state, gavel_up, sparkle):
                          (sx, sy + r), (sx - r * 0.25, sy + r * 0.25), (sx - r, sy), (sx - r * 0.25, sy - r * 0.25)]),
                       fill=(255, 240, 120), outline=INK, width=S(3))
     return img.resize((w, h), Image.LANCZOS), (x0, y0)
+
+
+@lru_cache(maxsize=8)
+def robot_layer(kiss, led):
+    """Saugroboter „Schätzelein“ auf dem Tisch der Beklagten, mit Schild (Folge 3)."""
+    w, h = 460, 330
+    img = Image.new("RGBA", (S(w), S(h)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    cx, cy = w / 2, 250
+    # Schild
+    d.rounded_rectangle(box(cx, 44, 176, 40), radius=S(10), fill=(255, 226, 60), outline=INK, width=S(5))
+    d.text((S(cx), S(30)), "SAUGROBOTER", font=font(F_INTER, S(26)), fill=INK, anchor="mm")
+    d.text((S(cx), S(62)), "„SCHÄTZELEIN“", font=font(F_INTER, S(24)), fill=(200, 30, 40), anchor="mm")
+    d.line(P([(cx, 84), (cx, 150)]), fill=INK, width=S(5))
+    # Körper (Zylinder)
+    d.ellipse(box(cx, cy + 22, 170, 52), fill=(40, 42, 50), outline=INK, width=S(OUTW))
+    d.rectangle([S(cx - 170 + OUTW / 2), S(cy - 12), S(cx + 170 - OUTW / 2), S(cy + 22)], fill=(40, 42, 50))
+    d.line(P([(cx - 170, cy - 12), (cx - 170, cy + 22)]), fill=INK, width=S(OUTW))
+    d.line(P([(cx + 170, cy - 12), (cx + 170, cy + 22)]), fill=INK, width=S(OUTW))
+    d.ellipse(box(cx, cy - 12, 170, 52), fill=(96, 104, 118), outline=INK, width=S(OUTW))
+    d.ellipse(box(cx, cy - 18, 40, 14), fill=(160, 168, 182), outline=INK, width=S(4))
+    g = (40, 220, 236) if led else (30, 90, 100)
+    for sx in (-1, 1):
+        d.rounded_rectangle(box(cx + sx * 40, cy + 24, 18, 8), radius=S(5), fill=g, outline=INK, width=S(3))
+    if kiss:
+        d.ellipse(box(cx + 78, cy - 26, 22, 11), fill=(214, 30, 64), outline=INK, width=S(3))
+        d.ellipse(box(cx + 78, cy - 10, 20, 10), fill=(214, 30, 64), outline=INK, width=S(3))
+    return img.resize((w, h), Image.LANCZOS), (w, h)
+
+
+@lru_cache(maxsize=4)
+def emoji(ch, size):
+    f = ImageFont.truetype(F_EMOJI, 109)
+    im = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((0, 0), ch, font=f, embedded_color=True)
+    im = im.crop(im.getbbox())
+    return im.resize((size, int(size * im.height / im.width)), Image.LANCZOS)
 
 
 # ------------------------------------------------------------------ Overlays (Ausgaberaum)
@@ -388,6 +434,13 @@ class Scene:
         self.tables, self.tables_y = build_tables()
         self.rail, self.rail_y = build_rail()
         self.legs, self.legs_y = build_legs()
+        kiss = False
+        self.freeze_t = None
+        for e in self.events:
+            kiss = kiss or e.get("robot_kiss", False)
+            e["_kiss"] = kiss
+            if e.get("freeze") and self.freeze_t is None:
+                self.freeze_t = e["start"]
 
     def event_at(self, t):
         cur = self.events[0]
@@ -408,6 +461,8 @@ class Scene:
         ch = cw * 16 / 9
         if target == "wide":
             cx, cy = WW / 2, WH / 2
+        elif target in CAMS:
+            cx, cy = CAMS[target]
         elif target == "doener":
             cx, cy = DOENER_POS[0] - 20, DOENER_POS[1] - 60
         elif target == "richard_horst":
@@ -420,6 +475,8 @@ class Scene:
         shake_t = None
         if "shake" in e.get("fx", []):
             shake_t = t - e["start"]
+        if "gavel_end" in e.get("fx", []) and 0 <= t - e["start"] - 0.15 < 0.4:
+            shake_t = t - e["start"] - 0.15
         if "gavel" in e.get("fx", []):
             for bt in (0.02, 0.42):
                 if 0 <= t - e["start"] - bt < 0.4:
@@ -469,6 +526,9 @@ class Scene:
     def render(self, t, frame):
         e = self.event_at(t)
         tr = t - e["start"]
+        t_real = t
+        if e.get("freeze") and self.freeze_t is not None:
+            t = self.freeze_t
         if e.get("freeze") is None and e["id"] == "23":
             pass
         x0, y0, cw, ch = self.camera(e, t)
@@ -480,7 +540,7 @@ class Scene:
             base.paste(sp, (wx - x0, wy - y0), sp)
 
         hide = set(e.get("hide", []))
-        horst_pos = HORST_FINAL if e.get("horst_final") else HEADS["horst"]
+        horst_pos = HORST_FINAL if e.get("horst_final") else tuple(e.get("horst_at", HEADS["horst"]))
         bob = lambda nm: int(4 * math.sin(t * 2.2 + hash(nm) % 7))
         # Richter (hinter dem Tisch)
         hx, hy = HEADS["richard"]
@@ -491,24 +551,41 @@ class Scene:
         gavel_up = "gavel" in e.get("fx", []) and not (0.0 <= tr < 0.18 or 0.4 <= tr < 0.6)
         if "gavel" in e.get("fx", []) and tr > 1.0:
             gavel_up = False
+        if "gavel_end" in e.get("fx", []):
+            gavel_up = tr < 0.15
         sparkle = "sparkle_doener" in e.get("fx", []) and int(t * 6) % 2 == 0
-        pl, (px, py) = props_layer(e.get("doener", "full"), gavel_up, sparkle)
+        pl, (px, py) = props_layer(e.get("doener", getattr(TL, "DOENER", "full")), gavel_up, sparkle)
         put(pl, px, py)
-        if "horst" not in hide and not e.get("horst_final"):
+        front = "horst_at" in e
+        if "horst" not in hide and not e.get("horst_final") and not front:
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
         put(self.rail, 0, self.rail_y)
+        if "horst" not in hide and front:
+            put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
         for nm in ("dennis", "sabine", "klaus"):
             hx, hy = HEADS[nm]
             put(self.char_state(nm, e, t, frame), hx - HX, hy - HY + bob(nm))
         put(self.legs, 0, self.legs_y)
         put(self.tables, 0, self.tables_y)
+        if ROBOT_POS:
+            rl, (rw, rh) = robot_layer(e["_kiss"], int(t * 2) % 2 == 0)
+            put(rl, ROBOT_POS[0] - rw // 2, ROBOT_POS[1] - rh)
 
         img = base.resize((W, H), Image.BILINEAR, reducing_gap=2.0 if cw > 1400 else None)
 
+        t = t_real
+        if e.get("freeze"):
+            img = ImageEnhance.Color(img).enhance(0.55)
+            if e.get("dim"):
+                img = Image.blend(img.filter(ImageFilter.GaussianBlur(10)), Image.new("RGB", img.size, (10, 8, 16)), 0.45)
+            elif tr < 0.3:
+                img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.8 * (1 - tr / 0.3))
         # --- Effekte & Text
         fx = e.get("fx", [])
         if "lines" in fx and tr < 1.6:
             img.paste(speed_lines(int(t * 10) % 3), (0, 0), speed_lines(int(t * 10) % 3))
+        if "gavel_end" in fx:
+            bam(img, tr - 0.15)
         if "gavel" in fx:
             bam(img, tr - 0.02)
             bam(img, tr - 0.42, "BÄM!!")
@@ -516,10 +593,28 @@ class Scene:
             bam(img, tr - 0.05, "WUMMS!")
         d = ImageDraw.Draw(img)
         draw_logo(img)
-        if e["id"] == "p3":
+        if e["id"] == "p3" and getattr(TL, "BUILD", "doener") == "doener":
             big_text(img, [("*zirp* … *zirp*", (255, 255, 255))], 560, tr, 54, 0)
         if e.get("hook"):
-            big_text(img, [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))], 400, tr + 1.0, 74)
+            big_text(img, getattr(TL, "HOOK", [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))]),
+                     400, tr + 1.0, getattr(TL, "HOOK_SIZE", 74))
+        for (t_in, lines, y, size) in e.get("big", []):
+            big_text(img, [tuple(l) for l in lines], y, tr - t_in, size, 0)
+        if e.get("final"):
+            em = emoji("⚖️", 120)
+            s_ = ease_back(tr / 0.35)
+            if s_ > 0.05:
+                img.paste(em, (CX - em.width // 2, 470), em)
+            big_text(img, [("URTEIL MAL –", (255, 255, 255)), ("WER HAT RECHT?!", (255, 220, 40))], 760, tr, 80, -2)
+            if tr > 0.5:
+                big_text(img, [("Schreibt eure Meinung", (255, 255, 255)), ("in die Kommentare!", (255, 255, 255))],
+                         1040, tr - 0.5, 50, 0)
+            if tr > 0.9:
+                fsm = font(F_UNB, 36)
+                d.rounded_rectangle([CX - 380, 1250, CX + 380, 1330], radius=40, fill=(210, 30, 50), outline=(15, 12, 20), width=6)
+                d.text((CX, 1290), "FOLGT UNS FÜR NEUE FÄLLE!", font=fsm, fill=(255, 255, 255), anchor="mm")
+            d.text((CX, 1400), "Satire · Recht echt · keine Rechtsberatung", font=font(F_INTER_B, 30), fill=(255, 255, 255),
+                   stroke_width=4, stroke_fill=(15, 12, 20), anchor="mm")
         if e.get("law"):
             shown = [(i, c) for i, c in enumerate(LAW_CARDS) if tr >= c[0] * e["dur"]]
             for slot, (i, c) in enumerate(shown[-3:]):
@@ -527,19 +622,21 @@ class Scene:
             fsm = font(F_INTER_B, 30)
             d.text((CX, 1480), "Satire · Recht echt · keine Rechtsberatung", font=fsm, fill=(255, 255, 255),
                    stroke_width=4, stroke_fill=(15, 12, 20), anchor="mm")
-        if e["id"] in ("23",):
+        if e.get("end") and not getattr(TL, "END_BIG", None):
             big_text(img, [("TEAM DENNIS", (120, 200, 255)), ("oder", (255, 255, 255)), ("TEAM SABINE?", (255, 140, 200))],
                      1040, tr, 74, -2)
             if tr > 0.6:
                 fsm = font(F_UNB, 36)
                 d.rounded_rectangle([CX - 380, 1400, CX + 380, 1480], radius=40, fill=(210, 30, 50), outline=(15, 12, 20), width=6)
                 d.text((CX, 1440), "FOLGT UNS FÜR NEUE FÄLLE!", font=fsm, fill=(255, 255, 255), anchor="mm")
-        if e["id"] == "p4":
+        if e.get("end") and getattr(TL, "END_BIG", None):
+            big_text(img, TL.END_BIG, 700, tr, getattr(TL, "END_SIZE", 66), -2)
+        if e["id"] == "p4" and getattr(TL, "BUILD", "doener") == "doener":
             big_text(img, [("FEIERABEND.", (255, 255, 255))], 1060, tr - 0.3, 84, 0)
-        if e["id"] == "p5":
+        if e["id"] == "p5" and getattr(TL, "BUILD", "doener") == "doener":
             big_text(img, [("AUCH RICHTER", (255, 255, 255)), ("HABEN HUNGER.", (255, 220, 40))], 1060, tr, 76, 0)
         if "text" in e and tr <= e["dur"] - (e.get("post", 0)):
-            y_sub = 1330 if (e.get("law") or e["id"] == "23") else 1230
+            y_sub = 1330 if (e.get("law") or e.get("end")) else 1230
             draw_subtitle(img, e, tr, y_sub)
         return img
 

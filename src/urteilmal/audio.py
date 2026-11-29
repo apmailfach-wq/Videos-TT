@@ -6,10 +6,15 @@ from pathlib import Path
 
 import numpy as np
 
-from timeline import EVENTS, TEMPO, TEMPO_LAW
+import importlib
+import os
+
+TL = importlib.import_module(os.environ.get("EP", "timeline"))
+EVENTS, TEMPO = TL.EVENTS, TL.TEMPO
+TEMPO_LAW = getattr(TL, "TEMPO_LAW", 1.5)
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / "build" / "doener"
+B = ROOT / "build" / getattr(TL, "BUILD", "doener")
 SR = 44100
 FPS = 30
 GAP = 0.08
@@ -146,7 +151,7 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,
 def trim_all():
     """ElevenLabs-Rohdateien (src/urteilmal/voice/<id>.mp3): Stille vorn/hinten weg, lange Pausen kürzen."""
     (B / "trim").mkdir(parents=True, exist_ok=True)
-    for src in sorted((Path(__file__).parent / "voice").glob("*.mp3")):
+    for src in sorted((Path(__file__).parent / getattr(TL, "VOICE", "voice")).glob("*.mp3")):
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-af", TRIM, "-ar", str(SR), "-ac", "1",
                         str(B / "trim" / (src.stem + ".wav"))], check=True)
 
@@ -165,7 +170,7 @@ def main():
             continue
         src = B / "trim" / f"{ev['id']}.wav"
         dst = B / "tempo" / f"{ev['id']}.wav"
-        tempo(src, dst, TEMPO_LAW if ev.get("law") else TEMPO)
+        tempo(src, dst, ev.get("tempo", TEMPO_LAW if ev.get("law") else TEMPO))
         a = load(dst)
         d = len(a) / SR
         voice_clips.append((t, a))
@@ -201,12 +206,17 @@ def main():
                 put(fx, st, sfx_sting(), 0.9)
             elif f == "cricket":
                 put(fx, st + 0.1, sfx_cricket(e["dur"]), 1.0)
+            elif f == "click":
+                put(fx, st, sfx_tick(), 1.0)
+                put(fx, st + 0.06, sfx_tick(), 0.8)
+            elif f == "gavel_end":
+                put(fx, st + 0.15, sfx_gavel(), 1.0)
             elif f == "sparkle_doener":
                 put(fx, st + 0.1, sfx_sparkle(), 1.0)
         if e.get("music") is False:
             i0, i1 = int(st * SR), int((st + e["dur"]) * SR)
             mus_gate[i0:i1] = 0.0
-        if e["id"] in ("22", "23"):
+        if e.get("ticks"):
             for k in range(int(e["dur"] / 0.4)):
                 put(fx, st + 0.2 + k * 0.4, sfx_tick(), 0.6)
     # Musik aus ab dem Rechts-Teil wieder an, im Finale an

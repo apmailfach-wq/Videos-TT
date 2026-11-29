@@ -76,7 +76,7 @@ EVENTS = [
          expr={"richard": "brow"}, look={"richard": (-0.8, 0.6)}),
     dict(id="23", who="sprecher", text="Und jetzt seid ihr dran: Wer hat hier eigentlich Recht?",
          cam=("richard", 1450, 1300), pre=0.2, post=1.6, doener="held", pose={"richard": "eat"}, chew=["richard"],
-         expr={"richard": "deadpan"}, end=True),
+         expr={"richard": "deadpan"}, end=True, ticks=True),
 ]
 
 # Text-Einblendungen während der Rechts-Erklärung: (Anteil der Zeile, Titel, Untertitel)
