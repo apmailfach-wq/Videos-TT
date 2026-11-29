@@ -146,4 +146,4 @@ for e in EVENTS:
         e["pause"] = PAUSE[e["id"]]
     if "pre" in e:
         e["pre"] = round(e["pre"] * 0.7, 2)
-TEMPO = 1.32
+TEMPO = 1.20

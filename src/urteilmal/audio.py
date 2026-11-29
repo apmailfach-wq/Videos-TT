@@ -221,6 +221,7 @@ def main():
                 put(fx, st + 0.2 + k * 0.4, sfx_tick(), 0.6)
     # Musik aus ab dem Rechts-Teil wieder an, im Finale an
     m = music(n / SR)[:n]
+    m = np.pad(m, (0, n - len(m)))
     # weiche Übergänge im Gate
     ker = np.ones(int(0.15 * SR)) / int(0.15 * SR)
     mus_gate = np.convolve(mus_gate, ker, mode="same")
