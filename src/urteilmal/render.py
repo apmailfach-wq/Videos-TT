@@ -448,6 +448,9 @@ class Scene:
             cw = cw0 + (cw1 - cw0) * ease_io(tr)
         if target in HEADS or target == "richard_horst":
             cw *= 0.95
+        if e.get("punch") is not None:   # zweiter Crash-Zoom genau auf der Pointe
+            k = ease_out((t - e["start"] - e["punch"]) / 0.12)
+            cw *= 1 - 0.2 * k
         ch = cw * 16 / 9
         if target == "wide":
             cx, cy = WW / 2, WH / 2
@@ -463,6 +466,8 @@ class Scene:
         shake_t = None
         if "shake" in e.get("fx", []):
             shake_t = t - e["start"]
+        if e.get("punch") is not None and t - e["start"] >= e["punch"]:
+            shake_t = t - e["start"] - e["punch"]
         if "gavel" in e.get("fx", []):
             for bt in (0.02, 0.42):
                 if 0 <= t - e["start"] - bt < 0.4:
@@ -559,6 +564,8 @@ class Scene:
         if "gavel" in fx:
             bam(img, tr - 0.02)
             bam(img, tr - 0.42, "BÄM!!")
+        if e.get("punch") is not None:
+            bam(img, tr - e["punch"], "BÄM!")
         if "bang" in fx:
             bam(img, tr - 0.05, "WUMMS!")
         d = ImageDraw.Draw(img)

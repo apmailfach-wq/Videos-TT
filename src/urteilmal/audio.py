@@ -213,6 +213,8 @@ def main():
                 put(fx, st + 0.05, sfx_gavel(), 0.7)
             elif f in ("sparkle_doener", "sparkle"):
                 put(fx, st + 0.1, sfx_sparkle(), 1.0)
+        if e.get("punch") is not None:
+            put(fx, st + e["punch"], sfx_bang(), 0.9)
         if e.get("music") is False:
             i0, i1 = int(st * SR), int((st + e["dur"]) * SR)
             mus_gate[i0:i1] = 0.0

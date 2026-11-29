@@ -15,7 +15,7 @@ EVENTS = [
          text="Das ist kein Fußballverein. Das ist eine organisierte Enttäuschungsanstalt!",
          cam=("sabine", 1050, 760), hook=True, fx=["whoosh", "lines", "sting_late"],
          expr={"sabine": "outraged", "dennis": "upset", "klaus": "shock", "richard": "brow"}, extra={"sabine": "anger"},
-         big=dict(lines=[("EHEPAAR VERKLAGT", WH_), ("FUSSBALLVEREIN!", Y)], y=405, size=56, instant=True)),
+         big=dict(lines=[("KANN MAN SEINEN", WH_), ("VEREIN VERKLAGEN?", Y)], y=405, size=56, instant=True), punch=2.45),
     dict(id="d01", who="richard", text="Herr Dennis, Frau Sabine, warum verklagen Sie Ihren Fußballverein?",
          cam=("wide", 2160, 1800), fx=["whoosh"], expr={"richard": "brow", "dennis": "upset", "sabine": "upset"},
          big=dict(lines=[("5 JAHRE DAUERKARTE", WH_), ("0 TITEL", Y)], y=780, size=54)),
