@@ -470,6 +470,7 @@ class Scene:
         else:
             hx, hy = HEADS[target]
             cx, cy = hx, hy + (-0.02 if e.get("law") else 0.17) * ch
+            cy -= e.get("cam_dy", 0) * ch
         # Shake
         sx = sy = 0
         shake_t = None
@@ -597,7 +598,7 @@ class Scene:
             big_text(img, [("*zirp* … *zirp*", (255, 255, 255))], 560, tr, 54, 0)
         if e.get("hook"):
             big_text(img, getattr(TL, "HOOK", [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))]),
-                     400, tr + 1.0, getattr(TL, "HOOK_SIZE", 74))
+                     getattr(TL, "HOOK_Y", 400), tr + 1.0, getattr(TL, "HOOK_SIZE", 74))
         for (t_in, lines, y, size) in e.get("big", []):
             big_text(img, [tuple(l) for l in lines], y, tr - t_in, size, 0)
         if e.get("final"):
@@ -636,7 +637,7 @@ class Scene:
         if e["id"] == "p5" and getattr(TL, "BUILD", "doener") == "doener":
             big_text(img, [("AUCH RICHTER", (255, 255, 255)), ("HABEN HUNGER.", (255, 220, 40))], 1060, tr, 76, 0)
         if "text" in e and tr <= e["dur"] - (e.get("post", 0)):
-            y_sub = 1330 if (e.get("law") or e.get("end")) else 1230
+            y_sub = 1330 if (e.get("law") or e.get("end") or (e.get("hook") and e.get("cam_dy"))) else 1230
             draw_subtitle(img, e, tr, y_sub)
         return img
 

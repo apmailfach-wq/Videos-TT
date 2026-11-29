@@ -22,10 +22,11 @@ CAMS = {
     "robot_horst": (1760, 2680),
     "horst_dennis": (900, 2620),
 }
-HOOK = [("MANN VERKLAGT FRAU", (255, 255, 255)), ("WEGEN SAUGROBOTER?!", (255, 220, 40))]
+HOOK = [("MANN VERKLAGT", (230, 28, 44)), ("FRAU WEGEN", (230, 28, 44)), ("SAUGROBOTER?!", (230, 28, 44))]
+HOOK_Y = 480
 END_BIG = [("WER HAT ZU HAUSE", (255, 255, 255)), ("DAS SAGEN –", (255, 255, 255)),
            ("DER PARTNER ODER", (120, 200, 255)), ("DER SAUGROBOTER?", (255, 220, 40))]
-HOOK_SIZE = 56
+HOOK_SIZE = 80
 END_SIZE = 54
 
 H_ROBOT = (1890, 2470)     # Horst beugt sich zum Roboter
@@ -35,7 +36,8 @@ W = ("wide", 2160, 2000)
 EVENTS = [
     # ---- SZENE 1 – VOR GERICHT
     dict(id="01", who="dennis", text="Herr Richter, bei uns zu Hause hat inzwischen ein Staubsauger mehr Rechte als ich!",
-         cam=("dennis", 780, 740), expr={"dennis": "outraged"}, pose={"dennis": "finger"}, fx=["lines", "whoosh"], hook=True),
+         cam=("dennis", 780, 740), cam_dy=0.14, expr={"dennis": "outraged"}, pose={"dennis": "finger"}, fx=["lines", "whoosh"],
+         hook=True),
     dict(id="02", who="richard", text="Herr Dennis, warum verklagen Sie Ihre Ehefrau?", cam=("wide", 2160, 1900), pre=0.3,
          expr={"richard": "deadpan", "dennis": "upset"}),
     dict(id="03", who="sabine", text="Das ist doch logisch. Der Roboter macht wenigstens seine Arbeit!",
