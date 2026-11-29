@@ -7,6 +7,7 @@ TEMPO_LAW = 1.55
 
 Y = (255, 220, 40)
 WH_ = (255, 255, 255)
+RED = (225, 20, 35)
 LOOK_DENNIS = {"richard": (-0.8, 0.8), "klaus": (-1, 0.1), "sabine": (-1, 0.1), "horst": (-0.9, 0.7)}
 
 EVENTS = [
@@ -15,7 +16,8 @@ EVENTS = [
          text="Das ist kein Fußballverein. Das ist eine organisierte Enttäuschungsanstalt!",
          cam=("sabine", 1050, 760), hook=True, fx=["whoosh", "lines", "sting_late"],
          expr={"sabine": "outraged", "dennis": "upset", "klaus": "shock", "richard": "brow"}, extra={"sabine": "anger"},
-         big=dict(lines=[("KANN MAN SEINEN", WH_), ("VEREIN VERKLAGEN?", Y)], y=405, size=56, instant=True), punch=2.45),
+         big=dict(lines=[("KANN MAN", RED), ("SEINEN VEREIN", RED), ("VERKLAGEN?", RED)], y=345, size=74,
+                 instant=True, box=(255, 214, 0), rot=-2), nologo=True, punch=2.45),
     dict(id="d01", who="richard", text="Herr Dennis, Frau Sabine, warum verklagen Sie Ihren Fußballverein?",
          cam=("wide", 2160, 1800), fx=["whoosh"], expr={"richard": "brow", "dennis": "upset", "sabine": "upset"},
          big=dict(lines=[("5 JAHRE DAUERKARTE", WH_), ("0 TITEL", Y)], y=780, size=54)),

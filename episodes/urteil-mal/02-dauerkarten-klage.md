@@ -128,7 +128,7 @@ d22 HORST:   [stolz, glücklich] Ich hab schon verlängert. Bis 2040.
 ## Version 3 (aktuell im Video, ca. 91 s)
 
 Änderungen nach Drehbuch-Update des Autors:
-- **Hook (0–4 s):** Sabine: „Das ist kein Fußballverein. Das ist eine organisierte Enttäuschungsanstalt!“ (Ausschnitt aus d13) + Text „KANN MAN SEINEN VEREIN VERKLAGEN?“ + Crash-Zoom/BÄM auf „Enttäuschungsanstalt“
+- **Hook (0–4 s):** Sabine: „Das ist kein Fußballverein. Das ist eine organisierte Enttäuschungsanstalt!“ (Ausschnitt aus d13) + Schild „KANN MAN SEINEN VEREIN VERKLAGEN?“ (rot auf gelb, groß) + Crash-Zoom/BÄM auf „Enttäuschungsanstalt“
 - Sabine (e01): „Und was haben wir bekommen? Nichts! Die schaffen es ja nicht mal, ein Freundschaftsspiel zu gewinnen!“
 - Gestrichen: Sabines Aufzählung (d06), Catchphrase (19), „Und fünf Jahre Lebenszeit!“ (d16)
 - Neu Szene 4: Dennis (e02) „Alle Eintrittsgelder zurück! Und zwar zusammen mit Sabine!“ · Sabine (e03) „Moment! Ich will das Geld aber MIT ZINSEN zurück!“ · Richter (e04) „Mit Zinsen? Warum denn das?“ · Sabine (e05) Bratwurst/Nulltarif · Dennis (e06) Imbissbude + Lacher-Pause

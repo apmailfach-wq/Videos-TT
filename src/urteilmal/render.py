@@ -338,8 +338,8 @@ def draw_logo(img):
     d.text((223, 233), "URTEIL MAL!", font=f, fill=(255, 255, 255), anchor="mm")
 
 
-def big_text(img, lines, y, t_in, size=96, rot=-3):
-    """Poppender Titeltext (Liste von (Text, Farbe))."""
+def big_text(img, lines, y, t_in, size=96, rot=-3, box=None):
+    """Poppender Titeltext (Liste von (Text, Farbe)); box = Hintergrundfarbe eines Schildes."""
     s = ease_back(t_in / 0.35)
     if s <= 0.01:
         return
@@ -351,9 +351,16 @@ def big_text(img, lines, y, t_in, size=96, rot=-3):
     htot = sum(h_ + 24 for _, h_ in hs) + 20
     lay = Image.new("RGBA", (wmax, htot), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
-    yy = 10
+    if box:
+        pad = 22
+        wmax, htot = wmax + 2 * pad, htot + 2 * pad
+        lay = Image.new("RGBA", (wmax + 14, htot + 14), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        d.rounded_rectangle([14, 14, wmax + 13, htot + 13], radius=28, fill=(15, 12, 20))
+        d.rounded_rectangle([0, 0, wmax, htot], radius=28, fill=tuple(box), outline=(15, 12, 20), width=8)
+    yy = 10 + (22 if box else 0)
     for (txt, col), (w_, h_) in zip(lines, hs):
-        d.text((wmax / 2, yy + h_ / 2 + 6), txt, font=f, fill=tuple(col), stroke_width=10, stroke_fill=(15, 12, 20), anchor="mm")
+        d.text(((wmax - (14 if box else 0)) / 2, yy + h_ / 2 + 6), txt, font=f, fill=tuple(col), stroke_width=(3 if box else 10), stroke_fill=(15, 12, 20), anchor="mm")
         yy += h_ + 24
     lay = lay.rotate(rot, expand=True, resample=Image.BICUBIC)
     nw, nh = max(1, int(lay.width * s)), max(1, int(lay.height * s))
@@ -569,13 +576,14 @@ class Scene:
         if "bang" in fx:
             bam(img, tr - 0.05, "WUMMS!")
         d = ImageDraw.Draw(img)
-        draw_logo(img)
+        if not e.get("nologo"):
+            draw_logo(img)
         if e["id"] == "p3" or e.get("cricket_text"):
             big_text(img, [("*zirp* … *zirp*", (255, 255, 255))], 560, tr, 54, 0)
         if "big" in e:
             bg = e["big"]
             big_text(img, bg["lines"], bg.get("y", 420), tr - bg.get("at", 0) * e["dur"] + (0.4 if bg.get("instant") else 0),
-                     bg.get("size", 74))
+                     bg.get("size", 74), bg.get("rot", -3), bg.get("box"))
         if e.get("hook") and EP == "01":
             big_text(img, [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))], 400, tr, 74)
         if e.get("law"):
