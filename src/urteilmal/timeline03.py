@@ -131,3 +131,17 @@ EVENTS = [
          pose={"horst": "mop"}, expr={"dennis": "shock", "sabine": "smug"}, extra={"dennis": "sweat"},
          look={"sabine": (-0.8, 0.0)}),
 ]
+
+# ---- 80-Sekunden-Fassung (abgesegnet): Blöcke raus, schnelleres Tempo, kürzere Pausen
+CUT = {"q7", "02", "09", "12", "13", "q4", "14", "15", "q5", "16", "q6", "17", "19", "20", "21", "q9", "22"}
+_react = dict(id="q3b", pause=0.6, cam=("dennis", 820, 780), expr={"dennis": "shock"}, fx=["lines"])
+EVENTS = [e for e in EVENTS if e["id"] not in CUT]
+EVENTS.insert([e["id"] for e in EVENTS].index("11") + 1, _react)
+PAUSE = {"q1": 0.5, "q2": 0.4, "q3": 0.35, "q7": 0.35, "q8": 0.5, "q10": 0.6, "q11": 0.45, "q12": 0.6,
+         "q13": 0.75, "q14": 1.1, "fin": 2.4}
+for e in EVENTS:
+    if e["id"] in PAUSE:
+        e["pause"] = PAUSE[e["id"]]
+    if "pre" in e:
+        e["pre"] = round(e["pre"] * 0.7, 2)
+TEMPO = 1.32
