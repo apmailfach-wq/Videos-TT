@@ -79,13 +79,18 @@ Kein Vereinsname im Video. Jeder Fan soll seinen eigenen Verein wiedererkennen.
 - **Zinsen, § 288 BGB:** Verzugszinsen (5 Prozentpunkte über dem Basiszinssatz) gibt es nur, wenn eine Geldschuld besteht und der Schuldner in Verzug ist (§ 286). Ohne Anspruch gibt es auch keine Zinsen.
 - **Wann gibt es doch Geld zurück?** Fällt ein Spiel aus oder findet es ohne Zuschauer statt, kann der Anspruch auf anteilige Erstattung entfallen bzw. entstehen (§§ 275, 326 BGB). Für Niederlagen gibt es nichts.
 
-## Kommentarfrage
-> **„Seit wie vielen ‚nächsten Saisons‘ leidest DU schon? ⚽😭“**
+## Kommentarfrage (angepinnter Kommentar)
+> **„Welcher Verein hat DICH am meisten enttäuscht? 👇“**
+
+Endkarte im Video: **URTEIL MAL! WAS WÜRDEST DU TUN?** · Banner: **SCHREIB'S IN DIE KOMMENTARE!**
 
 ## TikTok-Beschreibung
-> Fünf Jahre Dauerkarte. Null Titel. Dennis & Sabine wollen ihr Geld zurück – mit Zinsen. 😂⚽ Achtet auf Horsts Schal … 👀 Echte Rechtslage im Video (§ 280, § 288 BGB). *Satire – Recht echt, keine Rechtsberatung.*
+> 5 Jahre Dauerkarte. 0 Titel. Dennis & Sabine wollen ihr Geld zurück – MIT ZINSEN! 😤⚽ Und Horst? Hat schon bis 2040 verlängert 😭 Wer leidet am längsten mit seinem Verein? 👇 Echte Rechtslage im Video (§ 280 BGB). *Satire – Recht echt, keine Rechtsberatung.*
 
-`#urteilmal` `#fußball` `#dauerkarte` `#comedydeutschland` `#werhatrecht`
+## Hashtags
+`#urteilmal` `#fußball` `#dauerkarte` `#bundesliga` `#fußballfans` `#comedy` `#deutschehumor` `#gericht` `#fyp`
+
+**Tipps:** Erste Zeile muss knallen (nur sie ist ohne „mehr“ sichtbar). Kein Vereinsname, damit Fans in den Kommentaren ihren eigenen Verein nennen.
 
 ---
 
