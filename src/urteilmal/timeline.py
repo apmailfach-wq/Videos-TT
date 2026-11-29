@@ -86,3 +86,20 @@ LAW_CARDS = [
     (0.66, "DÖNER ≠ HÄRTEFALL", "Ein Döner reicht nicht"),
     (0.86, "§ 387 BGB", "Aufrechnung: Döner gegen Döner"),
 ]
+
+# ---- Version 2 (TikTok-Analyse: die meisten springen bei 0:02 ab) ----
+# Sofort Nahaufnahme + Hook-Text, keine Gag-Pausen, kürzere Mitte -> ca. 55–60 s
+CUT = {"05", "09", "12", "13", "p1", "p2"}
+EVENTS = [e for e in EVENTS if e["id"] not in CUT]
+for e in EVENTS:
+    if e["id"] == "01":
+        e["cam"] = ("dennis", 780, 740)
+    if e["id"] == "p3":
+        e["pause"] = 0.9
+    if e["id"] == "p4":
+        e["pause"] = 1.2
+    if e["id"] == "p5":
+        e["pause"] = 0.8
+    if e["id"] == "23":
+        e["post"] = 1.2
+TEMPO = 1.32

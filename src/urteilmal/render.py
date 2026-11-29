@@ -20,7 +20,8 @@ from timeline import LAW_CARDS, SPEAKERS
 
 ROOT = Path(__file__).resolve().parents[2]
 B = ROOT / "build" / "doener"
-OUT_FILE = ROOT / "urteil-mal-01-doener-skandal.mp4"
+import os
+OUT_FILE = ROOT / os.environ.get("VIDEO_OUT", "urteil-mal-01-doener-skandal.mp4")
 W, H, FPS = 1080, 1920, 30
 CX = 520   # Mitte der TikTok-Safe-Zone (rechts liegen die Buttons)
 WW, WH = 2160, 3840
@@ -518,7 +519,7 @@ class Scene:
         if e["id"] == "p3":
             big_text(img, [("*zirp* … *zirp*", (255, 255, 255))], 560, tr, 54, 0)
         if e.get("hook"):
-            big_text(img, [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))], 400, tr, 74)
+            big_text(img, [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))], 400, tr + 1.0, 74)
         if e.get("law"):
             shown = [(i, c) for i, c in enumerate(LAW_CARDS) if tr >= c[0] * e["dur"]]
             for slot, (i, c) in enumerate(shown[-3:]):

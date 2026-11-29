@@ -154,7 +154,7 @@ def trim_all():
 def main():
     trim_all()
     (B / "tempo").mkdir(parents=True, exist_ok=True)
-    t = 0.25
+    t = 0.0
     tl = []
     voice_clips = []
     for ev in EVENTS:
