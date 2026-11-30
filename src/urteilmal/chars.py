@@ -55,6 +55,8 @@ CHARS = {
                    body=(250, 170, 200), body_w=320, hair=(244, 214, 120)),
 }
 
+SCARF = (250, 240, 222)     # Sabines flauschiger Schal (Creme/Teddy)
+
 # Augenlid-Höhe (0 offen … 1 zu) und Brauen (innen, außen) in Welt-Pixeln (positiv = höher)
 EXPR = {
     "neutral": dict(lid=0.15, brow=(0, 0), mouth="flat"),
@@ -93,10 +95,15 @@ def draw_body(d, spec, name, pose):
            (HX + bw / 2 + 30, SH), (HX - bw / 2 - 30, SH), (HX - bw / 2 - 20, top + 160)]
     if name == "sabine":   # flauschige Teddyjacke
         d.polygon(P(pts), fill=col, outline=INK, width=S(OUT))
-        for i in range(14):
-            ang = i / 13
-            x = HX - bw / 2 - 25 + ang * (bw + 50)
-            d.ellipse(box(x, top + 70 + 40 * math.sin(ang * math.pi * 3), 26, 22), fill=lighter(col, 0.18))
+        # flauschiger Kragen-Schal: liegt um den Hals, bleibt innerhalb der Schultern
+        puffs = []
+        for i in range(11):
+            u = -1 + 2 * i / 10
+            puffs.append((HX + u * 92, top + 52 + 30 * (1 - u * u)))
+        for x, y in puffs:      # Kontur nur außen (erst dunkel, dann hell darüber)
+            d.ellipse(box(x, y, 25, 21), fill=darker(SCARF, 0.72))
+        for x, y in puffs:
+            d.ellipse(box(x, y, 21, 17), fill=SCARF)
     else:
         d.polygon(P(pts), fill=col, outline=INK, width=S(OUT))
     # Schattenseite
