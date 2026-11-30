@@ -12,6 +12,7 @@ added in the TikTok app.
 """
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -20,6 +21,8 @@ from multiprocessing import Pool
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+from episodes import EPISODES
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "fullprice"
@@ -44,17 +47,11 @@ TEAL = (20, 170, 150)
 PAPER = (250, 248, 242)
 FIREWORK = [(255, 214, 10), (255, 90, 120), (90, 200, 255), (140, 255, 160), (255, 150, 60)]
 
-CASES = [
-    {"name": "KEVIN", "date": "28.12.", "item": ["Böller gezündet –", "3 Tage zu früh"],
-     "thought": "„kostet doch nix“", "label": "BUSSGELD", "amount": "bis 10.000 €",
-     "count": 10000, "law": "§ 23 Abs. 2 1. SprengV · § 41 SprengG"},
-    {"name": "DENNIS", "date": "29.12.", "item": ["Böller aus Polen –", "ohne dt. Zulassung"],
-     "thought": "„Schnäppchen!“", "label": "STRAFTAT", "amount": "bis 3 Jahre Haft",
-     "count": None, "law": "§ 40 Sprengstoffgesetz"},
-    {"name": "MARCO", "date": "31.12.", "item": ["Rakete auf den", "eigenen Kumpel"],
-     "thought": "„war doch nur Spaß“", "label": "GEF. KÖRPER-\nVERLETZUNG", "amount": "6 Mon. – 10 Jahre",
-     "count": None, "law": "§ 224 StGB"},
-]
+EP_KEY = os.environ.get("EP", "silvester")
+EP = EPISODES[EP_KEY]
+CASES = EP["CASES"]
+BUILD = BUILD / EP_KEY
+OUT = ROOT / EP["out"]
 
 TL = json.loads((BUILD / "timeline.json").read_text())
 PH = {p["tag"]: p for p in TL["phrases"]}
@@ -141,7 +138,7 @@ def draw_bg(img, t):
 def draw_header(img, t):
     d = ImageDraw.Draw(img)
     f = font(F_HEAD_B, 34)
-    label = "SILVESTER-EDITION"
+    label = EP["badge"]
     tw = text_w(d, label, f)
     d.rounded_rectangle([W / 2 - tw / 2 - 26, 175, W / 2 + tw / 2 + 26, 233], 29, fill=YELLOW)
     ctext(d, 184, label, f, INK)
@@ -200,7 +197,7 @@ def shake(t, hits):
 def draw_hook(img, t):
     d = ImageDraw.Draw(img)
     # name chips
-    names = ["KEVIN", "DENNIS", "MARCO"]
+    names = EP["names"]
     f = font(F_HEAD_B, 38)
     xs = [235, 540, 845]
     for i, n in enumerate(names):
@@ -213,19 +210,26 @@ def draw_hook(img, t):
                             fill=(40, 44, 66), outline=(90, 96, 130), width=3)
         d.text((xs[i], y + 12), n, font=f, fill=WHITE, anchor="mt")
     ctext(d, 650, "dachten:", font(F_HAND, 86), (200, 204, 220))
-    fb = font(F_HEAD, 112)
+    lines = EP["hook_lines"]
     wob = math.sin(t * 9) * 4
-    ctext(d, 770, "SILVESTER", fb, WHITE, stroke=5)
-    ctext(d, 905 + wob, "WIRD BILLIG.", fb, YELLOW, stroke=5)
+    y = 770 if len(lines) == 2 else 750
+    lh = 135 if len(lines) == 2 else 118
+    for i, ln in enumerate(lines):
+        size = 112 if len(lines) == 2 else 100
+        while text_w(d, ln, font(F_HEAD, size)) > 960:
+            size -= 4
+        last = i == len(lines) - 1
+        ctext(d, y + i * lh + (wob if last else 0), ln, font(F_HEAD, size), YELLOW if last else WHITE, stroke=5)
+    strike_y = y + (len(lines) - 1) * lh + 70
     s = since("spoiler", t)
-    if s >= 0:
+    if s >= 0 and since("spoiler2", t) < 0.12:
         p = ease_out(s / 0.25)
-        ctext(d, 1065, "SPOILER:", font(F_HEAD_B, 52), mix(BG, WHITE, p))
+        ctext(d, strike_y + 95, "SPOILER:", font(F_HEAD_B, 52), mix(BG, WHITE, p))
     s2 = since("spoiler2", t)
     if s2 >= 0:
         q = ease_out(s2 / 0.25)
-        d.line([110, 975, 110 + 860 * q, 955], fill=RED, width=16)
-    paste_stamp(img, cached_stamp(("VOLLER", "PREIS"), RED, 104), W / 2, 1250, -7, s2)
+        d.line([110, strike_y, 110 + 860 * q, strike_y - 20], fill=RED, width=16)
+    paste_stamp(img, cached_stamp(("VOLLER", "PREIS"), RED, 104), W / 2, min(1330, strike_y + 280), -7, s2)
 
 
 def receipt(case, t, ph):
@@ -256,7 +260,7 @@ def receipt(case, t, ph):
     # expected price line
     ys = 392
     d.text((50, ys), "ERWARTET:", font=fmb, fill=INK)
-    d.text((rw - 50, ys), "0,00 €", font=fmb, fill=INK, anchor="ra")
+    d.text((rw - 50, ys), case["expected"], font=fmb, fill=INK, anchor="ra")
     real = t - ph["real"]
     if real >= 0:
         p = ease_out(real / 0.3)
@@ -317,7 +321,7 @@ def draw_case(img, t, i):
     if th >= 0:
         q = ease_back(th / 0.3)
         txt = c["thought"]
-        f = font(F_HAND, int(70 * max(q, 0.01)))
+        f = font(F_HAND, max(8, int(70 * q)))
         bub = Image.new("RGBA", (620, 170), (0, 0, 0, 0))
         bd = ImageDraw.Draw(bub)
         tw = text_w(bd, txt, f)
@@ -339,8 +343,10 @@ def draw_cta(img, t):
     a = since("cta", t)
     ctext(d, 520, "Kennst du einen", font(F_HEAD_B, 62), WHITE)
     words = PH["cta"]["words"]
-    names = ["KEVIN", "DENNIS", "MARCO"]
-    starts = [words[3]["start"], words[4]["start"], words[6]["start"]]
+    names = EP["names"]
+    starts = []
+    for n in names:
+        starts.append(next(w["start"] for w in words if w["text"].strip(",?").upper() == n))
     f = font(F_HEAD, 92)
     for i, n in enumerate(names):
         lit = t >= starts[i]
@@ -352,7 +358,7 @@ def draw_cta(img, t):
     s2 = since("cta2", t)
     if s2 >= 0:
         p = ease_back(s2 / 0.3)
-        st = cached_stamp(("MARKIER", "IHN"), YELLOW, 92)
+        st = cached_stamp(EP["cta_stamp"], YELLOW, 92)
         paste_stamp(img, st, W / 2 - 40, 1185, -6, s2)
         # arrow toward the comment / share rail on the right
         q = ease_out((s2 - 0.2) / 0.4)
@@ -365,7 +371,7 @@ def draw_cta(img, t):
                 d.line([x1, y1, x1 - 50 * math.cos(ang + s), y1 - 50 * math.sin(ang + s)], fill=YELLOW, width=14)
     s3 = since("cta3", t)
     if s3 >= 0:
-        ctext(d, 1340, "…bevor er den vollen Preis zahlt.", font(F_HAND, 74),
+        ctext(d, 1340, EP["cta_tail"], font(F_HAND, 74),
               mix(BG, WHITE, ease_out(s3 / 0.3)))
 
 
@@ -402,7 +408,7 @@ def draw_captions(img, t):
             total = sum(widths) + gap * (len(parts) - 1)
             x = W / 2 - total / 2
             pop = 1 - ease_out((t - s) / 0.12)
-            y = 1460 + 12 * pop
+            y = 1505 + 12 * pop
             for wobj, wd in zip(words, widths):
                 col = YELLOW if wobj["start"] <= t < wobj["end"] + 0.08 else WHITE
                 d.text((x, y), wobj["text"], font=f, fill=col, stroke_width=8, stroke_fill=(0, 0, 0))

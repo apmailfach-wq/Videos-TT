@@ -91,12 +91,25 @@ Am Ende kommt eine Markier-Aufforderung. **Ohne Musik**: Der Trend-Sound wird in
 | Dennis: Polen-Böller ohne dt. Zulassung | „Schnäppchen“ | Straftat, bis 3 Jahre Haft (§ 40 SprengG) |
 | Marco schießt Rakete auf Kumpel | „war doch nur Spaß“ | gef. Körperverletzung, 6 Mon.–10 Jahre (§ 224 StGB) |
 
-Stimme: ElevenLabs „Fiete Waterkant“ (eleven_v4), ein Take in `src/fullprice/voice_raw.mp3`.
+Stimme: ElevenLabs „Fiete Waterkant“ (eleven_v4), je Folge ein Take in `src/fullprice/voice_raw*.mp3`.
+
+### Teil 2: fullprice-weihnachtsmarkt.mp4 (ca. 40 s)
+
+| Fall | Erwartet | Realität |
+|---|---|---|
+| Tobi fährt mit 0,6 ‰ Auto | „Glühwein zählt nicht“ | 500 €, 2 Punkte, 1 Monat Fahrverbot (§ 24a StVG) |
+| Jonas fährt mit 1,2 ‰ E-Scooter | „ist doch kein Auto“ | Straftat, Führerschein weg (§ 316, § 69 StGB, Regelfall) |
+| Lisa will einen mangelfreien Pulli umtauschen | „die MÜSSEN das“ | Kein Anspruch, Umtausch im Laden nur Kulanz |
+
+Alle Folgen sind in `src/fullprice/episodes.py` konfiguriert (Texte, Fälle, Stimmdatei); Auswahl mit `EP=<name>`:
 
 ```bash
 cd src/fullprice
-python3 build_audio.py      # Pausen kürzen, Tempo ×1,12, SFX, Timings -> build/fullprice/
-python3 render.py           # -> ../../fullprice-silvester.mp4
-python3 render.py preview 5 20   # Standbilder
+EP=silvester python3 build_audio.py          # Pausen kürzen, Tempo ×1,12, SFX, Timings -> build/fullprice/<EP>/
+EP=silvester python3 render.py               # -> ../../fullprice-silvester.mp4
+EP=weihnachtsmarkt python3 build_audio.py && EP=weihnachtsmarkt python3 render.py
+EP=silvester python3 render.py preview 5 20  # Standbilder
 ```
+Neue Folge: ElevenLabs-Take als `voice_raw_<name>.mp3` ablegen, Eintrag in `episodes.py` anlegen;
+`build_audio.py` meldet die erkannten Sprechabschnitte, falls sie nicht zu `PHRASES` passen.
 Ohne Gewähr, keine Rechtsberatung; lokale Böllerverbote können zusätzlich gelten.

@@ -9,6 +9,7 @@ thud, cash-register "ka-ching") are mixed in at the reveal moments.
 Output: build/fullprice/voice.wav, build/fullprice/timeline.json
 """
 import json
+import os
 import re
 import subprocess
 import wave
@@ -16,45 +17,24 @@ from pathlib import Path
 
 import numpy as np
 
+from episodes import EPISODES
+
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parents[1] / "build" / "fullprice"
-OUT.mkdir(parents=True, exist_ok=True)
 SR = 44100
 GAP = 0.18
 TEMPO = 1.12
 
 # One entry per speech segment of voice_raw.mp3 (in order), with a tag that
 # render.py uses for scene logic.
-PHRASES = [
-    ("hook", "Drei Leute dachten, Silvester wird billig."),
-    ("spoiler", "Spoiler:"),
-    ("spoiler2", "Sie haben den vollen Preis bezahlt."),
-    ("c0_intro", "Kevin zündet schon am achtundzwanzigsten Dezember Böller."),
-    ("c0_thought", "Er dachte: kostet doch nix."),
-    ("c0_real", "Realität:"),
-    ("c0_label", "Bußgeld."),
-    ("c0_amount", "Bis zu zehntausend Euro."),
-    ("c1_intro", "Dennis holt sich Böller aus Polen –"),
-    ("c1_intro2", "ohne deutsche Zulassung."),
-    ("c1_thought", "Er dachte: Schnäppchen."),
-    ("c1_real", "Realität:"),
-    ("c1_label", "Straftat."),
-    ("c1_amount", "Bis zu drei Jahre Haft."),
-    ("c2_intro", "Marco schießt aus Spaß eine Rakete auf seinen Kumpel."),
-    ("c2_thought", "Er dachte:"),
-    ("c2_thought2", "war doch nur Spaß."),
-    ("c2_real", "Realität:"),
-    ("c2_label", "gefährliche Körperverletzung."),
-    ("c2_amount", "Sechs Monate bis zehn Jahre."),
-    ("cta", "Kennst du einen Kevin, Dennis oder Marco?"),
-    ("cta2", "Markier ihn –"),
-    ("cta3", "bevor er den vollen Preis zahlt."),
-]
+EP_KEY = os.environ.get("EP", "silvester")
+EP = EPISODES[EP_KEY]
+PHRASES = EP["PHRASES"]
+OUT = HERE.parents[1] / "build" / "fullprice" / EP_KEY
 
 
 def load_raw():
     pcm = subprocess.check_output(
-        ["ffmpeg", "-v", "error", "-i", str(HERE / "voice_raw.mp3"),
+        ["ffmpeg", "-v", "error", "-i", str(HERE / EP["voice"]),
          "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"])
     return np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
 
@@ -99,10 +79,11 @@ def sfx_ching():
 
 
 def main():
+    OUT.mkdir(parents=True, exist_ok=True)
     x = load_raw()
     segs = segments(x)
-    if len(segs) != len(PHRASES):
-        raise SystemExit(f"{len(segs)} segments vs {len(PHRASES)} phrases: {[(round(a/SR,2), round(b/SR,2)) for a,b in segs]}")
+    if PHRASES is None or len(segs) != len(PHRASES):
+        raise SystemExit(f"{len(segs)} segments vs {len(PHRASES or [])} phrases: {[(round(a/SR,2), round(b/SR,2)) for a,b in segs]}")
     parts, timeline, t = [np.zeros(int(SR * 0.12))], [], 0.12
     for (a, b), (tag, text) in zip(segs, PHRASES):
         chunk = x[a:b]
