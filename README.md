@@ -113,3 +113,10 @@ EP=silvester python3 render.py preview 5 20  # Standbilder
 Neue Folge: ElevenLabs-Take als `voice_raw_<name>.mp3` ablegen, Eintrag in `episodes.py` anlegen;
 `build_audio.py` meldet die erkannten Sprechabschnitte, falls sie nicht zu `PHRASES` passen.
 Ohne Gewähr, keine Rechtsberatung; lokale Böllerverbote können zusätzlich gelten.
+
+## huss-weihnachtsmarkt.mp4 (Huss-Huss-Trend, ohne Gesicht)
+
+Ca. 9,5 s, **stumm**: „In dieser Stadt gehen alle auf den Weihnachtsmarkt … außer mir.“ Figur mit Bußgeldkatalog,
+draußen Weihnachtsmarkt und Feuerwerk. Bei **genau 5,0 s** knallt der Stempel „0,5 ‰ = 500 € + Fahrverbot“ –
+dort muss das „HUSS!“ des Trend-Sounds liegen (Sound in TikTok zuschneiden, Lautstärke 100 %).
+`cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=4.2 python3 huss.py`).
