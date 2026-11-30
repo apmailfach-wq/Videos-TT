@@ -86,7 +86,7 @@ EVENTS = [
          look={"dennis": (-1, 0.1), "sabine": (-1, 0.1), "richard": (-0.6, 0.8), "horst": (-0.9, 0.7)}),
     dict(id="19", who="dennis", text="Herr Richter … haben Sie das gehört?!", cam=("dennis", 950, 850),
          expr={"dennis": "shock"}, look={"dennis": (0.5, -0.9)}),
-    dict(id="rz", who="richard", text="Ich habe in meinem Leben schon viel erlebt. Aber das hier ist wirklich eine Zumutung!",
+    dict(id="rj", who="richard", text="Dafür habe ich Jura studiert.",
          cam=("richard", 1050, 820), pre=0.35, expr={"richard": "tired"}, pose={"richard": "facepalm"}),
     # ---- SZENE 4 – DIE FORDERUNG
     dict(id="20", who="richard", text="Und was verlangen Sie jetzt von Ihrer Ehefrau?", cam=("richard", 1000, 950), pre=0.35,

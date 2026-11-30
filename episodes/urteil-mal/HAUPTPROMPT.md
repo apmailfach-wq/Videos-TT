@@ -24,7 +24,7 @@ Die Figuren sind 2D-Comic-Figuren mit kräftiger schwarzer Kontur, natürlicher 
 
 | Figur | Aussehen (fix) | Charakter | Stimme (ElevenLabs) |
 |---|---|---|---|
-| **Richter Richard** (ca. 65) | Wilde, nach hinten gekämmte graue Mähne, buschige dunkle Brauen, schmale rechteckige Metallbrille tief auf der großen Nase, Stirn- und Mundfalten, mürrische Mundwinkel, schwarze Robe mit Samtbesatz, weißes Hemd, dunkle Krawatte, Holzhammer, Kaffeetasse „RUHE“ | Streng, trocken, sarkastisch, leicht genervt. Max. ~10 Wörter pro Satz, stellt fest statt zu fragen, Pause vor jeder Antwort. Catchphrase (1× pro Folge): „Ich habe in meinem Leben schon viel erlebt. Aber das hier ist wirklich eine Zumutung!“ | Hans – Rich, Steady & Expressive · `4Xg9AicinH9mkjyX3jai` |
+| **Richter Richard** (ca. 65) | Wilde, nach hinten gekämmte graue Mähne, buschige dunkle Brauen, schmale rechteckige Metallbrille tief auf der großen Nase, Stirn- und Mundfalten, mürrische Mundwinkel, schwarze Robe mit Samtbesatz, weißes Hemd, dunkle Krawatte, Holzhammer, Kaffeetasse „RUHE“ | Streng, trocken, sarkastisch, leicht genervt. Max. ~10 Wörter pro Satz, stellt fest statt zu fragen, Pause vor jeder Antwort. Catchphrase (1× pro Folge): „Dafür habe ich Jura studiert.“ | Hans – Rich, Steady & Expressive · `4Xg9AicinH9mkjyX3jai` |
 | **Anwalt Klaus** (ca. 40) | Volle, verwuschelte braune Haare, Dreitagebart, Kinngrübchen, breites Haifisch-Grinsen mit vielen Zähnen, eine Braue hoch, dunkelblauer Anzug mit breiten Revers, weißes Hemd, knallblaue Krawatte | Selbstbewusst, dramatisch, immer eine Idee zu viel; macht mit seinen Argumenten alles schlimmer | Synchro Sam – Exaggerated Emotional Dub · `JTpoNHy6INFLV7b5DDwt` |
 | **Gerichtsdiener Horst** (ca. 55) | Rundlich, schmales Gesicht, Glatze mit braunen Haarbüscheln an den Seiten, hautfarbene Nase, normale Augen, kräftige Brauen, **Schnurrbart** (braun), hellblaues Uniformhemd mit offenem Kragen, Schulterklappen, schwarzer „JUSTIZ“-Patch, graue Hose | Tollpatschig, gutmütig, mischt sich ungefragt ein, versteht alles falsch | Horstd – schmierig & aufdringlich · `YgfD7xnpDbkAqDwKKlOz` |
 | **Dennis Krüger** (ca. 38) | Schlank, wuschelige braune Haare, Dreitagebart, grüner Pulli **mit langen Ärmeln und Bündchen, ohne Streifen**, weiße „7“, graue Jogginghose, weiße Sneaker | Ehemann, schnell panisch, lautstark, selbst nie ganz unschuldig | Kermin – Quirky, Froggy & Silly · `ucRSf046SQyHREQLH4JR` |
@@ -46,7 +46,8 @@ Die Figuren sind 2D-Comic-Figuren mit kräftiger schwarzer Kontur, natürlicher 
 
 ## 4. Wiederverwendbare Aufnahmen (0 Credits)
 In `src/urteilmal/voice/`:
-- `19.mp3`: Richard, Catchphrase
+- `voice03/rj.mp3`: Richard, Catchphrase „Dafür habe ich Jura studiert.“
+- `19.mp3`: Richard, alte Catchphrase („… eine Zumutung!“)
 - `08.mp3`: Richard: „Horst.“
 - `02.mp3`: Richard: „Wegen eines Döners.“
 - `04.mp3`: Richard: „… Fahren Sie fort.“
