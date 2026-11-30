@@ -313,6 +313,24 @@ def _robot_body(d, cx, cy, kiss, led, laugh=False):
 
 
 @lru_cache(maxsize=4)
+def horst_legs(base_y, floor=3812):
+    """Graue Hosenbeine + schwarze Schuhe von Horst bis zum Boden (wenn er im Saal steht)."""
+    w, h = 520, max(40, floor - base_y)
+    img = Image.new("RGBA", (S(w), S(h)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    grey = (126, 130, 140)
+    cx = w / 2
+    for sx in (-1, 1):   # exakt gleiche Breite wie die Hosenbeine im Sprite -> durchgehende lange Hose
+        x0, x1 = (cx - 230, cx - 14) if sx < 0 else (cx + 14, cx + 230)
+        d.rectangle([S(x0), 0, S(x1), S(h - 40)], fill=grey)
+        d.line([(S(x0), 0), (S(x0), S(h - 40))], fill=INK, width=S(OUTW))
+        d.line([(S(x1), 0), (S(x1), S(h - 40))], fill=INK, width=S(OUTW))
+        sx0, sx1 = (x0 - 10, x1 + 4) if sx < 0 else (x0 - 4, x1 + 10)
+        d.rounded_rectangle([S(sx0), S(h - 52), S(sx1), S(h)], radius=S(22), fill=(28, 24, 22), outline=INK, width=S(OUTW))
+    return img.resize((w, h), Image.LANCZOS)
+
+
+@lru_cache(maxsize=4)
 def emoji(ch, size):
     f = ImageFont.truetype(F_EMOJI, 109)
     im = Image.new("RGBA", (140, 140), (0, 0, 0, 0))
@@ -625,6 +643,9 @@ class Scene:
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
         put(self.rail, 0, self.rail_y)
         if "horst" not in hide and front:
+            base_y = horst_pos[1] - HY + chars.SH - 14
+            lg = horst_legs(base_y)
+            put(lg, horst_pos[0] - lg.width // 2, base_y)
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
         for nm in ("dennis", "sabine", "klaus"):
             hx, hy = HEADS[nm]
