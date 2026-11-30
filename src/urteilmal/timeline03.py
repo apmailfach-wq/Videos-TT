@@ -156,3 +156,12 @@ EVENTS.insert([e["id"] for e in EVENTS].index("q14"), _laugh)
 for e in EVENTS:
     if e["id"] in ("q14", "30", "fin"):
         e["laugh"] = True
+
+# ---- Sabines Zeile 18 nur in der langen Fassung ersetzt (Kurzfassung behält das Original)
+import copy as _copy
+E18_ORIG = _copy.deepcopy(next(e for e in EVENTS if e["id"] == "18"))
+for e in EVENTS:
+    if e["id"] == "18":
+        e["id"] = "18b"
+        e["text"] = ("Ich lasse ihn ins Schlafzimmer rein, weil er dort wenigstens seine Arbeit erledigt. "
+                     "Bei dir ist schon nach zweieinhalb Minuten Feierabend!")

@@ -16,6 +16,7 @@ TEMPO = 1.20
 KEEP = ["01", "06", "q2", "07", "08", "18", "k1", "24", "q10", "25", "q11", "26", "27", "28", "q12",
         "h2", "hr", "29", "q13", "q14", "30", "fin"]
 _by = {e["id"]: copy.deepcopy(e) for e in base.EVENTS}
+_by["18"] = copy.deepcopy(base.E18_ORIG)
 EVENTS = [_by[i] for i in KEEP]
 
 # Roboter fährt nach dem Hammerschlag über die Tische zu Dennis und rammt ihn ("kontrolliert die Ecken")
