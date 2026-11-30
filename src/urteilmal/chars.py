@@ -102,7 +102,7 @@ def draw_body(d, spec, name, pose):
     # Schattenseite
     sh = [(HX + bw / 2 - 60, top + 60), (HX + bw / 2 - 40, top + 40), (HX + bw / 2 + 20, top + 160),
           (HX + bw / 2 + 30, SH), (HX + bw / 2 - 40, SH)]
-    if name != "dennis":
+    if name not in ("dennis", "sabine", "horst"):
         d.polygon(P(sh), fill=darker(col, 0.82))
 
     if name != "dennis":
@@ -436,7 +436,7 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
         for sx in (-1, 1):
             d.ellipse(box(HX + sx * (rx + 4), HY + 78, 26, 30), outline=(232, 186, 50), width=S(8))
     outline_mask(img, m)
-    paste_shape(img, m, spec["skin"], shade=(-26, -18))
+    paste_shape(img, m, spec["skin"], shade=None if name in ("sabine", "horst") else (-26, -18))
     d = ImageDraw.Draw(img)
     beard = draw_face_extras(d, name, spec, expr_name, mouth)
     if beard is not None:
