@@ -147,3 +147,12 @@ for e in EVENTS:
     if "pre" in e:
         e["pre"] = round(e["pre"] * 0.7, 2)
 TEMPO = 1.20
+
+# ---- Schluss-Gag: Schätzelein lacht, zeigt Dennis die Zunge und leuchtet
+_laugh = dict(id="lol", pause=1.8, cam=("robot", 800, 740), laugh=True, fx=["robolaugh"], horst_at=H_DENNIS,
+              pose={"horst": "mop"}, expr={"dennis": "shock", "sabine": "smug"},
+              big=[(0.15, [("HIHIHI!", (255, 220, 40))], 1330, 96)])
+EVENTS.insert([e["id"] for e in EVENTS].index("q14"), _laugh)
+for e in EVENTS:
+    if e["id"] in ("q14", "30", "fin"):
+        e["laugh"] = True

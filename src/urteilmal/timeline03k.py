@@ -31,3 +31,13 @@ for e in EVENTS:
         e["expr"] = {"dennis": "tired", "sabine": "smug"}
     if e["id"] == "18":
         e["pre"] = 0.35
+
+CAMS = dict(CAMS, robot_dennis=(860, 2880))
+_laugh = dict(id="lol", pause=1.8, cam=("robot_dennis", 820, 760), laugh=True, fx=["robolaugh"],
+              horst_at=base.H_DENNIS, pose={"horst": "mop"}, drive=(STOP_X, STOP_X, ROBOT_POS[1], 0, 0),
+              expr={"dennis": "shock", "sabine": "smug"}, look={"dennis": (1, 0.6)},
+              big=[(0.15, [("HIHIHI!", (255, 220, 40))], 1330, 96)])
+EVENTS.insert([e["id"] for e in EVENTS].index("q14"), _laugh)
+for e in EVENTS:
+    if e["id"] in ("q14", "30", "fin"):
+        e["laugh"] = True

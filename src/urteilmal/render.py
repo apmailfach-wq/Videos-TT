@@ -254,18 +254,26 @@ def props_layer(doener_state, gavel_up, sparkle):
     return img.resize((w, h), Image.LANCZOS), (x0, y0)
 
 
-@lru_cache(maxsize=8)
-def robot_layer(kiss, led, sign=True):
+@lru_cache(maxsize=32)
+def robot_layer(kiss, led, sign=True, laugh=False, phase=0):
     """Saugroboter „Schätzelein“ auf dem Tisch der Beklagten, mit Schild (Folge 3)."""
-    w, h = 460, 330
+    w, h = 460, 430          # unten Platz für die Zunge; Standfläche bleibt bei y=330
     img = Image.new("RGBA", (S(w), S(h)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     cx, cy = w / 2, 250
     # Schild
     if sign:
         _sign(d, cx)
-    _robot_body(d, cx, cy, kiss, led)
-    return img.resize((w, h), Image.LANCZOS), (w, h)
+    if laugh:   # pulsierendes Leuchten hinter dem Roboter
+        glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        for k, a in ((60, 50), (40, 80), (22, 110)):
+            rr = k + 14 * (phase % 2)
+            gd.ellipse(box(cx, cy, 170 + rr, 52 + rr), fill=(255, 236, 120, a))
+        img.alpha_composite(glow)
+        d = ImageDraw.Draw(img)
+    _robot_body(d, cx, cy, kiss, led, laugh)
+    return img.resize((w, h), Image.LANCZOS), (w, 330)
 
 
 def _sign(d, cx):
@@ -275,7 +283,7 @@ def _sign(d, cx):
     d.line(P([(cx, 84), (cx, 150)]), fill=INK, width=S(5))
 
 
-def _robot_body(d, cx, cy, kiss, led):
+def _robot_body(d, cx, cy, kiss, led, laugh=False):
     # Körper (Zylinder)
     d.ellipse(box(cx, cy + 22, 170, 52), fill=(40, 42, 50), outline=INK, width=S(OUTW))
     d.rectangle([S(cx - 170 + OUTW / 2), S(cy - 12), S(cx + 170 - OUTW / 2), S(cy + 22)], fill=(40, 42, 50))
@@ -284,8 +292,21 @@ def _robot_body(d, cx, cy, kiss, led):
     d.ellipse(box(cx, cy - 12, 170, 52), fill=(96, 104, 118), outline=INK, width=S(OUTW))
     d.ellipse(box(cx, cy - 18, 40, 14), fill=(160, 168, 182), outline=INK, width=S(4))
     g = (40, 220, 236) if led else (30, 90, 100)
-    for sx in (-1, 1):
-        d.rounded_rectangle(box(cx + sx * 40, cy + 24, 18, 8), radius=S(5), fill=g, outline=INK, width=S(3))
+    if laugh:   # lachende ^ ^ Augen, offener Mund, Zunge nach links (zum Gegner)
+        for sx in (-1, 1):
+            d.line(P([(cx + sx * 40 - 16, cy + 30), (cx + sx * 40, cy + 16), (cx + sx * 40 + 16, cy + 30)]),
+                   fill=INK, width=S(11), joint="curve")
+            d.line(P([(cx + sx * 40 - 16, cy + 30), (cx + sx * 40, cy + 16), (cx + sx * 40 + 16, cy + 30)]),
+                   fill=(60, 240, 255), width=S(6), joint="curve")
+        d.chord(box(cx, cy + 46, 44, 22), 0, 180, fill=(70, 20, 30), outline=INK, width=S(4))
+        tx, ty = cx - 30, cy + 60
+        k_ = 1.8
+        tp = [(26, -8), (-30, 2), (-62, 22), (-58, 42), (-28, 40), (18, 16)]
+        d.polygon(P([(tx + x * k_, ty - 4 + y * k_) for x, y in tp]), fill=(240, 110, 130), outline=INK, width=S(5))
+        d.line(P([(tx + 8 * k_, ty - 4 + 4 * k_), (tx - 40 * k_, ty - 4 + 24 * k_)]), fill=(200, 70, 95), width=S(4))
+    else:
+        for sx in (-1, 1):
+            d.rounded_rectangle(box(cx + sx * 40, cy + 24, 18, 8), radius=S(5), fill=g, outline=INK, width=S(3))
     if kiss:
         d.ellipse(box(cx + 78, cy - 26, 22, 11), fill=(214, 30, 64), outline=INK, width=S(3))
         d.ellipse(box(cx + 78, cy - 10, 20, 10), fill=(214, 30, 64), outline=INK, width=S(3))
@@ -611,13 +632,18 @@ class Scene:
         put(self.legs, 0, self.legs_y)
         put(self.tables, 0, self.tables_y)
         if ROBOT_POS and not e.get("drive"):
-            rl, (rw, rh) = robot_layer(e["_kiss"], int(t * 2) % 2 == 0)
-            put(rl, ROBOT_POS[0] - rw // 2, ROBOT_POS[1] - rh)
+            lg = bool(e.get("laugh"))
+            rl, (rw, rh) = robot_layer(e["_kiss"], int(t * 2) % 2 == 0, True, lg, int(t_real * 8) % 4 if lg else 0)
+            hop = -int(abs(math.sin(t_real * 14)) * 22) if lg and not e.get("freeze") else 0
+            put(rl, ROBOT_POS[0] - rw // 2, ROBOT_POS[1] - rh + hop)
         if e.get("drive"):   # Roboter fährt über die Tische (x0 -> x1)
             x0_, x1_, yb, d0, d1 = e["drive"]
             p_ = ease_io((tr - d0) / max(0.01, d1 - d0)) if d1 > d0 else 1.0
-            rl, (rw, rh) = robot_layer(e["_kiss"], int(t_real * 4) % 2 == 0)
+            lg = bool(e.get("laugh"))
+            rl, (rw, rh) = robot_layer(e["_kiss"], int(t_real * 4) % 2 == 0, True, lg, int(t_real * 8) % 4 if lg else 0)
             wob = int(4 * math.sin(t_real * 40)) if 0 < p_ < 1 else 0
+            if lg and not e.get("freeze"):
+                wob = -int(abs(math.sin(t_real * 14)) * 22)
             put(rl, int(x0_ + (x1_ - x0_) * p_) - rw // 2, yb - rh + wob)
 
         img = base.resize((W, H), Image.BILINEAR, reducing_gap=2.0 if cw > 1400 else None)

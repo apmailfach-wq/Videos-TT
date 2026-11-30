@@ -106,6 +106,20 @@ def sfx_hum(dur):
     return 0.25 * (tone + 0.8 * noise) * e_
 
 
+def sfx_robolaugh():
+    """Gepiepstes Roboter-Lachen: hi-hi-hi-hi-hiii"""
+    parts = []
+    for k, f in enumerate([1250, 1050, 1250, 1050, 1250, 1500]):
+        d = 0.09 if k < 5 else 0.22
+        n = int(d * SR)
+        t = np.arange(n) / SR
+        fm = f * (1 + 0.04 * np.sin(2 * np.pi * 30 * t))
+        tone = np.sign(np.sin(2 * np.pi * np.cumsum(fm) / SR)) * 0.35 + np.sin(2 * np.pi * np.cumsum(fm) / SR) * 0.65
+        parts.append(tone * env(n, 0.004, d * 0.7) * 0.3)
+        parts.append(np.zeros(int(0.045 * SR)))
+    return np.concatenate(parts)
+
+
 def sfx_tick():
     n = int(0.08 * SR)
     return 0.25 * np.sin(2 * np.pi * 1800 * np.arange(n) / SR) * env(n, 0.0005, 0.02)
@@ -220,6 +234,9 @@ def main():
                 put(fx, st + 0.06, sfx_tick(), 0.8)
             elif f == "gavel_end":
                 put(fx, st + 0.15, sfx_gavel(), 1.0)
+            elif f == "robolaugh":
+                put(fx, st + 0.1, sfx_robolaugh(), 0.9)
+                put(fx, st + 0.95, sfx_robolaugh(), 0.7)
             elif f == "hum":
                 put(fx, st + 0.1, sfx_hum(e["dur"] - 0.2), 0.5)
                 if e.get("bump_t") is not None:
