@@ -12,3 +12,10 @@ Satire · keine Rechtsberatung
 
 ## Kommentar zum Anpinnen
 Ehrliche Frage: Wen rettet ihr im Brandfall zuerst – Partner oder Saugroboter? 🔥🤖 Markiert jemanden, der Bescheid wissen sollte 😏
+
+## Lange Fassung (87 s) – TikTok-Beschreibung
+Er schläft bis Mittag, sie liebt den Saugroboter 🤖❤️ Jetzt entscheidet das Gericht: Wer hat mehr Rechte im Haus – Ehemann oder „Schätzelein“? ⚖️😂
+Wen würdet ihr im Brandfall retten? 👇
+Satire · keine Rechtsberatung
+
+#urteilmal #saugroboter #ehekrach #comedy #fyp
