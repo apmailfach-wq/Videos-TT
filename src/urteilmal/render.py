@@ -72,6 +72,34 @@ def ease_back(x, s=1.8):
 
 
 # ------------------------------------------------------------------ Kulisse
+def _star(d, x, y, r, col):
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else r * 0.45
+        pts.append((x + rr * math.cos(a), y + rr * math.sin(a)))
+    d.polygon(pts, fill=col, outline=INK, width=3)
+
+
+def ring_text(img, text, cx, cy, r, center_deg, size, col, bottom=False):
+    """Schrift entlang eines Kreisbogens (oben im Uhrzeigersinn, unten lesbar von links nach rechts)."""
+    f = font(F_UNB, size)
+    widths = [f.getlength(ch) for ch in text]
+    total = sum(widths) + 6 * (len(text) - 1)
+    span = math.degrees(total / r)
+    a = center_deg + (span / 2 if bottom else -span / 2)
+    for ch, w_ in zip(text, widths):
+        step = math.degrees((w_ + 6) / r)
+        mid = a + (-step / 2 if bottom else step / 2)
+        rad = math.radians(mid)
+        x, y = cx + r * math.cos(rad), cy + r * math.sin(rad)
+        tile = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
+        ImageDraw.Draw(tile).text((size, size), ch, font=f, fill=col, anchor="mm", stroke_width=4, stroke_fill=INK)
+        rot = -(mid - 90) if bottom else -(mid + 90)
+        tile = tile.rotate(rot, resample=Image.BICUBIC)
+        img.paste(tile, (int(x - size), int(y - size)), tile)
+        a += -step if bottom else step
+
 def build_background():
     img = Image.new("RGB", (WW * 2, WH * 2), (226, 214, 190))
     d = ImageDraw.Draw(img)
@@ -89,15 +117,18 @@ def build_background():
     for k in range(9):
         x = 250 + k * (1660 / 8)
         d.line([(s2(x), s2(170)), (s2(x), s2(1300))], fill=(92, 54, 32), width=10)
-    # Wappen (stilisierter Adler, gold)
+    # Wappen: rundes Siegel mit ironischem Spruch "RECHT HABEN ≠ RECHT BEKOMMEN"
     cx, cy = 1080, 420
-    gold, dark = (232, 180, 60), (150, 100, 20)
-    d.ellipse([s2(cx - 190), s2(cy - 190), s2(cx + 190), s2(cy + 190)], fill=(140, 30, 36), outline=INK, width=12)
-    d.polygon([(s2(cx), s2(cy - 140)), (s2(cx + 60), s2(cy - 60)), (s2(cx + 160), s2(cy - 80)), (s2(cx + 110), s2(cy + 20)),
-               (s2(cx + 140), s2(cy + 60)), (s2(cx + 50), s2(cy + 60)), (s2(cx), s2(cy + 150)), (s2(cx - 50), s2(cy + 60)),
-               (s2(cx - 140), s2(cy + 60)), (s2(cx - 110), s2(cy + 20)), (s2(cx - 160), s2(cy - 80)), (s2(cx - 60), s2(cy - 60))],
-              fill=gold, outline=dark, width=10)
-    d.ellipse([s2(cx - 30), s2(cy - 120), s2(cx + 30), s2(cy - 60)], fill=gold, outline=dark, width=8)
+    gold, red, cream = (236, 188, 66), (150, 30, 40), (248, 236, 206)
+    d.ellipse([s2(cx - 205), s2(cy - 205), s2(cx + 205), s2(cy + 205)], fill=gold, outline=INK, width=12)
+    d.ellipse([s2(cx - 190), s2(cy - 190), s2(cx + 190), s2(cy + 190)], fill=red, outline=INK, width=8)
+    d.ellipse([s2(cx - 122), s2(cy - 122), s2(cx + 122), s2(cy + 122)], fill=cream, outline=INK, width=10)
+    ring_text(img, "RECHT HABEN", cx * 2, cy * 2, 152 * 2, -90, 66, gold)
+    ring_text(img, "RECHT BEKOMMEN", cx * 2, cy * 2, 152 * 2, 90, 66, gold, bottom=True)
+    for sx in (-1, 1):   # Sternchen zwischen den Schriftzügen
+        _star(d, s2(cx + sx * 156), s2(cy), s2(14), gold)
+    d.text((s2(cx), s2(cy - 8)), "≠", font=font(F_INTER, s2(190)), fill=red, anchor="mm",
+           stroke_width=6, stroke_fill=INK)
     # Boden
     for y in range(2000 * 2, WH * 2, 8):
         t = (y - 4000) / (WH * 2 - 4000)
