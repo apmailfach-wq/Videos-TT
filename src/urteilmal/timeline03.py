@@ -43,7 +43,7 @@ EVENTS = [
     dict(id="03", who="sabine", text="Das ist doch logisch. Der Roboter macht wenigstens seine Arbeit!",
          cam=("sabine", 1100, 1000), pre=0.15, expr={"sabine": "bored"}),
     dict(id="04", who="dennis", text="Ich mache auch meine Arbeit!", cam=("dennis", 1000, 950), expr={"dennis": "outraged"}),
-    dict(id="05", who="sabine", text="Deine Arbeit? Du meinst wohl Fernsehen, PlayStation und zwischendurch den Kühlschrank plündern!",
+    dict(id="05b", who="sabine", text="Deine Arbeit?! Heißt: bis Mittag schlafen, danach wieder PlayStation spielen und Bundesliga schauen!",
          cam=("sabine", 1050, 880), pre=0.2, expr={"sabine": "smug"}),
     dict(id="q1", pause=0.7, cam=("dennis", 950, 880), expr={"dennis": "upset", "sabine": "smug"}),
     # ---- SZENE 2 – DER NEUE LIEBLING
