@@ -77,3 +77,26 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## fullprice-silvester.mp4 („Full Price – Silvester-Edition“)
+
+Kurzformat (ca. 37 s) zum TikTok-Trend „He wanna pay full price“. Drei Leute denken, Silvester wird billig:
+für jeden druckt ein Kassenbon, „ERWARTET 0,00 €“ wird durchgestrichen und der echte Preis gestempelt.
+Am Ende kommt eine Markier-Aufforderung. **Ohne Musik**: Der Trend-Sound wird in der TikTok-App hinzugefügt
+(Originalton 100 %, Sound ca. 10–20 %).
+
+| Fall | Erwartet | Realität |
+|---|---|---|
+| Kevin böllert am 28.12. | „kostet doch nix“ | Bußgeld bis 10.000 € (§ 23 Abs. 2 1. SprengV, § 41 SprengG) |
+| Dennis: Polen-Böller ohne dt. Zulassung | „Schnäppchen“ | Straftat, bis 3 Jahre Haft (§ 40 SprengG) |
+| Marco schießt Rakete auf Kumpel | „war doch nur Spaß“ | gef. Körperverletzung, 6 Mon.–10 Jahre (§ 224 StGB) |
+
+Stimme: ElevenLabs „Fiete Waterkant“ (eleven_v4), ein Take in `src/fullprice/voice_raw.mp3`.
+
+```bash
+cd src/fullprice
+python3 build_audio.py      # Pausen kürzen, Tempo ×1,12, SFX, Timings -> build/fullprice/
+python3 render.py           # -> ../../fullprice-silvester.mp4
+python3 render.py preview 5 20   # Standbilder
+```
+Ohne Gewähr, keine Rechtsberatung; lokale Böllerverbote können zusätzlich gelten.
