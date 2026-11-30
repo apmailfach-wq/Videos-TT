@@ -165,3 +165,11 @@ for e in EVENTS:
         e["id"] = "18b"
         e["text"] = ("Ich lasse ihn ins Schlafzimmer rein, weil er dort wenigstens seine Arbeit erledigt. "
                      "Bei dir ist schon nach zweieinhalb Minuten Feierabend!")
+
+# ---- Doppelung "erledigt seine Arbeit dort" vermeiden: Zeile 11 nur noch ab "Und du?" (lange Fassung)
+for e in EVENTS:
+    if e["id"] == "11":
+        e["id"] = "11b"
+        e["text"] = "Und du? Du kannst im Schlafzimmer nur noch schnarchen!"
+        e["expr"] = {"sabine": "smug"}
+        e.pop("expr2", None)
