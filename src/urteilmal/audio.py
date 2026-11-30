@@ -97,6 +97,15 @@ def sfx_sparkle():
     return 0.12 * s
 
 
+def sfx_hum(dur):
+    n = int(max(0.2, dur) * SR)
+    t = np.arange(n) / SR
+    tone = 0.5 * np.sin(2 * np.pi * 180 * t) + 0.3 * np.sin(2 * np.pi * 360 * t)
+    noise = np.convolve(rng.standard_normal(n), np.ones(30) / 30, mode="same")
+    e_ = np.minimum(1, np.minimum(t / 0.15, (dur - t) / 0.15).clip(0))
+    return 0.25 * (tone + 0.8 * noise) * e_
+
+
 def sfx_tick():
     n = int(0.08 * SR)
     return 0.25 * np.sin(2 * np.pi * 1800 * np.arange(n) / SR) * env(n, 0.0005, 0.02)
@@ -211,6 +220,10 @@ def main():
                 put(fx, st + 0.06, sfx_tick(), 0.8)
             elif f == "gavel_end":
                 put(fx, st + 0.15, sfx_gavel(), 1.0)
+            elif f == "hum":
+                put(fx, st + 0.1, sfx_hum(e["dur"] - 0.2), 0.5)
+                if e.get("bump_t") is not None:
+                    put(fx, st + e["bump_t"], sfx_bang(), 0.7)
             elif f == "sparkle_doener":
                 put(fx, st + 0.1, sfx_sparkle(), 1.0)
         if e.get("music") is False:

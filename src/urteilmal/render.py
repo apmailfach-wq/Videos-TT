@@ -224,17 +224,27 @@ def props_layer(doener_state, gavel_up, sparkle):
 
 
 @lru_cache(maxsize=8)
-def robot_layer(kiss, led):
+def robot_layer(kiss, led, sign=True):
     """Saugroboter „Schätzelein“ auf dem Tisch der Beklagten, mit Schild (Folge 3)."""
     w, h = 460, 330
     img = Image.new("RGBA", (S(w), S(h)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     cx, cy = w / 2, 250
     # Schild
+    if sign:
+        _sign(d, cx)
+    _robot_body(d, cx, cy, kiss, led)
+    return img.resize((w, h), Image.LANCZOS), (w, h)
+
+
+def _sign(d, cx):
     d.rounded_rectangle(box(cx, 44, 176, 40), radius=S(10), fill=(255, 226, 60), outline=INK, width=S(5))
     d.text((S(cx), S(30)), "SAUGROBOTER", font=font(F_INTER, S(26)), fill=INK, anchor="mm")
     d.text((S(cx), S(62)), "„SCHÄTZELEIN“", font=font(F_INTER, S(24)), fill=(200, 30, 40), anchor="mm")
     d.line(P([(cx, 84), (cx, 150)]), fill=INK, width=S(5))
+
+
+def _robot_body(d, cx, cy, kiss, led):
     # Körper (Zylinder)
     d.ellipse(box(cx, cy + 22, 170, 52), fill=(40, 42, 50), outline=INK, width=S(OUTW))
     d.rectangle([S(cx - 170 + OUTW / 2), S(cy - 12), S(cx + 170 - OUTW / 2), S(cy + 22)], fill=(40, 42, 50))
@@ -248,7 +258,6 @@ def robot_layer(kiss, led):
     if kiss:
         d.ellipse(box(cx + 78, cy - 26, 22, 11), fill=(214, 30, 64), outline=INK, width=S(3))
         d.ellipse(box(cx + 78, cy - 10, 20, 10), fill=(214, 30, 64), outline=INK, width=S(3))
-    return img.resize((w, h), Image.LANCZOS), (w, h)
 
 
 @lru_cache(maxsize=4)
@@ -476,6 +485,8 @@ class Scene:
         shake_t = None
         if "shake" in e.get("fx", []):
             shake_t = t - e["start"]
+        if e.get("bump_t") is not None and 0 <= t - e["start"] - e["bump_t"] < 0.5:
+            shake_t = t - e["start"] - e["bump_t"]
         if "gavel_end" in e.get("fx", []) and 0 <= t - e["start"] - 0.15 < 0.4:
             shake_t = t - e["start"] - 0.15
         if "gavel" in e.get("fx", []):
@@ -568,9 +579,15 @@ class Scene:
             put(self.char_state(nm, e, t, frame), hx - HX, hy - HY + bob(nm))
         put(self.legs, 0, self.legs_y)
         put(self.tables, 0, self.tables_y)
-        if ROBOT_POS:
+        if ROBOT_POS and not e.get("drive"):
             rl, (rw, rh) = robot_layer(e["_kiss"], int(t * 2) % 2 == 0)
             put(rl, ROBOT_POS[0] - rw // 2, ROBOT_POS[1] - rh)
+        if e.get("drive"):   # Roboter fährt über die Tische (x0 -> x1)
+            x0_, x1_, yb, d0, d1 = e["drive"]
+            p_ = ease_io((tr - d0) / max(0.01, d1 - d0)) if d1 > d0 else 1.0
+            rl, (rw, rh) = robot_layer(e["_kiss"], int(t_real * 4) % 2 == 0)
+            wob = int(4 * math.sin(t_real * 40)) if 0 < p_ < 1 else 0
+            put(rl, int(x0_ + (x1_ - x0_) * p_) - rw // 2, yb - rh + wob)
 
         img = base.resize((W, H), Image.BILINEAR, reducing_gap=2.0 if cw > 1400 else None)
 
@@ -600,7 +617,7 @@ class Scene:
             big_text(img, getattr(TL, "HOOK", [("SCHEIDUNG", (255, 255, 255)), ("WEGEN DÖNER?!", (255, 220, 40))]),
                      getattr(TL, "HOOK_Y", 400), tr + 1.0, getattr(TL, "HOOK_SIZE", 74))
         for (t_in, lines, y, size) in e.get("big", []):
-            big_text(img, [tuple(l) for l in lines], y, tr - t_in, size, 0)
+            big_text(img, [(l[0], tuple(l[1])) for l in lines], y, tr - t_in, size, 0)
         if e.get("final"):
             em = emoji("⚖️", 120)
             s_ = ease_back(tr / 0.35)
