@@ -30,3 +30,11 @@ Satire · keine Rechtsberatung
 - danach Dennis-Hook „… mehr Rechte als ich!“, Rest wie gehabt
 - Kurzfassung ggf. noch mit Horst-Hose (lang) + Sabine-Zeile 18b nachziehen
 - erst Vorschau, posten nach OK
+
+## Kurzfassung (63 s, mit Kuss-Gag) – TikTok-Beschreibung
+Sie küsst den Saugroboter … und er? „Nach 2½ Minuten Feierabend“ 😳🤖 Jetzt entscheidet das Gericht! ⚖️😂
+Partner oder Saugroboter – wen rettet ihr zuerst? 👇
+Satire · keine Rechtsberatung
+
+#urteilmal #saugroboter #ehekrach #comedy #fyp
+Pin: Ehrlich: Wer hat bei euch zu Hause mehr Rechte – Partner oder Saugroboter? 🤖😏 Markiert jemanden!
