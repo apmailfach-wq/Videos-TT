@@ -19,3 +19,14 @@ Wen würdet ihr im Brandfall retten? 👇
 Satire · keine Rechtsberatung
 
 #urteilmal #saugroboter #ehekrach #comedy #fyp
+
+## TikTok-Auswertung lange Fassung (30.11.2026, nach ~45 min)
+35 Aufrufe · Ø 17,3 s von 87 s · 2 % bis zum Ende · 57 % springen in den ersten 4 s ab, danach fällt die Kurve kaum noch.
+→ Problem ist der Einstieg, nicht der Rest.
+
+## TODO morgen: neue Version (0 Credits)
+- Basis: Kurzfassung (`timeline03k.py`)
+- Sekunde 0: Schätzelein rast über den Tisch, rammt Dennis, lacht mit Zunge („HIHIHI!“) + Text „ER VERLIERT GEGEN EINEN SAUGROBOTER“
+- danach Dennis-Hook „… mehr Rechte als ich!“, Rest wie gehabt
+- Kurzfassung ggf. noch mit Horst-Hose (lang) + Sabine-Zeile 18b nachziehen
+- erst Vorschau, posten nach OK
