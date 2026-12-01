@@ -85,10 +85,10 @@ Kein Vereinsname im Video. Jeder Fan soll seinen eigenen Verein wiedererkennen.
 Endkarte im Video: **URTEIL MAL! WAS WÜRDEST DU TUN?** · Banner: **SCHREIB'S IN DIE KOMMENTARE!**
 
 ## TikTok-Beschreibung
-> 5 Jahre Dauerkarte. 0 Titel. Dennis & Sabine wollen ihr Geld zurück – MIT ZINSEN! 😤⚽ Und Horst? Hat schon bis 2040 verlängert 😭 Wer leidet am längsten mit seinem Verein? 👇 Echte Rechtslage im Video (§ 280 BGB). *Satire – Recht echt, keine Rechtsberatung.*
+> Würdest DU deinen Verein verklagen? 🤔⚽ 5 Jahre Dauerkarte, 0 Titel – Dennis & Sabine wollen ihr Geld zurück. MIT ZINSEN! 😤 Und Horst hat schon bis 2040 verlängert 😭 Wie lange leidest du schon mit deinem Verein? 👇 Echte Rechtslage im Video (§ 280 BGB). *Satire – Recht echt, keine Rechtsberatung.*
 
 ## Hashtags
-`#urteilmal` `#fußball` `#dauerkarte` `#bundesliga` `#fußballfans` `#comedy` `#deutschehumor` `#gericht` `#fyp`
+`#urteilmal` `#fußball` `#dauerkarte` `#bundesliga` `#fußballfans` `#fußballhumor` `#comedy` `#gericht` `#fyp`
 
 **Tipps:** Erste Zeile muss knallen (nur sie ist ohne „mehr“ sichtbar). Kein Vereinsname, damit Fans in den Kommentaren ihren eigenen Verein nennen.
 
