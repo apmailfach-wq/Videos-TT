@@ -14,7 +14,7 @@ else:
     from timeline import EVENTS, TEMPO, TEMPO_LAW
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / "build" / ("dauerkarte" if EP == "02" else "doener")
+B = ROOT / "build" / (("dauerkarte" + ("-kurz" if os.environ.get("CUT") == "kurz" else "")) if EP == "02" else "doener")
 SR = 44100
 FPS = 30
 GAP = 0.08

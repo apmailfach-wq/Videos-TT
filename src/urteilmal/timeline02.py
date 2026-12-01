@@ -87,3 +87,18 @@ LAW_CARDS = [
 ]
 END_LINES = [("URTEIL MAL!", (255, 90, 90)), ("WAS WÜRDEST", (255, 255, 255)), ("DU TUN?", (255, 220, 40))]
 END_BANNER = "SCHREIB'S IN DIE KOMMENTARE!"
+
+# ---------------------------------------------------------------- Kurzversion (< 60 s), nur vorhandene Aufnahmen
+import os as _os
+
+if _os.environ.get("CUT") == "kurz":
+    _by = {e["id"]: e for e in EVENTS}
+    _law = dict(id="d17", who="richard", law=True,
+                text="Mit der Dauerkarte kauft man einen Platz im Stadion. Keinen Sieg. "
+                     "Verlieren ist keine Pflichtverletzung, also kein Schadensersatz nach Paragraf 280 BGB.",
+                cam=("richard", 1150, 1080), hide={"horst"})
+    _end = dict(id="23", who="sprecher", text="Und jetzt seid ihr dran: Wer hat hier eigentlich Recht?",
+                cam=("richard", 1450, 1300), pre=0.1, post=1.8, expr={"richard": "twitch"},
+                look={"richard": (0.9, 0.5)}, end=True)
+    EVENTS = [_by[i] for i in ("h0", "d02", "e01", "d11", "d12", "e02", "e03", "e04", "e05")] + [_law] + \
+             [_by[i] for i in ("d18", "d19", "d20", "p1", "d21", "d22", "p2")] + [_end]

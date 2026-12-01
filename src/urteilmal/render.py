@@ -26,8 +26,9 @@ else:
     END_BANNER = "FOLGT UNS FÜR NEUE FÄLLE!"
 
 ROOT = Path(__file__).resolve().parents[2]
-B = ROOT / "build" / ("dauerkarte" if EP == "02" else "doener")
-OUT_FILE = ROOT / ("urteil-mal-02-dauerkarten-klage.mp4" if EP == "02" else "urteil-mal-01-doener-skandal.mp4")
+B = ROOT / "build" / (("dauerkarte" + ("-kurz" if os.environ.get("CUT") == "kurz" else "")) if EP == "02" else "doener")
+OUT_FILE = ROOT / (("urteil-mal-02-dauerkarten-klage" + ("-kurz" if os.environ.get("CUT") == "kurz" else "") + ".mp4")
+                   if EP == "02" else "urteil-mal-01-doener-skandal.mp4")
 W, H, FPS = 1080, 1920, 30
 CX = 520   # Mitte der TikTok-Safe-Zone (rechts liegen die Buttons)
 WW, WH = 2160, 3840
@@ -609,8 +610,8 @@ class Scene:
             big_text(img, [("FEIERABEND.", (255, 255, 255))], 1060, tr - 0.3, 84, 0)
         if e["id"] == "p5":
             big_text(img, [("AUCH RICHTER", (255, 255, 255)), ("HABEN HUNGER.", (255, 220, 40))], 1060, tr, 76, 0)
-        if "text" in e and tr <= e["dur"] - (e.get("post", 0)):
-            y_sub = 1300 if (e.get("law") or e.get("end")) else 1230
+        if "text" in e and tr <= e["dur"]:
+            y_sub = 1300 if e.get("law") else (1190 if e.get("end") else 1230)
             draw_subtitle(img, e, tr, y_sub)
         return img
 

@@ -137,3 +137,7 @@ d22 HORST:   [stolz, glücklich] Ich hab schon verlängert. Bis 2040.
 - Schlussfrage (e08, Richter): „Und jetzt mal ehrlich: Würdet ihr euren Fußballverein auch verklagen, wenn er fünf Jahre lang nur verliert? Und was würdet ihr als Schadensersatz verlangen?“
 - Einblendung: URTEIL MAL! WER HAT RECHT?! · SCHREIBT EURE MEINUNG IN DIE KOMMENTARE!
 - Gekürzt auf ~91 s: Dennis „Gespielt?! Ja! Verloren!“ (d05) gestrichen, in Szene 3 nur noch „Das ist kein Fußballverein …“ (ohne „Fünf Jahre lang nur Enttäuschung!“), Tempo 1,46
+
+## Kurzversion (urteil-mal-02-dauerkarten-klage-kurz.mp4, 57 s)
+
+Nur vorhandene Aufnahmen: h0 (Hook) · d02 · e01 · d11 · d12 · e02 · e03 · e04 · e05 · d17 (kurze Rechtslage) · d18 · d19 · d20 · d21 · d22 · 23 (alte Schlussfrage) · Endkarte „Was würdest du tun?“. Rendern: `CUT=kurz EP=02 python3 audio.py && CUT=kurz EP=02 python3 render.py`
