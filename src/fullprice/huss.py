@@ -33,7 +33,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "fonts"
-OUT = ROOT / "huss-weihnachtsmarkt.mp4"
+OUT = ROOT / os.environ.get("HUSS_OUT", "huss-weihnachtsmarkt.mp4")
 STILLS = ROOT / "build" / "fullprice" / "huss" / "stills"
 W, H, FPS, S = 1080, 1920, 30, 2
 HUSS = float(os.environ.get("HUSS_AT", "5.0"))
