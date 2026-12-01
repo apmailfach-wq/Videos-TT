@@ -1,7 +1,7 @@
-"""„Wer's weiß.“ (formerly „Mentalität.“) – Christmas law series in the split-screen stick-figure format.
+"""„Die 1 %.“ (formerly „Mentalität.“ / „Wer's weiß.“) – Christmas law series in the split-screen stick-figure format.
 
 Each video: hook (3 s) + 4 vignettes (9.5 s each) + end card (4 s) ≈ 45 s.
-Top panel: „DIE MEISTEN“ (grey figure) – bottom panel: „WER'S WEISS.“ (gold, glowing).
+Top panel: „DIE MEISTEN“ (grey figure) – bottom panel: „DIE 1 %.“ (gold, glowing).
 Same situation, two choices; the grey one gets a red legal consequence stamp,
 the gold one a golden reward. Black minimal look, no voice-over (music is added
 in the TikTok app), synthetic SFX on the original audio track.
@@ -829,8 +829,8 @@ def v_feier(p, g, y, u, col, gold):
 
 VIDEOS = {
     1: {
-        "out": "wers-weiss-1-weihnachtsmarkt.mp4",
-        "hook": ("Gleicher Weihnachtsmarkt.", "Wer's weiß, zahlt nicht."),
+        "out": "die-1-prozent-1-weihnachtsmarkt.mp4",
+        "hook": ("Gleicher Weihnachtsmarkt.", "Nur 1 % macht's richtig."),
         "part": "TEIL 1/3 · WEIHNACHTSMARKT",
         "next": "Teil 2: Silvester → Folgen",
         "end_cta": "Markier den, der noch fährt.",
@@ -847,8 +847,8 @@ VIDEOS = {
         "facts": "§ 24a StVG · § 316 StGB · Werte für Ersttäter",
     },
     2: {
-        "out": "wers-weiss-2-silvester.mp4",
-        "hook": ("Gleiches Silvester.", "Wer's weiß, zahlt nicht."),
+        "out": "die-1-prozent-2-silvester.mp4",
+        "hook": ("Gleiches Silvester.", "Nur 1 % macht's richtig."),
         "part": "TEIL 2/3 · SILVESTER",
         "next": "Teil 3: Geschenke → Folgen",
         "end_cta": "Markier den Böller-Kevin.",
@@ -865,8 +865,8 @@ VIDEOS = {
         "facts": "1. SprengV · § 40 SprengG · § 224 StGB · lokale Verbote möglich",
     },
     3: {
-        "out": "wers-weiss-3-geschenke.mp4",
-        "hook": ("Gleiche Geschenke.", "Wer's weiß, verliert nichts."),
+        "out": "die-1-prozent-3-geschenke.mp4",
+        "hook": ("Gleiche Geschenke.", "Nur 1 % holt sein Geld."),
         "part": "TEIL 3/3 · GESCHENKE",
         "next": "Ganze Serie auf meinem Profil",
         "end_cta": "Schick das deinem Chef. Oder lieber nicht.",
@@ -938,7 +938,7 @@ def draw_vig(c, p, g, t, i):
     p.text(W / 2 + 0, 278, f"{i + 1} / {len(CFG['vigs'])}", F_MONO, 24, GREY_D)
     # labels
     p.text(70, PANEL_A[0], "DIE MEISTEN", F_MONO, 26, GREY, anchor="lt")
-    p.text(70, PANEL_B[0], "WER'S WEISS.", F_MONO, 26, GOLD, anchor="lt")
+    p.text(70, PANEL_B[0], "DIE 1 %.", F_MONO, 30, GOLD, anchor="lt")
     ground(p, GA)
     ground(p, GB, (110, 90, 40))
     if g is not None:
@@ -953,7 +953,7 @@ def draw_vig(c, p, g, t, i):
     ca = ease_out((u - 0.3) / 0.4)
     p.text(W / 2, GA + 22, cap_a, F_BODY_M, 38, mix(BLACK, GREY, ca))
     p.text(W / 2, GB + 22, cap_b, F_BODY, 38, mix(BLACK, GOLD, ca))
-    p.text(W / 2, 935, "Wer's weiß.", F_BODY, 40, WHITE)
+    p.text(W / 2, 935, "Die 1 %.", F_BODY, 40, WHITE)
     # consequences
     if u >= ACT:
         # red wash on top panel
@@ -992,13 +992,13 @@ def draw_hook(c, p, g, t):
         gp = blend_pose(pose_stand(), pose_point(-0.4), (t - 1.6) / 0.4)
     stick(p, g, 700, 1250, gp, GOLD, True, f=-1, s=1.6)
     p.text(380, 1290, "DIE MEISTEN", F_MONO, 26, GREY)
-    p.text(700, 1290, "WER'S WEISS.", F_MONO, 26, GOLD)
+    p.text(700, 1290, "DIE 1 %.", F_MONO, 28, GOLD)
 
 
 def draw_end(c, p, g, t):
     a = t - (DUR - END)
     p.text(W / 2, 520, "Nicht Glück.", F_BLACK, 80, mix(BLACK, WHITE, ease_out(a / 0.4)))
-    p.text(W / 2, 640, "Wissen.", F_BLACK, 110, mix(BLACK, GOLD, ease_out((a - 0.5) / 0.4)))
+    p.text(W / 2, 640, "Die 1 %.", F_BLACK, 110, mix(BLACK, GOLD, ease_out((a - 0.5) / 0.4)))
     if g is not None:
         g.rect(160, 650, 920, 760, fill=tuple(int(v * 0.4 * clamp01((a - 0.5) / 0.4)) for v in GOLD))
     # gold figure climbing glowing steps
