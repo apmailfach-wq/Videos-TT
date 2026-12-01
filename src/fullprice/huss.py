@@ -477,15 +477,15 @@ def scene_bus(c, p, g, t):
     for k in range(6):
         p.ell(360 + k * 75, 1170, 12, fill=(60, 120, 180))
     bob = 4 * math.sin(t * 7)
-    me(p, 540, 1215 + bob, t, shades=clamp01((a - 0.25) / 0.35), grin=a > 0.25)
+    me(p, 540, 1215 + bob, t, shades=clamp01((a - 0.75) / 0.35), grin=a > 0.75)
     # cheers with the mug
-    lift = ease_back((a - 0.6) / 0.4) if a > 0.6 else 0
+    lift = ease_back((a - 1.0) / 0.4) if a > 1.0 else 0
     mxp, myp = 720, 1420 - 120 * lift + bob
     p.line([(640, 1360 + bob), (mxp - 30, myp + 10)], TEAL, 40)
     p.ell(mxp - 30, myp + 10, 26, fill=SKIN)
     mug(p, g, mxp, myp, t, 1.1)
     # ticket
-    tq = ease_back((a - 1.4) / 0.45) if a > 1.4 else 0
+    tq = ease_back((a - 1.7) / 0.45) if a > 1.7 else 0
     if tq > 0:
         tx, ty = 230 - (1 - tq) * 400, 1340
         tk = Image.new("RGBA", (330 * S, 190 * S), (0, 0, 0, 0))
@@ -638,6 +638,26 @@ def frame(n):
              t - T_C - 2.6)
     else:
         scene_end(canvas, p, g, t)
+    hb = t - T_B
+    if 0 <= hb < 0.9:
+        lay = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+        lp = Pen(lay)
+        q = ease_back(hb / 0.18, 2.4)
+        cx, cy = 540, 800
+        n_sp = 14
+        rot = hb * 0.6
+        outer = [(cx + (330 if k % 2 == 0 else 215) * q * math.cos(rot + k * math.pi / n_sp),
+                  cy + (330 if k % 2 == 0 else 215) * q * math.sin(rot + k * math.pi / n_sp)) for k in range(2 * n_sp)]
+        inner = [(cx + (285 if k % 2 == 0 else 185) * q * math.cos(rot + k * math.pi / n_sp),
+                  cy + (285 if k % 2 == 0 else 185) * q * math.sin(rot + k * math.pi / n_sp)) for k in range(2 * n_sp)]
+        lp.poly(outer, fill=RED + (255,))
+        lp.poly(inner, fill=YELLOW + (255,))
+        if q > 0.2:
+            lp.text(cx, cy - 75 * q, "HUSS!", F_HEAD, 112 * q, RED + (255,), stroke=8 * q, sfill=WHITE + (255,))
+        fade = 1 - clamp01((hb - 0.7) / 0.2)
+        if fade < 1:
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * fade)))
+        canvas.alpha_composite(lay)
     img = canvas.reduce(S).convert("RGB")
     glow = glow.filter(ImageFilter.GaussianBlur(14)).resize((W, H), Image.BILINEAR)
     img = ImageChops.screen(img, glow)
@@ -652,10 +672,11 @@ def frame(n):
         moved = Image.new("RGB", (W, H), (0, 0, 0))
         moved.paste(img.resize((W + 60, H + 60), Image.BILINEAR), (-30 + dx, -30 + dy))
         img = moved
-    for h, strength in ((T_B, 0.85), (T_C, 0.35), (T_D, 0.35)):
+    for h, strength, dur in ((T_B, 1.0, 0.4), (T_C, 0.35, 0.12), (T_D, 0.35, 0.12)):
         a = t - h
-        if 0 <= a < 0.12:
-            img = Image.blend(img, Image.new("RGB", (W, H), WHITE), strength * (1 - a / 0.12))
+        if 0 <= a < dur:
+            k = 1.0 if a < 0.07 and h == T_B else strength * (1 - a / dur) ** 1.5
+            img = Image.blend(img, Image.new("RGB", (W, H), WHITE), k)
     return img.tobytes()
 
 
