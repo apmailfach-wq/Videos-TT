@@ -36,7 +36,7 @@ FONTS = ROOT / "fonts"
 OUT = ROOT / os.environ.get("HUSS_OUT", "huss-weihnachtsmarkt.mp4")
 STILLS = ROOT / "build" / "fullprice" / "huss" / "stills"
 W, H, FPS, S = 1080, 1920, 30, 2
-HUSS = float(os.environ.get("HUSS_AT", "3.0"))
+HUSS = float(os.environ.get("HUSS_AT", "2.5"))
 T_B, T_C, T_D = HUSS, HUSS + 5.0, HUSS + 10.5
 DUR = HUSS + 14.5
 

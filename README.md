@@ -116,14 +116,14 @@ Ohne Gewähr, keine Rechtsberatung; lokale Böllerverbote können zusätzlich ge
 
 ## huss-weihnachtsmarkt.mp4 (Huss-Huss-Trend, ohne Gesicht)
 
-Ca. 17,5 s, **stumm** (Trend-Sound kommt in der TikTok-App drauf, 100 %). Story in 4 Szenen:
+Ca. 17 s, **stumm** (Trend-Sound kommt in der TikTok-App drauf, 100 %). Story in 4 Szenen:
 
 | Zeit | Szene |
 |---|---|
-| 0–3 s | Verschneite Stadt, alle stehen mit dem Auto im Stau vor dem Weihnachtsmarkt („Nur 2 Glühwein!“). Text: „In dieser Stadt fahren alle mit dem Auto zum Weihnachtsmarkt … außer mir.“ |
-| **3,0 s = HUSS!** (Sound ohne Zuschneiden: „Huss, Huss, Huss“ ab Sekunde 3) | Harter Schnitt in den Nachtbus N7: Sonnenbrille, Glühwein-Prost, Ticket 2,90 € |
-| 8–13,5 s | „Währenddessen bei den anderen“: Polizeikontrolle, Alkotest 0,6 ‰, Stempel 500 € + 2 Punkte + 1 Monat Fahrverbot, der Nachtbus fährt winkend vorbei |
-| 13,5–17,5 s | „Rechne selbst“: Nachtbus 2,90 € vs. Auto 500 € + Fahrverbot, „Mehr in TEIL 2 → Profil“ |
+| 0–2,5 s | Verschneite Stadt, alle stehen mit dem Auto im Stau vor dem Weihnachtsmarkt („Nur 2 Glühwein!“). Text: „In dieser Stadt fahren alle mit dem Auto zum Weihnachtsmarkt … außer mir.“ |
+| **2,5 s = HUSS!** (Sound ohne Zuschneiden) | Harter Schnitt in den Nachtbus N7: Sonnenbrille, Glühwein-Prost, Ticket 2,90 € |
+| 7,5–13 s | „Währenddessen bei den anderen“: Polizeikontrolle, Alkotest 0,6 ‰, Stempel 500 € + 2 Punkte + 1 Monat Fahrverbot, der Nachtbus fährt winkend vorbei |
+| 13–17 s | „Rechne selbst“: Nachtbus 2,90 € vs. Auto 500 € + Fahrverbot, „Mehr in TEIL 2 → Profil“ |
 
 Gezeichnet in doppelter Auflösung (Kantenglättung), mit Leuchteffekten und Schnee. Beim HUSS: 0,4 s weißer Blitz + Comic-Stern „HUSS!“.
 `cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=3 HUSS_OUT=huss-version-3.mp4 python3 huss.py`; Standbilder: `python3 huss.py preview 1 6 12`).
