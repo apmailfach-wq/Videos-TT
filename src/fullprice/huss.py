@@ -423,7 +423,7 @@ def scene_city(c, p, g, t):
     draw_snow(P, t)
     p = P
     lines = [("In dieser Stadt fahren alle", INK), ("mit dem Auto zum Weihnachtsmarkt …", INK)]
-    if t >= HUSS * 0.62:
+    if t >= max(0.0, HUSS - 1.2):
         lines.append(("… außer mir.", RED))
     textbox(p, lines, size=50)
 
@@ -501,7 +501,8 @@ def scene_bus(c, p, g, t):
     p.rect(0, 1560, W, H, fill=(22, 30, 46))
     for k in range(8):
         p.rect(k * 150, 1600, k * 150 + 90, 1612, fill=(255, 200, 40))
-    textbox(p, [("Ich:", INK), ("Glühwein trinken &", INK), ("Nachtbus fahren.", TEAL)], size=52,
+    head = ("… außer mir:", RED) if HUSS < 2.5 else ("Ich:", INK)
+    textbox(p, [head, ("Glühwein trinken &", INK), ("Nachtbus fahren.", TEAL)], size=52,
             appear=(a - 0.1) / 0.3)
 
 

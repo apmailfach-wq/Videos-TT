@@ -126,5 +126,5 @@ Ca. 19,5 s, **stumm** (Trend-Sound kommt in der TikTok-App drauf, 100 %). Story 
 | 15,5–19,5 s | „Rechne selbst“: Nachtbus 2,90 € vs. Auto 500 € + Fahrverbot, „Mehr in TEIL 2 → Profil“ |
 
 Gezeichnet in doppelter Auflösung (Kantenglättung), mit Leuchteffekten und Schnee.
-Fertige Varianten mit früherem Schnitt: `huss-version-2.mp4`, `huss-version-3.mp4`, `huss-version-4.mp4` (Schnitt bei 2/3/4 s).
+Fertige Varianten mit früherem Schnitt: `huss-version-1.mp4` … `huss-version-4.mp4` (Schnitt bei 1/2/3/4 s; bei 1 s steht der ganze Text sofort da).
 `cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=3 HUSS_OUT=huss-version-3.mp4 python3 huss.py`; Standbilder: `python3 huss.py preview 1 6 12`).
