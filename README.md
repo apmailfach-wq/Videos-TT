@@ -148,3 +148,19 @@ VID=1 python3 mentality.py          # 1, 2 oder 3
 VID=2 python3 mentality.py preview 5 12 20
 ```
 Keine Rechtsberatung, Werte für Ersttäter, lokale Regeln können abweichen.
+
+## urteil-mal-weihnachten.mp4 („URTEIL MAL. – Wer wird bestraft?“, ca. 42 s)
+
+Eigenes Ratespiel-Format, kombiniert aus allen bisherigen Videos: Split-Screen A (oben) vs. B (unten) wie bei „Mentalität.“,
+fast gleiche Handlung mit einem kleinen Unterschied, dann Freeze + Countdown **„Wer wird bestraft? A · B · BEIDE?“**
+(Zuschauer kommentieren ihren Tipp), Richterhammer mit Comic-Knall „URTEIL!“ (Huss-Effekt),
+der Schuldige wird rot und bekommt die Strafe als **Rechnung** (Full-Price-Kassenbon), der Unschuldige wird gold.
+Endkarte: „Wie viele hattest du richtig?“ mit Rangliste (Richter … Angeklagter) → Punktzahl kommentieren.
+
+| Fall | A | B | Urteil |
+|---|---|---|---|
+| Die Rakete (31.12., 23:59) | neben der Kirche | freies Feld | **A**: § 23 Abs. 1 1. SprengV |
+| Der Heimweg | Auto, 0,4 ‰ | Fahrrad, 1,7 ‰ | **B**: § 316 StGB (ab 1,6 ‰ auf dem Rad); A kein Bußgeld* |
+| Der Weihnachtsbaum | ein paar Zweige | ganze Tanne | **B**: Diebstahl § 242 StGB; Zweige erlaubt (§ 39 BNatSchG) |
+
+`cd src/urteil && python3 urteil.py` (Standbilder: `python3 urteil.py preview 5 12 20`). Keine Stimme, nur Soundeffekte.
