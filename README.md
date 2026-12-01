@@ -116,7 +116,14 @@ Ohne Gewähr, keine Rechtsberatung; lokale Böllerverbote können zusätzlich ge
 
 ## huss-weihnachtsmarkt.mp4 (Huss-Huss-Trend, ohne Gesicht)
 
-Ca. 9,5 s, **stumm**: „In dieser Stadt gehen alle auf den Weihnachtsmarkt … außer mir.“ Figur mit Bußgeldkatalog,
-draußen Weihnachtsmarkt und Feuerwerk. Bei **genau 5,0 s** knallt der Stempel „0,5 ‰ = 500 € + Fahrverbot“ –
-dort muss das „HUSS!“ des Trend-Sounds liegen (Sound in TikTok zuschneiden, Lautstärke 100 %).
-`cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=4.2 python3 huss.py`).
+Ca. 19,5 s, **stumm** (Trend-Sound kommt in der TikTok-App drauf, 100 %). Story in 4 Szenen:
+
+| Zeit | Szene |
+|---|---|
+| 0–5 s | Verschneite Stadt, alle stehen mit dem Auto im Stau vor dem Weihnachtsmarkt („Nur 2 Glühwein!“). Text: „In dieser Stadt fahren alle mit dem Auto zum Weihnachtsmarkt … außer mir.“ |
+| **5,0 s = HUSS!** | Harter Schnitt in den Nachtbus N7: Sonnenbrille, Glühwein-Prost, Ticket 2,90 € |
+| 10–15,5 s | „Währenddessen bei den anderen“: Polizeikontrolle, Alkotest 0,6 ‰, Stempel 500 € + 2 Punkte + 1 Monat Fahrverbot, der Nachtbus fährt winkend vorbei |
+| 15,5–19,5 s | „Rechne selbst“: Nachtbus 2,90 € vs. Auto 500 € + Fahrverbot, „Mehr in TEIL 2 → Profil“ |
+
+Gezeichnet in doppelter Auflösung (Kantenglättung), mit Leuchteffekten und Schnee.
+`cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=4.2 python3 huss.py`; Standbilder: `python3 huss.py preview 1 6 12`).
