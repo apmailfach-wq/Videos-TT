@@ -127,3 +127,24 @@ Ca. 17 s, **stumm** (Trend-Sound kommt in der TikTok-App drauf, 100 %). Story in
 
 Gezeichnet in doppelter Auflösung (Kantenglättung), mit Leuchteffekten und Schnee. Beim HUSS: 0,4 s weißer Blitz + Comic-Stern „HUSS!“.
 `cd src/fullprice && python3 huss.py` (Pointe verschieben: `HUSS_AT=3 HUSS_OUT=huss-version-3.mp4 python3 huss.py`; Standbilder: `python3 huss.py preview 1 6 12`).
+
+## „Mentalität.“-Serie (3 × 45 s): mentalitaet-1-weihnachtsmarkt.mp4 · mentalitaet-2-silvester.mp4 · mentalitaet-3-geschenke.mp4
+
+Format nach dem Vorbild der „Mentality.“-Strichmännchen-Videos (nur das Rezept übernommen, alles selbst gezeichnet):
+schwarzer Minimal-Look, oben **„DIE MEISTEN“** (graue Figur), unten **„MENTALITÄT.“** (goldene, leuchtende Figur).
+Gleiche Situation, zwei Entscheidungen. Grau bekommt den roten Rechtsfolgen-Stempel, Gold die goldene Belohnung.
+Aufbau: Hook 3 s, 4 Szenen à 9,5 s, Endkarte 4 s. **Keine Stimme**: Musik kommt in der TikTok-App dazu,
+der Originalton enthält nur Soundeffekte (Whoosh, Stempel, Glocke).
+
+| Video | Szenen |
+|---|---|
+| 1 Weihnachtsmarkt | Heimweg (0,6 ‰ = 500 €, 2 Punkte, 1 Monat) · E-Scooter (1,2 ‰ = Straftat) · Parken in der Feuerwehrzufahrt (Abschleppen) · Restalkohol am Morgen |
+| 2 Silvester | Böllern vor dem 31.12. (bis 10.000 €) · Polen-Böller ohne Zulassung (bis 3 J.) · Rakete auf Menschen (§ 224 StGB) · F2-Böller an Kinder (erst ab 18) |
+| 3 Geschenke | Umtausch ohne Mangel (kein Anspruch) vs. Online-Widerruf · verlorenes Paket (§ 475 BGB) · alter Gutschein (§ 195 BGB) · Chef auf der Weihnachtsfeier gepostet (§ 22 KUG) |
+
+```bash
+cd src/mentality
+VID=1 python3 mentality.py          # 1, 2 oder 3
+VID=2 python3 mentality.py preview 5 12 20
+```
+Keine Rechtsberatung, Werte für Ersttäter, lokale Regeln können abweichen.
