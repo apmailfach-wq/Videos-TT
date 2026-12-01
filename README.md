@@ -149,27 +149,25 @@ VID=2 python3 mentality.py preview 5 12 20
 ```
 Keine Rechtsberatung, Werte für Ersttäter, lokale Regeln können abweichen.
 
-## urteil-mal-weihnachten.mp4 („URTEIL MAL. – Wer wird bestraft?“, ca. 42 s)
+## „URTEIL MAL.“-Serie (Ratespiel, je ca. 64 s): urteil-mal-teil1.mp4 · urteil-mal-teil2.mp4
 
-Eigenes Ratespiel-Format, kombiniert aus allen bisherigen Videos: Split-Screen A (oben) vs. B (unten) wie bei „Mentalität.“,
-fast gleiche Handlung mit einem kleinen Unterschied, dann Freeze + Countdown **„Wer wird bestraft? A · B · BEIDE?“**
-(Zuschauer kommentieren ihren Tipp), Richterhammer mit Comic-Knall „URTEIL!“ (Huss-Effekt),
-der Schuldige wird rot und bekommt die Strafe als **Rechnung** (Full-Price-Kassenbon), der Unschuldige wird gold.
-Endkarte: „Wie viele hattest du richtig?“ mit Rangliste (Richter … Angeklagter) → Punktzahl kommentieren.
+Eigenes Format, kombiniert aus allen bisherigen Videos: Split-Screen A (oben) vs. B (unten) wie bei „Mentalität.“,
+fast gleiche Handlung mit einem kleinen Unterschied → Freeze + 3-2-1-Countdown („Wer wird bestraft? A · B · BEIDE“,
+Tipp in die Kommentare) → Richterhammer mit Comic-Knall (Huss-Effekt) → die Verlierer-Seite wird rot und bekommt einen
+**großen Strafzettel** (Full-Price-Kassenbon), die andere wird gold → Erklärung in 2 Zeilen.
+Endkarte: Auflösung aller Fälle + Rangliste (Richter / Anwalt / Schöffe / Angeklagter) → Punktzahl kommentieren.
+Über 1 Minute lang. Echtes Partikel-Feuerwerk (`firework()` in `src/mentality/mentality.py`).
+
+**Teil 1 – Weihnachten / Silvester**
 
 | Fall | A | B | Urteil |
 |---|---|---|---|
-| Die Rakete (31.12., 23:59) | neben der Kirche | freies Feld | **A**: § 23 Abs. 1 1. SprengV |
-| Der Heimweg | Auto, 0,4 ‰ | Fahrrad, 1,7 ‰ | **B**: § 316 StGB (ab 1,6 ‰ auf dem Rad); A kein Bußgeld* |
-| Der Weihnachtsbaum | ein paar Zweige | ganze Tanne | **B**: Diebstahl § 242 StGB; Zweige erlaubt (§ 39 BNatSchG) |
+| Die Rakete (31.12., 23:59) | neben der Kirche | freies Feld | **A**: 1. SprengV § 23 Abs. 1 |
+| Der Heimweg | Auto, 0,4 ‰ | Fahrrad, 1,7 ‰ | **B**: § 316 StGB (Rad ab 1,6 ‰); A kein Bußgeld* |
+| Der Weihnachtsbaum | ein paar Zweige | ganze Tanne | **B**: Diebstahl § 242 StGB; Zweige ok (§ 39 BNatSchG) |
+| Das Geschenk (Neffe, 14) | Böller (F2) | Wunderkerzen (F1) | **A**: F2 erst ab 18 |
 
-`cd src/urteil && python3 urteil.py` (Standbilder: `python3 urteil.py preview 5 12 20`). Keine Stimme, nur Soundeffekte.
-
-## urteil-mal-teil2.mp4 („URTEIL MAL.“ Teil 2 – Winter, ca. 64 s)
-
-Aus Zuschauersicht verbessert: 4 Alltagsfälle, längerer Countdown (3,4 s), große Antwort-Buttons,
-**große Strafzettel** (520 × 420 px, Betrag in Riesenschrift), Erklärung in 2 gut lesbaren Zeilen,
-Endkarte mit Auflösung aller Fälle + Rangliste. Über 1 Minute (relevant für TikTok Creator Rewards).
+**Teil 2 – Winter**
 
 | Fall | A | B | Urteil |
 |---|---|---|---|
@@ -178,4 +176,10 @@ Endkarte mit Auflösung aller Fälle + Rangliste. Über 1 Minute (relevant für 
 | Die Trennung | will die PS5 zurück | will den Verlobungsring zurück | **B** kriegt's zurück (§ 1301 BGB); A nicht (§ 516 BGB) |
 | Die Party (0:30 Uhr) | an Silvester | am 2. Januar | **B**: Ruhestörung, bis 5.000 € (§ 117 OWiG) |
 
-`cd src/urteil && python3 urteil2.py` (Standbilder: `python3 urteil2.py preview 10 14 20`).
+```bash
+cd src/urteil
+EP=1 python3 urteil_mal.py          # -> urteil-mal-teil1.mp4
+EP=2 python3 urteil_mal.py          # -> urteil-mal-teil2.mp4
+EP=1 python3 urteil_mal.py preview 6 13 20
+```
+Keine Stimme, nur Soundeffekte (Ticken, Hammer, Papier, Kasse, Glocke). Keine Rechtsberatung.

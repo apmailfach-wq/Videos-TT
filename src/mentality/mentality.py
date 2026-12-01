@@ -308,6 +308,66 @@ def burst(p, g, x, y, u, col, r=170, n=26):
         g.ell(x, y, r * q * 1.1, fill=tuple(int(v * 0.35 * fade) for v in col))
 
 
+def firework(p, g, x, y, a, col, r=200, n=60, seed=0, col2=None, life=2.4):
+    """Realistic shell: radial sparks with drag + gravity, glowing streak tails,
+    two-tone colours, inner ring, twinkling glitter at the end, flash on burst."""
+    if a < 0 or a > life:
+        return
+    rng = random.Random(seed * 7919 + 17)
+    col2 = col2 or WHITE
+    if g is not None and a < 0.3:
+        k = 1 - a / 0.3
+        g.ell(x, y, r * 0.9 * k + 30, fill=tuple(int(v * 0.55 * k) for v in col))
+        g.ell(x, y, 60 * k + 10, fill=(int(200 * k), int(200 * k), int(180 * k)))
+
+    def pos(sp, ang, tt):
+        d = sp * (1 - math.exp(-3.4 * tt))
+        return x + math.cos(ang) * d, y + math.sin(ang) * d + 70 * tt * tt
+
+    fade = clamp01(1 - (a - 0.5) / (life - 0.5))
+    shells = [(n, 1.0, col), (n // 2, 0.5, col2)]
+    for sn, sr, sc in shells:
+        for k in range(sn):
+            ang = 2 * math.pi * k / sn + rng.uniform(-0.07, 0.07)
+            sp = r * sr * rng.uniform(0.82, 1.06)
+            tw = rng.random()
+            if a > 1.1 and (int(a * 18 + tw * 7) % 3 == 0):
+                continue
+            hx, hy = pos(sp, ang, a)
+            tx, ty = pos(sp, ang, max(0.0, a - 0.2))
+            p.line([(tx, ty), (hx, hy)], mix(BLACK, sc, 0.55 * fade), 4)
+            head = mix(sc, WHITE, 0.45 if a < 0.6 else 0.1)
+            p.ell(hx, hy, 3.2 + 2.2 * fade, fill=mix(BLACK, head, fade))
+            if g is not None and k % 2 == 0:
+                g.ell(hx, hy, 14, fill=tuple(int(v * 0.45 * fade) for v in sc))
+    # glitter after the main burst
+    if a > 0.9:
+        for k in range(22):
+            gx = x + rng.uniform(-r, r) * 0.9
+            gy = y + rng.uniform(-r * 0.6, r * 0.8) + 50 * (a - 0.9)
+            if (int(a * 24) + k) % 4 == 0:
+                p.ell(gx, gy, 2.6, fill=mix(BLACK, GOLD_L, fade))
+
+
+def rocket_rise(p, g, x, y0, y1, a, dur, col=GOLD_L):
+    """Rocket climbing from y0 to y1 during 0..dur with a spark trail."""
+    if a < 0 or a > dur:
+        return
+    k = a / dur
+    yy = y0 + (y1 - y0) * (1 - (1 - k) ** 2)
+    sway = 6 * math.sin(a * 14)
+    p.line([(x + sway, yy), (x + sway, yy + 26)], col, 6)
+    for j in range(10):
+        ty = yy + 30 + j * 16
+        if ty > y0:
+            break
+        jitter = 8 * math.sin(a * 40 + j * 2.1)
+        c = mix(BLACK, (255, 190, 90), 1 - j / 10)
+        p.ell(x + sway + jitter, ty, 3.5 - j * 0.25, fill=c)
+    if g is not None:
+        g.ell(x + sway, yy + 20, 34, fill=(150, 100, 30))
+
+
 def box(p, x, y, label, col, w=150, h=110, sub=None):
     p.rect(x - w / 2, y - h, x + w / 2, y, fill=BLACK, outline=col, width=5, r=6)
     p.text(x, y - h + 18, label, F_MONO, 22, col)
@@ -526,7 +586,7 @@ def v_fruehstart(p, g, y, u, col, gold):
         else:
             stick(p, g, 380, y, pose_cheer(u) if u < 4.0 else pose_sad(), col, gold)
         if 2.4 <= u < 2.9:
-            burst(p, g, 510, y - 20, (u - 2.4) * 2, (255, 230, 200), r=90, n=18)
+            firework(p, g, 510, y - 30, (u - 2.4) * 1.4, (255, 230, 200), r=80, n=26, seed=3, life=1.2)
         if u > 3.6:
             ey = lerp(y - 500, y - 160, ease_out((u - 3.6) / 0.6))
             envelope(p, g, 640, ey, "BUSSGELD-\nBESCHEID".replace("\n", ""), RED)
@@ -541,11 +601,10 @@ def v_fruehstart(p, g, y, u, col, gold):
             bubble(p, 420, y - 330, "Warten …", col, u - 0.3, 36)
         else:
             stick(p, g, 420, y, pose_cheer(u), col, gold)
-            ry = lerp(y - 40, y - 380, ease_in((u - 3.2) / 0.8))
-            if u < 4.0:
-                rocket(p, g, 620, ry, 0.0, col, flame=u > 3.2)
-            burst(p, g, 620, y - 380, u - 4.0, GOLD, r=200, n=30)
-            burst(p, g, 800, y - 300, u - 4.5, GOLD_L, r=150, n=24)
+            rocket_rise(p, g, 620, y - 40, y - 400, u - 3.2, 0.8)
+            firework(p, g, 620, y - 400, u - 4.0, GOLD, r=190, n=60, seed=11, col2=(255, 120, 60))
+            rocket_rise(p, g, 820, y - 40, y - 330, u - 3.9, 0.7)
+            firework(p, g, 820, y - 330, u - 4.6, GOLD_L, r=140, n=48, seed=12, col2=WHITE)
 
 
 def ease_in(x):
@@ -596,7 +655,7 @@ def v_rakete(p, g, y, u, col, gold):
             rocket(p, g, lerp(j["hand_r"][0] + 20, friend_x - 30, k), j["hand_r"][1] + 10 * math.sin(k * 9), math.pi / 2,
                    col, flame=True)
         else:
-            burst(p, g, friend_x - 20, y - 170, (u - 3.1) * 1.5, (255, 220, 180), r=90, n=18)
+            firework(p, g, friend_x - 20, y - 170, (u - 3.1) * 1.2, (255, 160, 90), r=90, n=30, seed=5, life=1.4)
         if u > 4.2:
             # ambulance light
             blink = int(u * 7) % 2
@@ -608,11 +667,12 @@ def v_rakete(p, g, y, u, col, gold):
         # bottle with rocket
         p.rect(560, y - 70, 600, y, outline=ENV, width=5, r=8)
         j = stick(p, g, 420, y, pose_point(1.1) if u < 2.6 else pose_cheer(u), col, gold)
-        ry = y - 110 - 420 * ease_in((u - 2.6) / 0.9)
-        if u < 3.5:
-            rocket(p, g, 580, ry, 0.0, col, flame=u > 2.2)
-        burst(p, g, 580, y - 540, u - 3.5, GOLD, r=210, n=32)
-        burst(p, g, 400, y - 470, u - 4.0, GOLD_L, r=140, n=22)
+        if u < 2.6:
+            rocket(p, g, 580, y - 110, 0.0, col, flame=u > 2.2)
+        rocket_rise(p, g, 580, y - 110, y - 520, u - 2.6, 0.9)
+        firework(p, g, 580, y - 520, u - 3.5, GOLD, r=200, n=64, seed=21, col2=(255, 110, 150))
+        rocket_rise(p, g, 380, y - 60, y - 450, u - 3.2, 0.8)
+        firework(p, g, 380, y - 450, u - 4.0, GOLD_L, r=150, n=50, seed=22, col2=(120, 200, 255))
 
 
 def v_kinder(p, g, y, u, col, gold):

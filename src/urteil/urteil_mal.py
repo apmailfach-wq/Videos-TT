@@ -1,14 +1,16 @@
-"""„URTEIL MAL.“ Teil 2 – Winter edition (≈ 64 s, 4 cases).
+"""„URTEIL MAL.“ – Wer wird bestraft? Guessing-game series (≈ 64 s per episode, 4 cases).
 
-Viewer-first changes vs. Teil 1: four everyday winter cases, longer countdown,
-much bigger fine receipts (fly into the panel, large type, stay on screen),
-bigger answer options and explanation, solution list on the end card.
-Questions vary per case („Wer muss zahlen?“ / „Wer kriegt's zurück?“).
+Two white stick figures (A top, B bottom) do almost the same thing with one small
+difference. Freeze + countdown („Wer muss zahlen? A · B · BEIDE“), gavel slam,
+the losing side turns red and gets a big fine receipt („Strafzettel“), the other
+turns gold. End card: solutions + ranking → viewers comment their score.
 
-    python3 urteil2.py               # -> ../../urteil-mal-teil2.mp4
-    python3 urteil2.py preview 4 10 14
+    EP=1 python3 urteil_mal.py        # Teil 1 Weihnachten -> ../../urteil-mal-teil1.mp4
+    EP=2 python3 urteil_mal.py        # Teil 2 Winter      -> ../../urteil-mal-teil2.mp4
+    EP=1 python3 urteil_mal.py preview 4 10 14
 """
 import math
+import os
 import subprocess
 import sys
 import wave
@@ -25,12 +27,12 @@ sys.path.insert(0, str(HERE.parent / "mentality"))
 import mentality as m  # noqa: E402
 from mentality import (Pen, font, clamp01, ease_out, ease_io, ease_back, mix, stick, pose_stand,  # noqa: E402
                        pose_cheer, pose_point, pose_sad, blend_pose, car, police, burst, bubble, lerp, ease_in,
-                       draw_dust, box)
-from urteil import gavel, star  # noqa: E402
+                       draw_dust, box, firework, rocket_rise, sign, rocket, fig_walk, ease_in as _ei)
 
 ROOT = HERE.parents[1]
-OUT = ROOT / "urteil-mal-teil2.mp4"
-BUILD = ROOT / "build" / "urteil2"
+EPN = int(os.environ.get("EP", "2"))
+OUT = ROOT / f"urteil-mal-teil{EPN}.mp4"
+BUILD = ROOT / "build" / f"urteil{EPN}"
 W, H, FPS, S = 1080, 1920, 30, 2
 
 F_HEAD, F_HEAD_B, F_HAND = m.F_HEAD, m.F_HEAD_B, m.F_HAND
@@ -139,6 +141,98 @@ def clock_tag(p, x, y, txt, col, size=34):
     p.text(x, y - 32, txt, F_MONO, size, col)
 
 
+# ---- props from Teil 1
+def church(p, g, x, y, col, t):
+    p.rect(x - 120, y - 230, x + 120, y, fill=BLACK, outline=col, width=6)
+    p.poly([(x - 140, y - 225), (x, y - 320), (x + 140, y - 225)], fill=BLACK)
+    p.line([(x - 140, y - 225), (x, y - 320), (x + 140, y - 225)], col, 6)
+    p.rect(x + 40, y - 420, x + 110, y - 230, fill=BLACK, outline=col, width=6)
+    p.poly([(x + 30, y - 415), (x + 75, y - 500), (x + 120, y - 415)], fill=BLACK)
+    p.line([(x + 30, y - 415), (x + 75, y - 500), (x + 120, y - 415)], col, 6)
+    p.line([(x + 75, y - 500), (x + 75, y - 545)], col, 6)
+    p.line([(x + 58, y - 528), (x + 92, y - 528)], col, 6)
+    for wx in (-70, 0):
+        p.rect(x + wx - 18, y - 180, x + wx + 18, y - 110, fill=(70, 55, 25), outline=col, width=4, r=18)
+        if g is not None:
+            g.ell(x + wx, y - 145, 40, fill=(70, 50, 10))
+    p.rect(x - 30, y - 80, x + 30, y, outline=col, width=5, r=24)
+
+
+def field(p, y, col):
+    for k in range(18):
+        gx = 120 + k * 50 + 15 * math.sin(k * 2.3)
+        p.line([(gx, y), (gx - 6, y - 18)], col, 3)
+        p.line([(gx, y), (gx + 6, y - 22)], col, 3)
+    for k in range(10):
+        p.ell(700 + k * 30, y - 240 + 6 * math.sin(k), 3, fill=(90, 90, 110))
+
+
+def bicycle(p, x, y, col):
+    r = 42
+    p.ell(x - 70, y - r, r, outline=col, width=6)
+    p.ell(x + 70, y - r, r, outline=col, width=6)
+    p.line([(x - 70, y - r), (x - 10, y - r), (x - 30, y - 110), (x - 70, y - r)], col, 6)
+    p.line([(x - 10, y - r), (x + 50, y - 110), (x + 70, y - r)], col, 6)
+    p.line([(x - 30, y - 110), (x + 50, y - 110)], col, 6)
+    p.line([(x - 45, y - 125), (x - 15, y - 125)], col, 7)
+    p.line([(x + 50, y - 110), (x + 44, y - 140), (x + 70, y - 145)], col, 6)
+
+
+def fir(p, g, x, y, col, ang=0.0, s=1.0):
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def R(dx, dy):
+        return (x + dx * ca - dy * sa, y + dx * sa + dy * ca)
+    p.line([R(0, 0), R(0, -30 * s)], col, 8)
+    for i, (w, h0) in enumerate([(90, 30), (72, 95), (54, 155), (34, 210)]):
+        pts = [R(-w * s, -h0 * s), R(0, -(h0 + 95) * s), R(w * s, -h0 * s)]
+        p.poly(pts, fill=BLACK)
+        p.line(pts + [pts[0]], col, 6)
+
+
+def saw(p, x, y, col, t):
+    off = 12 * math.sin(t * 22)
+    p.line([(x - 60 + off, y), (x + 40 + off, y)], col, 6)
+    for k in range(6):
+        sx = x - 55 + off + k * 16
+        p.line([(sx, y), (sx + 8, y + 10), (sx + 16, y)], col, 3)
+    p.rect(x + 40 + off, y - 12, x + 70 + off, y + 12, outline=col, width=5, r=6)
+
+
+def branches(p, x, y, col):
+    for k in range(3):
+        a = -0.5 + k * 0.5
+        p.line([(x, y), (x + 70 * math.sin(a), y - 70 * math.cos(a))], col, 5)
+        for j in range(4):
+            bx = x + (20 + j * 14) * math.sin(a)
+            by = y - (20 + j * 14) * math.cos(a)
+            p.line([(bx, by), (bx - 12, by - 6)], col, 3)
+            p.line([(bx, by), (bx + 12, by - 6)], col, 3)
+
+
+def gavel(p, g, cx, cy, ang):
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def R(dx, dy):
+        return (cx + dx * ca - dy * sa, cy + dx * sa + dy * ca)
+    # handle
+    hp = [R(-12, 0), R(12, 0), R(12, 260), R(-12, 260)]
+    p.poly(hp, fill=(150, 100, 60))
+    head = [R(-90, -45), R(90, -45), R(90, 45), R(-90, 45)]
+    p.poly(head, fill=(120, 76, 44))
+    for bx in (-90, 90):
+        band = [R(bx - 10 if bx > 0 else bx, -48), R(bx + 10 if bx < 0 else bx, -48), R(bx + 10 if bx < 0 else bx, 48),
+                R(bx - 10 if bx > 0 else bx, 48)]
+        p.poly(band, fill=GOLD)
+
+
+def star(p, cx, cy, q, rot, r_out, r_in, col):
+    n = 14
+    pts = [(cx + (r_out if k % 2 == 0 else r_in) * q * math.cos(rot + k * math.pi / n),
+            cy + (r_out if k % 2 == 0 else r_in) * q * math.sin(rot + k * math.pi / n)) for k in range(2 * n)]
+    p.poly(pts, fill=col)
+
+
 # ====================================================================== cases
 # fn(p, g, y, u, col, who, state)  state: None | "red" | "gold"
 def c_reifen(p, g, y, u, col, who, state):
@@ -217,7 +311,133 @@ def c_party(p, g, y, u, col, who, state):
         police(p, g, 1000, y, u, s=0.75)
 
 
-CASES = [
+# ---------------------------------------------------------------- Teil 1 cases (Weihnachten / Silvester)
+def c1_rakete(p, g, y, u, col, who, state):
+    if who == "A":
+        church(p, g, 800, y, ENV, u)
+    else:
+        field(p, y, ENV)
+    p.rect(530, y - 70, 570, y, outline=ENV, width=5, r=8)
+    pose = pose_point(1.1) if u < 2.4 else (pose_sad() if state == "red" else pose_cheer(u))
+    stick(p, g, 360, y, pose, col, state == "gold")
+    if u < 2.4:
+        rocket(p, g, 550, y - 110, 0.0, col, flame=u > 1.8)
+    rocket_rise(p, g, 550, y - 110, y - 420, u - 2.4, 0.9)
+    firework(p, g, 550, y - 420, u - 3.3, (255, 200, 90), r=170, n=56, seed=31, col2=(255, 120, 160))
+    rocket_rise(p, g, 560, y - 110, y - 340, u - 3.0, 0.8)
+    firework(p, g, 650, y - 340, u - 3.8, (130, 200, 255), r=130, n=44, seed=33, col2=WHITE)
+    if state == "gold":
+        v = u - Q_END
+        firework(p, g, 720, y - 400, v - 0.9, GOLD, r=170, n=56, seed=41, col2=WHITE)
+        firework(p, g, 420, y - 360, v - 1.4, (255, 140, 200), r=140, n=48, seed=42, col2=GOLD_L)
+        firework(p, g, 600, y - 300, v - 2.0, (140, 255, 180), r=120, n=44, seed=43, col2=WHITE)
+
+
+def c1_heimweg(p, g, y, u, col, who, state):
+    k = ease_io(u / ACT_END)
+    x = 200 + 520 * k
+    if who == "A":
+        car(p, g, x, y, col, head=True, lights=True)
+        p.text(x, y - 210, "0,4 ‰", F_MONO, 44, col)
+    else:
+        bicycle(p, x, y, col)
+        pose = pose_stand()
+        pose.update(lean=0.35, hl=1.0 + 0.5 * math.sin(u * 8), kl=-1.4, hr=1.0 - 0.5 * math.sin(u * 8), kr=-1.4,
+                    sl=1.35, el=0.1, sr=1.35, er=0.1)
+        stick(p, g, x - 20, y - 62, pose, col, state == "gold", s=0.9)
+        p.text(x + 6 * math.sin(u * 5), y - 290, "1,7 ‰", F_MONO, 44, col)
+
+
+def c1_baum(p, g, y, u, col, who, state):
+    for k, tx in enumerate((120, 260, 900, 1000)):
+        fir(p, None, tx, y, (60, 62, 74), s=0.9 + 0.15 * (k % 2))
+    sign(p, 420, y, "STADTWALD", ENV, h=200, size=22)
+    if who == "A":
+        if u < 1.6:
+            fig_walk(p, g, y, u, 0.2, 1.6, 300, 600, col, state == "gold")
+        else:
+            j = stick(p, g, 600, y, pose_cheer(u) if state == "gold" else pose_point(0.9 if u < 3.0 else 0.4), col,
+                      state == "gold")
+            if u > 2.4:
+                branches(p, j["hand_r"][0] + 10, j["hand_r"][1], col)
+        fir(p, g, 720, y, ENV, s=1.3)
+        if state is None:
+            p.text(330, y - 340, "„Nur ein paar Zweige.“", F_HAND, 40, col)
+    else:
+        fall = _ei((u - 3.0) / 0.9) * 1.45 if u > 3.0 else 0.0
+        fir(p, g, 720, y, ENV if u < 3.0 else col, ang=fall, s=1.3)
+        if u < 1.2:
+            fig_walk(p, g, y, u, 0.2, 1.2, 300, 560, col, state == "gold")
+        else:
+            pose = pose_stand()
+            pose.update(lean=0.5, hl=0.5, kl=-1.0, hr=-0.1, kr=-0.5, sr=1.5, er=0.0, sl=1.4, el=0.1)
+            stick(p, g, 560, y, pose_sad() if state == "red" else pose, col, False)
+            if u < 3.0:
+                saw(p, 670, y - 40, col, u)
+        if state is None:
+            p.text(330, y - 340, "„Die nehm ich ganz.“", F_HAND, 40, col)
+
+
+def c1_neffe(p, g, y, u, col, who, state):
+    kid_x = 720
+    j = stick(p, g, 400, y, pose_point(1.2) if 1.2 < u < 3.0 else (pose_cheer(u) if state == "gold" else
+                                                                   pose_sad() if state == "red" else pose_stand()),
+              col, state == "gold")
+    kj = stick(p, g, kid_x, y, pose_point(-1.0) if u > 2.4 else pose_stand(), (205, 205, 215), s=0.62, f=-1)
+    p.text(kid_x, y - 200, "Neffe, 14", F_HAND, 34, ENV)
+    k = clamp01((u - 1.6) / 0.8)
+    hx = lerp(j["hand_r"][0], kj["hand_r"][0], ease_io(k))
+    hy = lerp(j["hand_r"][1], kj["hand_r"][1], ease_io(k))
+    if who == "A":
+        box(p, hx, hy + 20, "F2", RED, w=74, h=56)
+        if u > 2.6 and int(u * 10) % 2:
+            p.ell(hx, hy - 44, 8, fill=GOLD)
+            if g is not None:
+                g.ell(hx, hy - 44, 24, fill=(150, 100, 20))
+        if state is None:
+            bubble(p, 420, y - 320, "„Hier, Böller für dich!“", col, u - 0.5, 36)
+    else:
+        p.line([(hx, hy), (hx, hy - 80)], GOLD_L, 5)
+        if u > 2.4:
+            for q in range(14):
+                a = u * 7 + q * 0.45
+                rr = 16 + 14 * abs(math.sin(u * 23 + q))
+                p.ell(hx + math.cos(a) * rr, hy - 80 + math.sin(a) * rr, 2.8, fill=GOLD_L)
+            if g is not None:
+                g.ell(hx, hy - 80, 60, fill=(160, 120, 40))
+        if state is None:
+            bubble(p, 420, y - 320, "„Hier, Wunderkerzen!“", col, u - 0.5, 36)
+
+
+CASES_1 = [
+    {"title": "DIE RAKETE", "sub": "31.12. · 23:59 Uhr", "fn": c1_rakete, "q": "Wer wird bestraft?",
+     "red": ["A"], "answer": "A",
+     "cap": ("A: neben der Kirche", "B: auf dem freien Feld"),
+     "receipt": {"A": ["BUSSGELD", "Feuerwerk", "neben Kirche", "1. SprengV § 23"]},
+     "rside": {"A": "right"}, "gold": {"B": "Freies Feld: erlaubt"},
+     "why": "Auch an Silvester verboten: direkt bei Kirchen, Kliniken, Kinder- & Altersheimen, Fachwerkhäusern."},
+    {"title": "DER HEIMWEG", "sub": "nach dem Weihnachtsmarkt", "fn": c1_heimweg, "q": "Wer wird bestraft?",
+     "red": ["B"], "answer": "B",
+     "cap": ("A: Auto mit 0,4 ‰", "B: Fahrrad mit 1,7 ‰"),
+     "receipt": {"B": ["STRAFTAT", "ab 1,6 ‰ auch", "auf dem Fahrrad", "§ 316 StGB + MPU"]},
+     "rside": {"B": "left"}, "gold": {"A": "Kein Bußgeld*"},
+     "why": "*unter 0,5 ‰, ohne Ausfallerscheinungen, nicht in Probezeit / ab 21. Trotzdem: lass es."},
+    {"title": "DER WEIHNACHTSBAUM", "sub": "im Stadtwald", "fn": c1_baum, "q": "Wer wird bestraft?",
+     "red": ["B"], "answer": "B",
+     "cap": ("A: ein paar Zweige", "B: die ganze Tanne"),
+     "receipt": {"B": ["DIEBSTAHL", "Tanne aus", "fremdem Wald", "§ 242 StGB"]},
+     "rside": {"B": "right"}, "gold": {"A": "Zweige: erlaubt"},
+     "why": "Ein paar Zweige für den Eigenbedarf sind ok (§ 39 BNatSchG) – nicht in Schutzgebieten."},
+    {"title": "DAS GESCHENK", "sub": "Silvester mit der Familie", "fn": c1_neffe, "q": "Wer bekommt Ärger?",
+     "red": ["A"], "answer": "A",
+     "cap": ("A: Böller für den Neffen (14)", "B: Wunderkerzen für den Neffen (14)"),
+     "receipt": {"A": ["BUSSGELD", "F2-Böller", "erst ab 18", "1. SprengV"]},
+     "rside": {"A": "right"}, "gold": {"B": "Wunderkerze (F1): ab 12"},
+     "why": "Böller (Kategorie F2) nur ab 18. Wunderkerzen sind Kategorie F1 und ab 12 erlaubt."},
+]
+
+
+CASES_2 = [
     {"title": "DIE REIFEN", "sub": "Schnee auf der Straße", "fn": c_reifen, "q": "Wer muss zahlen?",
      "red": ["A"], "answer": "A",
      "cap": ("A: Sommerreifen", "B: Allwetterreifen ❄".replace("❄", "(mit Schneeflocke)")),
@@ -243,6 +463,14 @@ CASES = [
      "rside": {"B": "left"}, "gold": {"A": "Silvester: meist toleriert"},
      "why": "Silvesternacht wird meist toleriert. Sonst gilt ab 22 Uhr Nachtruhe."},
 ]
+EPISODES = {
+    1: {"part": "TEIL 1", "cases": CASES_1, "hook": ("4 Weihnachts-Fälle.", "Wer wird bestraft?", "Schaffst du 4/4?"),
+        "next": "Teil 2 → auf meinem Profil", "footer": "Frohe Weihnachten!"},
+    2: {"part": "TEIL 2", "cases": CASES_2, "hook": ("4 Winter-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
+        "next": "Teil 3 kommt → Folgen", "footer": "Frohes neues Jahr!"},
+}
+EP = EPISODES[EPN]
+CASES = EP["cases"]
 DUR = HOOK + CASE * len(CASES) + END
 
 
@@ -265,7 +493,7 @@ def receipt_img(lines):
         rp.text(rw / 2, 60 + size * 1.25 + 8 + i * 50, l, F_BODY, 42, INK)
     for x in range(30, rw - 30, 22):
         rp.line([(x, rh - 64), (x + 12, rh - 64)], (180, 180, 186), 3)
-    rp.text(rw / 2, rh - 50, "Frohes neues Jahr!", F_MONO, 22, (130, 130, 136))
+    rp.text(rw / 2, rh - 50, EP["footer"], F_MONO, 22, (130, 130, 136))
     return im
 
 
@@ -296,7 +524,7 @@ def draw_case(c, p, g, t, i):
     u = t - (HOOK + i * CASE)
     m._T[0] = t
     vt = u - Q_END
-    p.text(W / 2, 140, f"URTEIL MAL. · TEIL 2 · FALL {i + 1}/{len(CASES)}", F_MONO, 26, GREY_D)
+    p.text(W / 2, 140, f"URTEIL MAL. · {EP['part']} · FALL {i + 1}/{len(CASES)}", F_MONO, 26, GREY_D)
     p.text(W / 2, 186, cs["title"], F_HEAD, 60, mix(BLACK, WHITE, ease_out(u / 0.4)))
     p.text(W / 2, 266, cs["sub"], F_BODY_M, 34, mix(BLACK, (175, 175, 185), ease_out((u - 0.2) / 0.4)))
     for y, who in ((GA, "A"), (GB, "B")):
@@ -380,12 +608,12 @@ def draw_case(c, p, g, t, i):
 
 
 def draw_hook(c, p, g, t):
-    p.text(W / 2, 140, "URTEIL MAL. · TEIL 2", F_MONO, 30, GREY_D)
-    p.text(W / 2, 470, "4 Winter-Fälle.", F_BLACK, 90, WHITE)
+    p.text(W / 2, 140, "URTEIL MAL. · " + EP["part"], F_MONO, 30, GREY_D)
+    p.text(W / 2, 470, EP["hook"][0], F_BLACK, 84 if len(EP["hook"][0]) > 17 else 90, WHITE)
     k = ease_out((t - 0.5) / 0.4)
-    p.text(W / 2, 590, "Wer muss zahlen?", F_BLACK, 90, mix(BLACK, WHITE, k))
+    p.text(W / 2, 590, EP["hook"][1], F_BLACK, 90, mix(BLACK, WHITE, k))
     k2 = ease_out((t - 1.2) / 0.4)
-    p.text(W / 2, 730, "Schaffst du 4/4?", F_BLACK, 80, mix(BLACK, GOLD, k2))
+    p.text(W / 2, 730, EP["hook"][2], F_BLACK, 80, mix(BLACK, GOLD, k2))
     if g is not None and k2 > 0:
         g.rect(200, 740, 880, 830, fill=tuple(int(v * 0.35 * k2) for v in GOLD))
     a = t - 1.9
@@ -424,7 +652,7 @@ def draw_end(c, p, g, t):
         p.text(W / 2, 1170, "Schreib's in die Kommentare.", F_BODY, 44, mix(BLACK, (200, 200, 210), k))
     q = ease_back((a - 3.2) / 0.4)
     if q > 0:
-        s = "Teil 3 kommt → Folgen"
+        s = EP["next"]
         tw = p.tw(s, F_HEAD_B, 42)
         yy = 1270 + (1 - q) * 60
         p.rect(W / 2 - tw / 2 - 36, yy, W / 2 + tw / 2 + 36, yy + 86, fill=GOLD, r=43)
