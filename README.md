@@ -164,3 +164,18 @@ Endkarte: „Wie viele hattest du richtig?“ mit Rangliste (Richter … Angekla
 | Der Weihnachtsbaum | ein paar Zweige | ganze Tanne | **B**: Diebstahl § 242 StGB; Zweige erlaubt (§ 39 BNatSchG) |
 
 `cd src/urteil && python3 urteil.py` (Standbilder: `python3 urteil.py preview 5 12 20`). Keine Stimme, nur Soundeffekte.
+
+## urteil-mal-teil2.mp4 („URTEIL MAL.“ Teil 2 – Winter, ca. 64 s)
+
+Aus Zuschauersicht verbessert: 4 Alltagsfälle, längerer Countdown (3,4 s), große Antwort-Buttons,
+**große Strafzettel** (520 × 420 px, Betrag in Riesenschrift), Erklärung in 2 gut lesbaren Zeilen,
+Endkarte mit Auflösung aller Fälle + Rangliste. Über 1 Minute (relevant für TikTok Creator Rewards).
+
+| Fall | A | B | Urteil |
+|---|---|---|---|
+| Die Reifen | Sommerreifen bei Schnee | Allwetter mit Schneeflocke | **A**: 60 € + 1 Punkt (§ 2 Abs. 3a StVO) |
+| Das Eisauto | nur Guckloch | Motor läuft beim Kratzen | **BEIDE**: 10 € (§ 23 StVO) / 80 € (§ 30 StVO) |
+| Die Trennung | will die PS5 zurück | will den Verlobungsring zurück | **B** kriegt's zurück (§ 1301 BGB); A nicht (§ 516 BGB) |
+| Die Party (0:30 Uhr) | an Silvester | am 2. Januar | **B**: Ruhestörung, bis 5.000 € (§ 117 OWiG) |
+
+`cd src/urteil && python3 urteil2.py` (Standbilder: `python3 urteil2.py preview 10 14 20`).

@@ -1,0 +1,559 @@
+"""„URTEIL MAL.“ Teil 2 – Winter edition (≈ 64 s, 4 cases).
+
+Viewer-first changes vs. Teil 1: four everyday winter cases, longer countdown,
+much bigger fine receipts (fly into the panel, large type, stay on screen),
+bigger answer options and explanation, solution list on the end card.
+Questions vary per case („Wer muss zahlen?“ / „Wer kriegt's zurück?“).
+
+    python3 urteil2.py               # -> ../../urteil-mal-teil2.mp4
+    python3 urteil2.py preview 4 10 14
+"""
+import math
+import subprocess
+import sys
+import wave
+from functools import lru_cache
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageChops, ImageFilter
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "mentality"))
+import mentality as m  # noqa: E402
+from mentality import (Pen, font, clamp01, ease_out, ease_io, ease_back, mix, stick, pose_stand,  # noqa: E402
+                       pose_cheer, pose_point, pose_sad, blend_pose, car, police, burst, bubble, lerp, ease_in,
+                       draw_dust, box)
+from urteil import gavel, star  # noqa: E402
+
+ROOT = HERE.parents[1]
+OUT = ROOT / "urteil-mal-teil2.mp4"
+BUILD = ROOT / "build" / "urteil2"
+W, H, FPS, S = 1080, 1920, 30, 2
+
+F_HEAD, F_HEAD_B, F_HAND = m.F_HEAD, m.F_HEAD_B, m.F_HAND
+F_BODY, F_BODY_M, F_BLACK, F_MONO = m.F_BODY, m.F_BODY_M, m.F_BLACK, m.F_MONO
+BLACK, WHITE, ENV, GREY_D = m.BLACK, m.WHITE, m.ENV, m.GREY_D
+GOLD, GOLD_L, RED = m.GOLD, m.GOLD_L, m.RED
+FIG = (236, 236, 242)
+GUILTY = (210, 92, 98)
+INK = (24, 24, 28)
+PAPER = (250, 248, 242)
+ICE = (170, 215, 245)
+SNOW = (225, 232, 248)
+
+HOOK, CASE, END = 3.2, 13.5, 7.0
+ACT_END, Q_END = 5.0, 8.4
+GA, GB = 830, 1470
+PZ = 1.12
+
+
+# ====================================================================== props
+def snow_ground(p, y, t):
+    p.rect(50, y - 12, 1030, y + 4, fill=SNOW, r=6)
+    for k in range(9):
+        p.ell(90 + k * 115, y - 10, 46, 14, fill=SNOW)
+    for k in range(26):
+        x = (k * 97 + 40 * math.sin(k)) % 980 + 50
+        yy = y - 420 + ((k * 53 + t * 70) % 400)
+        p.ell(x + 8 * math.sin(t * 2 + k), yy, 3.5, fill=(200, 208, 228))
+
+
+def tire_icon(p, x, y, label, col, flake):
+    p.ell(x, y, 46, fill=BLACK, outline=col, width=10)
+    p.ell(x, y, 18, outline=col, width=5)
+    for k in range(8):
+        a = k * math.pi / 4
+        p.line([(x + 30 * math.cos(a), y + 30 * math.sin(a)), (x + 46 * math.cos(a), y + 46 * math.sin(a))], col, 4)
+    p.text(x + 66, y - 22, label, F_MONO, 30, col, anchor="lt")
+    if flake:
+        fx, fy = x + 66 + p.tw(label, F_MONO, 30) + 34, y - 4
+        for k in range(3):
+            a = k * math.pi / 3
+            p.line([(fx - 18 * math.cos(a), fy - 18 * math.sin(a)), (fx + 18 * math.cos(a), fy + 18 * math.sin(a))], col, 4)
+
+
+def ice_car(p, g, x, y, col, clear, hole=False, head=False, smoke_t=None):
+    car(p, g, x, y, col, head=head)
+    # windshield ice overlay (front window of the car, facing right)
+    win = [(x + 2, y - 108), (x + 44, y - 108), (x + 68, y - 76), (x + 2, y - 76)]
+    if clear < 1:
+        p.poly(win, fill=mix(BLACK, ICE, 0.85 * (1 - clear)))
+        p.poly([(x - 34, y - 108), (x - 6, y - 108), (x - 6, y - 76), (x - 58, y - 76)], fill=mix(BLACK, ICE, 0.85))
+        p.rect(x - 118, y - 124, x + 52, y - 116, fill=SNOW, r=4)
+    if hole:
+        p.ell(x + 30, y - 92, 9, fill=BLACK)
+    if smoke_t is not None:
+        for k in range(5):
+            a = (smoke_t * 0.8 + k / 5) % 1.0
+            p.ell(x - 140 - 90 * a, y - 40 - 50 * a, 14 + 30 * a, fill=mix(BLACK, (150, 150, 160), 0.7 * (1 - a)))
+
+
+def scraper(p, x, y, col):
+    p.line([(x, y), (x + 34, y - 26)], col, 7)
+    p.line([(x + 26, y - 40), (x + 46, y - 12)], col, 9)
+
+
+def ring(p, g, x, y, col):
+    p.ell(x, y, 16, outline=col, width=5)
+    p.poly([(x - 9, y - 16), (x, y - 30), (x + 9, y - 16)], fill=(200, 235, 255))
+    if g is not None:
+        g.ell(x, y - 22, 26, fill=(80, 100, 120))
+
+
+def broken_heart(p, x, y, t, col=(200, 60, 80)):
+    s = 1 + 0.06 * math.sin(t * 5)
+    pts_l = [(x, y + 40 * s), (x - 46 * s, y - 2 * s), (x - 40 * s, y - 30 * s), (x - 18 * s, y - 36 * s),
+             (x, y - 20 * s), (x - 8 * s, y + 2 * s), (x + 4 * s, y + 14 * s)]
+    pts_r = [(x + 8, y + 40 * s), (x + 8 + 46 * s, y - 2 * s), (x + 8 + 40 * s, y - 30 * s),
+             (x + 8 + 18 * s, y - 36 * s), (x + 8, y - 20 * s), (x + 16 * s, y + 2 * s), (x + 4 * s, y + 14 * s)]
+    p.poly(pts_l, fill=col)
+    p.poly(pts_r, fill=col)
+
+
+def house(p, g, x, y, t, col):
+    p.rect(x - 170, y - 270, x + 170, y, fill=BLACK, outline=col, width=6)
+    p.poly([(x - 195, y - 265), (x, y - 370), (x + 195, y - 265)], fill=BLACK)
+    p.line([(x - 195, y - 265), (x, y - 370), (x + 195, y - 265)], col, 6)
+    lights = [(255, 60, 140), (60, 160, 255), (255, 200, 40), (120, 255, 140)]
+    for i, (wx, wy) in enumerate([(-90, -200), (40, -200), (-90, -110), (40, -110)]):
+        c = lights[(i + int(t * 5)) % 4]
+        p.rect(x + wx, y + wy, x + wx + 60, y + wy + 55, fill=mix(BLACK, c, 0.65), outline=col, width=4)
+        if g is not None:
+            g.ell(x + wx + 30, y + wy + 28, 60, fill=tuple(v // 3 for v in c))
+    # music notes
+    for k in range(4):
+        a = (t * 0.5 + k / 4) % 1.0
+        nx, ny = x + 120 + 40 * math.sin(a * 6 + k), y - 260 - 180 * a
+        c = mix(BLACK, WHITE, 1 - a)
+        p.ell(nx, ny, 10, 8, fill=c)
+        p.line([(nx + 9, ny), (nx + 9, ny - 34)], c, 4)
+        p.line([(nx + 9, ny - 34), (nx + 24, ny - 26)], c, 4)
+
+
+def clock_tag(p, x, y, txt, col, size=34):
+    w = p.tw(txt, F_MONO, size) + 36
+    p.rect(x - w / 2, y - 40, x + w / 2, y + 22, fill=BLACK, outline=col, width=5, r=10)
+    p.text(x, y - 32, txt, F_MONO, size, col)
+
+
+# ====================================================================== cases
+# fn(p, g, y, u, col, who, state)  state: None | "red" | "gold"
+def c_reifen(p, g, y, u, col, who, state):
+    snow_ground(p, y, u)
+    k = ease_io(u / ACT_END)
+    x = 180 + 600 * k
+    slide = who == "A" and 1.5 < u < ACT_END
+    wob = 0.06 * math.sin(u * 9) if slide else 0
+    if slide:
+        for j in range(4):
+            sx = x - 160 - j * 60
+            p.line([(sx, y - 4 + 6 * math.sin(j + u * 9)), (sx - 40, y - 4)], (140, 140, 150), 4)
+    car(p, g, x, y + 0, col, head=True, lights=True, f=1, s=1.0) if not wob else car(p, g, x + 14 * math.sin(u * 9), y,
+                                                                                       col, head=True, lights=True)
+    tire_icon(p, 300, y - 330, "SOMMERREIFEN" if who == "A" else "ALLWETTER", col, flake=who == "B")
+
+
+def c_eis(p, g, y, u, col, who, state):
+    snow_ground(p, y, u)
+    cx = 560
+    if who == "A":
+        if u < 2.4:
+            ice_car(p, g, cx, y, col, 0.0, hole=u > 1.2)
+            pose = pose_point(1.7 + 0.25 * math.sin(u * 16))
+            j = stick(p, g, cx + 170, y, pose, col, state == "gold", f=-1)
+            scraper(p, j["hand_r"][0] - 10, j["hand_r"][1], col)
+        else:
+            dx = 230 * ease_io((u - 2.8) / 2.0)
+            ice_car(p, g, cx + dx, y, col, 0.0, hole=True, head=True)
+            p.text(cx + dx + 30, y - 210, "Guckloch", F_HAND, 40, col)
+    else:
+        clear = clamp01((u - 0.6) / 3.6)
+        ice_car(p, g, cx, y, col, clear, smoke_t=u)
+        p.text(cx - 230, y - 200, "Motor läuft", F_HAND, 40, col)
+        pose = pose_point(1.7 + 0.35 * math.sin(u * 12))
+        j = stick(p, g, cx + 170, y, pose, col, state == "gold", f=-1)
+        scraper(p, j["hand_r"][0] - 10, j["hand_r"][1], col)
+
+
+def c_trennung(p, g, y, u, col, who, state):
+    me_x, ex_x = 400, 780
+    broken_heart(p, 600, y - 220, u)
+    ex_pose = pose_stand()
+    if who == "A":
+        ex_pose = pose_point(1.0)
+        ej = stick(p, g, ex_x, y, ex_pose, ENV, f=-1)
+        box(p, ej["hand_r"][0] - 30, ej["hand_r"][1] + 30, "PS5", ENV, w=90, h=70)
+        mp = pose_point(1.4) if state != "red" else pose_sad()
+        stick(p, g, me_x, y, mp, col, state == "gold")
+        if state is None:
+            bubble(p, me_x + 20, y - 300, "„Gib die PS5 zurück!“", col, u - 0.6, 36)
+        if u > 2.4 and state is None:
+            bubble(p, ex_x, y - 270, "Nö.", ENV, u - 2.4, 36)
+    else:
+        k = clamp01((u - 2.6) / 1.2) if state != "red" else 0
+        ej = stick(p, g, ex_x, y, pose_point(1.2) if u > 2.4 else pose_stand(), ENV, f=-1)
+        mj = stick(p, g, me_x, y, pose_point(1.3) if state != "gold" else pose_cheer(u), col, state == "gold")
+        rx = lerp(ej["hand_r"][0], mj["hand_r"][0] + 20, ease_io(k))
+        ry = lerp(ej["hand_r"][1], mj["hand_r"][1], ease_io(k)) - 10
+        ring(p, g, rx, ry, GOLD_L)
+        if state is None:
+            bubble(p, me_x + 60, y - 300, "„Verlobung geplatzt. Ring zurück?“", col, u - 0.6, 34)
+
+
+def c_party(p, g, y, u, col, who, state):
+    house(p, g, 700, y, u, col)
+    if state is None:
+        clock_tag(p, 380, y - 390, "31.12. · 00:30" if who == "A" else "02.01. · 00:30", col)
+    np_ = pose_stand()
+    np_.update(sl=0.6, el=1.9, sr=-0.6, er=-1.9)
+    stick(p, g, 300, y, np_ if u < 2.0 else pose_point(1.4), ENV)
+    p.text(300, y - 300, "Nachbar", F_HAND, 36, ENV)
+    if u > 2.0:
+        bubble(p, 300, y - 255 + 0, "„Ruhe!!“", ENV, u - 2.0, 38)
+    if who == "B" and u > 3.4:
+        police(p, g, 1000, y, u, s=0.75)
+
+
+CASES = [
+    {"title": "DIE REIFEN", "sub": "Schnee auf der Straße", "fn": c_reifen, "q": "Wer muss zahlen?",
+     "red": ["A"], "answer": "A",
+     "cap": ("A: Sommerreifen", "B: Allwetterreifen ❄".replace("❄", "(mit Schneeflocke)")),
+     "receipt": {"A": ["60 €", "+ 1 Punkt", "Sommerreifen", "bei Schnee"]},
+     "rside": {"A": "left"}, "gold": {"B": "Allwetter: erlaubt"},
+     "why": "Bei Glätte & Schnee: Winter- oder Allwetterreifen mit Schneeflocken-Symbol (§ 2 Abs. 3a StVO)."},
+    {"title": "DAS EISAUTO", "sub": "7:15 Uhr, minus 5 Grad", "fn": c_eis, "q": "Wer muss zahlen?",
+     "red": ["A", "B"], "answer": "BEIDE",
+     "cap": ("A: nur ein Guckloch", "B: Motor läuft beim Kratzen"),
+     "receipt": {"A": ["10 €", "Sicht", "behindert", "§ 23 StVO"], "B": ["80 €", "Motor", "warmlaufen", "§ 30 StVO"]},
+     "rside": {"A": "left", "B": "left"}, "gold": {},
+     "why": "Überraschung: Der Fleißige zahlt mehr. Motor unnötig laufen lassen kostet 80 €."},
+    {"title": "DIE TRENNUNG", "sub": "zwei Tage nach Weihnachten", "fn": c_trennung, "q": "Wer kriegt's zurück?",
+     "red": ["A"], "answer": "B",
+     "cap": ("A: will die PS5 zurück", "B: will den Verlobungsring zurück"),
+     "receipt": {"A": ["0 €", "Geschenk ist", "Geschenk", "§ 516 BGB"]},
+     "rside": {"A": "right"}, "gold": {"B": "Ring zurück (§ 1301 BGB)"},
+     "why": "Geschenke bleiben geschenkt (Ausnahme: grober Undank). Verlobungsgeschenke gehen zurück."},
+    {"title": "DIE PARTY", "sub": "laute Musik um 0:30 Uhr", "fn": c_party, "q": "Wer wird bestraft?",
+     "red": ["B"], "answer": "B",
+     "cap": ("A: an Silvester", "B: am 2. Januar"),
+     "receipt": {"B": ["bis 5.000 €", "Ruhestörung", "§ 117 OWiG", ""]},
+     "rside": {"B": "left"}, "gold": {"A": "Silvester: meist toleriert"},
+     "why": "Silvesternacht wird meist toleriert. Sonst gilt ab 22 Uhr Nachtruhe."},
+]
+DUR = HOOK + CASE * len(CASES) + END
+
+
+# ====================================================================== overlays
+@lru_cache(maxsize=None)
+def receipt_img(lines):
+    rw, rh = 520, 420
+    im = Image.new("RGBA", (rw * S, (rh + 24) * S), (0, 0, 0, 0))
+    rp = Pen(im)
+    pts = [(0, 0), (rw, 0), (rw, rh)]
+    for x in range(rw, -1, -26):
+        pts.append((x, rh + (14 if (x // 26) % 2 else 0)))
+    pts.append((0, rh))
+    rp.poly(pts, fill=PAPER)
+    rp.text(rw / 2, 18, "*** STRAFZETTEL ***", F_MONO, 26, (130, 130, 136))
+    big = lines[0]
+    size = 92 if len(big) <= 6 else 64
+    rp.text(rw / 2, 60, big, F_HEAD, size, RED)
+    for i, l in enumerate(lines[1:]):
+        rp.text(rw / 2, 60 + size * 1.25 + 8 + i * 50, l, F_BODY, 42, INK)
+    for x in range(30, rw - 30, 22):
+        rp.line([(x, rh - 64), (x + 12, rh - 64)], (180, 180, 186), 3)
+    rp.text(rw / 2, rh - 50, "Frohes neues Jahr!", F_MONO, 22, (130, 130, 136))
+    return im
+
+
+def draw_question(c, p, g, u, q):
+    a = u - ACT_END
+    c.alpha_composite(Image.new("RGBA", c.size, (0, 0, 0, int(165 * clamp01(a / 0.3)))))
+    k = ease_back(a / 0.35)
+    p.rect(70, 720 - 30 * k, 1010, 1080 + 30 * k, fill=(14, 14, 18), outline=WHITE, width=5, r=40)
+    p.text(W / 2, 750, q, F_BLACK, 74, WHITE)
+    for (s, col), x in zip([("A", FIG), ("B", FIG), ("BEIDE", GOLD)], (270, 500, 780)):
+        p.rect(x - 95 if s != "BEIDE" else x - 150, 860, x + 95 if s != "BEIDE" else x + 150, 970, outline=col,
+               width=5, r=24)
+        p.text(x, 876, s, F_HEAD, 62, col)
+    p.text(W / 2, 1005, "Dein Tipp in die Kommentare ↓", F_BODY, 36, (190, 190, 200))
+    rem = Q_END - ACT_END - 0.4
+    frac = clamp01((a - 0.3) / rem)
+    left = max(1, 3 - int(frac * 3 - 1e-6))
+    cx, cy = 540, 1260
+    p.ell(cx, cy, 92, fill=(14, 14, 18), outline=GREY_D, width=10)
+    sub = ((a - 0.3) / (rem / 3)) % 1.0 if a > 0.3 else 0
+    p.arc([cx - 92, cy - 92, cx + 92, cy + 92], -90, -90 + 360 * (1 - sub), GOLD, 12)
+    if a > 0.3:
+        p.text(cx, cy - 56, str(left), F_HEAD, 96, WHITE)
+
+
+def draw_case(c, p, g, t, i):
+    cs = CASES[i]
+    u = t - (HOOK + i * CASE)
+    m._T[0] = t
+    vt = u - Q_END
+    p.text(W / 2, 140, f"URTEIL MAL. · TEIL 2 · FALL {i + 1}/{len(CASES)}", F_MONO, 26, GREY_D)
+    p.text(W / 2, 186, cs["title"], F_HEAD, 60, mix(BLACK, WHITE, ease_out(u / 0.4)))
+    p.text(W / 2, 266, cs["sub"], F_BODY_M, 34, mix(BLACK, (175, 175, 185), ease_out((u - 0.2) / 0.4)))
+    for y, who in ((GA, "A"), (GB, "B")):
+        state = None if vt < 0 else ("red" if who in cs["red"] else "gold")
+        col = FIG if state is None else (GUILTY if state == "red" else GOLD)
+        if state == "red" and g is not None:
+            g.rect(0, y - 480, W, y, fill=(40, 4, 6))
+        pz = p.zoomed(PZ, 540 * (1 - PZ), y * (1 - PZ))
+        gz = g.zoomed(PZ, 540 * (1 - PZ), y * (1 - PZ))
+        uu = ACT_END if ACT_END <= u < Q_END else u
+        cs["fn"](pz, gz, y, uu, col, who, state)
+        bc = col if state else WHITE
+        p.ell(80, y - 425, 44, fill=BLACK, outline=bc, width=6)
+        p.text(80, y - 454, who, F_HEAD, 48, bc)
+        p.text(W / 2, y + 22, cs["cap"][0 if who == "A" else 1], F_BODY, 42, mix(BLACK, col, ease_out((u - 0.3) / 0.4)))
+    if ACT_END <= u < Q_END:
+        draw_question(c, p, g, u, cs["q"])
+    if vt < 0:
+        if u < ACT_END:
+            p.text(W / 2, 925, "Achte auf den Unterschied …", F_BODY, 38, (170, 170, 180))
+        return
+    # receipts (big) and gold pills
+    for y, who in ((GA, "A"), (GB, "B")):
+        if who in cs["red"]:
+            k = ease_out((vt - 0.3) / 0.45)
+            if k > 0:
+                im = receipt_img(tuple(cs["receipt"][who]))
+                sc = 1 + 0.5 * (1 - k)
+                im2 = im.rotate(-4 if cs["rside"][who] == "right" else 4, resample=Image.BICUBIC, expand=True)
+                im2 = im2.resize((int(im2.width * sc), int(im2.height * sc)), Image.BICUBIC)
+                if k < 1:
+                    im2.putalpha(im2.getchannel("A").point(lambda v, k=k: int(v * k)))
+                wpx = im2.width / S
+                cx = 380 if cs["rside"][who] == "left" else W - 40 - 260
+                c.alpha_composite(im2, (int((cx - wpx / 2) * S), int((y - 440 - (im2.height / S - 444) / 2) * S)))
+        elif who in cs["gold"]:
+            a = vt - 0.6
+            if a > 0:
+                q = ease_back(a / 0.35)
+                s = cs["gold"][who]
+                tw = p.tw(s, F_HEAD_B, 42)
+                x1 = W - 50
+                x0 = x1 - tw - 70
+                yy = y - 410
+                p.rect(x0, yy, x1, yy + 86, fill=(22, 16, 4), outline=GOLD, width=6, r=43)
+                p.text((x0 + x1) / 2, yy + 18 + (1 - q) * 14, s, F_HEAD_B, 42, GOLD)
+                if g is not None:
+                    g.rect(x0, yy, x1, yy + 86, fill=(110, 80, 15))
+                burst(p, g, (x0 + x1) / 2, yy + 43, a * 1.3, GOLD, r=230, n=26)
+    # explanation
+    e = ease_out((vt - 1.4) / 0.5)
+    if e > 0:
+        parts, line = [], ""
+        for w_ in cs["why"].split():
+            if p.tw((line + " " + w_).strip(), F_BODY, 32) > 930:
+                parts.append(line.strip())
+                line = w_
+            else:
+                line += " " + w_
+        parts.append(line.strip())
+        h = 28 + 44 * len(parts[:2])
+        p.rect(50, 898, 1030, 898 + h, fill=(16, 16, 22), outline=(60, 60, 72), width=3, r=24)
+        for k_, l_ in enumerate(parts[:2]):
+            p.text(W / 2, 912 + k_ * 44, l_, F_BODY, 32, mix(BLACK, WHITE, e))
+    else:
+        p.text(W / 2, 925, "URTEIL: " + cs["answer"], F_HEAD, 46, WHITE)
+    if vt < 0.9:
+        q = ease_back(vt / 0.16, 2.2)
+        lay = Image.new("RGBA", c.size, (0, 0, 0, 0))
+        lp = Pen(lay)
+        star(lp, 540, 950, q, vt * 0.6, 360, 240, RED + (255,))
+        star(lp, 540, 950, q, vt * 0.6, 312, 208, GOLD + (255,))
+        if q > 0.3:
+            lp.text(540, 950 - 78 * q, cs["answer"] + "!", F_HEAD, 120 * q if len(cs["answer"]) < 3 else 96 * q,
+                    RED + (255,), stroke=8 * q, sfill=WHITE + (255,))
+        gavel(lp, None, 800, 690, -0.9 + 0.9 * ease_out(vt / 0.12))
+        fade = 1 - clamp01((vt - 0.7) / 0.2)
+        if fade < 1:
+            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * fade)))
+        c.alpha_composite(lay)
+
+
+def draw_hook(c, p, g, t):
+    p.text(W / 2, 140, "URTEIL MAL. · TEIL 2", F_MONO, 30, GREY_D)
+    p.text(W / 2, 470, "4 Winter-Fälle.", F_BLACK, 90, WHITE)
+    k = ease_out((t - 0.5) / 0.4)
+    p.text(W / 2, 590, "Wer muss zahlen?", F_BLACK, 90, mix(BLACK, WHITE, k))
+    k2 = ease_out((t - 1.2) / 0.4)
+    p.text(W / 2, 730, "Schaffst du 4/4?", F_BLACK, 80, mix(BLACK, GOLD, k2))
+    if g is not None and k2 > 0:
+        g.rect(200, 740, 880, 830, fill=tuple(int(v * 0.35 * k2) for v in GOLD))
+    a = t - 1.9
+    gavel(p, g, 600, 1060, -0.9 + 0.9 * ease_out(a / 0.14) if a > 0 else -0.9)
+    p.rect(380, 1290, 720, 1340, fill=(120, 76, 44), r=10)
+    if a > 0:
+        burst(p, g, 540, 1300, a * 1.5, GOLD, r=170, n=26)
+    p.text(W / 2, 1490, "Zähl deine Punkte mit!", F_BODY, 42, (175, 175, 185))
+
+
+def draw_end(c, p, g, t):
+    a = t - (DUR - END)
+    p.text(W / 2, 200, "Auflösung", F_BLACK, 80, WHITE)
+    for k, cs in enumerate(CASES):
+        q = ease_back((a - 0.2 - k * 0.2) / 0.3)
+        if q <= 0:
+            continue
+        y = 330 + k * 108
+        p.rect(110, y, 970, y + 90, fill=(16, 16, 20), outline=(70, 70, 82), width=3, r=22)
+        p.text(150, y + 22, f"{k + 1}  {cs['title'].title()}", F_BODY, 40, WHITE, anchor="lt")
+        p.text(930, y + 18, cs["answer"], F_HEAD, 44, GOLD, anchor="rt")
+    ranks = [("4/4", "Richter", GOLD), ("3/4", "Anwalt", WHITE), ("2/4", "Schöffe", (190, 190, 200)),
+             ("0–1", "Angeklagter", GUILTY)]
+    for k, (l, r_, col) in enumerate(ranks):
+        q = ease_back((a - 1.4 - k * 0.15) / 0.3)
+        if q <= 0:
+            continue
+        x = 90 + (k % 2) * 460
+        y = 820 + (k // 2) * 110
+        p.rect(x, y, x + 440, y + 92, fill=(16, 16, 20), outline=col, width=4, r=24)
+        p.text(x + 26, y + 26, l, F_HEAD, 36, col, anchor="lt")
+        p.text(x + 414, y + 28, r_, F_HEAD_B, 30, col, anchor="rt")
+    if a > 2.4:
+        k = ease_out((a - 2.4) / 0.4)
+        p.text(W / 2, 1090, "Wie viele hattest du?", F_BLACK, 62, mix(BLACK, WHITE, k))
+        p.text(W / 2, 1170, "Schreib's in die Kommentare.", F_BODY, 44, mix(BLACK, (200, 200, 210), k))
+    q = ease_back((a - 3.2) / 0.4)
+    if q > 0:
+        s = "Teil 3 kommt → Folgen"
+        tw = p.tw(s, F_HEAD_B, 42)
+        yy = 1270 + (1 - q) * 60
+        p.rect(W / 2 - tw / 2 - 36, yy, W / 2 + tw / 2 + 36, yy + 86, fill=GOLD, r=43)
+        p.text(W / 2, yy + 20, s, F_HEAD_B, 42, BLACK)
+    p.text(W / 2, 1400, "Keine Rechtsberatung · Regelsätze Stand 12/2026", F_BODY_M, 24, GREY_D)
+
+
+def frame(n):
+    t = n / FPS
+    canvas = Image.new("RGBA", (W * S, H * S), BLACK + (255,))
+    glow = Image.new("RGB", (W // 2, H // 2), (0, 0, 0))
+    p, g = Pen(canvas), Pen(glow, 0.5)
+    draw_dust(p, t)
+    if t < HOOK:
+        draw_hook(canvas, p, g, t)
+    elif t < DUR - END:
+        draw_case(canvas, p, g, t, int((t - HOOK) // CASE))
+    else:
+        draw_end(canvas, p, g, t)
+    img = canvas.reduce(S).convert("RGB")
+    glow = glow.filter(ImageFilter.GaussianBlur(12)).resize((W, H), Image.BILINEAR)
+    img = ImageChops.screen(img, glow)
+    for b in [HOOK + k * CASE for k in range(len(CASES) + 1)]:
+        d = abs(t - b)
+        if d < 0.18:
+            img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), 1 - d / 0.18)
+    for h in [1.9] + [HOOK + k * CASE + Q_END for k in range(len(CASES))]:
+        a = t - h
+        if 0 <= a < 0.1:
+            img = Image.blend(img, Image.new("RGB", (W, H), WHITE), 0.8 * (1 - a / 0.1))
+        if 0 <= a < 0.4:
+            amp = 22 * (1 - a / 0.4)
+            moved = Image.new("RGB", (W, H), BLACK)
+            moved.paste(img, (int(amp * math.sin(a * 90)), int(amp * math.cos(a * 75))))
+            img = moved
+    return img.tobytes()
+
+
+SR = 44100
+
+
+def build_sfx(path):
+    n = int(DUR * SR) + SR
+    out = np.zeros(n, np.float32)
+    rng = np.random.default_rng(4)
+
+    def add(sig, at, gain=1.0):
+        i = int(at * SR)
+        out[i:i + len(sig)] += gain * sig[: n - i]
+
+    def tt(d):
+        return np.arange(int(SR * d)) / SR
+
+    def gavel_hit():
+        x = tt(0.6)
+        return 0.9 * (np.sin(2 * np.pi * 180 * x) * np.exp(-x * 25) + 0.6 * np.sin(2 * np.pi * 95 * x) * np.exp(-x * 9)) \
+            + 0.25 * rng.normal(0, 1, len(x)) * np.exp(-x * 60)
+
+    def tick(f=1800):
+        x = tt(0.08)
+        return 0.35 * np.sin(2 * np.pi * f * x) * np.exp(-x * 60)
+
+    def ching():
+        x = tt(0.8)
+        return 0.25 * (np.sin(2 * np.pi * 2093 * x) + 0.6 * np.sin(2 * np.pi * 3136 * x)) * np.exp(-x * 6)
+
+    def paper():
+        x = tt(0.35)
+        nz = rng.normal(0, 1, len(x))
+        return 0.3 * np.convolve(nz, np.ones(6) / 6, mode="same") * np.sin(np.pi * x / 0.35)
+
+    def chime():
+        x = tt(1.3)
+        return sum(a * np.sin(2 * np.pi * f * x) for f, a in ((1318.5, 0.22), (1975.5, 0.12))) * np.exp(-x * 3)
+
+    def whoosh():
+        x = tt(0.5)
+        nz = np.convolve(rng.normal(0, 1, len(x)), np.ones(30) / 30, mode="same")
+        return 0.4 * nz * np.sin(np.pi * x / 0.5) ** 2
+
+    add(gavel_hit(), 1.9)
+    for k, cs in enumerate(CASES):
+        st = HOOK + k * CASE
+        add(whoosh(), st - 0.25)
+        rem = Q_END - ACT_END - 0.4
+        for j in range(3):
+            add(tick(1800 if j < 2 else 2400), st + ACT_END + 0.3 + j * rem / 3)
+        add(gavel_hit(), st + Q_END)
+        add(paper(), st + Q_END + 0.3)
+        if cs["red"]:
+            add(ching(), st + Q_END + 0.55)
+        if cs["gold"]:
+            add(chime(), st + Q_END + 0.7, 0.8)
+    add(whoosh(), DUR - END - 0.3)
+    for k in range(4):
+        add(tick(), DUR - END + 0.2 + k * 0.2, 0.8)
+    add(chime(), DUR - END + 3.2)
+    out = np.clip(out / max(1e-6, np.abs(out).max()) * 0.8, -1, 1)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
+
+
+def main():
+    BUILD.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) > 1 and sys.argv[1] == "preview":
+        out = BUILD / "stills"
+        out.mkdir(exist_ok=True)
+        for s in sys.argv[2:]:
+            Image.frombytes("RGB", (W, H), frame(int(float(s) * FPS))).save(out / f"t{float(s):05.1f}.png")
+        print("stills ->", out)
+        return
+    sfx = BUILD / "sfx.wav"
+    build_sfx(sfx)
+    total = int(DUR * FPS)
+    ff = subprocess.Popen([
+        "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+        "-r", str(FPS), "-i", "-", "-i", str(sfx),
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", str(OUT)], stdin=subprocess.PIPE)
+    with Pool() as pool:
+        for buf in pool.imap(frame, range(total), chunksize=4):
+            ff.stdin.write(buf)
+    ff.stdin.close()
+    ff.wait()
+    print("wrote", OUT, round(DUR, 1), "s")
+
+
+if __name__ == "__main__":
+    main()
