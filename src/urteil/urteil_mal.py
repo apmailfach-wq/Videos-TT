@@ -37,6 +37,8 @@ W, H, FPS, S = 1080, 1920, 30, 2
 
 F_HEAD, F_HEAD_B, F_HAND = m.F_HEAD, m.F_HEAD_B, m.F_HAND
 F_BODY, F_BODY_M, F_BLACK, F_MONO = m.F_BODY, m.F_BODY_M, m.F_BLACK, m.F_MONO
+# „URTEIL MAL.“ keeps the black background for now (the violet look is only in „Die 1 %.“).
+m.BLACK = (6, 6, 8)
 BLACK, WHITE, ENV, GREY_D = m.BLACK, m.WHITE, m.ENV, m.GREY_D
 GOLD, GOLD_L, RED = m.GOLD, m.GOLD_L, m.RED
 FIG = (236, 236, 242)

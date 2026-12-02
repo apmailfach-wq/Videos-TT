@@ -132,7 +132,7 @@ Gezeichnet in doppelter Auflösung (Kantenglättung), mit Leuchteffekten und Sch
 
 Format nach dem Vorbild der „Mentality.“-Strichmännchen-Videos (nur das Rezept übernommen, alles selbst gezeichnet):
 schwarzer Minimal-Look, oben **„DIE MEISTEN“** (graue Figur), unten **„DIE 1 %.“** (goldene, leuchtende Figur).
-Idee: Viele kennen die Regel, aber nur wenige halten sich dran. Hook: „Gleicher Weihnachtsmarkt. Nur 1 % macht's richtig.“ –
+**Dunkelvioletter Verlaufshintergrund** (eigener Look, `bg_image()` in `mentality.py`). Idee: Viele kennen die Regel, aber nur wenige halten sich dran. Hook: „Gleicher Weihnachtsmarkt. Nur 1 % macht's richtig.“ –
 Endkarte: „Nicht Glück. Die 1 %.“ (vorher „Mentalität.“ / „Wer's weiß.“).
 Gleiche Situation, zwei Entscheidungen. Grau bekommt den roten Rechtsfolgen-Stempel, Gold die goldene Belohnung.
 Aufbau: Hook 3 s, 4 Szenen à 9,5 s, Endkarte 4 s. **Keine Stimme**: Musik kommt in der TikTok-App dazu,

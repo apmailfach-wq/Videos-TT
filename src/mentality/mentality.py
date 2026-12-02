@@ -39,7 +39,9 @@ F_BODY_M = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
 F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 F_MONO = "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-ExtraBold.ttf"
 
-BLACK = (6, 6, 8)
+BLACK = (22, 13, 38)        # base "ink" = mid tone of the purple background
+BG_TOP = (40, 20, 66)       # dark violet at the top
+BG_BOT = (10, 6, 22)        # almost black-violet at the bottom
 WHITE = (240, 240, 244)
 GREY = (150, 152, 162)
 GREY_D = (70, 72, 82)
@@ -55,6 +57,22 @@ GA, GB = 830, 1470  # ground lines of the two panels
 PANEL_A = (330, 870)
 PANEL_B = (975, 1510)
 PZ = 1.12          # zoom of the panel content around (540, ground)
+
+
+@lru_cache(maxsize=None)
+def bg_image():
+    """Dark violet background: vertical gradient + soft radial light in the middle + vignette."""
+    h, w = H * S, W * S
+    yy = np.linspace(0, 1, h)[:, None]
+    xx = np.linspace(-1, 1, w)[None, :]
+    top, bot = np.array(BG_TOP, float), np.array(BG_BOT, float)
+    base = top[None, None, :] * (1 - yy[..., None]) + bot[None, None, :] * yy[..., None]
+    r = np.sqrt(xx ** 2 + ((yy - 0.45) * 1.6) ** 2)
+    light = np.clip(1 - r, 0, 1)[..., None] ** 2
+    base = base + light * np.array((26, 10, 34), float)
+    vig = np.clip(1 - 0.35 * (np.abs(xx) ** 3), 0.6, 1)[..., None]
+    arr = np.clip(base * vig, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGB").convert("RGBA")
 
 
 # ====================================================================== stick figure
@@ -1024,7 +1042,7 @@ def draw_end(c, p, g, t):
 
 def frame(n):
     t = n / FPS
-    canvas = Image.new("RGBA", (W * S, H * S), BLACK + (255,))
+    canvas = bg_image().copy()
     glow = Image.new("RGB", (W // 2, H // 2), (0, 0, 0))
     p, g = Pen(canvas), Pen(glow, 0.5)
     vi = int((t - HOOK) // VIG) if t >= HOOK else -1
