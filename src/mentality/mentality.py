@@ -1067,30 +1067,36 @@ def draw_hook(c, p, g, t):
 
 def draw_end(c, p, g, t):
     a = t - (DUR - END)
-    p.text(W / 2, 520, "Nicht Glück.", F_BLACK, 80, mix(BLACK, WHITE, ease_out(a / 0.4)))
-    p.text(W / 2, 640, "Die 1 %.", F_BLACK, 110, mix(BLACK, GOLD, ease_out((a - 0.5) / 0.4)))
+    p.text(W / 2, 330, "Nicht Glück.", F_BLACK, 76, mix(BLACK, WHITE, ease_out(a / 0.4)))
+    p.text(W / 2, 430, "Die 1 %.", F_BLACK, 104, mix(BLACK, GOLD, ease_out((a - 0.5) / 0.4)))
     if g is not None:
-        g.rect(160, 650, 920, 760, fill=tuple(int(v * 0.4 * clamp01((a - 0.5) / 0.4)) for v in GOLD))
+        g.rect(200, 440, 880, 545, fill=tuple(int(v * 0.4 * clamp01((a - 0.5) / 0.4)) for v in GOLD))
+    # the question for the comments
+    qa = ease_back((a - 0.9) / 0.4)
+    if qa > 0:
+        p.rect(110, 620 + (1 - qa) * 40, 970, 820 + (1 - qa) * 40, fill=(18, 10, 32), outline=WHITE, width=4, r=36)
+        p.text(W / 2, 640 + (1 - qa) * 40, "Bist du die meisten", F_BLACK, 60, WHITE)
+        p.text(W / 2, 718 + (1 - qa) * 40, "oder die 1 %?  ↓", F_BLACK, 64, GOLD)
     # gold figure climbing glowing steps
     for k in range(5):
         x0 = 260 + k * 120
-        yy = 1250 - k * 60
+        yy = 1370 - k * 60
         p.rect(x0, yy, x0 + 120, yy + 16, fill=GOLD if k == 4 else (110, 90, 40), r=4)
     step = min(4.0, a * 2.2)
     sx = 320 + step * 120
-    sy = 1250 - int(step) * 60 - 60 * (step - int(step))
+    sy = 1370 - int(step) * 60 - 60 * (step - int(step))
     stick(p, g, sx, sy, pose_cheer(a) if step >= 4 else pose_walk(a * 9), GOLD, True)
     q = ease_back((a - 1.4) / 0.4)
     if q > 0:
         s = "Die anderen Videos folgen."
         tw = p.tw(s, F_HEAD_B, 42)
-        yy = 1350 + (1 - q) * 60
+        yy = 1420 + (1 - q) * 60
         p.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=GOLD, r=45)
         p.text(W / 2, yy + 20, s, F_HEAD_B, 42, BLACK)
         if g is not None:
             g.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=(120, 85, 15))
     if a > 1.9:
-        p.text(W / 2, 1490, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 22, GREY_D)
+        p.text(W / 2, 1535, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 22, GREY_D)
 
 
 def frame(n):
