@@ -145,6 +145,7 @@ def stick(p, g, x, y, pose, col, glow=False, f=1, s=1.0, hat=None, tie=False, ho
         e2 = vec(a + e, L_f)
         arms.append(((sh[0] + e1[0], sh[1] + e1[1]), (sh[0] + e1[0] + e2[0], sh[1] + e1[1] + e2[1])))
 
+    p.ell(x, y + 3, 38 * s, 7 * s, fill=mix(BLACK, (0, 0, 0), 0.55))
     segs = [(hip, neck)]
     for k1, ft in legs:
         kk = (hip[0] + k1[0], hip[1] + k1[1])
@@ -206,21 +207,36 @@ def stall(p, g, x, y, col, label="GLÜHWEIN"):
             g.ell(bx, y - 212, 14, fill=(90, 70, 20))
 
 
-def car(p, g, x, y, col, head=False, lights=False, f=1, s=1.0, fill=BLACK):
+def car(p, g, x, y, col, head=False, lights=False, f=1, s=1.0, fill=None):
+    """Side-view car: tinted body, glass panes, door line, handle, hubcaps, head/tail lights."""
     def X(v):
         return x + v * s * f
+    base = fill if fill is not None else mix(BLACK, col, 0.16)
     body = [(X(-120), y - 28 * s), (X(-120), y - 70 * s), (X(-70), y - 74 * s), (X(-40), y - 118 * s),
             (X(50), y - 118 * s), (X(85), y - 74 * s), (X(122), y - 66 * s), (X(122), y - 28 * s)]
-    p.poly(body, fill=fill)
+    p.poly(body, fill=base)
+    p.line([(X(-116), y - 48 * s), (X(118), y - 48 * s)], mix(BLACK, col, 0.4), 3 * s)
+    glass = mix(BLACK, (150, 195, 235), 0.45)
+    rear = [(X(-34), y - 108 * s), (X(-6), y - 108 * s), (X(-6), y - 78 * s), (X(-58), y - 78 * s)]
+    front = [(X(2), y - 108 * s), (X(44), y - 108 * s), (X(66), y - 78 * s), (X(2), y - 78 * s)]
+    for pane in (rear, front):
+        p.poly(pane, fill=glass)
+        p.line(pane + [pane[0]], mix(BLACK, col, 0.7), 3 * s)
+    p.line([(X(-2), y - 106 * s), (X(-2), y - 32 * s)], mix(BLACK, col, 0.5), 3 * s)
+    p.rect(min(X(-26), X(-12)), y - 66 * s, max(X(-26), X(-12)), y - 61 * s, fill=mix(BLACK, col, 0.75), r=2 * s)
     p.line(body + [body[0]], col, 6 * s)
-    p.line([(X(-34), y - 108 * s), (X(44), y - 108 * s), (X(68), y - 76 * s), (X(-58), y - 76 * s), (X(-34), y - 108 * s)],
-           mix(BLACK, col, 0.6), 4 * s)
     if head:
-        p.ell(X(18), y - 92 * s, 14 * s, fill=col)
+        p.ell(X(26), y - 92 * s, 13 * s, fill=col)
     for wx in (-70, 72):
-        p.ell(X(wx), y - 26 * s, 24 * s, fill=BLACK, outline=col, width=6 * s)
-        a = x / (24 * s)
-        p.line([(X(wx), y - 26 * s), (X(wx) + 12 * s * math.cos(a), y - 26 * s + 12 * s * math.sin(a))], col, 3 * s)
+        cx_, cy_ = X(wx), y - 26 * s
+        p.ell(cx_, cy_, 25 * s, fill=(14, 12, 18), outline=mix(BLACK, col, 0.85), width=5 * s)
+        p.ell(cx_, cy_, 11 * s, fill=mix(BLACK, col, 0.6))
+        a = x / (25 * s)
+        for k in range(3):
+            aa = a + k * 2.094
+            p.line([(cx_, cy_), (cx_ + 10 * s * math.cos(aa), cy_ + 10 * s * math.sin(aa))], (14, 12, 18), 2 * s)
+    p.ell(X(116), y - 62 * s, 8 * s, 7 * s, fill=(255, 240, 190) if lights else mix(BLACK, col, 0.55))
+    p.rect(min(X(-122), X(-114)), y - 68 * s, max(X(-122), X(-114)), y - 54 * s, fill=(220, 40, 50), r=2 * s)
     if lights and g is not None:
         g.poly([(X(122), y - 62 * s), (X(340), y - 100 * s), (X(340), y - 10 * s), (X(122), y - 48 * s)], fill=(90, 84, 50))
         g.ell(X(122), y - 56 * s, 22 * s, fill=(200, 190, 120))
@@ -248,16 +264,34 @@ def bus_stop(p, x, y, col):
 
 
 def police(p, g, x, y, t, s=1.0):
-    car(p, g, x, y, (200, 205, 220), s=s, f=-1)
-    blink = int(t * 7) % 2
-    for k, bx in enumerate((-22, 22)):
+    """Big, detailed German police car facing left: silver body, blue band with POLIZEI, flashing light bar."""
+    body_col = (232, 236, 246)
+    car(p, g, x, y, body_col, s=s, f=-1, fill=mix(BLACK, body_col, 0.78), lights=True)
+
+    def X(v):
+        return x - v * s
+    band = [(X(-118), y - 72 * s), (X(120), y - 64 * s), (X(120), y - 44 * s), (X(-118), y - 44 * s)]
+    p.poly(band, fill=(28, 78, 205))
+    p.text(x - 4 * s, y - 68 * s, "POLIZEI", F_HEAD_B, 19 * s, WHITE)
+    # light bar
+    p.rect(x - 38 * s, y - 132 * s, x + 38 * s, y - 118 * s, fill=(40, 40, 52), r=4 * s)
+    blink = int(t * 8) % 2
+    for k, bx in enumerate((-20, 20)):
         on = (k == blink)
-        c = BLUE if on else (30, 40, 80)
-        p.rect(x + bx * s - 16 * s, y - 136 * s, x + bx * s + 16 * s, y - 120 * s, fill=c, r=5 * s)
+        c = (90, 150, 255) if on else (30, 50, 110)
+        p.rect(x + bx * s - 16 * s, y - 146 * s, x + bx * s + 16 * s, y - 128 * s, fill=c, r=6 * s)
         if on and g is not None:
-            g.ell(x + bx * s, y - 128 * s, 130 * s, fill=(10, 40, 150))
-            g.ell(x + bx * s, y - 128 * s, 40 * s, fill=(60, 110, 255))
-    p.text(x, y - 62 * s, "POLIZEI", F_HEAD_B, 18 * s, (40, 80, 200))
+            g.ell(x + bx * s, y - 137 * s, 190 * s, fill=(8, 30, 120))
+            g.ell(x + bx * s, y - 137 * s, 70 * s, fill=(40, 90, 230))
+            g.ell(x + bx * s, y - 137 * s, 24 * s, fill=(150, 190, 255))
+
+
+def police_arrive(p, g, y, u, t0, x_end=845, s=1.3):
+    """Police car drives in from the right and stops at x_end."""
+    if u < t0:
+        return
+    k = ease_out((u - t0) / 0.7)
+    police(p, g, lerp(1350, x_end, k), y, u, s=s)
 
 
 def sign(p, x, y, text, col, h=230, w=None, size=24, fill=BLACK):
@@ -469,16 +503,15 @@ def v_heimweg(p, g, y, u, col, gold):
         mug(p, g, j["hand_r"][0] - 6, j["hand_r"][1] - 10, col, steam_t=u)
     p.text(330, y - 300, f"{n}× Glühwein" if n else "", F_HAND, 40, col)
     if not gold:
-        cx = 720
-        driving = clamp01((u - 3.9) / 1.6)
-        carx = cx + 140 * ease_io(driving)
+        cx = 480
+        driving = clamp01((u - 3.9) / 1.4)
+        carx = cx + 70 * ease_io(driving)
         if u < 3.7:
             fig_walk(p, g, y, u, 2.9, 3.7, 330, cx - 40, col, gold)
         car(p, g, carx, y, col, head=u >= 3.7, lights=u >= 3.8)
-        if u > 4.4:
-            police(p, g, 985, y, u, s=0.75)
+        police_arrive(p, g, y, u, 4.2)
         if u > 5.2:
-            p.text(carx + 10, y - 190, "0,6 ‰", F_MONO, 34, RED)
+            p.text(carx + 10, y - 200, "0,6 ‰", F_MONO, 40, RED)
     else:
         bus_stop(p, 640, y, ENV)
         if u < 4.5:
@@ -497,7 +530,7 @@ def v_scooter(p, g, y, u, col, gold):
             scooter(p, scooter_x, y, ENV)
         else:
             k = ease_io((u - 1.6) / 3.6)
-            x = scooter_x + 430 * k
+            x = scooter_x + 200 * k
             wob = 0.12 * math.sin(u * 7) if u < 5.2 else 0
             yy = y + 40 * math.sin(u * 7) * 0
             scooter(p, x, y, col, wob)
@@ -505,8 +538,7 @@ def v_scooter(p, g, y, u, col, gold):
             pose.update(sr=2.2, er=-0.4, sl=1.9, el=-0.3, lean=0.1 + wob * 2)
             stick(p, g, x - 10, y - 24, pose, col, gold, s=0.95)
             p.text(x, y - 330, "1,2 ‰", F_MONO, 34, RED if u > 3 else col)
-        if u > 3.8:
-            police(p, g, 985, y, u, s=0.75)
+        police_arrive(p, g, y, u, 3.8)
     else:
         scooter(p, scooter_x, y, ENV)
         if u > 1.3 and u < 2.3:
@@ -557,7 +589,7 @@ def v_parken(p, g, y, u, col, gold):
 
 def v_morgen(p, g, y, u, col, gold):
     bed(p, 230, y, ENV)
-    clock(p, 230, y - 300, "07:00", col)
+    clock(p, 230, y - 190, "07:00", col)
     if u < 1.0:
         # lying in bed
         p.ell(115, y - 92, 19, fill=col)
@@ -568,14 +600,13 @@ def v_morgen(p, g, y, u, col, gold):
         stick(p, g, 400, y, blend_pose(pose_sad(), pose_stand(), (u - 1.0) / 0.6), col, gold)
     if not gold:
         if 1.6 <= u < 2.6:
-            fig_walk(p, g, y, u, 1.6, 2.6, 400, 600, col, gold)
+            fig_walk(p, g, y, u, 1.6, 2.6, 400, 470, col, gold)
         drive = ease_io((u - 2.8) / 2.0)
-        carx = 640 + 200 * drive
+        carx = 520 + 40 * drive
         car(p, g, carx, y, col, head=u >= 2.6, lights=u >= 2.7)
-        if u > 3.8:
-            police(p, g, 985, y, u, s=0.75)
+        police_arrive(p, g, y, u, 3.8)
         if u > 4.6:
-            p.text(carx, y - 190, "noch 0,5 ‰", F_MONO, 30, RED)
+            p.text(carx, y - 200, "noch 0,5 ‰", F_MONO, 36, RED)
         bubble(p, 400, y - 340, "„Hab ja geschlafen.“", col, u - 1.1, 36)
     else:
         car(p, g, 700, y, ENV)
