@@ -37,8 +37,7 @@ W, H, FPS, S = 1080, 1920, 30, 2
 
 F_HEAD, F_HEAD_B, F_HAND = m.F_HEAD, m.F_HEAD_B, m.F_HAND
 F_BODY, F_BODY_M, F_BLACK, F_MONO = m.F_BODY, m.F_BODY_M, m.F_BLACK, m.F_MONO
-# „URTEIL MAL.“ keeps the black background for now (the violet look is only in „Die 1 %.“).
-m.BLACK = (6, 6, 8)
+# Same dark-violet look as „Die 1 %.“ (m.bg_image / m.BLACK).
 BLACK, WHITE, ENV, GREY_D = m.BLACK, m.WHITE, m.ENV, m.GREY_D
 GOLD, GOLD_L, RED = m.GOLD, m.GOLD_L, m.RED
 FIG = (236, 236, 242)
@@ -300,17 +299,15 @@ def c_trennung(p, g, y, u, col, who, state):
 
 
 def c_party(p, g, y, u, col, who, state):
-    house(p, g, 700, y, u, col)
-    if state is None:
-        clock_tag(p, 380, y - 390, "31.12. · 00:30" if who == "A" else "02.01. · 00:30", col)
+    house(p, g, 520, y, u, col)
     np_ = pose_stand()
     np_.update(sl=0.6, el=1.9, sr=-0.6, er=-1.9)
-    stick(p, g, 300, y, np_ if u < 2.0 else pose_point(1.4), ENV)
-    p.text(300, y - 300, "Nachbar", F_HAND, 36, ENV)
+    stick(p, g, 250, y, np_ if u < 2.0 else pose_point(1.4), ENV)
+    p.text(250, y - 300, "Nachbar", F_HAND, 36, ENV)
     if u > 2.0:
-        bubble(p, 300, y - 255 + 0, "„Ruhe!!“", ENV, u - 2.0, 38)
+        bubble(p, 320, y - 380, "„Ruhe!!“", ENV, u - 2.0, 38)
     if who == "B" and u > 3.4:
-        police(p, g, 1000, y, u, s=0.75)
+        m.police_arrive(p, g, y, u, 3.4, x_end=860)
 
 
 # ---------------------------------------------------------------- Teil 1 cases (Weihnachten / Silvester)
@@ -526,9 +523,8 @@ def draw_case(c, p, g, t, i):
     u = t - (HOOK + i * CASE)
     m._T[0] = t
     vt = u - Q_END
-    p.text(W / 2, 140, f"URTEIL MAL. · {EP['part']} · FALL {i + 1}/{len(CASES)}", F_MONO, 26, GREY_D)
-    p.text(W / 2, 186, cs["title"], F_HEAD, 60, mix(BLACK, WHITE, ease_out(u / 0.4)))
-    p.text(W / 2, 266, cs["sub"], F_BODY_M, 34, mix(BLACK, (175, 175, 185), ease_out((u - 0.2) / 0.4)))
+    p.text(W / 2, 170, cs["title"], F_HEAD, 62, mix(BLACK, WHITE, ease_out(u / 0.4)))
+    p.text(W / 2, 256, f"Fall {i + 1} · " + cs["sub"], F_BODY, 38, mix(BLACK, (205, 195, 225), ease_out((u - 0.2) / 0.4)))
     for y, who in ((GA, "A"), (GB, "B")):
         state = None if vt < 0 else ("red" if who in cs["red"] else "gold")
         col = FIG if state is None else (GUILTY if state == "red" else GOLD)
@@ -610,7 +606,8 @@ def draw_case(c, p, g, t, i):
 
 
 def draw_hook(c, p, g, t):
-    p.text(W / 2, 140, "URTEIL MAL. · " + EP["part"], F_MONO, 30, GREY_D)
+    p.text(W / 2, 250, "URTEIL MAL.", F_HEAD, 58, WHITE)
+    p.text(W / 2, 335, EP["part"], F_HEAD_B, 38, (205, 195, 225))
     p.text(W / 2, 470, EP["hook"][0], F_BLACK, 84 if len(EP["hook"][0]) > 17 else 90, WHITE)
     k = ease_out((t - 0.5) / 0.4)
     p.text(W / 2, 590, EP["hook"][1], F_BLACK, 90, mix(BLACK, WHITE, k))
@@ -664,7 +661,7 @@ def draw_end(c, p, g, t):
 
 def frame(n):
     t = n / FPS
-    canvas = Image.new("RGBA", (W * S, H * S), BLACK + (255,))
+    canvas = m.bg_image().copy()
     glow = Image.new("RGB", (W // 2, H // 2), (0, 0, 0))
     p, g = Pen(canvas), Pen(glow, 0.5)
     draw_dust(p, t)

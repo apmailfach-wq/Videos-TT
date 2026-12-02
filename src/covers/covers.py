@@ -89,7 +89,7 @@ def scene_geschenke(p, g, y):
 
 
 def urteil_cover(n, head, sub, extra, name):
-    canvas = Image.new("RGBA", (W * S, H * S), (6, 6, 8, 255))
+    canvas = m.bg_image().copy()
     glow = Image.new("RGB", (W // 2, H // 2), (0, 0, 0))
     p, g = Pen(canvas), Pen(glow, 0.5)
     p.text(W / 2, 270, "URTEIL MAL.", m.F_HEAD, 64, m.WHITE)
