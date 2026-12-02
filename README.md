@@ -185,3 +185,10 @@ EP=2 python3 urteil_mal.py          # -> urteil-mal-teil2.mp4
 EP=1 python3 urteil_mal.py preview 6 13 20
 ```
 Keine Stimme, nur Soundeffekte (Ticken, Hammer, Papier, Kasse, Glocke). Keine Rechtsberatung.
+
+## covers/ – Titelbilder (1080 × 1920 PNG)
+
+Eigene Cover für alle 5 Serien-Videos, wichtige Inhalte im mittleren 3:4-Bereich (Profilraster schneidet oben/unten ab):
+`cover-die-1-prozent-1/2/3-*.png` (violett, Schlagzeile + Szene + roter Stempel) und
+`cover-urteil-mal-teil1/2.png` (schwarz, „Wer wird bestraft? / Wer muss zahlen?“ + A · B · BEIDE?).
+Neu erzeugen: `cd src/covers && python3 covers.py`.
