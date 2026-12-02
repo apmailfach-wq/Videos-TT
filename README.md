@@ -151,7 +151,7 @@ VID=2 python3 mentality.py preview 5 12 20
 ```
 Keine Rechtsberatung, Werte für Ersttäter, lokale Regeln können abweichen.
 
-## „URTEIL MAL.“-Serie (Ratespiel, je ca. 64 s): urteil-mal-teil1.mp4 · urteil-mal-teil2.mp4
+## „URTEIL MAL.“-Serie (Ratespiel, je ca. 64 s): urteil-mal-teil1.mp4 · urteil-mal-teil2.mp4 · urteil-mal-teil3.mp4
 
 Eigenes Format, kombiniert aus allen bisherigen Videos: Split-Screen A (oben) vs. B (unten) wie bei „Mentalität.“,
 fast gleiche Handlung mit einem kleinen Unterschied → Freeze + 3-2-1-Countdown („Wer wird bestraft? A · B · BEIDE“,
@@ -178,10 +178,20 @@ Dunkelvioletter Look wie „Die 1 %.“, große Polizei, Fallnummer im Untertite
 | Die Trennung | will die PS5 zurück | will den Verlobungsring zurück | **B** kriegt's zurück (§ 1301 BGB); A nicht (§ 516 BGB) |
 | Die Party (0:30 Uhr) | an Silvester | am 2. Januar | **B**: Ruhestörung, bis 5.000 € (§ 117 OWiG) |
 
+**Teil 3 – Winter-Alltag** (`urteil-mal-teil3.mp4`)
+
+| Fall | A | B | Urteil |
+|---|---|---|---|
+| Der Gehweg (Glatteis, Passant stürzt) | 9 Uhr nicht geräumt | 5:30 Uhr noch nicht geräumt | **A** haftet (§ 823 BGB); Räumpflicht meist erst ab 7 Uhr |
+| Die Ampel (Handy bei Rot) | Motor läuft | Start-Stopp, Motor aus | **BEIDE**: 100 € + 1 Punkt (§ 23 StVO) |
+| Der Arbeitsweg (Glatteis) | direkter Weg | Umweg zum Bäcker | **A** versichert, B nicht (§ 8 SGB VII) |
+| Die Krankmeldung (Grippe) | Spaziergang + Apotheke | Party um 3 Uhr + Story | **B**: Abmahnung droht |
+
 ```bash
 cd src/urteil
 EP=1 python3 urteil_mal.py          # -> urteil-mal-teil1.mp4
 EP=2 python3 urteil_mal.py          # -> urteil-mal-teil2.mp4
+EP=3 python3 urteil_mal.py          # -> urteil-mal-teil3.mp4
 EP=1 python3 urteil_mal.py preview 6 13 20
 ```
 Keine Stimme, nur Soundeffekte (Ticken, Hammer, Papier, Kasse, Glocke). Keine Rechtsberatung.

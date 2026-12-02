@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "mentality"))
 import mentality as m  # noqa: E402
-from mentality import (Pen, font, clamp01, ease_out, ease_io, ease_back, mix, stick, pose_stand,  # noqa: E402
+from mentality import (pose_drink, mug, phone, Pen, font, clamp01, ease_out, ease_io, ease_back, mix, stick, pose_stand,  # noqa: E402
                        pose_cheer, pose_point, pose_sad, blend_pose, car, police, burst, bubble, lerp, ease_in,
                        draw_dust, box, firework, rocket_rise, sign, rocket, fig_walk, ease_in as _ei)
 
@@ -462,11 +462,197 @@ CASES_2 = [
      "rside": {"B": "left"}, "gold": {"A": "Silvester: meist toleriert"},
      "why": "Silvesternacht wird meist toleriert. Sonst gilt ab 22 Uhr Nachtruhe."},
 ]
+
+# ---------------------------------------------------------------- Teil 3 cases (Winter-Alltag)
+SNOWY = (205, 205, 215)
+
+
+def home(p, g, x, y, col, lit=True):
+    p.rect(x - 150, y - 250, x + 150, y, fill=BLACK, outline=col, width=6)
+    roof = [(x - 175, y - 245), (x, y - 340), (x + 175, y - 245)]
+    p.poly(roof, fill=BLACK)
+    p.line(roof, col, 6)
+    p.line([(x - 160, y - 252), (x, y - 330), (x + 160, y - 252)], SNOW, 7)
+    p.rect(x - 38, y - 112, x + 38, y, outline=col, width=5, r=6)
+    for wx in (-115, 62):
+        c = (255, 205, 120) if lit else (30, 30, 52)
+        p.rect(x + wx, y - 205, x + wx + 54, y - 150, fill=mix(BLACK, c, 0.8), outline=col, width=4)
+        if lit and g is not None:
+            g.ell(x + wx + 27, y - 178, 50, fill=(110, 80, 30))
+
+
+def fallen(p, g, x, y, col, t, glow=False):
+    if glow and g is not None:
+        g.ell(x, y - 20, 120, fill=(120, 85, 15))
+    p.ell(x - 95, y - 22, 19, fill=col)
+    p.line([(x - 75, y - 20), (x + 20, y - 16)], col, 11)
+    p.line([(x + 20, y - 16), (x + 70, y - 44)], col, 11)
+    p.line([(x + 20, y - 16), (x + 92, y - 10)], col, 11)
+    p.line([(x - 50, y - 20), (x - 34, y - 62)], col, 9)
+    p.line([(x - 40, y - 18), (x - 10, y + 0)], col, 9)
+    for k in range(3):
+        a = t * 4 + k * 2.09
+        p.ell(x - 95 + 34 * math.cos(a), y - 60 + 10 * math.sin(a), 5, fill=GOLD_L)
+
+
+def pose_slip():
+    q = pose_stand()
+    q.update(lean=-0.7, hl=1.0, kl=0.0, hr=0.5, kr=-0.3, sl=2.5, el=0.2, sr=-2.2, er=-0.2, tilt=-0.3)
+    return q
+
+
+def walker_fall(p, g, y, u, x0, x1, t0, t_slip, col, glow=False):
+    if u < t_slip:
+        fig_walk(p, g, y, u, t0, t_slip, x0, x1, col, glow)
+    elif u < t_slip + 0.35:
+        stick(p, g, x1, y, pose_slip(), col, glow, f=1 if x1 >= x0 else -1)
+    else:
+        fallen(p, g, x1, y, col, u, glow)
+    if t_slip - 0.1 < u < t_slip + 0.6:
+        p.text(x1, y - 300, "RUTSCH!", F_HEAD, 40, mix(BLACK, WHITE, 1 - abs(u - t_slip - 0.2) / 0.5))
+
+
+def c3_gehweg(p, g, y, u, col, who, state):
+    snow_ground(p, y, u)
+    home(p, g, 360, y, ENV, lit=(who == "A"))
+    p.ell(650, y - 4, 90, 7, fill=(185, 220, 255))
+    if state is None:
+        clock_tag(p, 800, y - 380, "09:00 Uhr" if who == "A" else "05:30 Uhr", col)
+    if who == "A":
+        j = stick(p, g, 360, y, pose_drink(((u * 0.6) % 1.0)) if state != "red" else pose_sad(), col, state == "gold")
+        if state != "red":
+            mug(p, g, j["hand_r"][0] - 6, j["hand_r"][1] - 10, col, steam_t=u)
+        if state is None:
+            bubble(p, 330, y - 330, "„Räum ich später.“", col, u - 0.6, 34)
+    else:
+        p.ell(422, y - 176, 16, fill=col)
+        if g is not None and state == "gold":
+            g.ell(422, y - 176, 40, fill=(120, 85, 15))
+        for k in range(3):
+            a = (u * 0.6 + k / 3) % 1.0
+            p.text(450 + 40 * a, y - 230 - 90 * a, "z", F_HAND, 30 + 16 * a, mix(BLACK, col, 1 - a))
+    walker_fall(p, g, y, u, 980, 650, 0.4, 2.9, SNOWY)
+
+
+def c3_ampel(p, g, y, u, col, who, state):
+    # traffic light
+    p.line([(930, y), (930, y - 330)], ENV, 8)
+    p.rect(900, y - 480, 960, y - 330, fill=(14, 12, 20), outline=ENV, width=5, r=10)
+    for k, c in enumerate([(240, 50, 60), (90, 70, 20), (20, 70, 40)]):
+        p.ell(930, y - 450 + k * 46, 17, fill=c)
+    if g is not None:
+        g.ell(930, y - 450, 70, fill=(150, 20, 25))
+    p.line([(840, y - 2), (840, y - 2)], ENV, 1)
+    car(p, g, 680, y, col, head=True, lights=True, s=1.3)
+    # phone in the driver's hand, inside the windscreen
+    px, py = 744, y - 122
+    p.rect(px - 8, py - 15, px + 8, py + 15, fill=(225, 235, 250), r=3)
+    if g is not None:
+        g.ell(px, py, 16, fill=(70, 75, 90))
+    if who == "A":
+        for k in range(4):
+            a = (u * 0.9 + k / 4) % 1.0
+            p.ell(515 - 70 * a, y - 40 - 40 * a, 10 + 22 * a, fill=mix(BLACK, (150, 150, 165), 0.7 * (1 - a)))
+        p.text(330, y - 230, "Motor läuft", F_HAND, 46, col)
+    else:
+        p.text(360, y - 230, "Start-Stopp: Motor aus", F_HAND, 44, col)
+    if state is None:
+        bubble(p, 470, y - 340, "„Nur kurz WhatsApp.“", col, u - 0.8, 34)
+
+
+def c3_arbeitsweg(p, g, y, u, col, who, state):
+    snow_ground(p, y, u)
+    p.rect(830, y - 330, 990, y, fill=BLACK, outline=ENV, width=6)
+    for r_ in range(4):
+        for c_ in range(2):
+            p.rect(850 + c_ * 70, y - 300 + r_ * 70, 900 + c_ * 70, y - 255 + r_ * 70, fill=mix(BLACK, (255, 205, 120), 0.5))
+    p.text(910, y - 380, "BÜRO", F_MONO, 32, ENV)
+    if who == "A":
+        walker_fall(p, g, y, u, 160, 620, 0.3, 2.9, col, state == "gold")
+    else:
+        p.rect(560, y - 200, 720, y, fill=BLACK, outline=ENV, width=6)
+        for k in range(5):
+            p.poly([(555 + k * 34, y - 200), (589 + k * 34, y - 200), (572 + k * 34, y - 176)],
+                   fill=(200, 60, 70) if k % 2 == 0 else WHITE)
+        p.text(640, y - 252, "BÄCKER", F_MONO, 30, ENV)
+        if u < 1.6:
+            fig_walk(p, g, y, u, 0.3, 1.6, 160, 640, col, False)
+        elif u < 2.1:
+            pass
+        else:
+            walker_fall(p, g, y, u, 640, 730, 2.1, 2.9, col, False)
+            if u < 2.9:
+                box(p, lerp(660, 750, (u - 2.1) / 0.8), y - 60, "", col, w=36, h=40)
+
+
+def c3_krank(p, g, y, u, col, who, state):
+    # sick note
+    p.rect(250, y - 440, 360, y - 330, fill=PAPER, r=8)
+    p.rect(296, y - 420, 314, y - 360, fill=RED)
+    p.rect(275, y - 399, 335, y - 381, fill=RED)
+    p.text(305, y - 350, "KRANK", F_MONO, 18, INK)
+    if who == "A":
+        for k, tx in enumerate((900, 990)):
+            fir(p, None, tx, y, (60, 62, 74), s=0.9 + 0.1 * k)
+        p.rect(560, y - 200, 720, y, fill=BLACK, outline=ENV, width=6)
+        p.rect(628, y - 180, 652, y - 120, fill=(60, 200, 110))
+        p.rect(610, y - 162, 670, y - 138, fill=(60, 200, 110))
+        p.text(640, y - 252, "APOTHEKE", F_MONO, 28, ENV)
+        if u < 2.4:
+            fig_walk(p, g, y, u, 0.3, 2.4, 200, 480, col, state == "gold")
+        else:
+            j = stick(p, g, 480, y, pose_cheer(u) if state == "gold" else pose_stand(), col, state == "gold")
+            box(p, j["hand_r"][0] + 10, j["hand_r"][1] + 40, "", col, w=40, h=46)
+    else:
+        for k in range(6):
+            a = u * 1.5 + k
+            if g is not None:
+                g.ell(600 + 330 * math.cos(a), y - 220 + 110 * math.sin(a * 1.3), 46,
+                      fill=[(90, 20, 90), (20, 60, 110), (110, 80, 20)][k % 3])
+        clock_tag(p, 820, y - 400, "03:00 Uhr", ENV) if state is None else None
+        j = stick(p, g, 640, y, pose_cheer(u) if state is None else pose_sad(), col, False)
+        if state is None:
+            phone(p, g, j["hand_r"][0], j["hand_r"][1] - 30, col, rec=True, t=u)
+        if 2.6 < u:
+            k = ease_out((u - 2.6) / 0.6)
+            p.text(640, y - 360 - 30 * k, "STORY GEPOSTET ↑", F_MONO, 30, mix(BLACK, RED, k)) if state is None else None
+
+
+CASES_3 = [
+    {"title": "DER GEHWEG", "sub": "Glatteis vor dem Haus", "fn": c3_gehweg, "q": "Wer muss zahlen?",
+     "red": ["A"], "answer": "A",
+     "cap": ("A: 9 Uhr – nicht geräumt", "B: 5:30 Uhr – noch nicht geräumt"),
+     "receipt": {"A": ["HAFTUNG", "Schmerzensgeld", "Räumpflicht verletzt", "§ 823 BGB"]},
+     "rside": {"A": "left"}, "gold": {"B": "Vor 7 Uhr: meist keine Pflicht"},
+     "why": "Räumpflicht gilt meist werktags ab 7 Uhr (Gemeinde-Satzung). Wer sie verletzt, haftet bei Stürzen."},
+    {"title": "DIE AMPEL", "sub": "Rot – kurz aufs Handy", "fn": c3_ampel, "q": "Wer muss zahlen?",
+     "red": ["A", "B"], "answer": "BEIDE",
+     "cap": ("A: Motor läuft", "B: Start-Stopp – Motor aus"),
+     "receipt": {"A": ["100 €", "+ 1 Punkt", "Handy am Steuer", "§ 23 StVO"],
+                 "B": ["100 €", "+ 1 Punkt", "Start-Stopp", "zählt nicht"]},
+     "rside": {"A": "left", "B": "left"}, "gold": {},
+     "why": "Handy nur bei komplett ausgeschaltetem Motor erlaubt. Start-Stopp zählt nicht (§ 23 StVO)."},
+    {"title": "DER ARBEITSWEG", "sub": "Glatteis am Morgen", "fn": c3_arbeitsweg, "q": "Wer ist versichert?",
+     "red": ["B"], "answer": "A",
+     "cap": ("A: direkter Weg zur Arbeit", "B: kurzer Umweg zum Bäcker"),
+     "receipt": {"B": ["PECH", "Kein Versicherungs-", "schutz beim Umweg", "§ 8 SGB VII"]},
+     "rside": {"B": "left"}, "gold": {"A": "Versichert (§ 8 SGB VII)"},
+     "why": "Der direkte Arbeitsweg ist gesetzlich unfallversichert. Private Umwege wie zum Bäcker nicht."},
+    {"title": "DIE KRANKMELDUNG", "sub": "krankgeschrieben mit Grippe", "fn": c3_krank, "q": "Wer bekommt Ärger?",
+     "red": ["B"], "answer": "B",
+     "cap": ("A: Spaziergang + Apotheke", "B: Party um 3 Uhr + Story"),
+     "receipt": {"B": ["ABMAHNUNG", "Party trotz", "Krankschein", "Kündigung droht"]},
+     "rside": {"B": "left"}, "gold": {"A": "Spazieren & Apotheke: ok"},
+     "why": "Krank heißt nicht Hausarrest. Aber was die Genesung gefährdet, kann eine Abmahnung bringen."},
+]
+
 EPISODES = {
     1: {"part": "TEIL 1", "cases": CASES_1, "hook": ("4 Weihnachts-Fälle.", "Wer wird bestraft?", "Schaffst du 4/4?"),
         "next": "Teil 2 → auf meinem Profil", "footer": "Frohe Weihnachten!"},
     2: {"part": "TEIL 2", "cases": CASES_2, "hook": ("4 Winter-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
-        "next": "Teil 3 kommt → Folgen", "footer": "Frohes neues Jahr!"},
+        "next": "Teil 3 → auf meinem Profil", "footer": "Frohes neues Jahr!"},
+    3: {"part": "TEIL 3", "cases": CASES_3, "hook": ("4 Winter-Alltags-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
+        "next": "Teil 4 kommt → Folgen", "footer": "Gute Besserung!"},
 }
 EP = EPISODES[EPN]
 CASES = EP["cases"]
@@ -487,6 +673,8 @@ def receipt_img(lines):
     rp.text(rw / 2, 18, "*** STRAFZETTEL ***", F_MONO, 26, (130, 130, 136))
     big = lines[0]
     size = 92 if len(big) <= 6 else 64
+    while rp.tw(big, F_HEAD, size) > rw - 50:
+        size -= 2
     rp.text(rw / 2, 60, big, F_HEAD, size, RED)
     for i, l in enumerate(lines[1:]):
         rp.text(rw / 2, 60 + size * 1.25 + 8 + i * 50, l, F_BODY, 42, INK)

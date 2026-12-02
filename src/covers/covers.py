@@ -120,6 +120,13 @@ def urteil2_extra(canvas, p, g):
     canvas.alpha_composite(im, (int((W / 2) * S - im.width / 2), int(1000 * S)))
 
 
+def urteil3_extra(canvas, p, g):
+    import urteil_mal as u  # noqa: E402
+    im = u.receipt_img(("100 €", "+ 1 Punkt", "Start-Stopp", "zählt nicht")).rotate(-6, resample=Image.BICUBIC,
+                                                                                  expand=True)
+    canvas.alpha_composite(im, (int((W / 2) * S - im.width / 2), int(1000 * S)))
+
+
 if __name__ == "__main__":
     die1_cover(1, ["4 Glühwein?", "Ich fahr noch."], scene_heimweg,
                ["0,6 ‰ = 500 €", "2 PUNKTE", "1 MONAT FAHRVERBOT"], "cover-die-1-prozent-1-weihnachtsmarkt.png")
@@ -131,3 +138,5 @@ if __name__ == "__main__":
                  "cover-urteil-mal-teil1.png")
     urteil_cover(2, ["Wer muss", "zahlen?"], "Fall 2 kriegt fast jeden", urteil2_extra,
                  "cover-urteil-mal-teil2.png")
+    urteil_cover(3, ["Wer muss", "zahlen?"], "Fall 2 überrascht fast jeden", urteil3_extra,
+                 "cover-urteil-mal-teil3.png")
