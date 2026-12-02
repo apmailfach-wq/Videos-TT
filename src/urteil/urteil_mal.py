@@ -648,7 +648,7 @@ CASES_3 = [
 
 EPISODES = {
     1: {"part": "TEIL 1", "cases": CASES_1, "hook": ("4 Weihnachts-Fälle.", "Wer wird bestraft?", "Schaffst du 4/4?"),
-        "next": "Teil 2 → auf meinem Profil", "footer": "Frohe Weihnachten!"},
+        "next": "Teil 2 folgt → Folgen", "footer": "Frohe Weihnachten!"},
     2: {"part": "TEIL 2", "cases": CASES_2, "hook": ("4 Winter-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
         "next": "Teil 3 → auf meinem Profil", "footer": "Frohes neues Jahr!"},
     3: {"part": "TEIL 3", "cases": CASES_3, "hook": ("4 Winter-Alltags-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
