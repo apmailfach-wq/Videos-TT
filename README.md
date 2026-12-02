@@ -77,3 +77,21 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## gehalt-urlaub-video.mp4 (Kugel-Physik: „Schafft es mein Gehalt bis zum Urlaub?“)
+
+Überarbeitete Version des Zarplata-Videos: Die Gehalts-Kugel (2.550 € netto) fällt durch echte Physik –
+drehende Balken, Spinner, Bumper, Plinko-Feld, Schieber – jedes Hindernis kostet Geld. Ca. 26,5 s · 1080×1920 · 60 fps.
+
+- **Hook (0–0,6 s):** Titelkarte mit drehendem Regenbogen-Kranz steht ab Frame 0, erster Treffer „MIETE −1.050 €“ nach 0,6 s, dann setzt der Beat ein
+- **Mitte:** Reaktions-Sticker (Nebenkosten, Steuer zurück +80 €, Kaffee, Waschmaschine, Kredit), „Wo landet es? Tipp jetzt 👀“
+- **Spannung:** „KOMM SCHON…“ mit Herzschlag, Trommelwirbel und pulsierender Vignette, Inflation frisst die letzten Euro
+- **Ende:** Kugel landet und bleibt im URLAUB-Fach, HUD und Endtext zeigen denselben Betrag (39 €), Konfetti, „Urlaubsziel: Balkonien“, Kommentar-Frage
+
+```bash
+cd src/gehalt
+python3 sim.py search 20000   # sucht Seeds (Landung in URLAUB, Rest 15–99 €)
+python3 sim.py save 17987     # gewählter Lauf -> build/gehalt/run.json
+python3 render.py             # Ton (audio.py, komplett synthetisch) + Video -> ../../gehalt-urlaub-video.mp4
+python3 render.py preview 0.5 21  # Standbilder
+```
