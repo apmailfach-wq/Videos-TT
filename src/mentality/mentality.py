@@ -945,18 +945,35 @@ def draw_dust(p, t, gold_mode=False):
         p.ell(x + 10 * math.sin(t + ph), y, r, fill=mix(BLACK, GOLD if (gold_mode and y > 960) else (150, 150, 170), a))
 
 
+def label_pill(p, g, y, text, gold):
+    """Big, high-contrast panel label: grey outline pill (DIE MEISTEN) or glowing gold pill (DIE 1 %.)."""
+    if gold:
+        size, font_ = 58, F_HEAD
+        tw = p.tw(text, font_, size)
+        x0, x1 = W / 2 - tw / 2 - 50, W / 2 + tw / 2 + 50
+        if g is not None:
+            g.rect(x0 - 10, y - 10, x1 + 10, y + 100, fill=(150, 105, 20))
+        p.rect(x0, y, x1, y + 90, fill=GOLD, r=45)
+        p.text(W / 2, y + 14, text, font_, size, (26, 14, 40))
+    else:
+        size, font_ = 48, F_HEAD_B
+        tw = p.tw(text, font_, size)
+        x0, x1 = W / 2 - tw / 2 - 44, W / 2 + tw / 2 + 44
+        p.rect(x0, y, x1, y + 80, fill=(44, 34, 62), outline=(200, 200, 212), width=5, r=40)
+        p.text(W / 2, y + 14, text, font_, size, (232, 232, 240))
+
+
 def draw_vig(c, p, g, t, i):
     title, fn, cap_a, cap_b, res_a, res_b = CFG["vigs"][i]
     u = t - (HOOK + i * VIG)
     _T[0] = t
     # header
-    p.text(W / 2, 150, CFG["part"], F_MONO, 26, GREY_D)
+    p.text(W / 2, 150, CFG["part"] + f" · SZENE {i + 1}/{len(CFG['vigs'])}", F_MONO, 26, (140, 130, 160))
     k = ease_out(u / 0.4)
     p.text(W / 2, 196, title, F_HEAD, 58, mix(BLACK, WHITE, k))
-    p.text(W / 2 + 0, 278, f"{i + 1} / {len(CFG['vigs'])}", F_MONO, 24, GREY_D)
     # labels
-    p.text(70, PANEL_A[0], "DIE MEISTEN", F_MONO, 26, GREY, anchor="lt")
-    p.text(70, PANEL_B[0], "DIE 1 %.", F_MONO, 30, GOLD, anchor="lt")
+    label_pill(p, g, 312, "DIE MEISTEN", gold=False)
+    label_pill(p, g, 930, "DIE 1 %.", gold=True)
     ground(p, GA)
     ground(p, GB, (110, 90, 40))
     if g is not None:
@@ -971,7 +988,6 @@ def draw_vig(c, p, g, t, i):
     ca = ease_out((u - 0.3) / 0.4)
     p.text(W / 2, GA + 22, cap_a, F_BODY_M, 38, mix(BLACK, GREY, ca))
     p.text(W / 2, GB + 22, cap_b, F_BODY, 38, mix(BLACK, GOLD, ca))
-    p.text(W / 2, 935, "Die 1 %.", F_BODY, 40, WHITE)
     # consequences
     if u >= ACT:
         # red wash on top panel
@@ -1009,8 +1025,10 @@ def draw_hook(c, p, g, t):
     if t > 1.6:
         gp = blend_pose(pose_stand(), pose_point(-0.4), (t - 1.6) / 0.4)
     stick(p, g, 700, 1250, gp, GOLD, True, f=-1, s=1.6)
-    p.text(380, 1290, "DIE MEISTEN", F_MONO, 26, GREY)
-    p.text(700, 1290, "DIE 1 %.", F_MONO, 28, GOLD)
+    p.text(380, 1290, "DIE MEISTEN", F_HEAD_B, 34, (210, 210, 220))
+    p.text(700, 1290, "DIE 1 %.", F_HEAD, 40, GOLD)
+    if g is not None:
+        g.rect(600, 1285, 800, 1340, fill=(110, 80, 15))
 
 
 def draw_end(c, p, g, t):
