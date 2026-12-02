@@ -158,7 +158,7 @@ fast gleiche Handlung mit einem kleinen Unterschied → Freeze + 3-2-1-Countdown
 Tipp in die Kommentare) → Richterhammer mit Comic-Knall (Huss-Effekt) → die Verlierer-Seite wird rot und bekommt einen
 **großen Strafzettel** (Full-Price-Kassenbon), die andere wird gold → Erklärung in 2 Zeilen.
 Endkarte: Auflösung aller Fälle + Rangliste (Richter / Anwalt / Schöffe / Angeklagter) → Punktzahl kommentieren.
-Über 1 Minute lang. Echtes Partikel-Feuerwerk (`firework()` in `src/mentality/mentality.py`).
+Dunkelvioletter Look wie „Die 1 %.“, große Polizei, Fallnummer im Untertitel. Über 1 Minute lang. Echtes Partikel-Feuerwerk (`firework()` in `src/mentality/mentality.py`).
 
 **Teil 1 – Weihnachten / Silvester**
 
