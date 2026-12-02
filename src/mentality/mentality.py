@@ -429,10 +429,12 @@ def bubble(p, x, y, txt, col, a, size=38):
     if a <= 0:
         return
     q = ease_back(a / 0.3)
-    w = p.tw(txt, F_HAND, size) + 40
-    p.rect(x - w / 2 * q, y - 34 * q, x + w / 2 * q, y + 30 * q, fill=BLACK, outline=col, width=4, r=24 * q)
+    size = size * 1.2
+    w = p.tw(txt, F_HAND, size) + 44
+    x = min(max(x, 70 + w / 2), 1010 - w / 2)
+    p.rect(x - w / 2 * q, y - 40 * q, x + w / 2 * q, y + 36 * q, fill=BLACK, outline=col, width=4, r=28 * q)
     if q > 0.5:
-        p.text(x, y - 26, txt, F_HAND, size, col)
+        p.text(x, y - 31, txt, F_HAND, size, col)
 
 
 _T = [0.0]
@@ -948,19 +950,19 @@ def draw_dust(p, t, gold_mode=False):
 def label_pill(p, g, y, text, gold):
     """Big, high-contrast panel label: grey outline pill (DIE MEISTEN) or glowing gold pill (DIE 1 %.)."""
     if gold:
-        size, font_ = 58, F_HEAD
+        size, font_ = 44, F_HEAD
         tw = p.tw(text, font_, size)
-        x0, x1 = W / 2 - tw / 2 - 50, W / 2 + tw / 2 + 50
+        x0, x1 = W / 2 - tw / 2 - 40, W / 2 + tw / 2 + 40
         if g is not None:
-            g.rect(x0 - 10, y - 10, x1 + 10, y + 100, fill=(150, 105, 20))
-        p.rect(x0, y, x1, y + 90, fill=GOLD, r=45)
-        p.text(W / 2, y + 14, text, font_, size, (26, 14, 40))
+            g.rect(x0 - 8, y - 8, x1 + 8, y + 78, fill=(150, 105, 20))
+        p.rect(x0, y, x1, y + 70, fill=GOLD, r=35)
+        p.text(W / 2, y + 11, text, font_, size, (26, 14, 40))
     else:
-        size, font_ = 48, F_HEAD_B
+        size, font_ = 36, F_HEAD_B
         tw = p.tw(text, font_, size)
-        x0, x1 = W / 2 - tw / 2 - 44, W / 2 + tw / 2 + 44
-        p.rect(x0, y, x1, y + 80, fill=(44, 34, 62), outline=(200, 200, 212), width=5, r=40)
-        p.text(W / 2, y + 14, text, font_, size, (232, 232, 240))
+        x0, x1 = W / 2 - tw / 2 - 34, W / 2 + tw / 2 + 34
+        p.rect(x0, y, x1, y + 62, fill=(44, 34, 62), outline=(200, 200, 212), width=4, r=31)
+        p.text(W / 2, y + 11, text, font_, size, (232, 232, 240))
 
 
 def draw_vig(c, p, g, t, i):
@@ -986,8 +988,8 @@ def draw_vig(c, p, g, t, i):
         fn(pz, gz, y, u, col, gold)
     # captions
     ca = ease_out((u - 0.3) / 0.4)
-    p.text(W / 2, GA + 22, cap_a, F_BODY_M, 38, mix(BLACK, GREY, ca))
-    p.text(W / 2, GB + 22, cap_b, F_BODY, 38, mix(BLACK, GOLD, ca))
+    p.text(W / 2, GA + 18, cap_a, F_BODY, 48, mix(BLACK, (200, 200, 210), ca))
+    p.text(W / 2, GB + 18, cap_b, F_BLACK, 50, mix(BLACK, GOLD, ca))
     # consequences
     if u >= ACT:
         # red wash on top panel
@@ -997,13 +999,16 @@ def draw_vig(c, p, g, t, i):
     ga = u - ACT - 0.6
     if ga > 0:
         q = ease_back(ga / 0.35)
-        tw = p.tw(res_b, F_HEAD_B, 40)
+        rs = 48
+        while p.tw(res_b, F_HEAD_B, rs) > 940:
+            rs -= 2
+        tw = p.tw(res_b, F_HEAD_B, rs)
         yy = (PANEL_B[0] + GB) / 2 - 40
-        p.rect(W / 2 - tw / 2 - 30, yy - 10, W / 2 + tw / 2 + 30, yy + 70, fill=(20, 15, 4), r=35,
+        p.rect(W / 2 - tw / 2 - 32, yy - 12, W / 2 + tw / 2 + 32, yy + rs + 34, fill=(20, 15, 4), r=38,
                outline=GOLD, width=5)
-        p.text(W / 2, yy + 6 + (1 - q) * 20, res_b, F_HEAD_B, 40, GOLD)
+        p.text(W / 2, yy + 6 + (1 - q) * 20, res_b, F_HEAD_B, rs, GOLD)
         if g is not None:
-            g.rect(W / 2 - tw / 2 - 30, yy - 10, W / 2 + tw / 2 + 30, yy + 70, fill=(120, 85, 15))
+            g.rect(W / 2 - tw / 2 - 32, yy - 12, W / 2 + tw / 2 + 32, yy + rs + 34, fill=(120, 85, 15))
         burst(p, g, W / 2, yy + 30, ga * 1.2, GOLD, r=260, n=30)
 
 
