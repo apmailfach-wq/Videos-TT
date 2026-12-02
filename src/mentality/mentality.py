@@ -970,7 +970,6 @@ def draw_vig(c, p, g, t, i):
     u = t - (HOOK + i * VIG)
     _T[0] = t
     # header
-    p.text(W / 2, 150, CFG["part"] + f" · SZENE {i + 1}/{len(CFG['vigs'])}", F_MONO, 26, (140, 130, 160))
     k = ease_out(u / 0.4)
     p.text(W / 2, 196, title, F_HEAD, 58, mix(BLACK, WHITE, k))
     # labels
@@ -1015,7 +1014,6 @@ def draw_vig(c, p, g, t, i):
 def draw_hook(c, p, g, t):
     k1 = ease_out(t / 0.5)
     k2 = ease_out((t - 0.9) / 0.5)
-    p.text(W / 2, 150, CFG["part"], F_MONO, 28, GREY_D)
     def fit(txt, size):
         while p.tw(txt, F_BLACK, size) > 960:
             size -= 2
@@ -1053,14 +1051,15 @@ def draw_end(c, p, g, t):
     stick(p, g, sx, sy, pose_cheer(a) if step >= 4 else pose_walk(a * 9), GOLD, True)
     q = ease_back((a - 1.4) / 0.4)
     if q > 0:
-        s = CFG["next"]
-        tw = p.tw(s, F_HEAD_B, 38)
-        yy = 1340 + (1 - q) * 60
-        p.rect(W / 2 - tw / 2 - 34, yy, W / 2 + tw / 2 + 34, yy + 80, fill=GOLD, r=40)
-        p.text(W / 2, yy + 18, s, F_HEAD_B, 38, BLACK)
+        s = "Die anderen Videos folgen."
+        tw = p.tw(s, F_HEAD_B, 42)
+        yy = 1350 + (1 - q) * 60
+        p.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=GOLD, r=45)
+        p.text(W / 2, yy + 20, s, F_HEAD_B, 42, BLACK)
+        if g is not None:
+            g.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=(120, 85, 15))
     if a > 1.9:
-        p.text(W / 2, 1450, CFG["end_cta"], F_HAND, 52, WHITE)
-        p.text(W / 2, 1530, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 22, GREY_D)
+        p.text(W / 2, 1490, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 22, GREY_D)
 
 
 def frame(n):
