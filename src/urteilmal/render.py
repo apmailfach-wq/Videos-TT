@@ -733,6 +733,7 @@ class Scene:
             big_text(img, [("AUCH RICHTER", (255, 255, 255)), ("HABEN HUNGER.", (255, 220, 40))], 1060, tr, 76, 0)
         if "text" in e and tr <= e["dur"] - (e.get("post", 0)):
             y_sub = 1330 if (e.get("law") or e.get("end") or (e.get("hook") and e.get("cam_dy"))) else 1230
+            y_sub = e.get("sub_y", y_sub)
             draw_subtitle(img, e, tr, y_sub)
         return img
 

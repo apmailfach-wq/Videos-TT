@@ -433,7 +433,18 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
     img = Image.new("RGBA", (S(SW), S(SH)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     draw_hair_back(d, name, spec)
-    draw_body(d, spec, name, pose)
+    if name == "richard" and extra == "norobe":   # Robe ausgezogen: weißes Hemd + dunkle Krawatte (Folge 4)
+        spec = dict(spec, body=(244, 244, 246))
+        draw_body(d, spec, "richard_hemd", pose)
+        top = HY + spec["head"][1] - 8
+        d.polygon(P([(HX - 40, top + 40), (HX, top + 72), (HX + 40, top + 40), (HX + 30, top + 18), (HX - 30, top + 18)]),
+                  fill=(255, 255, 255), outline=INK, width=S(4))
+        d.polygon(P([(HX - 16, top + 64), (HX + 16, top + 64), (HX + 26, top + 330), (HX, top + 370), (HX - 26, top + 330)]),
+                  fill=(52, 56, 70), outline=INK, width=S(4))
+        for k in range(4):
+            d.ellipse(box(HX + 40, top + 140 + k * 110, 7, 7), fill=(220, 220, 226), outline=INK, width=S(2))
+    else:
+        draw_body(d, spec, name, pose)
     # Kopf mit Cel-Shading + Kontur
     m = head_mask(spec)
     rx, ry = spec["head"]
