@@ -967,12 +967,57 @@ def build_cards():
 
 
 # ------------------------------------------------------------------ backgrounds / header
-def make_bg(dark):
+TINTS = {  # (mid, bottom) colours of the light background per chapter
+    "hook": ((255, 226, 222), (252, 200, 196)),
+    1: ((222, 234, 252), (196, 214, 246)),
+    2: ((214, 244, 236), (184, 230, 218)),
+    3: ((255, 234, 216), (250, 208, 186)),
+    4: ((226, 246, 222), (198, 234, 192)),
+    "cta": ((255, 242, 206), (255, 226, 170)),
+}
+
+
+def card_tint(i, card):
+    if card.badge:
+        return card.badge[0]
+    return "hook" if i < 2 else "cta"
+
+
+def make_scene():
+    """Pastel park behind the figures: hills, trees, grass, path."""
+    im = Image.new("RGBA", (W * 2, H * 2), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    S = 2
+    g = GROUND
+    d.ellipse([-300 * S, (g - 150) * S, 620 * S, (g + 260) * S], fill=(176, 222, 160, 150))
+    d.ellipse([420 * S, (g - 190) * S, 1420 * S, (g + 260) * S], fill=(160, 212, 148, 150))
+    for tx, sc in ((110, 1.0), (975, 0.85)):
+        d.rounded_rectangle([(tx - 14 * sc) * S, (g - 150 * sc) * S, (tx + 14 * sc) * S, (g + 10) * S],
+                            radius=10 * S, fill=(150, 108, 74, 255))
+        for cx, cy, r in ((0, -210, 82), (-55, -160, 62), (55, -165, 64), (0, -290, 58)):
+            d.ellipse([(tx + (cx - r) * sc) * S, (g + (cy - r) * sc) * S, (tx + (cx + r) * sc) * S,
+                       (g + (cy + r) * sc) * S], fill=(104, 186, 110, 255))
+    d.rectangle([0, (g - 8) * S, W * S, H * S], fill=(132, 200, 112, 255))
+    d.rectangle([0, (g - 8) * S, W * S, (g + 6) * S], fill=(112, 184, 96, 255))
+    d.polygon([(300 * S, (g + 6) * S), (780 * S, (g + 6) * S), (1080 * S, H * S), (0, H * S)],
+              fill=(236, 222, 190, 255))
+    for k in range(14):
+        x = (k * 173) % W
+        yy = g + 60 + (k * 97) % 300
+        if 250 < x < 850 and yy < g + 200:
+            continue
+        d.line([(x * S, yy * S), ((x - 6) * S, (yy - 18) * S)], fill=(98, 170, 84, 255), width=4 * S)
+        d.line([(x * S, yy * S), ((x + 6) * S, (yy - 16) * S)], fill=(98, 170, 84, 255), width=4 * S)
+    im = im.resize((W, H), Image.LANCZOS)
+    return im.crop((0, STAGE_Y, W, H))
+
+
+def make_bg(dark, tint=None):
     y = np.linspace(0, 1, H)[:, None]
     if not dark:
         top = np.array([255, 255, 255], np.float32)
-        mid = np.array([228, 233, 236], np.float32)
-        bot = np.array([212, 219, 223], np.float32)
+        mid = np.array(TINTS[tint][0] if tint in TINTS else (228, 233, 236), np.float32)
+        bot = np.array(TINTS[tint][1] if tint in TINTS else (212, 219, 223), np.float32)
         t1 = np.clip((y - 0.22) / 0.16, 0, 1)
         t2 = np.clip((y - 0.38) / 0.62, 0, 1)
         g = top + (mid - top) * t1[..., None]
@@ -1126,8 +1171,10 @@ CARDS = []
 
 def init():
     global CARDS
-    BG[False] = make_bg(False)
-    BG[True] = make_bg(True)
+    BG["dark"] = make_bg(True)
+    for k in list(TINTS) + [None]:
+        BG[k] = make_bg(False, k)
+    BG["scene"] = make_scene()
     CARDS = build_cards()
     CAPS[:] = build_caps()
 
@@ -1264,7 +1311,8 @@ SS = 2
 def render_frame(fi):
     t = fi / FPS
     card = card_at(t)
-    frame = BG[card.dark].copy()
+    ci = CARDS.index(card)
+    frame = BG["dark"].copy() if card.dark else BG[card_tint(ci, card)].copy()
 
     # stage: props + figures, gentle camera push
     layer = Image.new("RGBA", (W, STAGE_H), (0, 0, 0, 0))
@@ -1279,6 +1327,8 @@ def render_frame(fi):
         fl = fl.resize((W, STAGE_H), Image.BILINEAR)
         # props drawn after figures should be on top (stamps); keep simple: figures under stamps
         base = Image.new("RGBA", (W, STAGE_H), (0, 0, 0, 0))
+        if not card.dark:
+            base.alpha_composite(BG["scene"])
         base.alpha_composite(fl)
         base.alpha_composite(layer)
         layer = base
