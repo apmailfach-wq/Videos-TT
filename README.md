@@ -202,3 +202,15 @@ Eigene Cover für alle 5 Serien-Videos, wichtige Inhalte im mittleren 3:4-Bereic
 `cover-die-1-prozent-1/2/3-*.png` (violett, Schlagzeile + Szene + roter Stempel) und
 `cover-urteil-mal-teil1/2.png` (schwarz, „Wer wird bestraft? / Wer muss zahlen?“ + A · B · BEIDE?).
 Neu erzeugen: `cd src/covers && python3 covers.py`.
+
+## urteil-mal-polizei-teil1.mp4 („URTEIL MAL. · Polizei-Kontrolle“, ca. 51 s, 3 Fälle)
+
+Gleiches Ratespiel-Format, neu mit vierter Antwort **„KEINER“** (`EP=4 python3 src/urteil/urteil_mal.py`).
+
+| Fall | A | B | Urteil |
+|---|---|---|---|
+| Der Name | nennt nur Name & Adresse | verweigert alles | **B**: Bußgeld bis 1.000 € (§ 111 OWiG) |
+| Das Pusten | pustet | lehnt freundlich ab | **KEINER**: Vortest freiwillig (bei Verdacht Blutprobe möglich) |
+| Das Handy | verrät die PIN | verweigert die PIN | **KEINER**: PIN muss man nicht nennen (Fingerabdruck u. U. erzwingbar) |
+
+Cover: `covers/cover-urteil-mal-polizei-teil1.png`.

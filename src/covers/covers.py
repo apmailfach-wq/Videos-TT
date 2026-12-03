@@ -88,15 +88,15 @@ def scene_geschenke(p, g, y):
     p.line([(560, y - 80), (640, y - 60), (720, y - 120)], (200, 190, 150), 4)
 
 
-def urteil_cover(n, head, sub, extra, name):
+def urteil_cover(n, head, sub, extra, name, last="BEIDE?"):
     canvas = m.bg_image().copy()
     glow = Image.new("RGB", (W // 2, H // 2), (0, 0, 0))
     p, g = Pen(canvas), Pen(glow, 0.5)
     p.text(W / 2, 270, "URTEIL MAL.", m.F_HEAD, 64, m.WHITE)
-    p.text(W / 2, 360, f"TEIL {n}", m.F_HEAD_B, 40, (170, 170, 180))
+    p.text(W / 2, 360, f"TEIL {n}" if isinstance(n, int) else "POLIZEI-KONTROLLE · TEIL 1", m.F_HEAD_B, 40, (190, 180, 210))
     headline(p, head, 470, 118, [m.WHITE, m.WHITE])
     # A / B / BEIDE buttons
-    for (s_, col), x in zip([("A", m.WHITE), ("B", m.WHITE), ("BEIDE?", m.GOLD)], (225, 430, 740)):
+    for (s_, col), x in zip([("A", m.WHITE), ("B", m.WHITE), (last, m.GOLD)], (225, 430, 740)):
         w2 = 90 if len(s_) == 1 else 200
         p.rect(x - w2, 790, x + w2, 915, outline=col, width=7, r=30)
         p.text(x, 808, s_, m.F_HEAD, 70 if len(s_) == 1 else 60, col)
@@ -127,6 +127,14 @@ def urteil3_extra(canvas, p, g):
     canvas.alpha_composite(im, (int((W / 2) * S - im.width / 2), int(1000 * S)))
 
 
+def polizei1_extra(canvas, p, g):
+    pz = p.zoomed(1.5, 540 * (1 - 1.5), 1330 * (1 - 1.5))
+    gz = g.zoomed(1.5, 540 * (1 - 1.5), 1330 * (1 - 1.5))
+    m.ground(pz, 1330)
+    m.police(pz, gz, 700, 1330, 0.0, s=1.1)
+    m.stick(pz, gz, 430, 1330, m.pose_point(1.3), m.WHITE, False)
+
+
 if __name__ == "__main__":
     die1_cover(1, ["4 Glühwein?", "Ich fahr noch."], scene_heimweg,
                ["0,6 ‰ = 500 €", "2 PUNKTE", "1 MONAT FAHRVERBOT"], "cover-die-1-prozent-1-weihnachtsmarkt.png")
@@ -140,3 +148,5 @@ if __name__ == "__main__":
                  "cover-urteil-mal-teil2.png")
     urteil_cover(3, ["Wer muss", "zahlen?"], "Fall 2 überrascht fast jeden", urteil3_extra,
                  "cover-urteil-mal-teil3.png")
+    urteil_cover("POLIZEI", ["Polizei-", "kontrolle:"], "Was musst du wirklich?", polizei1_extra,
+                 "cover-urteil-mal-polizei-teil1.png", last="KEINER?")

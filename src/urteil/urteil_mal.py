@@ -646,6 +646,102 @@ CASES_3 = [
      "why": "Krank heißt nicht Hausarrest. Aber was die Genesung gefährdet, kann eine Abmahnung bringen."},
 ]
 
+
+# ---------------------------------------------------------------- Polizei-Kontrolle (Teil 1)
+COP = (130, 150, 210)
+
+
+def roadside(p, g, y, u):
+    m.ground(p, y)
+    car(p, g, 230, y, ENV, lights=False)
+    m.police(p, g, 900, y, u, s=1.0)
+
+
+def officer(p, g, x, y, pose=None):
+    return stick(p, g, x, y, pose or pose_stand(), COP, False, f=-1, hat="cap")
+
+
+def c4_name(p, g, y, u, col, who, state):
+    roadside(p, g, y, u)
+    oj = officer(p, g, 720, y, pose_point(0.9))
+    p.rect(oj["hand_r"][0] - 20, oj["hand_r"][1] - 34, oj["hand_r"][0] + 4, oj["hand_r"][1] + 4, fill=PAPER, r=3)
+    if who == "A":
+        stick(p, g, 470, y, pose_cheer(u) if state == "gold" else pose_stand(), col, state == "gold")
+        if state is None:
+            if u < 2.6:
+                bubble(p, 430, y - 330, "„Max Muster, Hauptstr. 5.“", col, u - 0.6, 32)
+            else:
+                bubble(p, 430, y - 330, "„Sonst sag ich nichts.“", col, u - 2.6, 32)
+    else:
+        q = pose_stand()
+        q.update(sl=0.6, el=1.9, sr=-0.6, er=-1.9)
+        stick(p, g, 470, y, pose_sad() if state == "red" else q, col, False)
+        if state is None:
+            bubble(p, 430, y - 330, "„Sag ich nicht!“", col, u - 0.6, 34)
+            bubble(p, 760, y - 290, "Name?!", COP, u - 2.4, 34)
+
+
+def c4_pusten(p, g, y, u, col, who, state):
+    roadside(p, g, y, u)
+    reach = 1.15 if (who == "A" and 1.0 < u < 3.6) else 0.9
+    oj = officer(p, g, 720, y, pose_point(reach))
+    hx, hy = oj["hand_r"]
+    if who == "A" and 1.0 < u < 3.6:
+        hx, hy = lerp(hx, 560, clamp01((u - 1.0) / 0.5)), lerp(hy, y - 190, clamp01((u - 1.0) / 0.5))
+    p.rect(hx - 16, hy - 40, hx + 16, hy + 10, fill=(40, 40, 52), outline=COP, width=3, r=6)
+    p.line([(hx - 14, hy - 18), (hx - 44, hy - 22)], WHITE, 6)
+    if who == "A" and u > 2.8:
+        p.text(hx, hy - 90, "0,0 ‰", F_MONO, 38, (90, 230, 140))
+    if who == "A":
+        stick(p, g, 470, y, pose_cheer(u) if state == "gold" else pose_stand(), col, state == "gold")
+        if state is None and u < 1.0:
+            bubble(p, 430, y - 330, "„Klar, mach ich.“", col, u - 0.3, 34)
+    else:
+        stick(p, g, 470, y, pose_cheer(u) if state == "gold" else pose_point(1.3), col, state == "gold")
+        if state is None:
+            bubble(p, 430, y - 330, "„Nein danke – ist freiwillig.“", col, u - 0.8, 32)
+
+
+def c4_handy(p, g, y, u, col, who, state):
+    roadside(p, g, y, u)
+    oj = officer(p, g, 720, y, pose_point(1.0))
+    if state is None:
+        bubble(p, 760, y - 300, "„Handy entsperren!“", COP, u - 0.5, 32)
+    if who == "A":
+        dj = stick(p, g, 470, y, pose_point(1.2) if state != "gold" else pose_cheer(u), col, state == "gold")
+        k = clamp01((u - 2.0) / 0.6)
+        phone(p, g, lerp(dj["hand_r"][0] + 10, oj["hand_r"][0] - 10, ease_io(k)), dj["hand_r"][1] - 30, col)
+        if state is None and u > 1.4:
+            bubble(p, 400, y - 330, "„PIN ist 1234.“", col, u - 1.4, 34)
+    else:
+        q = pose_stand()
+        q.update(sr=0.4, er=2.2)
+        dj = stick(p, g, 470, y, pose_cheer(u) if state == "gold" else q, col, state == "gold")
+        phone(p, g, dj["hand_r"][0] + 6, dj["hand_r"][1] - 24, col)
+        if state is None and u > 1.4:
+            bubble(p, 400, y - 330, "„Die PIN sag ich nicht.“", col, u - 1.4, 32)
+
+
+OPTS4 = ["A", "B", "BEIDE", "KEINER"]
+CASES_P1 = [
+    {"title": "DER NAME", "sub": "Verkehrskontrolle, 23 Uhr", "fn": c4_name, "q": "Wer bekommt Ärger?",
+     "opts": OPTS4, "red": ["B"], "answer": "B",
+     "cap": ("A: nur Name & Adresse", "B: verweigert alles"),
+     "receipt": {"B": ["BUSSGELD", "bis 1.000 €", "Name verweigert", "§ 111 OWiG"]},
+     "rside": {"B": "left"}, "gold": {"A": "Personalien reichen"},
+     "why": "Name, Adresse & Geburtsdatum musst du angeben. Zu allem anderen darfst du schweigen."},
+    {"title": "DAS PUSTEN", "sub": "„Einmal pusten, bitte.“", "fn": c4_pusten, "q": "Wer bekommt Ärger?",
+     "opts": OPTS4, "red": [], "answer": "KEINER",
+     "cap": ("A: pustet ins Röhrchen", "B: lehnt freundlich ab"),
+     "receipt": {}, "rside": {}, "gold": {"A": "Pusten: freiwillig", "B": "Ablehnen: erlaubt"},
+     "why": "Der Vortest ist freiwillig. Bei konkretem Verdacht kann aber eine Blutprobe angeordnet werden."},
+    {"title": "DAS HANDY", "sub": "„Zeigen Sie mal Ihr Handy.“", "fn": c4_handy, "q": "Wer bekommt Ärger?",
+     "opts": OPTS4, "red": [], "answer": "KEINER",
+     "cap": ("A: verrät die PIN", "B: verweigert die PIN"),
+     "receipt": {}, "rside": {}, "gold": {"A": "Freiwillig: ok", "B": "PIN verweigern: erlaubt"},
+     "why": "Deine PIN musst du nicht verraten. Aber: Per Fingerabdruck darf die Polizei unter Umständen entsperren."},
+]
+
 EPISODES = {
     1: {"part": "TEIL 1", "cases": CASES_1, "hook": ("4 Weihnachts-Fälle.", "Wer wird bestraft?", "Schaffst du 4/4?"),
         "next": "Teil 2 folgt → Folgen", "footer": "Frohe Weihnachten!"},
@@ -653,9 +749,14 @@ EPISODES = {
         "next": "Teil 3 → auf meinem Profil", "footer": "Frohes neues Jahr!"},
     3: {"part": "TEIL 3", "cases": CASES_3, "hook": ("4 Winter-Alltags-Fälle.", "Wer muss zahlen?", "Schaffst du 4/4?"),
         "next": "Teil 4 kommt → Folgen", "footer": "Gute Besserung!"},
+    4: {"part": "POLIZEI-KONTROLLE", "cases": CASES_P1, "out": "urteil-mal-polizei-teil1.mp4",
+        "hook": ("3 Polizei-Fälle.", "Wer bekommt Ärger?", "Nr. 3 weiß fast keiner."),
+        "next": "Teil 2 folgt → Folgen", "footer": "Gute Fahrt!"},
 }
 EP = EPISODES[EPN]
 CASES = EP["cases"]
+if "out" in EP:
+    OUT = ROOT / EP["out"]
 DUR = HOOK + CASE * len(CASES) + END
 
 
@@ -684,16 +785,21 @@ def receipt_img(lines):
     return im
 
 
-def draw_question(c, p, g, u, q):
+def draw_question(c, p, g, u, q, opts=("A", "B", "BEIDE")):
     a = u - ACT_END
     c.alpha_composite(Image.new("RGBA", c.size, (0, 0, 0, int(165 * clamp01(a / 0.3)))))
     k = ease_back(a / 0.35)
     p.rect(70, 720 - 30 * k, 1010, 1080 + 30 * k, fill=(14, 14, 18), outline=WHITE, width=5, r=40)
     p.text(W / 2, 750, q, F_BLACK, 74, WHITE)
-    for (s, col), x in zip([("A", FIG), ("B", FIG), ("BEIDE", GOLD)], (270, 500, 780)):
-        p.rect(x - 95 if s != "BEIDE" else x - 150, 860, x + 95 if s != "BEIDE" else x + 150, 970, outline=col,
-               width=5, r=24)
-        p.text(x, 876, s, F_HEAD, 62, col)
+    fs = 62 if len(opts) <= 3 else 48
+    ws = [max(150, p.tw(s_, F_HEAD, fs) + 56) for s_ in opts]
+    gap = 26 if len(opts) <= 3 else 18
+    x = W / 2 - (sum(ws) + gap * (len(opts) - 1)) / 2
+    for s_, w_ in zip(opts, ws):
+        col = FIG if len(s_) == 1 else GOLD
+        p.rect(x, 860, x + w_, 970, outline=col, width=5, r=24)
+        p.text(x + w_ / 2, 876 + (62 - fs) * 0.5, s_, F_HEAD, fs, col)
+        x += w_ + gap
     p.text(W / 2, 1005, "Dein Tipp in die Kommentare ↓", F_BODY, 36, (190, 190, 200))
     rem = Q_END - ACT_END - 0.4
     frac = clamp01((a - 0.3) / rem)
@@ -727,7 +833,7 @@ def draw_case(c, p, g, t, i):
         p.text(80, y - 454, who, F_HEAD, 48, bc)
         p.text(W / 2, y + 22, cs["cap"][0 if who == "A" else 1], F_BODY, 42, mix(BLACK, col, ease_out((u - 0.3) / 0.4)))
     if ACT_END <= u < Q_END:
-        draw_question(c, p, g, u, cs["q"])
+        draw_question(c, p, g, u, cs["q"], cs.get("opts", ("A", "B", "BEIDE")))
     if vt < 0:
         if u < ACT_END:
             p.text(W / 2, 925, "Achte auf den Unterschied …", F_BODY, 38, (170, 170, 180))
@@ -800,7 +906,10 @@ def draw_hook(c, p, g, t):
     k = ease_out((t - 0.5) / 0.4)
     p.text(W / 2, 590, EP["hook"][1], F_BLACK, 90, mix(BLACK, WHITE, k))
     k2 = ease_out((t - 1.2) / 0.4)
-    p.text(W / 2, 730, EP["hook"][2], F_BLACK, 80, mix(BLACK, GOLD, k2))
+    s3 = 80
+    while p.tw(EP["hook"][2], F_BLACK, s3) > 960:
+        s3 -= 2
+    p.text(W / 2, 730, EP["hook"][2], F_BLACK, s3, mix(BLACK, GOLD, k2))
     if g is not None and k2 > 0:
         g.rect(200, 740, 880, 830, fill=tuple(int(v * 0.35 * k2) for v in GOLD))
     a = t - 1.9
@@ -822,8 +931,13 @@ def draw_end(c, p, g, t):
         p.rect(110, y, 970, y + 90, fill=(16, 16, 20), outline=(70, 70, 82), width=3, r=22)
         p.text(150, y + 22, f"{k + 1}  {cs['title'].title()}", F_BODY, 40, WHITE, anchor="lt")
         p.text(930, y + 18, cs["answer"], F_HEAD, 44, GOLD, anchor="rt")
-    ranks = [("4/4", "Richter", GOLD), ("3/4", "Anwalt", WHITE), ("2/4", "Schöffe", (190, 190, 200)),
-             ("0–1", "Angeklagter", GUILTY)]
+    n = len(CASES)
+    if n == 3:
+        ranks = [("3/3", "Richter", GOLD), ("2/3", "Anwalt", WHITE), ("1/3", "Schöffe", (190, 190, 200)),
+                 ("0/3", "Angeklagter", GUILTY)]
+    else:
+        ranks = [("4/4", "Richter", GOLD), ("3/4", "Anwalt", WHITE), ("2/4", "Schöffe", (190, 190, 200)),
+                 ("0–1", "Angeklagter", GUILTY)]
     for k, (l, r_, col) in enumerate(ranks):
         q = ease_back((a - 1.4 - k * 0.15) / 0.3)
         if q <= 0:
