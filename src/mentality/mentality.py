@@ -852,8 +852,8 @@ def v_gutschein(p, g, y, u, col, gold):
 
 def v_feier(p, g, y, u, col, gold):
     # disco ball
-    p.line([(540, y - 470), (540, y - 420)], ENV, 4)
-    p.ell(540, y - 395, 28, fill=(120, 120, 130))
+    p.line([(650, y - 380), (650, y - 340)], ENV, 4)
+    p.ell(650, y - 318, 24, fill=(120, 120, 130))
     for k in range(6):
         a = u * 1.5 + k
         if g is not None:
@@ -868,7 +868,7 @@ def v_feier(p, g, y, u, col, gold):
         phone(p, g, j["hand_r"][0] + 10, j["hand_r"][1] - 20, col, rec=True, t=u)
         if u > 2.6:
             k = ease_out((u - 2.6) / 0.6)
-            p.text(380, y - 360 - 40 * k, "POSTEN ↑", F_MONO, 30, mix(BLACK, RED, k))
+            p.text(380, y - 300 - 30 * k, "POSTEN ↑", F_MONO, 30, mix(BLACK, RED, k))
         if u > 3.8:
             ey = lerp(y - 520, y - 200, ease_out((u - 3.8) / 0.6))
             envelope(p, g, 200, ey, "ABMAHNUNG", RED)
