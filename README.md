@@ -95,3 +95,9 @@ python3 sim.py save 17987     # gewählter Lauf -> build/gehalt/run.json
 python3 render.py             # Ton (audio.py, komplett synthetisch) + Video -> ../../gehalt-urlaub-video.mp4
 python3 render.py preview 0.5 21  # Standbilder
 ```
+
+## Hunde-Video (`hund-video.mp4`)
+
+Erklärvideo im Notwehr-Look: „Dieser Tritt kann dich bis zu drei Jahre ins Gefängnis bringen“ –
+§ 32 StGB, § 90a / § 228 / § 833 BGB, § 17 TierSchG. Stimme: ElevenLabs (Tobi), Audio + Wort-Timings
+in `build/hund/`. Rendern: `cd src/hund && python3 render.py` (Vorschau: `python3 render.py preview 0 10 20`).
