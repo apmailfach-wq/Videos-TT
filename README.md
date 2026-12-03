@@ -220,3 +220,18 @@ Cover: `covers/cover-urteil-mal-polizei-teil1.png`.
 Gleiche Folge mit ElevenLabs-Sprecher „Fiete“ (eleven_v4, 9 Clips in `src/urteil/voice_polizei1/`, die Countdown-Frage
 wird für alle 3 Fälle wiederverwendet). Das Timing ist an die Stimme angepasst (Hook 5,9 s, Fall 18,6 s);
 Stimme + Soundeffekte werden in `build_voice_mix()` gemischt. Erzeugen: `cd src/urteil && EP=5 python3 urteil_mal.py`.
+
+## chef-chat-job-teil1.mp4 („Dein Chef schreibt DAS?“ – Chat-Story, ca. 42 s)
+
+Neues Format: Handy mit Chat vom „Chef“ (Tipp-Punkte, Nachrichten mit Ping), dann „Legal oder nicht? JA / NEIN“,
+großer Stempel über dem Handy und Erklärung. Hook: „Nur 1 von 4 ist legal. Rate mit!“; Ende: Auflösung +
+„Schick das deinem Kollegen, der immer erreichbar ist.“ Keine Stimme, nur Soundeffekte.
+
+| # | Chef schreibt | Urteil |
+|---|---|---|
+| 1 | Kündigung per WhatsApp | **UNWIRKSAM** (§ 623 BGB, Schriftform) |
+| 2 | „Ruf SOFORT zurück!“ im Urlaub | **MUSST DU NICHT** |
+| 3 | Krankschreibung ab dem 1. Tag | **DARF ER** (§ 5 EFZG) |
+| 4 | „Dein Resturlaub verfällt“ nach Kündigung | **FALSCH** (§ 7 Abs. 4 BUrlG) |
+
+`cd src/chat && python3 chef_chat.py` (Standbilder: `python3 chef_chat.py preview 2 7 10`).
