@@ -224,8 +224,9 @@ Stimme + Soundeffekte werden in `build_voice_mix()` gemischt. Erzeugen: `cd src/
 ## chef-chat-job-teil1.mp4 („Dein Chef schreibt DAS?“ – Chat-Story, ca. 42 s)
 
 Neues Format: Handy mit Chat vom „Chef“ (Tipp-Punkte, Nachrichten mit Ping), dann „Legal oder nicht? JA / NEIN“,
-großer Stempel über dem Handy und Erklärung. Hook: „Nur 1 von 4 ist legal. Rate mit!“; Ende: Auflösung +
-„Schick das deinem Kollegen, der immer erreichbar ist.“ Keine Stimme, nur Soundeffekte.
+großer Stempel über dem Handy und Erklärung. Hook (ab dem ersten Bild): rotes „STOPP!“ mit Alarm-Ton, „Schreibt dein Chef dir DAS?“, vibrierende Benachrichtigung
+„Du bist gekündigt.“, dann „3 von 4 sind ILLEGAL. Weißt du, welche?“. Ende: Auflösung, „Wie viele hattest du richtig?
+Schreib's in die Kommentare!“, „Schick das deinem Kollegen.“, „Die anderen Videos folgen.“ Keine Stimme, nur Soundeffekte.
 
 | # | Chef schreibt | Urteil |
 |---|---|---|

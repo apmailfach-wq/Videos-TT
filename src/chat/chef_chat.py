@@ -36,7 +36,7 @@ F_HEAD, F_HEAD_B, F_BLACK, F_BODY, F_BODY_M = m.F_HEAD, m.F_HEAD_B, m.F_BLACK, m
 
 PX0, PX1, PY0, PY1 = 150, 930, 300, 1330          # phone
 CHAT_Y0 = 440
-HOOK, SEG, END = 3.0, 8.4, 5.5
+HOOK, SEG, END = 3.0, 8.4, 6.0
 T_TYPE, T_MSG, T_Q, T_V, T_X = 0.35, 1.2, 3.6, 5.4, 5.9   # inside a segment
 
 CHATS = [
@@ -73,7 +73,10 @@ def wrap(p, text, fnt, size, maxw):
     return lines
 
 
-def phone(p, g, t, ctx=None, unread=False):
+def phone(p, g, t, ctx=None, unread=False, dy=0):
+    if dy:
+        p = p.zoomed(1.0, 0, dy)
+        g = g.zoomed(1.0, 0, dy) if g is not None else None
     if g is not None:
         g.rect(PX0 - 10, PY0 - 10, PX1 + 10, PY1 + 10, fill=(30, 18, 50))
     p.rect(PX0, PY0, PX1, PY1, fill=(14, 10, 22), outline=(90, 80, 120), width=6, r=60)
@@ -181,49 +184,62 @@ def draw_segment(c, p, g, t, i):
 
 
 def draw_hook(c, p, g, t):
-    p.text(W / 2, 140, "URTEIL MAL. · JOB-EDITION", F_HEAD_B, 36, SOFT)
-    p.text(W / 2, 205, "Dein Chef schreibt DAS?", F_BLACK, 72, WHITE)
-    phone(p, g, t)
-    # lock-screen style notification that drops in
-    q = ease_back((t - 0.4) / 0.4)
-    if q > 0:
-        y = CHAT_Y0 + 120 - (1 - q) * 120
-        shake = 6 * math.sin(t * 50) if t < 1.6 else 0
-        p.rect(PX0 + 40 + shake, y, PX1 - 40 + shake, y + 170, fill=(60, 52, 84), r=30)
-        p.text(PX0 + 80 + shake, y + 26, "Chef · jetzt", F_BODY, 32, SOFT, anchor="lt")
-        p.text(PX0 + 80 + shake, y + 80, "Du bist gekündigt.", F_BODY, 48, WHITE, anchor="lt")
-    k = ease_out((t - 1.2) / 0.4)
-    p.text(W / 2, 1400, "Nur 1 von 4 ist legal.", F_BLACK, 70, mix(BLACK, GOLD, k))
-    p.text(W / 2, 1490, "Rate mit!", F_BLACK, 56, mix(BLACK, WHITE, k))
-    if g is not None and k > 0:
-        g.rect(160, 1410, 920, 1480, fill=tuple(int(v * 0.35 * k) for v in GOLD))
+    # frame 0 already shows everything important – no empty start
+    sh = 10 * math.sin(t * 46) * max(0.0, 1 - t / 1.2)
+    big = 150 * (1 + 0.25 * (1 - ease_out(t / 0.25)))
+    p.text(W / 2 + sh, 70, "STOPP!", F_HEAD, big, RED, stroke=8, sfill=(20, 6, 10))
+    if g is not None:
+        g.rect(200, 90, 880, 240, fill=(110, 10, 18))
+    p.text(W / 2, 262, "Schreibt dein Chef dir DAS?", F_BLACK, 66, WHITE)
+    phone(p.zoomed(0.82, 540 * 0.18, 380), g.zoomed(0.82, 540 * 0.18, 380) if g is not None else None, t)
+    vib = 7 * math.sin(t * 60) if t < 2.2 else 0
+    y = 820
+    p.rect(PX0 + 40 + vib, y, PX1 - 40 + vib, y + 190, fill=(70, 30, 42), outline=RED, width=5, r=30)
+    p.text(PX0 + 80 + vib, y + 26, "Chef · jetzt", F_BODY, 34, SOFT, anchor="lt")
+    p.text(PX0 + 80 + vib, y + 84, "Du bist gekündigt.", F_BLACK, 58, WHITE, anchor="lt")
+    if g is not None:
+        g.rect(PX0 + 40, y, PX1 - 40, y + 190, fill=(80, 10, 16))
+    k = ease_back((t - 0.9) / 0.35)
+    if k > 0:
+        p.text(W / 2, 1460 + (1 - k) * 30, "3 von 4 sind ILLEGAL.", F_BLACK, 76, GOLD, stroke=4, sfill=(20, 12, 4))
+        if g is not None:
+            g.rect(140, 1470, 940, 1545, fill=tuple(int(v * 0.4 * min(1.0, k)) for v in GOLD))
+    k2 = ease_out((t - 1.5) / 0.35)
+    if k2 > 0:
+        p.text(W / 2, 1565, "Weißt du, welche?", F_BLACK, 60, mix(BLACK, WHITE, k2))
 
 
 def draw_end(c, p, g, t):
     a = t - (DUR - END)
-    p.text(W / 2, 200, "Auflösung", F_BLACK, 80, WHITE)
+    p.text(W / 2, 170, "Auflösung", F_BLACK, 80, WHITE)
     for k, ch in enumerate(CHATS):
         q = ease_back((a - 0.2 - k * 0.18) / 0.3)
         if q <= 0:
             continue
-        y = 330 + k * 120
+        y = 300 + k * 116
         col = GREEN if ch["legal"] else RED
-        p.rect(90, y, 990, y + 100, fill=(20, 14, 32), outline=col, width=4, r=26)
-        p.text(130, y + 28, f"{k + 1}  {ch['short']}", F_BODY, 40, WHITE, anchor="lt")
-        p.text(950, y + 26, "LEGAL" if ch["legal"] else "NEIN", F_HEAD, 40, col, anchor="rt")
-    if a > 1.3:
-        k = ease_out((a - 1.3) / 0.4)
-        p.text(W / 2, 880, "Schick das deinem Kollegen,", F_BLACK, 56, mix(BLACK, WHITE, k))
-        p.text(W / 2, 950, "der immer erreichbar ist.", F_BLACK, 56, mix(BLACK, GOLD, k))
-    q = ease_back((a - 2.0) / 0.4)
+        p.rect(90, y, 990, y + 98, fill=(20, 14, 32), outline=col, width=4, r=26)
+        p.text(130, y + 27, f"{k + 1}  {ch['short']}", F_BODY, 40, WHITE, anchor="lt")
+        p.text(950, y + 25, "LEGAL" if ch["legal"] else "ILLEGAL", F_HEAD, 40, col, anchor="rt")
+    if a > 1.2:
+        k = ease_back((a - 1.2) / 0.4)
+        p.rect(90, 790, 990, 990, fill=(20, 14, 32), outline=GOLD, width=5, r=36)
+        p.text(W / 2, 815, "Wie viele hattest du richtig?", F_BLACK, 54, WHITE)
+        p.text(W / 2, 895, "Schreib's in die Kommentare! ↓", F_BLACK, 50, GOLD)
+        if g is not None:
+            g.rect(90, 790, 990, 990, fill=(90, 65, 10))
+    if a > 1.9:
+        k = ease_out((a - 1.9) / 0.4)
+        p.text(W / 2, 1035, "Schick das deinem Kollegen.", F_BLACK, 52, mix(BLACK, WHITE, k))
+    q = ease_back((a - 2.5) / 0.4)
     if q > 0:
-        s = "Teil 2 folgt → Folgen"
+        s = "Die anderen Videos folgen."
         tw = p.tw(s, F_HEAD_B, 42)
-        yy = 1090 + (1 - q) * 60
+        yy = 1130 + (1 - q) * 60
         p.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=GOLD, r=45)
         p.text(W / 2, yy + 20, s, F_HEAD_B, 42, BLACK)
-    if a > 2.4:
-        p.text(W / 2, 1230, "Keine Rechtsberatung · Stand 12/2026", F_BODY_M, 26, (150, 140, 175))
+    if a > 2.8:
+        p.text(W / 2, 1265, "Keine Rechtsberatung · Stand 12/2026", F_BODY_M, 26, (150, 140, 175))
 
 
 def frame(n):
@@ -296,8 +312,10 @@ def build_sfx(path):
         x = tt(0.45)
         return 0.35 * np.convolve(rng.normal(0, 1, len(x)), np.ones(30) / 30, mode="same") * np.sin(np.pi * x / 0.45) ** 2
 
-    add(buzz(), 0.4)
-    add(ping(), 0.45)
+    alarm = np.concatenate([0.45 * np.sign(np.sin(2 * np.pi * f * tt(0.18))) * np.exp(-tt(0.18) * 6) for f in (880, 660, 880)])
+    add(alarm, 0.0)
+    add(buzz(), 0.05)
+    add(ping(), 0.9)
     for k, ch in enumerate(CHATS):
         st = HOOK + k * SEG
         add(whoosh(), st - 0.2)
