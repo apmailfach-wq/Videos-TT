@@ -850,6 +850,7 @@ def build_cards():
     c.dog(GROUND, [(-3, "flee", 690), (1.5, "flee", 690), (3.4, "flee", 1350)], facing=1, freeze=(-3, 1.5))
     c.ring(FOOT[0], FOOT[1] - 10, -3, until=1.5)
     c.prop(stamp("STRAFBAR", RED, 50, fill=True), 760, 1030, at("hook", "Gefängnis"), rot=-8, enter="stamp")
+    c.prop(with_shadow(handcuffs(250), dy=10, blur=12), 270, 960, at("hook", "Gefängnis"), rot=-12, enter="pop")
     c.sfx += [(0.02, "bark"), (0.5, "whimper")]
     c.flash += [0.0]
     c = card(tD, s1("hook"))
@@ -857,8 +858,8 @@ def build_cards():
     c.fig("you", GROUND, [(tD, "stand", 330), (tD + 0.5, "guard", 330), (tD + 1.6, "cower", 320)], facing=1)
     c.dog(GROUND, [(tD, "run", 1250, -1), (tD + 0.9, "run", 640, -1), (tD + 1.0, "bite", 600, -1)], facing=-1)
     c.prop(doc_page("Strafgesetzbuch", "§ 32\nNotwehr", "… gegenwärtiger rechtswidriger Angriff …", lines=1,
-                    w=430, h=420), 790, 980, tD + 0.2, rot=4, enter="right", z=-1)
-    c.prop(cross_mark(90), 790, 990, tK + 0.1, enter="stamp")
+                    w=430, h=420), 720, 1050, tD + 0.2, rot=4, enter="right", z=-1)
+    c.prop(cross_mark(90), 720, 1060, tK + 0.1, enter="stamp")
     c.sfx += [(tD + 0.95, "bark"), (tD + 1.5, "bark")]
 
     # ============================ 1 KEINE NOTWEHR
@@ -875,7 +876,7 @@ def build_cards():
     c.text(aD, "DER HUND ZÄHLT RECHTLICH", "WIE EINE *SACHE*", "§ 90A BGB")
     c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 90a\nTiere", "Tiere sind keine Sachen. […] Auf sie sind die für "
                     "Sachen geltenden Vorschriften entsprechend anzuwenden […].", lines=2), 470, 1270, aD, rot=-2)
-    c.prop(polaroid(photo_dog("stand", 1), "Sache?!"), 830, 1500, aD + 0.4, rot=7, enter="right")
+    c.prop(polaroid(photo_dog("stand", 1), "Sache?!"), 850, 1330, aD + 0.4, rot=7, enter="right")
     c.prop(stamp("SACHE", RED, 60), 480, 1400, at("sache", "Sache"), rot=-10, enter="stamp")
 
     # ============================ 2 NOTSTAND
@@ -929,10 +930,10 @@ def build_cards():
     c = card(gDr, gN, B)
     c.text(gDr, "DROHEN DIR", "*ANZEIGE*").text(gBis, "UND BIS ZU", "*3 JAHRE* HAFT")
     c.prop(doc_page("Staatsanwaltschaft", "Anklageschrift", "Der Angeschuldigte trat dem flüchtenden Hund "
-                    "nach. Strafbar gemäß § 17 TierSchG, § 303 StGB.", lines=3), 500, 1270, gDr, rot=-2)
-    c.prop(polaroid(photo_figs(("kick", "foe", 1, 0.3, 0.5)), "nachgetreten"), 840, 1530, gDr + 0.4, rot=7,
+                    "nach. Strafbar gemäß § 17 TierSchG, § 303 StGB.", lines=3), 440, 1270, gDr, rot=-2)
+    c.prop(polaroid(photo_dog("flee", 1, s=0.5, rx=0.7, extra=(("kick", "you", 1, 0.25, 0.5),)), "nachgetreten"), 875, 1300, gDr + 0.4, rot=7,
            enter="right")
-    c.prop(stamp("BIS 3 JAHRE", RED, 54, fill=True), 500, 1400, at("grenze", "drei"), rot=-7, enter="stamp")
+    c.prop(stamp("BIS 3 JAHRE", RED, 54, fill=True), 440, 1400, at("grenze", "drei"), rot=-7, enter="stamp")
     c = card(gN, s1("grenze"), B)
     c.text(gN, "NACH DEM", "*TIERSCHUTZ-* *GESETZ*", "§ 17 TIERSCHG")
     c.prop(doc_page("Tierschutzgesetz", "§ 17", "Mit Freiheitsstrafe bis zu drei Jahren oder mit "
@@ -952,7 +953,7 @@ def build_cards():
                                                        "TIERHALTERHAFTUNG")
     c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 833\nTierhalter", "Wird durch ein Tier […] ein Mensch verletzt […], so "
                     "ist der Halter verpflichtet, den Schaden zu ersetzen.", lines=2), 460, 1270, zA, rot=-2)
-    c.prop(envelope("RECHNUNG", GREEN), 780, 1540, zA + 0.5, rot=6, enter="right")
+    c.prop(envelope("RECHNUNG", GREEN), 790, 1400, zA + 0.5, rot=6, enter="right")
     c.prop(check_badge(66), 800, 1000, zP, enter="pop")
 
     # ============================ CTA
@@ -1190,12 +1191,47 @@ def card_at(t):
 # ------------------------------------------------------------------ trend layer: emojis, captions, progress
 F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_CAP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-CARD_EMOJI = ["🚨", "🐕", "🧍", "📦", "🛡️", "⚖️", "✋", "⚠️", "🚫", "⛓️", "🐾", "💸", "🩺", "💬"]
+CARD_EMOJI = ["🚨", "🐕", "🧍", "📦", "🛡️", "⚖️", "✋", "⚠️", "🚫", "CUFFS", "🐾", "💸", "🩺", "💬"]
 YELLOW = (255, 226, 0)
+
+
+def handcuffs(size=300):
+    """Drawn handcuffs (two steel cuffs with lock boxes, joined by a short chain)."""
+    w, h = 340, 230
+    STEEL, DARK, HI = (168, 178, 190), (70, 78, 92), (232, 238, 244)
+
+    def fn(im, d, ss):
+        S = ss
+        def E(cx, cy, r, col):
+            d.ellipse([(cx - r) * S, (cy - r) * S, (cx + r) * S, (cy + r) * S], fill=col)
+        for cx in (82, 258):
+            E(cx, 140, 70, DARK)
+            E(cx, 140, 62, STEEL)
+            d.arc([(cx - 54) * S, (140 - 54) * S, (cx + 54) * S, (140 + 54) * S], 200, 300, fill=HI, width=8 * S)
+            E(cx, 140, 44, DARK)
+            E(cx, 140, 38, (0, 0, 0, 0))
+            # lock box on the inner upper side
+            bx = cx + (34 if cx < 170 else -34)
+            d.rounded_rectangle([(bx - 26) * S, 58 * S, (bx + 26) * S, 108 * S], radius=8 * S, fill=DARK)
+            d.rounded_rectangle([(bx - 20) * S, 64 * S, (bx + 20) * S, 102 * S], radius=6 * S, fill=STEEL)
+            E(bx, 83, 6, DARK)
+        # chain: 3 links
+        for k, (lx, horiz) in enumerate(((140, True), (170, False), (200, True))):
+            if horiz:
+                d.ellipse([(lx - 18) * S, 70 * S, (lx + 18) * S, 96 * S], outline=DARK, width=9 * S)
+                d.ellipse([(lx - 14) * S, 74 * S, (lx + 14) * S, 92 * S], outline=STEEL, width=4 * S)
+            else:
+                d.ellipse([(lx - 9) * S, 64 * S, (lx + 9) * S, 102 * S], outline=DARK, width=9 * S)
+                d.ellipse([(lx - 5) * S, 68 * S, (lx + 5) * S, 98 * S], outline=STEEL, width=4 * S)
+    im = supersample(w, h, fn)
+    sc = size / w
+    return im.resize((int(w * sc), int(h * sc)), Image.LANCZOS)
 
 
 @lru_cache(maxsize=64)
 def emoji_img(ch, size=150):
+    if ch == "CUFFS":
+        return with_shadow(handcuffs(int(size * 1.15)), dy=8, blur=10, alpha=0.25, pad=30)
     f = ImageFont.truetype(F_EMOJI, 109)
     im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((80, 80), ch, font=f, embedded_color=True, anchor="mm")
