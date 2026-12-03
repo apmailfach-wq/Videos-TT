@@ -18,6 +18,10 @@ LAW_CARDS = [
     (0.45, "§ 90 BGB", "Menschen sind keine Sachen"),
 ]
 W = ("wide", 2160, 2000)
+END_BIG = [("AB AUF DEN MOND?", (255, 220, 40)), ("SCHREIBT'S IN", (255, 255, 255)), ("DIE KOMMENTARE!", (255, 255, 255))]
+END_Y = 640
+END_SIZE = 56
+END_FOLLOW = True
 NR = {"richard": "norobe"}
 
 EVENTS = [
@@ -51,6 +55,8 @@ EVENTS = [
     dict(id="r5", who="richard", text="Ich kündige. Sofort!", cam=("richard", 1000, 900), expr={"richard": "deadpan"},
          extra=NR),
     dict(id="law", pause=3.2, law=True, cam=("richard", 1150, 1080), extra=NR, hide={"horst"}),
-    dict(id="n1", who="sprecher", text="Und jetzt seid ihr dran: Wer hat hier eigentlich Recht?", cam=("wide", 2160, 2000),
-         pre=0.1, post=1.6, end=True, ticks=True, extra=NR, expr={"dennis": "upset", "sabine": "smug"}),
+    dict(id="n2", who="sprecher", text="Mal ehrlich: Wer von euch würde seinen Partner am liebsten auf den Mond schießen? "
+         "Oder hat's schon getan?", cam=("wide", 2160, 2000), pre=0.1, post=1.8, end=True, extra=NR, launch=0.7,
+         expr={"dennis": "shock", "sabine": "smug"}, pose={"sabine": "finger"},
+         look={"sabine": (0.2, -1), "richard": (-0.6, -0.6), "klaus": (-0.6, -0.8), "horst": (-0.8, -0.6)}),
 ]

@@ -172,7 +172,7 @@ def build_bench():
     return lay.resize((WW, 820), Image.LANCZOS), y0 - 40
 
 
-def build_legs():
+def build_legs(skip=(), only=None):
     """Beine und Schuhe von Dennis, Sabine und Klaus (unter den Tischen sichtbar)."""
     y0 = 3380
     lay = Image.new("RGBA", (WW * 2, 2 * (WH - y0)), (0, 0, 0, 0))
@@ -182,6 +182,8 @@ def build_legs():
     spec = {"dennis": ((140, 140, 150), (245, 245, 245), 40), "sabine": ((70, 100, 160), (255, 255, 255), 30),
             "klaus": ((34, 44, 86), (30, 24, 22), 38)}
     for nm, (pants, shoe, lw) in spec.items():
+        if nm in skip or (only and nm not in only):
+            continue
         hx = HEADS[nm][0]
         for sx in (-1, 1):
             x = hx + sx * 46
@@ -337,6 +339,18 @@ def emoji(ch, size):
     ImageDraw.Draw(im).text((0, 0), ch, font=f, embedded_color=True)
     im = im.crop(im.getbbox())
     return im.resize((size, int(size * im.height / im.width)), Image.LANCZOS)
+
+
+def rocket_flame(img, cx, cy, t):
+    """Raketenflamme + Rauch unter Dennis' Schuhen (Folge 4)."""
+    d = ImageDraw.Draw(img)
+    fl = 1 + 0.25 * math.sin(t * 60)
+    for col, w, h in (((255, 120, 30), 120, 260), ((255, 200, 60), 80, 190), ((255, 250, 210), 40, 110)):
+        d.polygon([(cx - w, cy), (cx + w, cy), (cx, cy + h * fl)], fill=col, outline=INK if w == 120 else None)
+    for k in range(5):
+        r = 50 + k * 18
+        d.ellipse([cx - r + (k % 2) * 60 - 30, cy + 220 + k * 60 - r, cx + r + (k % 2) * 60 - 30, cy + 220 + k * 60 + r],
+                  fill=(228, 228, 232), outline=INK)
 
 
 # ------------------------------------------------------------------ Overlays (Ausgaberaum)
@@ -513,6 +527,10 @@ class Scene:
         self.tables, self.tables_y = build_tables()
         self.rail, self.rail_y = build_rail()
         self.legs, self.legs_y = build_legs()
+        self.legs_nod, _ = build_legs(skip=("dennis",))
+        dl, _ = build_legs(only=("dennis",))
+        self.dennis_legs = dl.crop(dl.getbbox())
+        self.dennis_legs_off = (dl.getbbox()[0], dl.getbbox()[1] + self.legs_y)
         kiss = False
         self.freeze_t = None
         for e in self.events:
@@ -647,10 +665,18 @@ class Scene:
             lg = horst_legs(base_y)
             put(lg, horst_pos[0] - lg.width // 2, base_y)
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
+        lift = 0
+        if "launch" in e:
+            lt = max(0.0, t_real - e["start"] - e["launch"])
+            lift = int(2600 * lt * lt + 260 * lt)
         for nm in ("dennis", "sabine", "klaus"):
             hx, hy = HEADS[nm]
-            put(self.char_state(nm, e, t, frame), hx - HX, hy - HY + bob(nm))
-        put(self.legs, 0, self.legs_y)
+            if nm == "dennis" and lift:
+                rocket_flame(base, self.dennis_legs_off[0] + self.dennis_legs.width // 2 - x0,
+                             self.dennis_legs_off[1] + self.dennis_legs.height - lift - y0, t_real)
+                put(self.dennis_legs, self.dennis_legs_off[0], self.dennis_legs_off[1] - lift)
+            put(self.char_state(nm, e, t, frame), hx - HX, hy - HY + bob(nm) - (lift if nm == "dennis" else 0))
+        put(self.legs_nod if lift else self.legs, 0, self.legs_y)
         put(self.tables, 0, self.tables_y)
         if ROBOT_POS and not e.get("drive"):
             lg = bool(e.get("laugh"))
@@ -726,7 +752,10 @@ class Scene:
                 d.rounded_rectangle([CX - 380, 1400, CX + 380, 1480], radius=40, fill=(210, 30, 50), outline=(15, 12, 20), width=6)
                 d.text((CX, 1440), "FOLGT UNS FÜR NEUE FÄLLE!", font=fsm, fill=(255, 255, 255), anchor="mm")
         if e.get("end") and getattr(TL, "END_BIG", None):
-            big_text(img, TL.END_BIG, 700, tr, getattr(TL, "END_SIZE", 66), -2)
+            big_text(img, TL.END_BIG, getattr(TL, "END_Y", 700), tr, getattr(TL, "END_SIZE", 66), -2)
+            if tr > e["dur"] and getattr(TL, "END_FOLLOW", False):
+                d.rounded_rectangle([CX - 380, 1430, CX + 380, 1510], radius=40, fill=(210, 30, 50), outline=(15, 12, 20), width=6)
+                d.text((CX, 1470), "FOLGT UNS FÜR NEUE FÄLLE!", font=font(F_UNB, 36), fill=(255, 255, 255), anchor="mm")
         if e["id"] == "p4" and getattr(TL, "BUILD", "doener") == "doener":
             big_text(img, [("FEIERABEND.", (255, 255, 255))], 1060, tr - 0.3, 84, 0)
         if e["id"] == "p5" and getattr(TL, "BUILD", "doener") == "doener":
