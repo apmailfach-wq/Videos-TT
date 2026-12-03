@@ -197,7 +197,7 @@ def stall(p, g, x, y, col, label="GLÜHWEIN"):
     p.poly([(x - 140, y - 205), (x, y - 270), (x + 140, y - 205)], fill=BLACK)
     p.line([(x - 140, y - 205), (x, y - 270), (x + 140, y - 205), (x - 140, y - 205)], col, 6)
     p.rect(x - 110, y - 95, x + 110, y - 70, outline=col, width=5)
-    p.text(x, y - 196, label, F_MONO, 24, col)
+    p.text(x, y - 200, label, F_MONO, 32, col)
     for k in range(7):
         on = (k + int(_T[0] * 4)) % 2 == 0
         bx = x - 120 + k * 40
@@ -248,7 +248,7 @@ def bus(p, g, x, y, col, heads=0, gold_head=None):
         wx = x - 180 + k * 90
         p.rect(wx, y - 165, wx + 70, y - 105, outline=mix(BLACK, col, 0.6), width=4, r=8)
     p.rect(x + 170, y - 165, x + 200, y - 45, outline=mix(BLACK, col, 0.6), width=4, r=6)
-    p.text(x + 150, y - 222, "N7", F_MONO, 26, col)
+    p.text(x + 150, y - 226, "N7", F_MONO, 32, col)
     if gold_head is not None:
         p.ell(x - 145 + 90 * gold_head, y - 128, 15, fill=GOLD)
         if g is not None:
@@ -295,6 +295,7 @@ def police_arrive(p, g, y, u, t0, x_end=845, s=1.3):
 
 
 def sign(p, x, y, text, col, h=230, w=None, size=24, fill=BLACK):
+    size = size * 1.3          # readable on a phone
     lines = text.split("\n")
     w = w or max(p.tw(l, F_MONO, size) for l in lines) + 36
     hh = size * 1.3 * len(lines) + 26
@@ -421,16 +422,21 @@ def rocket_rise(p, g, x, y0, y1, a, dur, col=GOLD_L):
 
 
 def box(p, x, y, label, col, w=150, h=110, sub=None):
-    p.rect(x - w / 2, y - h, x + w / 2, y, fill=BLACK, outline=col, width=5, r=6)
-    p.text(x, y - h + 18, label, F_MONO, 22, col)
+    ls, ss = 30, 25            # readable on a phone
+    w = max(w, p.tw(label, F_MONO, ls) + 30 if label else 0, p.tw(sub, F_MONO, ss) + 30 if sub else 0)
     if sub:
-        p.text(x, y - h + 50, sub, F_MONO, 20, mix(BLACK, col, 0.75))
+        h = max(h, 96)
+    p.rect(x - w / 2, y - h, x + w / 2, y, fill=BLACK, outline=col, width=5, r=6)
+    p.text(x, y - h + 14, label, F_MONO, ls, col)
+    if sub:
+        p.text(x, y - h + 54, sub, F_MONO, ss, mix(BLACK, col, 0.8))
 
 
 def envelope(p, g, x, y, label, col, s=1.0):
-    p.rect(x - 80 * s, y - 50 * s, x + 80 * s, y + 50 * s, fill=(245, 242, 235), r=6 * s)
-    p.line([(x - 80 * s, y - 50 * s), (x, y + 4 * s), (x + 80 * s, y - 50 * s)], (180, 176, 168), 4 * s)
-    p.text(x, y + 14 * s, label, F_MONO, 15 * s, col)
+    hw = max(80 * s, p.tw(label, F_MONO, 22 * s) / 2 + 16 * s)
+    p.rect(x - hw, y - 50 * s, x + hw, y + 50 * s, fill=(245, 242, 235), r=6 * s)
+    p.line([(x - hw, y - 50 * s), (x, y + 4 * s), (x + hw, y - 50 * s)], (180, 176, 168), 4 * s)
+    p.text(x, y + 14 * s, label, F_MONO, 22 * s, col)
 
 
 def phone(p, g, x, y, col, rec=False, t=0.0):
@@ -463,7 +469,7 @@ def bubble(p, x, y, txt, col, a, size=38):
     if a <= 0:
         return
     q = ease_back(a / 0.3)
-    size = size * 1.2
+    size = size * 1.4
     w = p.tw(txt, F_HAND, size) + 44
     x = min(max(x, 70 + w / 2), 1010 - w / 2)
     p.rect(x - w / 2 * q, y - 40 * q, x + w / 2 * q, y + 36 * q, fill=BLACK, outline=col, width=4, r=28 * q)
@@ -501,7 +507,7 @@ def v_heimweg(p, g, y, u, col, gold):
     if u < 2.9:
         j = stick(p, g, 330, y, pose_drink(((u - 0.4) % 0.6) / 0.6) if u > 0.4 else pose_stand(), col, gold, f=-1)
         mug(p, g, j["hand_r"][0] - 6, j["hand_r"][1] - 10, col, steam_t=u)
-    p.text(330, y - 300, f"{n}× Glühwein" if n else "", F_HAND, 40, col)
+    p.text(330, y - 300, f"{n}× Glühwein" if n else "", F_HAND, 50, col)
     if not gold:
         cx = 480
         driving = clamp01((u - 3.9) / 1.4)
@@ -537,7 +543,7 @@ def v_scooter(p, g, y, u, col, gold):
             pose = pose_stand()
             pose.update(sr=2.2, er=-0.4, sl=1.9, el=-0.3, lean=0.1 + wob * 2)
             stick(p, g, x - 10, y - 24, pose, col, gold, s=0.95)
-            p.text(x, y - 330, "1,2 ‰", F_MONO, 34, RED if u > 3 else col)
+            p.text(x, y - 330, "1,2 ‰", F_MONO, 44, RED if u > 3 else col)
         police_arrive(p, g, y, u, 3.8)
     else:
         scooter(p, scooter_x, y, ENV)
@@ -566,7 +572,7 @@ def v_parken(p, g, y, u, col, gold):
             p.rect(tx - 40, y - 150, tx + 120, y - 30, fill=BLACK, outline=ENV, width=6, r=12)
             p.rect(tx - 140, y - 70, tx - 40, y - 40, outline=ENV, width=6)
             p.line([(tx - 40, y - 150), (tx - 150, y - 90)], ENV, 6)
-            p.text(tx + 40, y - 128, "ABSCHLEPP", F_MONO, 17, GOLD_L)
+            p.text(tx + 40, y - 128, "ABSCHLEPP", F_MONO, 24, GOLD_L)
             for wx in (-100, 70):
                 p.ell(tx + wx, y - 28, 24, fill=BLACK, outline=ENV, width=6)
             if g is not None:
@@ -575,7 +581,7 @@ def v_parken(p, g, y, u, col, gold):
         if 2.1 <= u < 3.5:
             fig_walk(p, g, y, u, 2.1, 3.5, 700, 150, col, gold)
         if u > 1.9:
-            p.text(700, y - 330, "„Nur kurz!“", F_HAND, 42, col)
+            p.text(700, y - 330, "„Nur kurz!“", F_HAND, 52, col)
     else:
         sign(p, 300, y, "P+R", GOLD, h=250, size=30)
         carx = lerp(-150, 330, ease_out((u - 0.3) / 1.6))
@@ -606,7 +612,7 @@ def v_morgen(p, g, y, u, col, gold):
         car(p, g, carx, y, col, head=u >= 2.6, lights=u >= 2.7)
         police_arrive(p, g, y, u, 3.8)
         if u > 4.6:
-            p.text(carx, y - 200, "noch 0,5 ‰", F_MONO, 36, RED)
+            p.text(carx, y - 200, "noch 0,5 ‰", F_MONO, 42, RED)
         bubble(p, 400, y - 340, "„Hab ja geschlafen.“", col, u - 1.1, 36)
     else:
         car(p, g, 700, y, ENV)
@@ -619,7 +625,7 @@ def v_morgen(p, g, y, u, col, gold):
                 stick(p, g, 400, y, pose_point(1.4), col, gold)
         bubble(p, 430, y - 340, "„Abbau: ~0,1 ‰ pro Stunde.“", col, u - 1.8, 34)
         if u > 3.2:
-            p.text(700, y - 175, "bleibt stehen", F_HAND, 34, col)
+            p.text(700, y - 175, "bleibt stehen", F_HAND, 46, col)
 
 
 def v_fruehstart(p, g, y, u, col, gold):
@@ -758,7 +764,7 @@ def v_kinder(p, g, y, u, col, gold):
 def v_umtausch(p, g, y, u, col, gold):
     if not gold:
         p.rect(560, y - 120, 820, y, fill=BLACK, outline=ENV, width=6, r=8)
-        p.text(690, y - 100, "KASSE", F_MONO, 26, ENV)
+        p.text(690, y - 100, "KASSE", F_MONO, 34, ENV)
         stick(p, g, 900, y, pose_stand() if u < 2.6 else blend_pose(pose_stand(), {**pose_stand(), "tilt": 0.4},
                                                                         abs(math.sin(u * 6))), ENV, f=-1, tie=True)
         if u < 1.6:
@@ -773,7 +779,7 @@ def v_umtausch(p, g, y, u, col, gold):
         # laptop online order + parcel back
         p.rect(560, y - 90, 760, y - 20, outline=ENV, width=5, r=6)
         p.line([(540, y - 14), (780, y - 14)], ENV, 6)
-        p.text(660, y - 80, "ONLINE", F_MONO, 22, ENV)
+        p.text(660, y - 80, "ONLINE", F_MONO, 30, ENV)
         stick(p, g, 420, y, pose_point(1.2) if u < 2.8 else pose_cheer(u), col, gold)
         if u > 2.4:
             px = lerp(660, 880, ease_io((u - 2.6) / 1.4))
@@ -786,7 +792,7 @@ def v_paket(p, g, y, u, col, gold):
     # door
     p.rect(120, y - 250, 260, y, outline=ENV, width=6, r=4)
     p.ell(240, y - 120, 6, fill=ENV)
-    p.text(190, y - 300, "„Zugestellt“?", F_HAND, 36, ENV)
+    p.text(190, y - 300, "„Zugestellt“?", F_HAND, 46, ENV)
     if not gold:
         if u < 1.4:
             fig_walk(p, g, y, u, 0.3, 1.4, 190, 380, col, gold)
@@ -819,9 +825,9 @@ def v_gutschein(p, g, y, u, col, gold):
         im = Image.new("RGBA", (300 * S, 150 * S), (0, 0, 0, 0))
         vp = Pen(im)
         vp.rect(4, 4, 296, 146, fill=BLACK, outline=c, width=5, r=12)
-        vp.text(150, 18, "GUTSCHEIN", F_MONO, 24, c)
+        vp.text(150, 14, "GUTSCHEIN", F_MONO, 30, c)
         vp.text(150, 56, "50 €", F_HEAD, 44, c)
-        vp.text(150, 112, "gekauft 2024", F_MONO, 16, mix(BLACK, c, 0.7))
+        vp.text(150, 108, "gekauft 2024", F_MONO, 22, mix(BLACK, c, 0.8))
         im = im.rotate(ang, resample=Image.BICUBIC, expand=True)
         p.img.alpha_composite(im, (int(x * S - im.width / 2), int(yy * S - im.height / 2)))
     if not gold:
@@ -837,7 +843,7 @@ def v_gutschein(p, g, y, u, col, gold):
             voucher(lerp(560, 820, k), lerp(y - 230, y - 60, ease_in(k)) - 120 * math.sin(k * math.pi), col, k * 200)
     else:
         p.rect(660, y - 120, 940, y, fill=BLACK, outline=ENV, width=6, r=8)
-        p.text(800, y - 100, "LADEN", F_MONO, 26, ENV)
+        p.text(800, y - 100, "LADEN", F_MONO, 34, ENV)
         if u < 2.6:
             fig_walk(p, g, y, u, 0.6, 2.6, 200, 600, col, gold)
             voucher(lerp(260, 660, (u - 0.6) / 2.0), y - 300, col)
@@ -862,20 +868,20 @@ def v_feier(p, g, y, u, col, gold):
     chef = pose_cheer(u * 0.8)
     chef["lean"] = 0.3 * math.sin(u * 4)
     stick(p, g, 800, y, chef, ENV, f=-1, tie=True)
-    p.text(800, y - 330, "Chef", F_HAND, 38, ENV)
+    p.text(800, y - 330, "Chef", F_HAND, 48, ENV)
     if not gold:
         j = stick(p, g, 380, y, pose_point(1.6), col, gold)
         phone(p, g, j["hand_r"][0] + 10, j["hand_r"][1] - 20, col, rec=True, t=u)
         if u > 2.6:
             k = ease_out((u - 2.6) / 0.6)
-            p.text(380, y - 300 - 30 * k, "POSTEN ↑", F_MONO, 30, mix(BLACK, RED, k))
+            p.text(380, y - 300 - 30 * k, "POSTEN ↑", F_MONO, 38, mix(BLACK, RED, k))
         if u > 3.8:
             ey = lerp(y - 520, y - 200, ease_out((u - 3.8) / 0.6))
             envelope(p, g, 200, ey, "ABMAHNUNG", RED)
     else:
         dance = pose_cheer(u)
         stick(p, g, 380, y, dance, col, gold)
-        p.text(380, y - 340, "Handy bleibt in der Tasche", F_HAND, 34, col)
+        p.text(380, y - 340, "Handy bleibt in der Tasche", F_HAND, 44, col)
 
 
 VIDEOS = {
@@ -1096,7 +1102,7 @@ def draw_end(c, p, g, t):
         if g is not None:
             g.rect(W / 2 - tw / 2 - 40, yy, W / 2 + tw / 2 + 40, yy + 90, fill=(120, 85, 15))
     if a > 1.9:
-        p.text(W / 2, 1535, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 22, GREY_D)
+        p.text(W / 2, 1535, "Keine Rechtsberatung · " + CFG["facts"], F_BODY_M, 26, (150, 140, 175))
 
 
 def frame(n):
