@@ -214,3 +214,9 @@ Gleiches Ratespiel-Format, neu mit vierter Antwort **„KEINER“** (`EP=4 pytho
 | Das Handy | verrät die PIN | verweigert die PIN | **KEINER**: PIN muss man nicht nennen (Fingerabdruck u. U. erzwingbar) |
 
 Cover: `covers/cover-urteil-mal-polizei-teil1.png`.
+
+### Mit Stimme: urteil-mal-polizei-teil1-stimme.mp4 (ca. 69 s)
+
+Gleiche Folge mit ElevenLabs-Sprecher „Fiete“ (eleven_v4, 9 Clips in `src/urteil/voice_polizei1/`, die Countdown-Frage
+wird für alle 3 Fälle wiederverwendet). Das Timing ist an die Stimme angepasst (Hook 5,9 s, Fall 18,6 s);
+Stimme + Soundeffekte werden in `build_voice_mix()` gemischt. Erzeugen: `cd src/urteil && EP=5 python3 urteil_mal.py`.

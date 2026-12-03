@@ -753,11 +753,60 @@ EPISODES = {
         "hook": ("3 Polizei-Fälle.", "Wer bekommt Ärger?", "Nr. 3 weiß fast keiner."),
         "next": "Teil 2 folgt → Folgen", "footer": "Gute Fahrt!"},
 }
+# Teil 1 Polizei with ElevenLabs voice-over (voice „Fiete“): timing stretched to the voice lines
+EPISODES[5] = dict(EPISODES[4], out="urteil-mal-polizei-teil1-stimme.mp4",
+                   timing={"HOOK": 5.9, "CASE": 18.6, "ACT_END": 7.0, "Q_END": 11.6, "END": 7.0},
+                   voice_dir="voice_polizei1",
+                   voice=[  # (file, anchor, offset) – anchor: "hook" | ("intro"|"q"|"verdict", case) | "end"
+                       ("00_hook.mp3", "hook", 0.15),
+                       ("01_intro1.mp3", ("intro", 0), 0.3), ("02_frage.mp3", ("q", 0), 0.15, 1.25),
+                       ("03_urteil1.mp3", ("verdict", 0), 0.3),
+                       ("04_intro2.mp3", ("intro", 1), 0.3), ("02_frage.mp3", ("q", 1), 0.15, 1.25),
+                       ("05_urteil2.mp3", ("verdict", 1), 0.3),
+                       ("06_intro3.mp3", ("intro", 2), 0.3), ("02_frage.mp3", ("q", 2), 0.15, 1.25),
+                       ("07_urteil3.mp3", ("verdict", 2), 0.3),
+                       ("08_ende.mp3", "end", 0.5),
+                   ])
 EP = EPISODES[EPN]
 CASES = EP["cases"]
 if "out" in EP:
     OUT = ROOT / EP["out"]
+if "timing" in EP:
+    HOOK, CASE, ACT_END, Q_END, END = (EP["timing"][k] for k in ("HOOK", "CASE", "ACT_END", "Q_END", "END"))
 DUR = HOOK + CASE * len(CASES) + END
+
+
+def build_voice_mix(sfx_path, out_path):
+    """Place the voice clips on the timeline (leading/trailing silence trimmed) and mix with the SFX."""
+    sr = 44100
+    with wave.open(str(sfx_path)) as w:
+        sfx = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    mix_ = np.zeros(max(len(sfx), int((DUR + 1) * sr)), np.float32)
+    mix_[:len(sfx)] += 0.6 * sfx
+    for item in EP["voice"]:
+        fname, anchor, off = item[:3]
+        tempo = item[3] if len(item) > 3 else 1.0
+        pcm = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(HERE / EP["voice_dir"] / fname),
+                                       "-af", "silenceremove=start_periods=1:start_threshold=-45dB,"
+                                              "areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                                              f"atempo={tempo}",
+                                       "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"])
+        v = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
+        if anchor == "hook":
+            t = 0.0
+        elif anchor == "end":
+            t = DUR - END
+        else:
+            kind, ci = anchor
+            t = HOOK + ci * CASE + {"intro": 0.0, "q": ACT_END, "verdict": Q_END}[kind]
+        i = int((t + off) * sr)
+        mix_[i:i + len(v)] += 1.0 * v[: len(mix_) - i]
+    mix_ = np.clip(mix_ / max(1e-6, np.abs(mix_).max()) * 0.9, -1, 1)
+    with wave.open(str(out_path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes((mix_ * 32767).astype(np.int16).tobytes())
 
 
 # ====================================================================== overlays
@@ -1070,6 +1119,10 @@ def main():
         return
     sfx = BUILD / "sfx.wav"
     build_sfx(sfx)
+    if "voice" in EP:
+        mixed = BUILD / "voice_mix.wav"
+        build_voice_mix(sfx, mixed)
+        sfx = mixed
     total = int(DUR * FPS)
     ff = subprocess.Popen([
         "ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
