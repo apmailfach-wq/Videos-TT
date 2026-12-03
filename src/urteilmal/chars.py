@@ -443,6 +443,11 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
                   fill=(52, 56, 70), outline=INK, width=S(4))
         for k in range(4):
             d.ellipse(box(HX + 40, top + 140 + k * 110, 7, 7), fill=(220, 220, 226), outline=INK, width=S(2))
+    elif name == "horst" and extra == "robe":   # Horst hat sich die Richterrobe geschnappt (Folge 4)
+        spec = dict(spec, body=(28, 28, 34))
+        draw_body(d, spec, "horst_robe", pose)
+        top = HY + spec["head"][1] - 8
+        d.polygon(P([(HX - 60, top + 36), (HX, top + 170), (HX + 60, top + 36)]), fill=(134, 180, 234), outline=INK, width=S(5))
     else:
         draw_body(d, spec, name, pose)
     # Kopf mit Cel-Shading + Kontur

@@ -341,6 +341,59 @@ def emoji(ch, size):
     return im.resize((size, int(size * im.height / im.width)), Image.LANCZOS)
 
 
+@lru_cache(maxsize=1)
+def door_scene():
+    """Gerichtstür mit Zettel 'EHEFRAU ZU VERSCHENKEN' (Folge 4)."""
+    img = Image.new("RGB", (W, H), (226, 214, 190))
+    d = ImageDraw.Draw(img)
+    for y in range(0, H, 8):
+        c = int(232 - 30 * y / H)
+        d.rectangle([0, y, W, y + 8], fill=(c, c - 12, c - 36))
+    d.rectangle([150, 300, 890, 1720], fill=(118, 72, 44), outline=INK, width=10)
+    d.rectangle([200, 360, 840, 1720], fill=(140, 88, 54), outline=INK, width=8)
+    for (x0, y0, x1, y1) in [(250, 420, 790, 900), (250, 980, 790, 1660)]:
+        d.rectangle([x0, y0, x1, y1], outline=(96, 58, 34), width=8)
+    d.ellipse([720, 1060, 790, 1130], fill=(232, 190, 80), outline=INK, width=6)
+    d.rounded_rectangle([330, 410, 710, 490], radius=12, fill=(232, 190, 80), outline=INK, width=6)
+    d.text((520, 450), "AMTSGERICHT", font=font(F_UNB7, 40), fill=INK, anchor="mm")
+    note = Image.new("RGBA", (600, 440), (0, 0, 0, 0))
+    nd = ImageDraw.Draw(note)
+    nd.rectangle([10, 10, 590, 430], fill=(255, 250, 225), outline=INK, width=6)
+    nd.text((300, 90), "EHEFRAU", font=font(F_UNB, 66), fill=(200, 30, 40), anchor="mm")
+    nd.text((300, 175), "ZU VERSCHENKEN!", font=font(F_UNB, 50), fill=INK, anchor="mm")
+    nd.text((300, 280), "Bitte NICHT", font=font(F_HAND, 64), fill=(30, 30, 120), anchor="mm")
+    nd.text((300, 350), "zurückbringen!", font=font(F_HAND, 64), fill=(30, 30, 120), anchor="mm")
+    nd.ellipse([280, 16, 320, 56], fill=(220, 40, 40), outline=INK, width=4)
+    note = note.rotate(-4, expand=True, resample=Image.BICUBIC)
+    img.paste(note, (520 - note.width // 2, 620), note)
+    return img
+
+
+def ad_card(img, t_in):
+    """Kleinanzeige 'Ehemann, gebraucht' (Folge 4)."""
+    s_ = ease_back(t_in / 0.3)
+    if s_ <= 0.02:
+        return
+    cw, ch = 820, 720
+    lay = Image.new("RGBA", (cw + 20, ch + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([14, 14, cw + 14, ch + 14], radius=30, fill=(15, 12, 20))
+    d.rounded_rectangle([4, 4, cw, ch], radius=30, fill=(255, 255, 255), outline=(15, 12, 20), width=6)
+    d.rounded_rectangle([4, 4, cw, 110], radius=30, fill=(46, 160, 90))
+    d.rectangle([4, 70, cw, 110], fill=(46, 160, 90))
+    d.text((cw / 2, 58), "KLEINANZEIGE", font=font(F_UNB, 50), fill=(255, 255, 255), anchor="mm")
+    d.text((50, 170), "EHEMANN, gebraucht", font=font(F_UNB, 50), fill=INK, anchor="lm")
+    y = 260
+    for line in ("• Leichte Gebrauchsspuren", "• Schnarcht", "• Fernbedienung inklusive", "• Keine Garantie"):
+        d.text((60, y), line, font=font(F_INTER_B, 42), fill=(40, 36, 46), anchor="lm")
+        y += 66
+    d.text((cw / 2, 620), "1 € VB · nur Selbstabholung", font=font(F_INTER, 44), fill=(200, 30, 40), anchor="mm")
+    lay = lay.rotate(-2, expand=True, resample=Image.BICUBIC)
+    nw, nh = int(lay.width * s_), int(lay.height * s_)
+    lay = lay.resize((nw, nh), Image.BILINEAR)
+    img.paste(lay, (int(CX - nw / 2), int(760 - nh / 2)), lay)
+
+
 def rocket_flame(img, cx, cy, t):
     """Raketenflamme + Rauch unter Dennis' Schuhen (Folge 4)."""
     d = ImageDraw.Draw(img)
@@ -498,12 +551,11 @@ def speed_lines(seed):
     return lay
 
 
-def bam(img, t_in, text="BÄM!"):
+def bam(img, t_in, text="BÄM!", cx=790, cy=640):
     if not (0 <= t_in <= 0.45):
         return
     s = ease_back(t_in / 0.15)
     r = 230 * s
-    cx, cy = 790, 640
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
     pts = []
@@ -644,7 +696,10 @@ class Scene:
         bob = lambda nm: int(4 * math.sin(t * 2.2 + hash(nm) % 7))
         # Richter (hinter dem Tisch)
         hx, hy = HEADS["richard"]
-        put(self.char_state("richard", e, t, frame), hx - HX, hy - HY + bob("r"))
+        if "richard" not in hide:
+            put(self.char_state("richard", e, t, frame), hx - HX, hy - HY + bob("r"))
+        if e.get("horst_judge"):   # Horst sitzt jetzt auf dem Richterstuhl
+            put(self.char_state("horst", e, t, frame), hx - HX, hy - HY + 20 + bob("h"))
         if "horst" not in hide and e.get("horst_final"):
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY)
         put(self.bench, 0, self.bench_y)
@@ -657,6 +712,8 @@ class Scene:
         pl, (px, py) = props_layer(e.get("doener", getattr(TL, "DOENER", "full")), gavel_up, sparkle)
         put(pl, px, py)
         front = "horst_at" in e
+        if e.get("horst_judge"):
+            hide = hide | {"horst"}
         if "horst" not in hide and not e.get("horst_final") and not front:
             put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
         put(self.rail, 0, self.rail_y)
@@ -702,6 +759,11 @@ class Scene:
                 img = Image.blend(img.filter(ImageFilter.GaussianBlur(10)), Image.new("RGB", img.size, (10, 8, 16)), 0.45)
             elif tr < 0.3:
                 img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.8 * (1 - tr / 0.3))
+        if e.get("door"):
+            img = door_scene().copy()
+        if e.get("ad"):
+            img = Image.blend(img, Image.new("RGB", img.size, (10, 8, 16)), 0.55)
+            ad_card(img, tr)
         # --- Effekte & Text
         fx = e.get("fx", [])
         if "lines" in fx and tr < 1.6:
@@ -709,8 +771,9 @@ class Scene:
         if "gavel_end" in fx:
             bam(img, tr - 0.15)
         if "gavel" in fx:
-            bam(img, tr - 0.02)
-            bam(img, tr - 0.42, "BÄM!!")
+            bxy = tuple(e.get("bam_xy", (790, 640)))
+            bam(img, tr - 0.02, "BÄM!", *bxy)
+            bam(img, tr - 0.42, "BÄM!!", *bxy)
         if "bang" in fx:
             bam(img, tr - 0.05, "WUMMS!")
         d = ImageDraw.Draw(img)
