@@ -1,0 +1,9 @@
+URTEIL MAL! – Bildpaket (Figuren, Gerichtssaal, Requisiten)
+
+Bei neuer Folge: 00_UEBERSICHT_figuren.jpg + gerichtssaal/totale_komplett_beispiel.jpg hochladen
+und dazu schreiben: 'Figuren und Gerichtssaal exakt so wie im Bildpaket, Code in src/urteilmal/'.
+
+Figuren (PNG, transparent): Richter Richard, Anwalt Klaus, Gerichtsdiener Horst (Schnurrbart, graue Hose),
+Dennis Krueger (gruener Pulli, 7), Sabine Krueger (rosa Teddyjacke, Creme-Schal).
+Gerichtssaal: Wand mit Siegel 'RECHT HABEN ≠ RECHT BEKOMMEN', Richterbank, Tische, Gelaender.
+Requisiten: Tasse RUHE, Hammer, Saugroboter 'Schaetzelein'.
