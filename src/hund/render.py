@@ -79,7 +79,7 @@ def lerp_col(a, b, t):
 
 
 # ------------------------------------------------------------------ timings
-TIM = json.loads((BUILD / "timings.json").read_text())
+TIM = json.loads((BUILD / "timings_fx.json").read_text())
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from script import SCENES  # noqa: E402
 
@@ -873,8 +873,8 @@ def build_cards():
     c.prop(cross_mark(110), 780, 1200, at("sache", "Menschen") + 0.25, enter="stamp")
     c = card(aD, s1("sache"), B)
     c.text(aD, "DER HUND ZÄHLT RECHTLICH", "WIE EINE *SACHE*", "§ 90A BGB")
-    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 90a\nTiere", "Tiere sind keine Sachen. Auf sie sind die für "
-                    "Sachen geltenden Vorschriften entsprechend anzuwenden.", lines=2), 470, 1270, aD, rot=-2)
+    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 90a\nTiere", "Tiere sind keine Sachen. […] Auf sie sind die für "
+                    "Sachen geltenden Vorschriften entsprechend anzuwenden […].", lines=2), 470, 1270, aD, rot=-2)
     c.prop(polaroid(photo_dog("stand", 1), "Sache?!"), 830, 1500, aD + 0.4, rot=7, enter="right")
     c.prop(stamp("SACHE", RED, 60), 480, 1400, at("sache", "Sache"), rot=-10, enter="stamp")
 
@@ -890,8 +890,8 @@ def build_cards():
     c.prop(check_badge(70), 540, 1010, at("notstand", "trotzdem"), enter="pop")
     c = card(nN, nS, B)
     c.text(nN, "", "*NOTSTAND*", "§ 228 BGB")
-    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 228\nNotstand", "Wer eine fremde Sache beschädigt, um eine durch "
-                    "sie drohende Gefahr abzuwenden, handelt nicht widerrechtlich, wenn es erforderlich ist.",
+    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 228\nNotstand", "Wer eine fremde Sache beschädigt […], um eine durch "
+                    "sie drohende Gefahr abzuwenden, handelt nicht widerrechtlich, wenn […] erforderlich […].",
                     lines=2), 540, 1270, nN + 0.1, rot=2)
     c.prop(stamp("ERLAUBT", TEAL, 58), 560, 1400, at("notstand", "BGB"), rot=-8, enter="stamp")
     c = card(nS, nH, B)
@@ -935,8 +935,8 @@ def build_cards():
     c.prop(stamp("BIS 3 JAHRE", RED, 54, fill=True), 500, 1400, at("grenze", "drei"), rot=-7, enter="stamp")
     c = card(gN, s1("grenze"), B)
     c.text(gN, "NACH DEM", "*TIERSCHUTZ-* *GESETZ*", "§ 17 TIERSCHG")
-    c.prop(doc_page("Tierschutzgesetz", "§ 17", "Mit Freiheitsstrafe bis zu drei Jahren wird bestraft, wer einem "
-                    "Wirbeltier aus Rohheit erhebliche Schmerzen zufügt.", lines=2, accent=(250, 205, 205)),
+    c.prop(doc_page("Tierschutzgesetz", "§ 17", "Mit Freiheitsstrafe bis zu drei Jahren oder mit "
+                    "Geldstrafe wird bestraft, wer einem Wirbeltier aus Rohheit erhebliche Schmerzen […] zufügt.", lines=2, accent=(250, 205, 205)),
            540, 1270, gN, rot=2)
 
     # ============================ 4 WER ZAHLT
@@ -950,8 +950,8 @@ def build_cards():
     c = card(zA, s1("zahlt"), B)
     c.text(zA, "ARZT +", "*SCHMERZENS-* *GELD*").text(zP, "ARZT + SCHMERZENSGELD", "*§ 833* BGB",
                                                        "TIERHALTERHAFTUNG")
-    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 833\nTierhalter", "Wird durch ein Tier ein Mensch verletzt, so "
-                    "muss der Halter den Schaden ersetzen.", lines=2), 460, 1270, zA, rot=-2)
+    c.prop(doc_page("Bürgerliches Gesetzbuch", "§ 833\nTierhalter", "Wird durch ein Tier […] ein Mensch verletzt […], so "
+                    "ist der Halter verpflichtet, den Schaden zu ersetzen.", lines=2), 460, 1270, zA, rot=-2)
     c.prop(envelope("RECHNUNG", GREEN), 780, 1540, zA + 0.5, rot=6, enter="right")
     c.prop(check_badge(66), 800, 1000, zP, enter="pop")
 
@@ -1284,6 +1284,8 @@ def render_frame(fi):
         layer = base
     life = clamp01((t - card.start) / max(1.0, card.end - card.start))
     zoom = 1.0 + 0.05 * ease_io(life)
+    if card is CARDS[0]:
+        zoom = 1.0 + 0.10 * ease_out(clamp01(t / 1.4))
     if zoom > 1.001:
         zw, zh = int(W * zoom), int(STAGE_H * zoom)
         layer = layer.resize((zw, zh), Image.BILINEAR)
