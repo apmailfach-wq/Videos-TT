@@ -71,6 +71,8 @@ voice = {"chef": np.zeros(N, np.float32), "mit": np.zeros(N, np.float32)}
 lines, t = [], 0.0
 for lid, spk, text, rate, pitch, gain, gap in LINES:
     y, keep = trim(load(meta[lid]["wav"]), spk)
+    act = y[np.abs(y) > 0.02]
+    y *= 0.11 / (np.sqrt(np.mean(act ** 2)) + 1e-9)        # loudness-normalise every take
     y *= 10 ** (meta[lid]["gain"] / 20)
     t += gap
     i0 = int(t * SR)
