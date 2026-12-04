@@ -22,7 +22,7 @@ EVENTS = [
     # ---- HOOK
     dict(id="r0", who="richard", text="Sie haben Ihren Ehemann im Internet zum Verkauf angeboten?!",
          cam=("richard", 780, 740), cam_dy=0.17, sub_y=1470, hook=True, expr={"richard": "shock"},
-         pose={"richard": "phone"}, fx=["lines", "whoosh"]),
+         pose={"richard": "phone"}, fx=["lines"]),   # kein Whoosh: erstes Wort muss klar hörbar sein
     dict(id="s1", who="sabine", text="Ja. Aber es wollte ihn keiner haben.", cam=("sabine", 1050, 950), pre=0.1,
          expr={"sabine": "bored"}),
     # ---- SZENE 2
@@ -62,7 +62,7 @@ EVENTS = [
     dict(id="s9", who="sabine", text="Laber nicht. Meine Mutter zahlt nie für irgendwas.", cam=("sabine", 950, 860),
          pre=0.15, expr={"sabine": "bored"}),
     # ---- ENDE: KNALLER-KETTE
-    dict(id="r4", who="richard", text="Und dafür habe ich Jura studiert.", cam=("richard", 1000, 900), pre=0.35,
+    dict(id="r4", who="richard", text="Dafür habe ich Jura studiert.", cam=("richard", 1000, 900), pre=0.35,
          expr={"richard": "tired"}, pose={"richard": "facepalm"}),
     dict(id="rb1", pause=0.5, cam=("richard", 1050, 1050), expr={"richard": "tired"}, fx=["whoosh"]),
     dict(id="r6", who="richard", text="Verrückte Welt. Ich bin ab jetzt im Urlaub.", cam=("richard", 1000, 900),

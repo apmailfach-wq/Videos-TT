@@ -53,7 +53,7 @@ EVENTS = [
     dict(id="q5", pause=0.9, cam=W, music=False, fx=["cricket"],
          expr={"richard": "shock", "sabine": "shock", "klaus": "outraged", "horst": "puzzled"},
          look={"richard": (-0.8, 0.8), "sabine": (-1, 0.1), "klaus": (-1, 0.1), "horst": (-0.9, 0.7)}),
-    dict(id="r4", who="richard", text="Und dafür habe ich Jura studiert.", cam=("richard", 1000, 900), pre=0.2,
+    dict(id="r4", who="richard", text="Dafür habe ich Jura studiert.", cam=("richard", 1000, 900), pre=0.2,
          expr={"richard": "tired"}, pose={"richard": "facepalm"}),
     dict(id="rb1", pause=0.6, cam=("richard", 1050, 1050), expr={"richard": "tired"}, fx=["whoosh"]),
     dict(id="rb2", pause=0.7, cam=("richard", 1050, 1000), expr={"richard": "deadpan"}, extra=NR),
