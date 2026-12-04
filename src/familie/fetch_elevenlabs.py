@@ -1,6 +1,6 @@
 """Lädt die ElevenLabs-Aufnahmen (elevenlabs.json) nach build/fam/el/ und schreibt build/fam/lines.json
 im gleichen Format wie tts.py. Danach: python3 build_audio.py && node render.js"""
-import json, subprocess, urllib.request
+import json, os, ssl, subprocess, urllib.request
 from pathlib import Path
 from script import LINES
 HERE = Path(__file__).resolve().parent
@@ -11,7 +11,10 @@ res = []
 for lid, spk, text, *_ in LINES:
     mp3, wav = EL / f"{lid}.mp3", EL / f"{lid}.wav"
     if not mp3.exists():
-        urllib.request.urlretrieve(man[lid]["url"], mp3)
+        ca = "/root/.ccr/ca-bundle.crt"
+        ctx = ssl.create_default_context(cafile=ca) if os.path.exists(ca) else ssl.create_default_context()
+        with urllib.request.urlopen(man[lid]["url"], context=ctx) as r:
+            mp3.write_bytes(r.read())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ar", "48000", "-ac", "1", str(wav)], check=True)
     res.append(dict(id=lid, speaker=spk, text=text, wav=str(wav), words=man[lid]["words"], gain=0.0))
     print("ok", lid)
