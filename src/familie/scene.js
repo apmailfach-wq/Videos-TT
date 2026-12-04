@@ -329,14 +329,14 @@ function drawHand(c, ch, x, y, kind, dir, flip = 1, curl = 0) {
 function drawArmCU(c, who, ch, side, A) {
   const sh = [side * ch.sw * 0.80, 56];
   const [hx, hy] = A.h;
-  const el = A.el || [side * 205 + (hx - side * 205) * 0.2, 455];
+  const el = A.el || [side * 212 + (hx - side * 212) * 0.18, 305];
   const sleeve = ch.shirt;
   const hose = (a, b, w0, w1, col, t0 = 0, t1 = 1, bend = 0) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const cp = [(a[0] + b[0]) / 2 - (b[1] - a[1]) / d * bend, (a[1] + b[1]) / 2 + (b[0] - a[0]) / d * bend];
     hosePath(c, a, b, cp, t0, t1, w0, w1); c.fillStyle = col; c.fill(); c.lineWidth = 4.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
   };
-  hose(sh, el, 62, 56, sleeve, 0, 1, side * 10);                               // upper arm along the body
+  hose(sh, el, 62, 58, sleeve, 0, 1, side * 6);                               // upper arm along the body
   const dir = Math.atan2(hy - el[1], hx - el[0]);
   const wr = [hx - Math.cos(dir) * 4, hy - Math.sin(dir) * 4];
   if (who === 'mit') {
@@ -359,7 +359,7 @@ function smoothArms(fn, t) {
       if (!cur[key]) continue;
       let sx = 0, sy = 0, sr = 0, sc = 0, sw = 0;
       for (let i = 0; i < N; i++) {
-        const A = (fn(tt - i * dt) || {})[key] || { h: [ (key === 'l' ? -1 : 1) * 200, 760 ], rot: 0, curl: 0 };
+        const A = (fn(tt - i * dt) || {})[key] || { h: [ (key === 'l' ? -1 : 1) * 215, 600 ], rot: 0, curl: 0 };
         const w = Math.exp(-i * dt / tau);
         sx += A.h[0] * w; sy += A.h[1] * w; sr += (A.rot || 0) * w; sc += (A.curl || 0) * w; sw += w;
       }
@@ -381,7 +381,7 @@ function smoothArms(fn, t) {
   return cur;
 }
 function cuArm(side, k, hand, kind, lift = 0, extra = {}) {
-  const rest = [side * 200, 760];
+  const rest = [side * 215, 600];
   return Object.assign({ cu: true, h: [lerp(rest[0], hand[0], k), lerp(rest[1], hand[1], k) - lift], kind }, extra);
 }
 
@@ -1055,7 +1055,7 @@ function chefState(t, o, type) {
     S.lean = -0.05; S.tilt = -0.06 + 0.02 * Math.sin(t * 2);
     const k = eo(seg(t, L.c1.start + 0.2, L.c1.start + 0.6));
     const k2 = eback(seg(t, wordT('c1', 4) - 0.2, wordT('c1', 4) + 0.15), 1.3);
-    S.arms = { l: cuArm(-1, k, [-40, 105], 'open', B * 6, { rot: 0.95, flip: 1, el: [-215, 470] }),
+    S.arms = { l: cuArm(-1, k, [-40, 105], 'open', B * 6, { rot: 0.95, flip: 1, el: [-220, 305] }),
                r: cuArm(1, k2, [230, 95], 'open', B * 18, { rot: 0.25 + Math.sin(t * 2.2) * 0.05 }) };
   }
   if (o.confused) { S.tilt = 0.1; S.bob = -12 * eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.1)); }
@@ -1101,7 +1101,7 @@ function mitState(t, o, type) {
     S.arms = { r: cuArm(1, k, [160, 180], 'open', B * 24, { rot: 0.3 + Math.sin(t * 2.5) * 0.06 }) }; }
   if (o.papa) { S.tilt = -0.04 + 0.08 * eo(seg(t, wordT('k2', 1) - 0.1, wordT('k2', 1) + 0.2));
     const k = eback(seg(t, wordT('k2', 1) - 0.15, wordT('k2', 1) + 0.15), 1.2), wob = Math.sin(t * 5) * 4;
-    S.arms = { l: cuArm(-1, k, [-24, 150 + wob], 'open', B * 10, { rot: 0.12, el: [-170, 455] }), r: cuArm(1, k, [24, 145 + wob], 'open', B * 10, { rot: -0.12, el: [170, 455] }) }; }
+    S.arms = { l: cuArm(-1, k, [-24, 150 + wob], 'open', B * 10, { rot: 0.12, el: [-180, 310] }), r: cuArm(1, k, [24, 145 + wob], 'open', B * 10, { rot: -0.12, el: [180, 310] }) }; }
   if (o.puppy) { S.tilt = 0.08 + 0.02 * Math.sin(t * 3); }
   if (o.gimme) { const k = eback(seg(t, L.k3.start + 0.25, L.k3.start + 0.55), 1.4);
     const beck = (0.5 - 0.5 * Math.cos(t * 7)) * 0.8 * k;
