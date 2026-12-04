@@ -975,19 +975,20 @@ function withCam(c, cx, cy, zoom, fn) { c.save(); c.translate(W / 2, H / 2); c.s
 const wordT = (id, i) => L[id].words[Math.min(i, L[id].words.length - 1)].start;
 
 // ---------------------------------------------------------------- props
-function deskPhone(c, x, y, s, ringing, t) {
+function deskPhone(c, x, y, s, ringing, t, call = false) {
   const j = ringing ? Math.sin(t * 90) * 3 : 0;
   c.save(); c.translate(x + j, y); c.scale(s, s);
   c.fillStyle = 'rgba(0,0,0,0.25)'; ell(c, 0, 8, 175, 22); c.fill();
   c.fillStyle = '#26282C'; rr(c, -165, -95, 330, 105, 18); c.fill();
   c.fillStyle = '#1A1B1E'; rr(c, -165, -150, 120, 70, 26); c.fill();           // handset
   c.fillStyle = '#33363B'; for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) { rr(c, 80 + i * 24 - 40, -80 + k * 20, 18, 13, 3); c.fill(); }
-  const lit = ringing && Math.sin(t * 18) > -0.4;
+  const lit = call || (ringing && Math.sin(t * 18) > -0.4);
   c.fillStyle = lit ? '#BFF7FF' : '#4A5A5E'; rr(c, -30, -86, 120, 56, 6); c.fill();
-  if (ringing) {
+  if (call) { c.fillStyle = '#2BD96B'; ell(c, -140, -20, 9, 9); c.fill(); }
+  if (ringing || call) {
     c.fillStyle = '#082A30'; c.font = '900 17px Inter'; c.textAlign = 'center';
     c.fillText('PERSONAL-', 30, -64); c.fillText('ABTEILUNG', 30, -44);
-    ell(c, -140, -20, 8, 8); c.fillStyle = Math.sin(t * 20) > 0 ? '#FF3B30' : '#5a1a18'; c.fill();
+    if (ringing) { ell(c, -140, -20, 8, 8); c.fillStyle = Math.sin(t * 20) > 0 ? '#FF3B30' : '#5a1a18'; c.fill(); }
   }
   c.restore();
   if (ringing) { // ring waves
@@ -1036,7 +1037,7 @@ function mitFace(t, o) {
     if (k > 0) { F.pupil = lerp(1, 1.55, k); F.sparkle = k; F.lid = lerp(0.45, 0.05, k); F.eyeOpen = lerp(1, 1.15, k); F.brow = -0.6 * k; F.raise = 8 * k; F.mouth.smile = 0.45 * k; }
   }
   if (o.puppy) { F.pupil = 1.55; F.sparkle = 1; F.lid = 0.05; F.eyeOpen = 1.15; F.brow = -0.6; F.raise = 8; F.mouth.smile = 0.35; F.mouth.smirk = 0; F.px = -0.4; }
-  if (o.whiny) { F.brow = -0.9; F.raise = 10; F.lid = 0.15; F.eyeOpen = 1.05; F.mouth.smile = -0.4; F.mouth.frown = 0.5; F.mouth.tall = 46; }
+  if (o.whiny) { F.brow = 0.25; F.raise = 6; F.lid = 0.35; F.eyeOpen = 0.95; F.mouth.smile = 0.75; F.mouth.smirk = 0.6; F.raiseR = 12; }   // greedy heir grin
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
   if (o.hr) { F.raiseR = 15; F.browR = -0.3; F.browL = 0.3; F.lid = 0.35; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.px = -0.8; }
   F.lid = Math.max(F.lid, blink(t, 5) * (F.sparkle ? 0.5 : 1));
@@ -1111,12 +1112,12 @@ function mitState(t, o, type) {
     const grab = t > L.k4.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k4.start - 0.6) * 8)) : 0;
     S.arms = { r: cuArm(1, k, [160, 165], 'open', B * 20 - grab * 8, { rot: 0.15, curl: grab * 0.9 }) };
   }
-  if (o.whiny) { // points to the window, stamps
-    const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.35));
-    S.arms = { l: cuArm(-1, k, [-170, 130], 'point', B * 15, { rot: -0.3, flip: 1 }) };
-    const st = wordT('k5', 5);
-    S.bob = 14 * Math.max(0, Math.sin(clamp(seg(t, st, st + 0.25)) * Math.PI)) + 6 * Math.sin(t * 9);
-    S.tilt = Math.sin(t * 7) * 0.05;
+  if (o.whiny) { // rubs his hands greedily, then presents "the company"
+    const k = eo(seg(t, L.k5.start + 0.05, L.k5.start + 0.35)), fw = wordT('k5', 7);
+    const sp = eback(seg(t, fw - 0.12, fw + 0.18), 1.3), rub = Math.sin(t * 17) * 9 * (1 - sp);
+    S.arms = { l: cuArm(-1, k, [lerp(-26 + rub, -205, sp), lerp(158, 105, sp)], 'open', B * 8, { rot: lerp(0.12, -0.35, sp), el: [lerp(-180, -215, sp), 310] }),
+               r: cuArm(1, k, [lerp(22 + rub, 205, sp), lerp(150, 105, sp)], 'open', B * 8, { rot: lerp(-0.12, 0.35, sp), el: [lerp(180, 215, sp), 310] }) };
+    S.bob = -10 * sp; S.tilt = lerp(-0.06, 0.04, sp);
   }
   if (o.calm) { S.tilt = -0.07;
     const k = eo(seg(t, L.k6.start + 0.2, L.k6.start + 0.6));
@@ -1132,7 +1133,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 960, 420, 130, 0.15);
   if (o.gimme) emojiPop(c, t, wordT('k3', 4), '💸', 960, 420, 150, 0.15);
   if (o.keys) emojiPop(c, t, wordT('k4', 6), '🚗', 960, 420, 150, -0.1);
-  if (o.whiny) emojiPop(c, t, wordT('k5', 5), '🪟', 190, 800, 140, -0.15);
+  if (o.whiny) emojiPop(c, t, wordT('k5', 7), '👑', 960, 420, 150, -0.12);
 }
 
 function chefPhone(c, t) {
@@ -1143,11 +1144,19 @@ function chefPhone(c, t) {
   F.brow = -0.6; F.raise = 14; F.eyeOpen = 1.35; F.lid = 0; F.pupil = 0.7; F.px = lerp(0.2, -0.5, look); F.py = lerp(0, 1, look);
   F.mouth = { open: lerp(0.15, 0.45, eo(seg(d, 0, 0.4))), smile: -0.4, smirk: 0, wide: 0.75, tall: 46 };
   F.red = 0; F.pale = eo(seg(d, 0.1, 0.9));
-  const S = Object.assign(F, { t, x: 540, y: 1310, s: 1.85, tilt: lerp(0, 0.08, look), lean: 0, bob: -12 * eo(seg(d, 0, 0.2)) });
+  const pick = L.c7.start - 0.35, meek = eio(seg(t, pick - 0.1, pick + 0.35));
+  if (t >= pick - 0.1) {              // takes the call: shrinks, tiny obedient voice
+    F.px = lerp(F.px, 0, meek); F.py = lerp(F.py, 0.3, meek); F.brow = -0.9; F.raise = 18; F.eyeOpen = 1.2;
+    F.mouth = { open: 0.1, smile: 0.1, smirk: 0, wide: 0.5, tall: 30 };
+    lipsync(F, 'chef', t, 0.55);
+  }
+  const S = Object.assign(F, { t, x: 540, y: 1310, s: 1.85, tilt: lerp(lerp(0, 0.08, look), -0.1, meek), lean: 0,
+    bob: -12 * eo(seg(d, 0, 0.2)) + 16 * meek + Math.sin(t * 40) * 2 * meek, beat: beat('chef', t) * 0.4 });
   drawPerson(c, 'chef', S);
   sweat(c, 540 + 170, 1310 - 330 * 1.0, 1.4, seg(d, 0.6, 1.8));
   chefDeskCU(c, 1440, 1.85);
-  deskPhone(c, 540, 1560, 1.55, t >= TL.ring, t);
+  deskPhone(c, 540, 1560, 1.55, t >= TL.ring && t < pick, t, t >= pick);
+  if (t >= L.c7.start) emojiPop(c, t, wordT('c7', 1), '😰', 880, 430, 140, 0.15);
 }
 
 // ---------------------------------------------------------------- wide scene
@@ -1198,7 +1207,7 @@ function wideScene(c, t, o) {
 
 // ================================================================== OVERLAYS
 function captions(c, t) {
-  if (t >= T.phone + 0.05) return;
+  if (t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
   if (!line) return;
   const toks = line.text.split(' ');
@@ -1222,7 +1231,7 @@ function captions(c, t) {
   const sp = c.measureText(' ').width * 2.3;
   const widths = words.map(w => c.measureText(w).width);
   const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  let x = 540 - total / 2; const y = 1475;
+  let x = 540 - total / 2; const y = t >= T.phone ? 1730 : 1475;
   // speaker tag
   c.font = '800 34px Inter';
   const tag = line.speaker === 'chef' ? 'CHEF' : 'MITARBEITER';
@@ -1252,7 +1261,7 @@ function titleCard(c, t) {
   const y = lerp(330, 205, k), fs = lerp(62, 32, k);
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const l1 = 'WENN DER CHEF SAGT:', l2 = '„WIR SIND EINE FAMILIE“';
+  const l1 = 'POV: DU NIMMST', l2 = 'DEINEN CHEF BEIM WORT';
   const lh = fs * 1.2;
   const w = Math.max(c.measureText(l1).width, c.measureText(l2).width) + fs * 0.9;
   c.fillStyle = '#E0312B'; rr(c, -w / 2, -lh - fs * 0.25, w, lh * 2 + fs * 0.5, fs * 0.3); c.fill();

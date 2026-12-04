@@ -226,37 +226,47 @@
    ]
   },
   "k5": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/MME7WgQlXkueOM1YI2yR/XZ3EcISnGScuwpPTVwLX/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=tMz0Xqn9FyhnyL-XSvf3a25C6Bw=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/HSPvmrMd3wYBrX0IUfn8/4JfWxjGx6he6HpW8XBgN/content.mp3?Expires=1796414400&KeyName=assets-cdn-key-1&Signature=8zCJSfjG9amVKWJFrQ-JZZGcQJY=",
    "words": [
     {
      "text": "Und",
      "start": 0.08,
-     "end": 0.24
+     "end": 0.16
     },
     {
-     "text": "ein",
-     "start": 0.36,
+     "text": "wenn",
+     "start": 0.24,
+     "end": 0.32
+    },
+    {
+     "text": "du",
+     "start": 0.4,
      "end": 0.48
     },
     {
-     "text": "eigenes",
+     "text": "stirbst,",
      "start": 0.56,
-     "end": 1.12
+     "end": 1.28
     },
     {
-     "text": "Zimmer.",
-     "start": 1.28,
-     "end": 1.96
+     "text": "erb",
+     "start": 1.44,
+     "end": 1.68
     },
     {
-     "text": "Mit",
-     "start": 2.16,
-     "end": 2.32
+     "text": "ich",
+     "start": 1.76,
+     "end": 1.84
     },
     {
-     "text": "Fenster!",
-     "start": 2.48,
-     "end": 3.36
+     "text": "die",
+     "start": 1.92,
+     "end": 2
+    },
+    {
+     "text": "Firma.",
+     "start": 2.04,
+     "end": 2.8
     }
    ]
   },
@@ -382,6 +392,21 @@
      "text": "Personalabteilung.",
      "start": 0.64,
      "end": 2.72
+    }
+   ]
+  },
+  "c7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/qYwhreECk3H8aGCF4WSs/LLfIjPSlILL9erLfSn9Y/content.mp3?Expires=1796414400&KeyName=assets-cdn-key-1&Signature=MwvjqFwNVV-Erz8KabzcWgP_YPA=",
+   "words": [
+    {
+     "text": "...Ja,",
+     "start": 0.373,
+     "end": 0.8
+    },
+    {
+     "text": "Mama?",
+     "start": 0.96,
+     "end": 1.68
     }
    ]
   }

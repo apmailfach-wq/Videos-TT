@@ -241,6 +241,7 @@ place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
 sting([98, 92.5], 1.0, L["k8"]["end"] - 0.05, -9)                       # dun!
 for k in range(2):
     place(sfx, ring(0.55), RING + k * 0.75, -9)                         # HR is calling
+place(sfx, thud(900, 0.05), L["c7"]["start"] - 0.35, -14)                # speakerphone button
 place(sfx, record_scratch(), FREEZE - 0.02, -10)
 place(sfx, boom(), FREEZE + 0.1, -6)
 
