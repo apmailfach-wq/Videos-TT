@@ -1318,7 +1318,7 @@ function freezeText(c, t) {
   const k2 = eback(seg(d, 0.9, 1.15), 2.2), tap = d > 1.4 ? Math.max(0, Math.sin((d - 1.4) * 7)) : 0;
   c.save(); c.translate(540, 1420); c.scale(k2 * (1 - 0.06 * tap), k2 * (1 - 0.06 * tap));
   c.font = '900 52px Inter'; c.textAlign = 'left'; c.textBaseline = 'middle';
-  const ft = 'FOLGEN FÜR TEIL 2', fw = c.measureText(ft).width, bw = fw + 190;
+  const ft = 'FOLGEN', fw = c.measureText(ft).width, bw = fw + 190;
   c.fillStyle = '#FE2C55'; rr(c, -bw / 2, -56, bw, 112, 56); c.fill();
   c.fillStyle = '#fff'; ell(c, -bw / 2 + 64, 0, 40, 40); c.fill();
   c.strokeStyle = '#FE2C55'; c.lineWidth = 12; c.lineCap = 'round';
