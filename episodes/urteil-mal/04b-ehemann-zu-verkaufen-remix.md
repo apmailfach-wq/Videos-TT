@@ -1,7 +1,7 @@
 # URTEIL MAL! – Folge 4 REMIX: „Ehemann zu verkaufen“ (ca. 50 s) – DREHBUCH (noch nicht produziert)
 
 Stand: festgehalten, wartet auf grünes Licht. ✓ = Aufnahme vorhanden (0 Credits, `src/urteilmal/voice04/` bzw. `voice/`), NEU = aufnehmen.
-Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, Sackkarre).
+Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, bar zahlen).
 
 ## HOOK (0–4 s)
 - NEU · RICHTER (fassungslos, hält Handy mit der Anzeige zur Kamera): „Sie haben Ihren Ehemann im Internet zum Verkauf angeboten?!“
@@ -21,7 +21,7 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, Sa
 - ✓ HORST (h1, Hand hoch): „Ich nehm ihn!“  → Zähler springt auf „👁 1 Aufruf“
 - NEU · SABINE (schnipst sofort): „Verkauft!“
 - ✓ RICHTER (voice/08.mp3): „Horst.“
-- NEU · HORST: „Ich hol ihn mit der Sackkarre.“
+- NEU · HORST (missversteht, beruhigend): „Keine Sorge, Herr Richter. Ich zahl bar.“
 
 ## SZENE 4 (20–30 s)
 - ✓ DENNIS (d2): „Ich habe sie sogar kostenlos angeboten!“
