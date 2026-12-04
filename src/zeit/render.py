@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from cartoon import (C, OUT, KEVIN, OPA, TAU, person_style, figure, mix, src, fs, ell, rrect, poly,
-                     text, shadow, fries, coffee, hourglass, cart, pigeon, dog, droplets,
+                     text, shadow, fries, coffee, upright, hourglass, cart, pigeon, dog, droplets,
                      balloon, icecream, champagne, steak, lobster, tvbox, goldbox, watermelon, cheese,
                      sunglasses)
 import timeline as TL
@@ -451,7 +451,7 @@ def crowd_draw(ctx, c, t, freeze_t, owner=None):
     elif kind == 'coffee':
         has = t < TL.COFFEE_TAKEN
         kw.update(expr='talk', mouth=0.3, arm_f=(40, 70), arm_b=(-150, -10), walk=None,
-                  hold_f=(lambda cc: (cc.translate(0, -50), cc.rotate(-0.6), coffee(cc, 0.7, frozen_steam=True))) if has else None,
+                  hold_f=upright(lambda cc: (cc.translate(0, -4), coffee(cc, 0.7, frozen_steam=True))) if has else None,
                   hold_b=lambda cc: (rrect(cc, -16, -70, 32, 64, 6), fs(cc, C('#222222'), 4)))
     elif kind == 'sneezer':
         pre = clamp((tt - (freeze_t - 1.0)) / 0.8)
@@ -999,7 +999,7 @@ def shot_coffee(F, t):
               head_tilt=lerp(0, -10, sip) + (math.sin(t * 22) * 4 if laugh else 0),
               lean=-6 * sip + (math.sin(t * 22) * 2 if laugh else 0))
     if has_coffee:
-        kw['hold_f'] = lambda c: (c.translate(0, -50), c.rotate(-0.4 - 0.5 * sip), coffee(c, 0.7, steam=t))
+        kw['hold_f'] = upright(lambda c: (c.translate(0, -4), c.rotate(-0.75 * sip), coffee(c, 0.7, steam=t)))
     F.blur(3.0 + 3 * punch)
     F.hero(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
     dust(F.ctx, t)

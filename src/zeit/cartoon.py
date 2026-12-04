@@ -331,7 +331,14 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
         ctx.translate(*h)
         ctx.rotate(-math.radians(a2))
         if hold is not None:
-            hold(ctx)
+            if getattr(hold, 'upright', False):
+                # keep the prop vertical in world space (cups etc.), hand wraps around it
+                ctx.save()
+                ctx.rotate(math.radians(a2) - math.radians(lean))
+                hold(ctx)
+                ctx.restore()
+            else:
+                hold(ctx)
         ell(ctx, 0, 6, st['arm_w'] * 0.62, st['arm_w'] * 0.66)
         fs(ctx, st['skin'], lw)
         ctx.restore()
@@ -880,6 +887,12 @@ def fries(ctx, s=1.0, n_eaten=0):
     src(ctx, C('#ffffff'))
     ctx.fill()
     ctx.restore()
+
+
+def upright(fn):
+    """Mark a hold-callback so the held prop stays vertical instead of following the forearm."""
+    fn.upright = True
+    return fn
 
 
 def coffee(ctx, s=1.0, steam=0.0, frozen_steam=False):
