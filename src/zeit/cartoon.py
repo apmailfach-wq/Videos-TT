@@ -348,13 +348,14 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
     sbx, sfx = -st['shoulder_w'] * 0.92, st['shoulder_w'] * 0.92
 
     def draw_leg(hp, ft, near):
-        knee = ik(hp, ft, th, sh, -1)
+        ank = (ft[0] - 2, ft[1] - 34)          # leg ends at the ankle, inside the shoe
+        knee = ik(hp, ank, th, sh - 34, -1)
         col = st['bottom']
         if st.get('bottom_kind') == 'skirt':
             col = st.get('legs', st['skin'])
         if not near:
             col = mix(col, (0, 0, 0, 1), 0.12)
-        limb(ctx, [hp, knee, ft], st['leg_w'] * (0.9 if st.get('bottom_kind') == 'skirt' else 1.0), col, lw)
+        limb(ctx, [hp, knee, ank], st['leg_w'] * (0.9 if st.get('bottom_kind') == 'skirt' else 1.0), col, lw)
         if st.get('bottom_kind') == 'cord':  # corduroy ribs
             ctx.save()
             src(ctx, mix(col, (0, 0, 0, 1), 0.25))
@@ -372,22 +373,60 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
         fx, fy = ft
         col = st['shoe'] if near else mix(st['shoe'], (0, 0, 0, 1), 0.12)
         if st.get('shoe_kind') == 'slipper':
-            ell(ctx, fx + 14, fy - 14, 40, 18)
+            ctx.new_path()
+            ctx.move_to(fx - 34, fy)
+            ctx.curve_to(fx - 38, fy - 30, fx - 20, fy - 44, fx + 6, fy - 42)
+            ctx.curve_to(fx + 40, fy - 38, fx + 62, fy - 20, fx + 60, fy)
+            ctx.close_path()
             fs(ctx, col, lw)
-            ell(ctx, fx + 4, fy - 22, 22, 9)
-            fs(ctx, st['shoe_accent'], lw * 0.6)
-            return
-        ctx.new_path()
-        ctx.move_to(fx - 26, fy)
-        ctx.curve_to(fx - 30, fy - 30, fx + 8, fy - 38, fx + 22, fy - 26)
-        ctx.curve_to(fx + 46, fy - 22, fx + 54, fy - 10, fx + 50, fy)
-        ctx.close_path()
-        fs(ctx, col, lw)
-        if st.get('detail', 1) >= 2:
-            ctx.move_to(fx - 26, fy - 7)
-            ctx.line_to(fx + 50, fy - 7)
+            ctx.new_path()
+            ctx.move_to(fx + 6, fy - 38)
+            ctx.curve_to(fx + 30, fy - 34, fx + 48, fy - 22, fx + 54, fy - 8)
             src(ctx, st['shoe_accent'])
-            ctx.set_line_width(5)
+            ctx.set_line_width(7)
+            ctx.stroke()
+            return
+        light = sum(col[:3]) / 3 > 0.6
+        sole = mix(col, (0.18, 0.18, 0.2, 1), 0.35) if light else mix(col, (0.92, 0.9, 0.86, 1), 0.75)
+        # sole: flat bottom, rounded toe, small heel
+        ctx.new_path()
+        ctx.move_to(fx - 36, fy - 14)
+        ctx.line_to(fx + 58, fy - 14)
+        ctx.curve_to(fx + 68, fy - 14, fx + 70, fy, fx + 58, fy)
+        ctx.line_to(fx - 32, fy)
+        ctx.curve_to(fx - 38, fy, fx - 40, fy - 14, fx - 36, fy - 14)
+        ctx.close_path()
+        fs(ctx, sole, lw * 0.8)
+        # upper: heel counter, collar around the ankle, tongue, long toe box
+        ctx.new_path()
+        ctx.move_to(fx - 36, fy - 12)
+        ctx.curve_to(fx - 40, fy - 30, fx - 38, fy - 50, fx - 30, fy - 56)
+        ctx.curve_to(fx - 12, fy - 52, fx + 10, fy - 54, fx + 26, fy - 60)
+        ctx.curve_to(fx + 32, fy - 50, fx + 34, fy - 42, fx + 40, fy - 36)
+        ctx.curve_to(fx + 56, fy - 30, fx + 66, fy - 22, fx + 64, fy - 12)
+        ctx.close_path()
+        fs(ctx, col, lw * 0.9)
+        # toe cap seam
+        ctx.new_path()
+        ctx.move_to(fx + 40, fy - 13)
+        ctx.curve_to(fx + 38, fy - 24, fx + 44, fy - 32, fx + 50, fy - 32)
+        src(ctx, mix(col, (0, 0, 0, 1), 0.35))
+        ctx.set_line_width(3)
+        ctx.stroke()
+        # laces
+        ctx.set_line_width(4)
+        src(ctx, mix(col, (0, 0, 0, 1), 0.5) if light else (0.95, 0.95, 0.95, 1))
+        for k in range(3):
+            x0 = fx + 4 + k * 10
+            ctx.move_to(x0, fy - 50 + k * 6)
+            ctx.line_to(x0 + 12, fy - 46 + k * 6)
+        ctx.stroke()
+        if st.get('detail', 1) >= 2:  # sporty side stripe
+            ctx.new_path()
+            ctx.move_to(fx - 26, fy - 22)
+            ctx.curve_to(fx - 6, fy - 20, fx + 12, fy - 28, fx + 30, fy - 40)
+            src(ctx, st['shoe_accent'])
+            ctx.set_line_width(7)
             ctx.stroke()
 
     def draw_arm(sp, ang, near, hold, pose=None):

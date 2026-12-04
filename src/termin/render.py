@@ -27,14 +27,16 @@ from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink
                     GRAIN, W, H, FPS, dust, radial_lines, speed_lines)
 import timeline as ZT  # noqa: E402  (synth helpers + decode)
 
-ZOOM = 0.80   # wide framing: everything stays well inside the phone screen
+# TikTok safe area: 12% top, 20% bottom, 10% left/right are covered by the app UI.
+SAFE_X0, SAFE_X1 = int(W * 0.10), int(W * 0.90)
+SAFE_Y0, SAFE_Y1 = int(H * 0.12), int(H * 0.80)
+SAFE_CY = (SAFE_Y0 + SAFE_Y1) / 2
 _Cam = Cam
 
 
 def Cam(cx, cy, z, rot=0.0):  # noqa: N802
-    if z > 1.4:          # soften close-ups: keep the whole face/prop inside the frame
-        z = 1.4 + (z - 1.4) * 0.45
-    return _Cam(cx, cy, z * ZOOM, rot)
+    """Camera whose target (cx, cy) lands in the centre of the TikTok safe area, not the frame centre."""
+    return _Cam(cx, cy + (H / 2 - SAFE_CY) / z, z, rot)
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 ASSETS = os.path.join(ROOT, 'assets', 'termin')
@@ -643,12 +645,12 @@ def hook_text(ctx, t):
     a = clamp(t / 0.12)
     pop = 1 + 0.18 * math.exp(-t * 9) * math.sin(t * 30)
     ctx.save()
-    ctx.translate(W / 2, 330)
+    ctx.translate(W / 2, 320)
     ctx.scale(pop, pop)
-    rrect(ctx, -440, -70, 880, 100, 30)
+    rrect(ctx, -400, -66, 800, 92, 28)
     src(ctx, (0, 0, 0, 0.55 * a))
     ctx.fill()
-    text(ctx, 'Facharzt in Deutschland:', 0, 0, 64, (1, 1, 1, a), outline=(0, 0, 0, a), ow=14)
+    text(ctx, 'Facharzt in Deutschland:', 0, 0, 57, (1, 1, 1, a), outline=(0, 0, 0, a), ow=14)
     ctx.restore()
 
 
@@ -658,7 +660,7 @@ def shot_enter(F, t, who='kevin'):
     t0 = 0.0 if who == 'kevin' else NEXT
     lt = t - t0
     door_k = ss(0.0, 0.25, lt) * (1 - ss(0.9, 1.3, lt))
-    cam = Cam(120 + 30 * ss(1.0, 2.6, lt), -560, 1.12 + 0.05 * ss(1.0, 2.6, lt))
+    cam = Cam(50, -520, 0.74)
     F.draw(cam, lambda c: reception(c, t, page=0, door_k=door_k))
     F.blur(1.2)
     x = kf(lt, [(0.0, -430.0), (0.85, -110.0)], ease=ss)
@@ -693,8 +695,7 @@ def flip_state(t):
 def shot_recep(F, t):
     """Receptionist, not looking up, typing. Calendar behind her flips through the years."""
     page, flip = flip_state(t)
-    z = 1.55 + 0.1 * ss(SHOT_B, CAL, t)
-    cam = Cam(500, -720, z)
+    cam = Cam(560, -640, 1.15)
     F.draw(cam, lambda c: reception(c, t, page=page, flip=flip))
     F.blur(0.8)
     F.hero(cam, lambda c: (receptionist(c, t), counter_front(c), monitor(c),
@@ -707,7 +708,7 @@ def shot_recep(F, t):
 def shot_cal(F, t):
     page = len(PAGES) - 1
     hit = t - CAL
-    z = lerp(4.2, 3.4, eo(clamp(hit / 0.25))) * (1 + 0.04 * math.exp(-hit * 6) * math.sin(hit * 40))
+    z = lerp(2.75, 2.55, eo(clamp(hit / 0.25)))
     cam = Cam(665, -815, z)
     F.draw(cam, lambda c: reception(c, t, page=page))
     radial_lines(F.ctx, W / 2, H / 2, clamp(1.1 - hit * 1.2), t, col=(1, 0.3, 0.25))
@@ -716,7 +717,7 @@ def shot_cal(F, t):
 def shot_kcu(F, t):
     """Kevin close-up: deadpan stare, arrow wobbles once."""
     lt = t - KCU
-    cam = Cam(-60, -620, 2.15 + 0.08 * lt)
+    cam = Cam(-100, -390, 1.45)
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     F.blur(3)
     wob = math.sin(lt * 26) * math.exp(-max(0, lt - 0.15) * 4) * (lt > 0.15)
@@ -749,7 +750,7 @@ def sit_kw(t, lapse):
 
 def shot_lapse(F, t):
     lp = lapse_k(t)
-    cam = Cam(WX + 40, -560, 1.25 + 0.1 * lp)
+    cam = Cam(WX - 60, -520, 0.90)
     F.draw(cam, lambda c: waiting_room(c, t, lapse=lp))
     F.blur(0.6)
     if t < SKEL:
@@ -784,7 +785,7 @@ def shot_lapse(F, t):
             sx, sy = cam.to_screen(px, -680) if hasattr(cam, 'to_screen') else (None, None)
             if sx is not None:
                 pa = ss(PRIV_A, PRIV_A + 0.2, t) * (1 - ss(PRIV_B - 0.6, PRIV_B - 0.4, t))
-                sx = clamp(sx, 280, W - 280)
+                sx = clamp(sx, SAFE_X0 + 255, SAFE_X1 - 255)
                 rrect(F.ctx, sx - 250, sy - 60, 500, 90, 45)
                 fs(F.ctx, C('#e8c04a', pa), 6)
                 text(F.ctx, 'PRIVATPATIENT', sx, sy + 2, 52, C('#3a2700', pa))
@@ -808,17 +809,17 @@ def shot_lapse(F, t):
     if t < TL1:
         paused = PRIV_A <= t < PRIV_B
         a = 0.85 if (int(t * 4) % 2 == 0 or paused) else 0.55
-        poly(ctx, [(700, 455), (750, 487), (700, 519)])
+        poly(ctx, [(640, 455), (690, 487), (640, 519)])
         if not paused:
-            poly(ctx, [(750, 455), (800, 487), (750, 519)])
+            poly(ctx, [(690, 455), (740, 487), (690, 519)])
         src(ctx, (1, 1, 1, a))
         ctx.fill()
-        text(ctx, 'x1' if paused else 'x1000', 920, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
+        text(ctx, 'x1' if paused else 'x1000', 850, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
 
 
 def shot_recall(F, t):
     lt = t - TL1
-    cam = Cam(WX - 150 + 80 * ss(0, 3.4, lt), -560, 1.22 + 0.12 * ss(0, 3.4, lt))
+    cam = Cam(WX - 60, -520, 0.90)
     F.draw(cam, lambda c: waiting_room(c, t, lapse=1.0))
     F.blur(0.6)
     turn = ss(TURN, TURN + 0.25, t)
@@ -841,8 +842,8 @@ def shot_recall(F, t):
 
 def shot_jaw(F, t):
     lt = t - JAW_SHOT
-    cam = Cam(WX - 10, -560, 2.3 + 0.05 * lt)
-    cam = cam.shaken(16 * math.exp(-max(0, t - JAW - 0.1) * 6) * (t > JAW + 0.1), t)
+    cam = Cam(WX + 30, -400, 1.45)
+    cam = cam.shaken(6 * math.exp(-max(0, t - JAW - 0.1) * 6) * (t > JAW + 0.1), t)
     F.draw(cam, lambda c: waiting_room(c, t, lapse=1.0))
     F.blur(3)
     jaw = clamp((t - JAW) / 0.28)
@@ -856,8 +857,8 @@ def shot_kshout(F, t):
     """Kevin close-up: 'Ich hab 'nen PFEIL im Kopf!'"""
     lt = t - KSHOUT
     pfeil = ss(K2 + 0.75, K2 + 0.85, t)
-    cam = Cam(-40, -620, 2.0 + 0.25 * pfeil)
-    cam = cam.shaken(10 * pfeil * math.exp(-max(0, t - K2 - 0.85) * 5), t)
+    cam = Cam(-100, -390, 1.45)
+    cam = cam.shaken(5 * pfeil * math.exp(-max(0, t - K2 - 0.85) * 5), t)
     F.draw(cam, lambda c: reception(c, t, page=0))
     F.blur(3)
     F.hero(cam, lambda c: kevin(c, t, -80, expr='shout' if pfeil > 0.5 else 'shock', look=(0.6, 0),
@@ -869,7 +870,7 @@ def shot_kshout(F, t):
 def shot_two(F, t):
     """Two-shot: Kevin leans on the counter, sly: '…wenn ich privat versichert wäre?'"""
     lt = t - TWO
-    cam = Cam(220, -580, 1.3 + 0.12 * ss(TWO, SWEET, t))
+    cam = Cam(190, -480, 0.86)
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     F.blur(0.8)
     sly = ss(K3 + 1.6, K3 + 1.9, t)
@@ -911,7 +912,7 @@ def shot_sweet(F, t):
     """'Oh! Herr Doktor hat SOFORT Zeit für Sie!' – pink glow, sparkles, hearts."""
     lt = t - SWEET
     pop = back_out(clamp(lt / 0.22), 2.5)
-    cam = Cam(360, -700, lerp(1.7, 2.35, pop))
+    cam = Cam(440, -580, lerp(1.3, 1.4, pop))
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     ctx = F.ctx
     ctx.save()
@@ -940,7 +941,7 @@ def shot_sweet(F, t):
 def shot_kcu2(F, t):
     """Kevin deadpan: 'War nur Spaß.'"""
     lt = t - KCU2
-    cam = Cam(-60, -630, 2.25)
+    cam = Cam(-100, -390, 1.45)
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     F.blur(3)
     F.hero(cam, lambda c: kevin(c, t, -80, expr='smirk' if lt > 0.15 else 'bored', look=(0.2, 0),
@@ -950,7 +951,7 @@ def shot_kcu2(F, t):
 def shot_snap(F, t):
     """Straight back to bored: 'Oktober.'"""
     lt = t - SNAP
-    cam = Cam(500, -700, 1.75 + 0.05 * lt)
+    cam = Cam(560, -640, 1.15)
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     F.blur(0.8)
     F.hero(cam, lambda c: (receptionist(c, t), counter_front(c), monitor(c)), ga=0.0)
@@ -992,6 +993,13 @@ def post(F, t):
             ctx.set_source_rgba(1, 1, 1, a * (1 - (t - ft) / 0.1))
             ctx.paint()
     hook_text(ctx, t)
+    if os.environ.get('SAFE'):
+        ctx.set_source_rgba(1, 0, 0, 0.25)
+        ctx.rectangle(0, 0, W, SAFE_Y0)
+        ctx.rectangle(0, SAFE_Y1, W, H - SAFE_Y1)
+        ctx.rectangle(0, SAFE_Y0, SAFE_X0, SAFE_Y1 - SAFE_Y0)
+        ctx.rectangle(SAFE_X1, SAFE_Y0, W - SAFE_X1, SAFE_Y1 - SAFE_Y0)
+        ctx.fill()
     ctx.restore()
     a = np_view(F.surf)
     gidx = int(t * FPS) % len(GRAIN)
