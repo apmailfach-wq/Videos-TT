@@ -1,0 +1,973 @@
+// "Der Chef hat immer Recht!" – 2D-Animation, gezeichnet auf <canvas> (1080x1920).
+// Alle Figuren werden von denselben Funktionen gezeichnet -> in jeder Einstellung identisch.
+/* global TL */
+const W = 1080, H = 1920;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ------------------------------------------------------------------ helpers
+const clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b);
+const lerp = (a, b, t) => a + (b - a) * t;
+const eo = x => 1 - Math.pow(1 - clamp(x), 3);
+const ei = x => Math.pow(clamp(x), 3);
+const eio = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const eback = (x, s = 1.8) => { x = clamp(x) - 1; return 1 + (s + 1) * x * x * x + s * x * x; };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r); }
+function ell(c, x, y, rx, ry, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.max(rx, 0.01), Math.max(ry, 0.01), rot, 0, Math.PI * 2); }
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// deterministic pseudo random
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+function noise1(t, seed = 0) { const i = Math.floor(t), f = t - i; const a = hash(i + seed * 97), b = hash(i + 1 + seed * 97); return lerp(a, b, eio(f)) * 2 - 1; }
+
+const L = {}; TL.lines.forEach(l => (L[l.id] = l));
+const FPS = TL.fps;
+function env(spk, t) { const f = Math.round(t * FPS); const a = TL.env[spk]; return a[clamp(f, 0, a.length - 1)] || 0; }
+function speaking(spk, t) { return TL.lines.some(l => l.speaker === spk && t >= l.start - 0.02 && t <= l.end + 0.02); }
+
+// ------------------------------------------------------------------ palette
+const P = {
+  chefSkin: '#E8B590', chefShade: '#D09572', chefHair: '#2A2420', chefGrey: '#6E6863',
+  shirtW: '#F6F6F3', shirtWShade: '#D9DCE1', tie: '#1D2742', tieShade: '#141B30', chefPants: '#2A2B33',
+  empSkin: '#DDA67F', empShade: '#C48862', empHair: '#6A4227', empHairHi: '#86593A',
+  shirtB: '#8DB2D8', shirtBShade: '#7097C0', empPants: '#343F58', empShoe: '#4A3223', jacket: '#4E5B3C', jacketShade: '#3C4730',
+  lip: '#9C4F45', mouth: '#3B1716', teeth: '#FBF8F2', tongue: '#C8605A',
+  eyeW: '#FBFBF8', iris: '#4B3426', dark: '#1E1A1A',
+};
+
+// ------------------------------------------------------------------ fonts / text
+function fitText(c, txt, font, maxW) { c.font = font; return c.measureText(txt).width <= maxW; }
+
+// ================================================================== CHARACTERS
+// local coordinates: (0,0) = neck base; up = negative y. Head centre at (0,-175).
+const CHAR = {
+  chef: { skin: P.chefSkin, shade: P.chefShade, hw: 104, chinY: 122, jaw: 0.72, eyeSep: 43, brow: 15, hair: P.chefHair,
+          sw: 168, waist: 150, shirt: P.shirtW, shirtShade: P.shirtWShade, pants: P.chefPants, shoe: '#151515' },
+  mit:  { skin: P.empSkin, shade: P.empShade, hw: 93, chinY: 114, jaw: 0.52, eyeSep: 39, brow: 11, hair: P.empHair,
+          sw: 150, waist: 118, shirt: P.shirtB, shirtShade: P.shirtBShade, pants: P.empPants, shoe: P.empShoe },
+};
+const HCY = -178; // head centre y
+
+function headPath(c, ch) {
+  const hw = ch.hw, top = HCY - 128, chin = HCY + ch.chinY, j = ch.jaw;
+  c.beginPath();
+  c.moveTo(0, top);
+  c.bezierCurveTo(hw * 0.95, top, hw * 1.02, HCY - 60, hw, HCY + 5);
+  c.bezierCurveTo(hw * 0.98, HCY + 70, hw * (j + 0.12), chin, 0, chin);
+  c.bezierCurveTo(-hw * (j + 0.12), chin, -hw * 0.98, HCY + 70, -hw, HCY + 5);
+  c.bezierCurveTo(-hw * 1.02, HCY - 60, -hw * 0.95, top, 0, top);
+  c.closePath();
+}
+
+function drawEye(c, ch, x, y, E, side) {
+  const ry = 15 * E.eyeOpen, rx = 21;
+  // socket shade
+  ell(c, x, y + 1, rx + 5, ry + 6); c.fillStyle = ch.shade; c.globalAlpha = 0.35; c.fill(); c.globalAlpha = 1;
+  c.save();
+  ell(c, x, y, rx, ry); c.fillStyle = P.eyeW; c.fill(); c.clip();
+  const px = x + E.px * 9, py = y + E.py * 6;
+  ell(c, px, py, 10.5 * E.pupil, 10.5 * E.pupil); c.fillStyle = P.iris; c.fill();
+  ell(c, px, py, 5.5 * E.pupil, 5.5 * E.pupil); c.fillStyle = '#120c0a'; c.fill();
+  ell(c, px + 3.5, py - 3.5, 2.6, 2.6); c.fillStyle = '#fff'; c.fill();
+  // upper lid
+  const lid = clamp(E.lid + (side < 0 ? E.lidL : E.lidR));
+  const ly = y - ry + 2 * ry * lid;
+  c.fillStyle = ch.skin; c.fillRect(x - rx - 2, y - ry - 4, rx * 2 + 4, ly - (y - ry - 4));
+  c.restore();
+  // lash line
+  c.lineCap = 'round'; c.strokeStyle = '#2b1d18'; c.lineWidth = 4.2;
+  c.beginPath();
+  if (lid < 0.06) { c.ellipse(x, y, rx, Math.max(ry, 0.5), 0, Math.PI * 1.05, Math.PI * 1.95); }
+  else { c.moveTo(x - rx - 1, Math.min(ly, y + ry * 0.2)); c.quadraticCurveTo(x, ly + (lid > 0.9 ? 3 : -2), x + rx + 1, Math.min(ly, y + ry * 0.2)); }
+  c.stroke();
+  if (lid > 0.9) return;
+}
+
+function drawBrow(c, ch, x, y, ang, side, raise) {
+  // ang>0 = angry (inner end down). side -1 = left brow on screen
+  const len = 25, innerX = x - side * len, outerX = x + side * len;
+  const iy = y - raise + ang * 11, oy = y - raise - ang * 5 - 2;
+  c.strokeStyle = ch.hair; c.lineCap = 'round'; c.lineWidth = ch.brow;
+  c.beginPath(); c.moveTo(innerX, iy); c.quadraticCurveTo(x, Math.min(iy, oy) - 7, outerX, oy + 4); c.stroke();
+}
+
+function drawMouth(c, ch, x, y, w, M) {
+  const open = M.open, sm = M.smile, as = M.smirk || 0;
+  const lx = x - w / 2, rx = x + w / 2;
+  const ly = y - sm * 9 + as * 7, ryy = y - sm * 9 - as * 7;
+  if (open < 0.06) {
+    c.strokeStyle = P.lip; c.lineWidth = 6.5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(lx, ly); c.quadraticCurveTo(x, y + sm * 13 - (M.frown || 0) * 18, rx, ryy); c.stroke();
+    if (sm > 0.5) { // dimples
+      c.lineWidth = 3.5; c.strokeStyle = ch.shade;
+      c.beginPath(); c.arc(rx + 4, ryy + 2, 7, -0.9, 0.9); c.stroke();
+      if (as < 0.5) { c.beginPath(); c.arc(lx - 4, ly + 2, 7, Math.PI - 0.9, Math.PI + 0.9); c.stroke(); }
+    }
+    return;
+  }
+  const h = 6 + open * (M.tall || 40);
+  const ww = w * (M.wide || 1) * (0.92 + 0.12 * open);
+  const l2 = x - ww / 2, r2 = x + ww / 2;
+  const mpath = () => {
+    c.beginPath();
+    c.moveTo(l2, ly);
+    c.quadraticCurveTo(x, y - 4 - open * 4 + sm * 6, r2, ryy);
+    c.quadraticCurveTo(r2 - 2, ryy + h * 0.75, x, y + h + sm * 4);
+    c.quadraticCurveTo(l2 + 2, ly + h * 0.75, l2, ly);
+    c.closePath();
+  };
+  mpath(); c.fillStyle = P.mouth; c.fill();
+  c.save(); mpath(); c.clip();
+  c.fillStyle = P.teeth; c.fillRect(l2, y - 20, ww, 14 + open * 4 + sm * 4);
+  ell(c, x, y + h + 2, ww * 0.3, h * 0.32); c.fillStyle = P.tongue; c.fill();
+  c.restore();
+  mpath();
+  c.strokeStyle = P.lip; c.lineWidth = 4.5; c.lineJoin = 'round'; c.stroke();
+}
+
+function drawHair(c, who, ch) {
+  const hw = ch.hw;
+  if (who === 'chef') {
+    // grey sides
+    c.fillStyle = P.chefGrey;
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.moveTo(s * hw * 1.0, HCY - 2); c.quadraticCurveTo(s * hw * 1.07, HCY - 70, s * hw * 0.78, HCY - 104);
+      c.lineTo(s * hw * 0.66, HCY - 88); c.quadraticCurveTo(s * hw * 0.88, HCY - 50, s * hw * 0.88, HCY - 4); c.closePath(); c.fill();
+    }
+    // receding dark top (M hairline)
+    c.fillStyle = ch.hair;
+    c.beginPath();
+    c.moveTo(-hw * 0.92, HCY - 62);
+    c.bezierCurveTo(-hw * 0.98, HCY - 150, hw * 0.98, HCY - 150, hw * 0.92, HCY - 62);
+    c.quadraticCurveTo(hw * 0.75, HCY - 92, hw * 0.48, HCY - 86);   // right temple recess
+    c.quadraticCurveTo(hw * 0.25, HCY - 108, 0, HCY - 100);          // widow's peak
+    c.quadraticCurveTo(-hw * 0.25, HCY - 108, -hw * 0.48, HCY - 86);
+    c.quadraticCurveTo(-hw * 0.75, HCY - 92, -hw * 0.92, HCY - 62);
+    c.closePath(); c.fill();
+    // comb lines
+    c.strokeStyle = '#47403a'; c.lineWidth = 3; c.lineCap = 'round';
+    for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 22 - 10, HCY - 112); c.quadraticCurveTo(i * 22 + 18, HCY - 128, i * 22 + 40, HCY - 120); c.stroke(); }
+  } else {
+    c.fillStyle = ch.hair;
+    c.beginPath();
+    c.moveTo(-hw * 1.0, HCY - 10);
+    c.quadraticCurveTo(-hw * 1.1, HCY - 120, -hw * 0.3, HCY - 150);
+    c.quadraticCurveTo(hw * 0.45, HCY - 175, hw * 0.95, HCY - 120);   // quiff
+    c.quadraticCurveTo(hw * 1.12, HCY - 70, hw * 1.0, HCY - 10);
+    c.lineTo(hw * 0.9, HCY - 12);
+    c.quadraticCurveTo(hw * 0.9, HCY - 70, hw * 0.62, HCY - 92);
+    c.quadraticCurveTo(hw * 0.1, HCY - 78, -hw * 0.45, HCY - 98);     // fringe swept
+    c.quadraticCurveTo(-hw * 0.88, HCY - 80, -hw * 0.9, HCY - 12);
+    c.closePath(); c.fill();
+    c.strokeStyle = P.empHairHi; c.lineWidth = 4; c.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-50 + i * 30, HCY - 110 - i * 6); c.quadraticCurveTo(-20 + i * 30, HCY - 150 - i * 3, 30 + i * 28, HCY - 140 - i * 2); c.stroke(); }
+  }
+}
+
+function drawHead(c, who, E, t) {
+  const ch = CHAR[who];
+  const turn = E.turn || 0;
+  const fx = turn * 24;
+  // neck
+  c.fillStyle = ch.shade; rr(c, -40, -78, 80, 92, 22); c.fill();
+  // ears
+  for (const s of [-1, 1]) {
+    const ex = s * ch.hw * 0.98 - turn * 10;
+    ell(c, ex, HCY + 8, 18, 30); c.fillStyle = ch.skin; c.fill();
+    ell(c, ex + s * 2, HCY + 8, 9, 18); c.fillStyle = ch.shade; c.fill();
+  }
+  // head
+  headPath(c, ch); c.fillStyle = ch.skin; c.fill();
+  c.save(); headPath(c, ch); c.clip();
+  // side shading
+  c.fillStyle = ch.shade; c.globalAlpha = 0.5;
+  ell(c, -turn * 70 - ch.hw * 0.95 * (turn >= 0 ? 1 : -1), HCY + 20, ch.hw * 0.45, 190); c.fill();
+  c.globalAlpha = 1;
+  if (who === 'mit') { // stubble
+    c.fillStyle = 'rgba(80,50,35,0.17)';
+    ell(c, fx * 0.6, HCY + ch.chinY - 22, ch.hw * 0.9, 62); c.fill();
+    ell(c, fx + turn * 6, HCY + 64, 44, 16); c.fill();
+  } else { // jowls / double chin
+    c.strokeStyle = ch.shade; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.arc(fx * 0.5, HCY + ch.chinY - 46, 44, 0.35, Math.PI - 0.35); c.stroke();
+  }
+  c.restore();
+  drawHair(c, who, ch);
+  // eyes
+  const ey = HCY - 4;
+  for (const s of [-1, 1]) drawEye(c, ch, fx + s * ch.eyeSep, ey, E, s);
+  if (who === 'mit' || E.tired) { // tired under-eye lines
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(fx + s * ch.eyeSep, ey + 8, 19, 0.45, Math.PI - 0.45); c.stroke(); }
+  }
+  // brows
+  const by = ey - 36;
+  drawBrow(c, ch, fx - ch.eyeSep, by, E.browL ?? E.brow, -1, (E.raiseL || 0) + (E.raise || 0));
+  drawBrow(c, ch, fx + ch.eyeSep, by, E.browR ?? E.brow, 1, (E.raiseR || 0) + (E.raise || 0));
+  // forehead wrinkles when raising
+  const rz = Math.max(E.raise || 0, E.raiseL || 0, E.raiseR || 0);
+  if (who === 'chef' && rz > 6) {
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.globalAlpha = clamp((rz - 6) / 10);
+    for (let i = 0; i < 2; i++) { c.beginPath(); c.moveTo(fx - 38, HCY - 70 - i * 13); c.quadraticCurveTo(fx, HCY - 78 - i * 13, fx + 38, HCY - 70 - i * 13); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  if (who === 'chef' && (E.brow || 0) > 0.6) { // angry frown lines
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5;
+    c.beginPath(); c.moveTo(fx - 7, by + 4); c.lineTo(fx - 4, by + 20); c.moveTo(fx + 7, by + 4); c.lineTo(fx + 4, by + 20); c.stroke();
+  }
+  // nose
+  const nx = fx + turn * 12, ny = HCY + 30;
+  c.fillStyle = ch.shade;
+  const nw = who === 'chef' ? 20 : 16;
+  c.beginPath(); c.moveTo(nx - 3 + turn * 4, ny - 46); c.quadraticCurveTo(nx + nw * 0.3 + turn * 8, ny - 18, nx + nw * (0.7 + turn * 0.3), ny + 4);
+  c.lineTo(nx - 2, ny + 6); c.closePath(); c.globalAlpha = 0.55; c.fill(); c.globalAlpha = 1;
+  ell(c, nx, ny + 4, nw, 11); c.fillStyle = ch.shade; c.fill();
+  ell(c, nx + turn * 3, ny, nw * 0.8, 9); c.fillStyle = ch.skin; c.fill();
+  if (who === 'chef') { ell(c, nx - 3, ny - 3, 5, 3); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fill(); }
+  // cheeks for anger / red face
+  if ((E.red || 0) > 0) {
+    c.save(); headPath(c, ch); c.clip();
+    c.fillStyle = `rgba(220,60,50,${0.28 * E.red})`; c.fillRect(-200, HCY - 150, 400, 300);
+    c.restore();
+  }
+  // nasolabial lines (age)
+  if (who === 'chef') {
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(nx + s * 30, ny + 8); c.quadraticCurveTo(nx + s * 44, ny + 34, nx + s * 42, ny + 54); c.stroke(); }
+  }
+  // mouth
+  const mw = who === 'chef' ? 64 : 56;
+  drawMouth(c, ch, fx + turn * 8, HCY + 76, mw, E.mouth);
+}
+
+// two-bone IK
+function ik(sx, sy, hx, hy, U, F, bend) {
+  let dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy);
+  d = Math.min(d, U + F - 0.5); d = Math.max(d, Math.abs(U - F) + 1);
+  const a = Math.acos(clamp((U * U + d * d - F * F) / (2 * U * d), -1, 1));
+  const base = Math.atan2(dy, dx) + bend * a;
+  return [sx + Math.cos(base) * U, sy + Math.sin(base) * U];
+}
+
+function drawHand(c, ch, x, y, kind, dir) {
+  c.fillStyle = ch.skin;
+  if (kind === 'point') {
+    c.save(); c.translate(x, y); c.rotate(dir);
+    ell(c, 0, 0, 27, 24); c.fill();
+    rr(c, 10, -10, 58, 17, 8.5); c.fill();
+    c.fillStyle = ch.shade; rr(c, 2, 8, 26, 13, 6); c.fill();
+    c.restore();
+  } else if (kind === 'open') {
+    c.save(); c.translate(x, y); c.rotate(dir);
+    ell(c, 0, 0, 27, 25); c.fill();
+    for (let i = -1.5; i <= 1.5; i++) { c.save(); c.rotate(i * 0.28); rr(c, 14, -6, 36, 13, 6.5); c.fill(); c.restore(); }
+    c.restore();
+  } else { ell(c, x, y, 28, 26); c.fill(); c.fillStyle = ch.shade; ell(c, x, y + 8, 18, 9); c.fill(); }
+}
+
+function drawArm(c, who, ch, side, A) {
+  const sx = side * ch.sw * 0.78, sy = 46;
+  const U = 165, F = 155;
+  const [hx, hy] = A.h;
+  const [ex, ey] = ik(sx, sy, hx, hy, U, F, A.bend ?? (side > 0 ? -1 : 1));
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const sleeve = A.shade ? ch.shirtShade : ch.shirt;
+  // upper arm
+  c.strokeStyle = sleeve; c.lineWidth = 64;
+  c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
+  if (who === 'mit') {
+    // rolled sleeve up to just below elbow, then forearm skin
+    const mx = lerp(ex, hx, 0.18), my = lerp(ey, hy, 0.18);
+    c.strokeStyle = ch.skin; c.lineWidth = 48;
+    c.beginPath(); c.moveTo(mx, my); c.lineTo(lerp(ex, hx, 0.9), lerp(ey, hy, 0.9)); c.stroke();
+    c.strokeStyle = sleeve; c.lineWidth = 60; c.beginPath(); c.moveTo(ex, ey); c.lineTo(mx, my); c.stroke();
+    c.strokeStyle = P.shirtBShade; c.lineWidth = 66; c.beginPath(); c.moveTo(lerp(ex, hx, 0.13), lerp(ey, hy, 0.13)); c.lineTo(mx, my); c.stroke();
+  } else {
+    c.strokeStyle = sleeve; c.lineWidth = 56;
+    c.beginPath(); c.moveTo(ex, ey); c.lineTo(lerp(ex, hx, 0.86), lerp(ey, hy, 0.86)); c.stroke();
+    c.strokeStyle = ch.shirtShade; c.lineWidth = 58;
+    c.beginPath(); c.moveTo(lerp(ex, hx, 0.8), lerp(ey, hy, 0.8)); c.lineTo(lerp(ex, hx, 0.86), lerp(ey, hy, 0.86)); c.stroke();
+  }
+  drawHand(c, ch, hx, hy, A.kind || 'fist', Math.atan2(hy - ey, hx - ex));
+}
+
+function drawLegs(c, ch, G) {
+  // hips at y=430; G.walk = phase (radians) or null, G.amp
+  const hipY = 430, th = 240, sh = 235;
+  for (const s of [-1, 1]) {
+    const ph = (G.walk ?? 0) + (s > 0 ? Math.PI : 0);
+    const amp = G.amp ?? 0;
+    const a1 = Math.sin(ph) * 0.42 * amp;
+    const knee = Math.max(0, -Math.cos(ph)) * 0.75 * amp;
+    const hx = s * 50, kx = hx + Math.sin(a1) * th * (G.dir || 1), ky = hipY + Math.cos(a1) * th;
+    const a2 = a1 - knee;
+    const fx = kx + Math.sin(a2) * sh * (G.dir || 1), fy = ky + Math.cos(a2) * sh;
+    c.lineCap = 'round'; c.strokeStyle = ch.pants; c.lineWidth = 70;
+    c.beginPath(); c.moveTo(hx, hipY); c.lineTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+    c.fillStyle = ch.shoe; rr(c, fx - 34 + (G.dir || 1) * 16, fy + 2, 72, 30, 14); c.fill();
+  }
+}
+
+function drawTorso(c, who, ch, E) {
+  const sw = ch.sw, wa = ch.waist;
+  c.beginPath();
+  c.moveTo(-sw * 0.55, 6);
+  c.quadraticCurveTo(-sw, 10, -sw * 0.98, 80);
+  c.lineTo(-wa * (who === 'chef' ? 1.08 : 1), 440);
+  c.lineTo(wa * (who === 'chef' ? 1.08 : 1), 440);
+  c.lineTo(sw * 0.98, 80);
+  c.quadraticCurveTo(sw, 10, sw * 0.55, 6);
+  c.closePath();
+  c.fillStyle = ch.shirt; c.fill();
+  c.save(); c.clip();
+  c.fillStyle = ch.shirtShade; c.globalAlpha = 0.7;
+  ell(c, -sw * 0.95, 260, 60, 260); c.fill(); c.globalAlpha = 1;
+  if (who === 'chef') {
+    ell(c, 0, 340, 150, 120); c.fillStyle = 'rgba(0,0,0,0.04)'; c.fill(); // belly
+  }
+  c.restore();
+  if (who === 'chef') {
+    // collar + tie
+    c.fillStyle = P.tie;
+    c.beginPath(); c.moveTo(-18, 26); c.lineTo(18, 26); c.lineTo(13, 52); c.lineTo(-13, 52); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-12, 52); c.lineTo(12, 52); c.lineTo(30, 300); c.lineTo(0, 338); c.lineTo(-30, 300); c.closePath(); c.fill();
+    c.fillStyle = P.tieShade; c.beginPath(); c.moveTo(4, 60); c.lineTo(12, 52); c.lineTo(30, 300); c.lineTo(0, 338); c.closePath(); c.fill();
+    c.fillStyle = '#fff';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 2, 4); c.lineTo(s * 52, -8); c.lineTo(s * 40, 40); c.lineTo(s * 16, 30); c.closePath(); c.fill();
+      c.strokeStyle = ch.shirtShade; c.lineWidth = 3; c.stroke(); }
+  } else {
+    // open collar, V of skin, buttons, chest pocket
+    c.fillStyle = ch.skin; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.lineTo(0, 64); c.closePath(); c.fill();
+    c.fillStyle = ch.shirtShade;
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 30, -4); c.lineTo(s * 70, -6); c.lineTo(s * 52, 46); c.lineTo(s * 4, 66); c.closePath(); c.fill(); }
+    c.fillStyle = '#e9eef5'; for (let i = 0; i < 5; i++) { ell(c, 2, 100 + i * 70, 4.5, 4.5); c.fill(); }
+    c.strokeStyle = ch.shirtShade; c.lineWidth = 3; c.beginPath(); c.moveTo(2, 66); c.lineTo(2, 440); c.stroke();
+    rr(c, 40, 120, 56, 62, 6); c.stroke();
+  }
+}
+
+function drawJacketHanging(c, x, y, s, swing = 0) {
+  // jacket hanging from a point (x,y)
+  c.save(); c.translate(x, y); c.rotate(swing); c.scale(s, s);
+  c.fillStyle = P.jacket;
+  c.beginPath(); c.moveTo(-20, 0); c.lineTo(20, 0); c.lineTo(95, 50); c.lineTo(110, 330); c.lineTo(-110, 330); c.lineTo(-95, 50); c.closePath(); c.fill();
+  c.fillStyle = P.jacketShade; c.fillRect(-110, 300, 220, 30);
+  c.beginPath(); c.moveTo(-20, 0); c.lineTo(0, 90); c.lineTo(20, 0); c.closePath(); c.fill();
+  c.strokeStyle = P.jacketShade; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 90); c.lineTo(0, 300); c.stroke();
+  c.restore();
+}
+
+// Full character. S = {x,y,s, lean, tilt, bob, arms:{l,r}, legs, jacket, ...E}
+function drawPerson(c, who, S) {
+  const ch = CHAR[who];
+  c.save();
+  c.translate(S.x, S.y); c.scale(S.s, S.s);
+  if (S.legs) drawLegs(c, ch, S.legs);
+  c.translate(0, 430); c.rotate(S.lean || 0); c.translate(0, -430 + (S.bob || 0));
+  if (S.jacketBack) { const j = S.jacketBack; drawJacketHanging(c, j[0], j[1], 0.9, 0.25); }
+  // shadow arms behind (shade) if crossing
+  drawTorso(c, who, ch, S);
+  c.save(); c.translate(0, 4); c.rotate(S.tilt || 0); drawHead(c, who, S, 0); c.restore();
+  if (S.arms) { if (S.arms.l) drawArm(c, who, ch, -1, S.arms.l); if (S.arms.r) drawArm(c, who, ch, 1, S.arms.r); }
+  c.restore();
+}
+
+// ================================================================== EXPRESSIONS
+function blink(t, seed) {
+  // natural blinks every ~2.6-3.8s
+  let k = 0.35 + hash(seed) * 1.5;
+  while (k < 21) { const d = t - k; if (d >= 0 && d < 0.14) return Math.sin(d / 0.14 * Math.PI); k += 2.6 + hash(k * 7 + seed) * 1.4; }
+  return 0;
+}
+function baseFace(who) {
+  return { turn: 0, eyeOpen: 1, pupil: 1, px: 0, py: 0, lid: 0.25, lidL: 0, lidR: 0, brow: 0, raise: 0, raiseL: 0, raiseR: 0,
+           mouth: { open: 0, smile: 0, smirk: 0, wide: 1, tall: 40 } };
+}
+function lipsync(F, who, t, k = 1) {
+  if (!speaking(who, t)) return;
+  const e = env(who, t) * k * 0.85;
+  F.mouth.open = Math.max(F.mouth.open, e);
+  F.mouth.wide = (F.mouth.wide || 1) * (0.9 + 0.2 * (0.5 + 0.5 * Math.sin(t * 23.0)));
+}
+
+// ================================================================== BACKGROUNDS (cached)
+const BG = {};
+function skyline(c, x0, y0, w, h, col1, col2) {
+  const g = c.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, col1); g.addColorStop(1, col2);
+  c.fillStyle = g; c.fillRect(x0, y0, w, h);
+  let x = x0;
+  let i = 0;
+  while (x < x0 + w) {
+    const bw = 60 + hash(i) * 90, bh = h * (0.35 + hash(i + 50) * 0.5);
+    c.fillStyle = i % 2 ? '#9fb3c8' : '#8ea4bc'; c.fillRect(x, y0 + h - bh, bw - 6, bh);
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let yy = y0 + h - bh + 14; yy < y0 + h - 10; yy += 26) for (let xx = x + 10; xx < x + bw - 16; xx += 20) if (hash(xx * 3 + yy) > 0.45) c.fillRect(xx, yy, 9, 12);
+    x += bw; i++;
+  }
+}
+function plant(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = '#D9D2C5'; rr(c, -55, -10, 110, 120, 14); c.fill();
+  c.fillStyle = '#C9C1B2'; c.fillRect(-55, 90, 110, 20);
+  const greens = ['#3E7B4F', '#4C9160', '#2F6440'];
+  for (let i = 0; i < 11; i++) {
+    c.save(); c.rotate(-1.1 + i * 0.22); c.fillStyle = greens[i % 3];
+    ell(c, 0, -110 - hash(i) * 40, 26, 95); c.fill(); c.restore();
+  }
+  c.restore();
+}
+function clock(c, x, y, r, hh, mm) {
+  ell(c, x, y, r + 8, r + 8); c.fillStyle = '#2d2d2d'; c.fill();
+  ell(c, x, y, r, r); c.fillStyle = '#fbfaf6'; c.fill();
+  c.strokeStyle = '#2d2d2d'; c.lineCap = 'round';
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; c.lineWidth = i % 3 ? 3 : 6; c.beginPath(); c.moveTo(x + Math.sin(a) * r * 0.8, y - Math.cos(a) * r * 0.8); c.lineTo(x + Math.sin(a) * r * 0.92, y - Math.cos(a) * r * 0.92); c.stroke(); }
+  const ha = ((hh % 12) + mm / 60) / 12 * Math.PI * 2, ma = mm / 60 * Math.PI * 2;
+  c.lineWidth = 9; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(ha) * r * 0.5, y - Math.cos(ha) * r * 0.5); c.stroke();
+  c.lineWidth = 6; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.sin(ma) * r * 0.75, y - Math.cos(ma) * r * 0.75); c.stroke();
+  c.strokeStyle = '#d33'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + r * 0.8 * Math.sin(1.1), y - r * 0.8 * Math.cos(1.1)); c.stroke();
+}
+function shelf(c, x, y, w) {
+  c.fillStyle = '#7A5236'; c.fillRect(x, y, w, 18);
+  const cols = ['#2F4A6D', '#B6453A', '#D8A13A', '#3E6B57', '#5B4E7A', '#C9C3B6'];
+  let xx = x + 12, i = 0;
+  while (xx < x + w - 60) {
+    const bw = 34 + hash(i + 9) * 22, bh = 110 + hash(i + 3) * 50;
+    c.fillStyle = cols[i % cols.length]; rr(c, xx, y - bh, bw, bh, 4); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillRect(xx + 8, y - bh + 22, bw - 16, 18);
+    xx += bw + 6; i++;
+  }
+}
+
+function buildChefBG() {
+  // wall behind the chef: warm, window with skyline, shelf, clock (09:47 – he's late!)
+  const c0 = mkCanvas(W, H), c = c0.getContext('2d');
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#EADBC6'); g.addColorStop(1, '#D9C4A6');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // wood panel lower wall
+  c.fillStyle = '#9B6C47'; c.fillRect(0, 1180, W, 800);
+  c.fillStyle = 'rgba(0,0,0,0.08)'; for (let x = 0; x < W; x += 120) c.fillRect(x, 1180, 4, 800);
+  // window
+  c.fillStyle = '#F7F2EA'; rr(c, 90, 150, 560, 900, 10); c.fill();
+  skyline(c, 112, 172, 516, 856, '#CFE4F5', '#EAF2F7');
+  c.fillStyle = '#F7F2EA'; c.fillRect(362, 172, 16, 856); c.fillRect(112, 600, 516, 14);
+  // blinds shadow
+  c.fillStyle = 'rgba(80,60,40,0.06)'; for (let y = 180; y < 1030; y += 44) c.fillRect(112, y, 516, 12);
+  shelf(c, 700, 600, 330);
+  shelf(c, 700, 900, 330);
+  clock(c, 870, 300, 82, 9, 47);
+  plant(c, 960, 1170, 1.25);
+  // blur for depth of field
+  const out = mkCanvas(W, H), o = out.getContext('2d');
+  o.filter = 'blur(9px)'; o.drawImage(c0, 0, 0); o.filter = 'none';
+  o.fillStyle = 'rgba(255,200,140,0.10)'; o.fillRect(0, 0, W, H);
+  return out;
+}
+
+function buildMitBG() {
+  // reverse angle: glass wall + open-plan office (cool tones), door frame
+  const c0 = mkCanvas(W, H), c = c0.getContext('2d');
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#DCE5EC'); g.addColorStop(1, '#BFCCD8');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // ceiling lights
+  c.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) { rr(c, 40 + i * 280, 120, 200, 22, 11); c.fill(); }
+  // office floor beyond glass
+  c.fillStyle = '#A8B6C3'; c.fillRect(0, 1150, W, 800);
+  // desks + monitors + colleagues
+  for (let i = 0; i < 5; i++) {
+    const x = -40 + i * 250, y = 1010 + (i % 2) * 40;
+    c.fillStyle = '#E8EDF1'; c.fillRect(x, y, 220, 26);
+    c.fillStyle = '#39424E'; rr(c, x + 60, y - 120, 120, 80, 6); c.fill();
+    c.fillStyle = '#7DD3FC'; c.globalAlpha = 0.6; rr(c, x + 66, y - 114, 108, 68, 4); c.fill(); c.globalAlpha = 1;
+    if (i % 2 === 0) { c.fillStyle = ['#7C8B99', '#8A7F72', '#6F8497'][i % 3]; ell(c, x + 30, y - 90, 32, 36); c.fill(); rr(c, x - 10, y - 55, 80, 90, 30); c.fill(); }
+  }
+  plant(c, 980, 1140, 1.1);
+  // glass wall mullions
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#5E6B78'; c.fillRect(330, 0, 22, H); c.fillRect(0, 1300, W, 26);
+  // door frame on the right
+  c.fillStyle = '#4E5965'; c.fillRect(760, 260, 30, 1100); c.fillRect(760, 260, 400, 30);
+  const out = mkCanvas(W, H), o = out.getContext('2d');
+  o.filter = 'blur(10px)'; o.drawImage(c0, 0, 0); o.filter = 'none';
+  return out;
+}
+
+function buildWideBG() {
+  const c = mkCanvas(W, H).getContext('2d');
+  // back wall
+  let g = c.createLinearGradient(0, 0, 0, 1460); g.addColorStop(0, '#E6D8C4'); g.addColorStop(1, '#D6C2A4');
+  c.fillStyle = g; c.fillRect(0, 0, W, 1460);
+  // floor
+  g = c.createLinearGradient(0, 1460, 0, H); g.addColorStop(0, '#8C6A4E'); g.addColorStop(1, '#6E523C');
+  c.fillStyle = g; c.fillRect(0, 1460, W, H - 1460);
+  c.strokeStyle = 'rgba(0,0,0,0.12)'; c.lineWidth = 3;
+  for (let i = -10; i < 20; i++) { c.beginPath(); c.moveTo(540 + i * 90, 1460); c.lineTo(540 + i * 220, H); c.stroke(); }
+  c.fillStyle = '#5E4532'; c.fillRect(0, 1452, W, 14);
+  // rug
+  c.fillStyle = 'rgba(60,70,90,0.35)'; ell(c, 450, 1640, 430, 110); c.fill();
+  // window
+  c.fillStyle = '#F7F2EA'; rr(c, 60, 250, 520, 620, 10); c.fill();
+  skyline(c, 80, 270, 480, 580, '#CFE4F5', '#EAF2F7');
+  c.fillStyle = '#F7F2EA'; c.fillRect(312, 270, 14, 580);
+  // clock & shelf
+  clock(c, 700, 360, 60, 9, 47);
+  c.fillStyle = '#7A5236'; c.fillRect(620, 560, 220, 14);
+  shelfMini(c, 630, 560);
+  // ceiling lamp
+  c.fillStyle = '#2E2E2E'; c.fillRect(380, 0, 6, 120); rr(c, 300, 120, 166, 40, 20); c.fill();
+  ell(c, 383, 160, 70, 10); c.fillStyle = 'rgba(255,240,200,0.9)'; c.fill();
+  // door frame (right)
+  c.fillStyle = '#7E5A3E'; c.fillRect(890, 560, 22, 900); c.fillRect(890, 560, 200, 22);
+  c.fillStyle = '#2C2B30'; c.fillRect(912, 582, 180, 878);        // dark corridor
+  c.fillStyle = '#4A4850'; c.fillRect(912, 1300, 180, 160);
+  // plant left
+  plant(c, 70, 1440, 1.1);
+  return c.canvas;
+}
+function shelfMini(c, x, y) {
+  const cols = ['#2F4A6D', '#B6453A', '#D8A13A', '#3E6B57'];
+  for (let i = 0; i < 6; i++) { c.fillStyle = cols[i % 4]; rr(c, x + i * 34, y - 90 - hash(i) * 20, 28, 90 + hash(i) * 20, 3); c.fill(); }
+}
+
+// ------------------------------------------------------------------ desk / props
+function chefDeskCU(c, topY, s) {
+  // foreground desk in chef close-ups
+  let g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#5B3B26'); g.addColorStop(1, '#3A2517');
+  c.fillStyle = g; c.fillRect(-50, topY, W + 100, H);
+  c.fillStyle = '#6E4A31'; c.fillRect(-50, topY, W + 100, 16 * s);
+  // laptop back (left), mug (right), nameplate
+  c.fillStyle = '#B9BEC5'; c.beginPath(); c.moveTo(70, topY + 4); c.lineTo(330, topY + 4); c.lineTo(350, topY - 150 * s * 0.5); c.lineTo(90, topY - 150 * s * 0.5); c.closePath(); c.fill();
+  c.fillStyle = '#A7ACB3'; ell(c, 215, topY - 45 * s * 0.5, 20, 20); c.fill();
+  // mug "BESTER CHEF"
+  const mx = 840, my = topY - 10;
+  c.fillStyle = '#F4F1EA'; rr(c, mx - 60 * s * 0.5, my - 150 * s * 0.5, 120 * s * 0.5, 150 * s * 0.5, 10); c.fill();
+  c.strokeStyle = '#F4F1EA'; c.lineWidth = 12 * s * 0.5; c.beginPath(); c.arc(mx + 66 * s * 0.5, my - 78 * s * 0.5, 26 * s * 0.5, -1.3, 1.3); c.stroke();
+  c.fillStyle = '#C0392B'; c.font = `900 ${20 * s * 0.5}px Inter`; c.textAlign = 'center';
+  c.fillText('BESTER', mx, my - 92 * s * 0.5); c.fillText('CHEF', mx, my - 66 * s * 0.5);
+
+}
+
+function wideDesk(c) {
+  // desk in the wide shot (chef sits behind it, left)
+  c.fillStyle = '#4A3020'; c.fillRect(30, 1170, 500, 300);
+  c.fillStyle = '#6E4A31'; c.fillRect(10, 1150, 540, 26);
+  c.fillStyle = '#3A2517'; c.fillRect(60, 1200, 440, 6);
+  // monitor + mug
+  c.fillStyle = '#2B2F36'; rr(c, 330, 980, 170, 120, 6); c.fill(); c.fillRect(405, 1100, 20, 50); c.fillRect(370, 1140, 90, 12);
+  c.fillStyle = '#7DD3FC'; c.globalAlpha = 0.5; rr(c, 338, 988, 154, 104, 4); c.fill(); c.globalAlpha = 1;
+  c.fillStyle = '#F4F1EA'; rr(c, 80, 1095, 44, 55, 6); c.fill();
+}
+
+function chair(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = '#1F1F22'; rr(c, -150, -330, 300, 520, 60); c.fill();
+  c.fillStyle = '#2C2C30'; rr(c, -125, -305, 250, 470, 50); c.fill();
+  c.restore();
+}
+
+function coatRack(c, x, floorY, s) {
+  c.fillStyle = '#3A2A1F'; c.fillRect(x - 7, floorY - 640 * s, 14, 640 * s);
+  c.fillRect(x - 70 * s, floorY - 10, 140 * s, 12);
+  c.strokeStyle = '#3A2A1F'; c.lineWidth = 8; c.lineCap = 'round';
+  for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x, floorY - 610 * s); c.lineTo(x + d * 45 * s, floorY - 650 * s); c.stroke(); }
+}
+
+// ================================================================== SHOTS
+const T = {
+  m1: L.m1.start - 0.06, c2: L.c2.start - 0.08, c3: L.c3.start - 0.08, m2: L.m2.start - 0.08,
+  c4: L.c4.start - 0.12, m3: L.m3.start - 0.08, frz: TL.freeze1 - 0.02, wide1: 13.86,
+  perf: L.m4.start - 0.05, wide2: 16.02, last: 17.82, freeze: 19.0,
+};
+const SHOTS = [
+  [0, T.m1, 'chefCU', { hook: true }],
+  [T.m1, T.c2, 'mitCU', {}],
+  [T.c2, T.c3, 'chefCU', { surprised: true }],
+  [T.c3, T.m2, 'chefMCU', { lecture: true }],
+  [T.m2, T.c4, 'mitCU', { ask: true }],
+  [T.c4, T.m3, 'chefMCU', { slam: true }],
+  [T.m3, T.frz, 'mitECU', {}],
+  [T.frz, T.wide1, 'chefFrozen', {}],
+  [T.wide1, T.perf, 'wide', { fired: true }],
+  [T.perf, T.wide2, 'mitCU', { perfekt: true }],
+  [T.wide2, T.last, 'wide', { exit: true }],
+  [T.last, 20.01, 'chefAlone', {}],
+];
+
+// ---- camera helpers
+function shake(t, t0, amp, dur = 0.35) {
+  const d = t - t0; if (d < 0 || d > dur) return [0, 0];
+  const k = amp * Math.pow(1 - d / dur, 2);
+  return [noise1(t * 60, 3) * k, noise1(t * 60, 9) * k];
+}
+function handheld(t, a = 4) { return [noise1(t * 0.9, 1) * a, noise1(t * 0.8, 2) * a]; }
+
+function withCam(c, cx, cy, zoom, fn) {
+  c.save(); c.translate(W / 2, H / 2); c.scale(zoom, zoom); c.translate(-cx, -cy); fn(); c.restore();
+}
+
+// ---- chef pose in close-ups
+function chefFace(t, mode) {
+  const F = baseFace('chef');
+  F.turn = 0.35; F.lid = 0.3; F.brow = 0.8; F.px = 0.6; F.red = 0.3;
+  F.mouth.smile = -0.2; F.mouth.frown = 0.4;
+  if (mode === 'hook') { F.brow = 1.0; F.red = 0.45; F.lid = 0.35; }
+  if (mode === 'surprised') { const k = eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.12)); F.brow = lerp(0.8, -0.6, k); F.raise = 16 * k; F.eyeOpen = lerp(1, 1.35, k); F.lid = lerp(0.3, 0, k); F.pupil = 0.85; F.mouth.tall = 60; F.red = 0.25; }
+  if (mode === 'lecture') { F.brow = 0; F.browR = -0.3; F.raiseR = 12; F.lid = 0.5; F.mouth.smile = 0.1; F.red = 0.1; F.px = 0.7; }
+  if (mode === 'slam') { F.brow = 1.15; F.red = 0.7; F.lid = 0.15; F.eyeOpen = 1.12; F.mouth.wide = 1.2; F.mouth.tall = 58; }
+  F.lid = Math.max(F.lid, blink(t, 1));
+  return F;
+}
+
+function chefSceneCU(c, t, o, type) {
+  c.drawImage(BG.chef, 0, 0);
+  let s = 2.05, ny = 1110, x = 540, deskTop = 1370;
+  if (type === 'chefMCU') { s = 1.55; ny = 1170; deskTop = 1430; }
+  let mode = o.hook ? 'hook' : o.surprised ? 'surprised' : o.lecture ? 'lecture' : o.slam ? 'slam' : 'hook';
+  const F = chefFace(t, mode);
+  lipsync(F, 'chef', t, o.slam ? 1.1 : 1);
+  const S = Object.assign(F, { x, y: ny, s, lean: 0, tilt: 0, bob: 0 });
+  // body language
+  S.tilt = noise1(t * 1.3, 4) * 0.03;
+  if (o.hook) { S.lean = -0.03 + 0.02 * Math.sin(t * 3); S.tilt += 0.04 * Math.sin(t * 2.2); S.bob = env('chef', t) * -6; }
+  if (o.surprised) { S.bob = -18 * eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.1)); S.tilt = -0.05; }
+  if (o.lecture) {
+    S.tilt = 0.07 + 0.03 * Math.sin(t * 5);
+    const wag = Math.sin((t - L.c3.start) * 13) * 26;
+    S.arms = { r: { h: [250 + wag * 0.6, -150 + Math.abs(wag) * 0.3], kind: 'point', bend: 1 } };
+    S.arms.r.kind = 'point';
+  }
+  if (o.slam) {
+    const ts = L.c4.start + 0.06;
+    const up = eo(seg(t, T.c4, ts - 0.06)), down = ei(seg(t, ts - 0.06, ts));
+    const hy = t < ts - 0.06 ? lerp(120, -40, up) : lerp(-40, 175, down);
+    S.arms = { r: { h: [175, hy], kind: 'fist', bend: 1 }, l: { h: [-170, 175], kind: 'fist', bend: -1 } };
+    S.lean = 0.05; S.bob = t > ts ? 8 : 0;
+  }
+  S.tired = false;
+  drawPerson(c, 'chef', S);
+  chefDeskCU(c, deskTop, s);
+}
+
+function mitFace(t, o) {
+  const F = baseFace('mit');
+  F.turn = -0.35; F.px = -0.6; F.lid = 0.42; F.brow = 0; F.mouth.smile = 0.15; F.mouth.smirk = 0.25;
+  if (o.ask) { const k = eo(seg(t, L.m2.words[2].start - 0.1, L.m2.words[2].start + 0.2)); F.raise = 10 * k; F.lid = lerp(0.42, 0.3, k); F.mouth.smile = 0.25; }
+  if (o.grin) { F.raiseR = 14; F.browR = -0.3; F.lid = 0.38; F.mouth.smile = 0.75; F.mouth.smirk = 0.55; F.px = -0.8; }
+  if (o.perfekt) { F.raise = 6; F.lid = 0.25; F.mouth.smile = 1.0; F.mouth.smirk = 0.2; F.eyeOpen = 1.0; }
+  F.lid = Math.max(F.lid, blink(t, 5));
+  return F;
+}
+
+function mitSceneCU(c, t, o, type) {
+  c.drawImage(BG.mit, 0, 0);
+  let s = 2.05, ny = 1110;
+  if (type === 'mitECU') { s = 2.75; ny = 1250; o = Object.assign({}, o, { grin: true }); }
+  const F = mitFace(t, o);
+  lipsync(F, 'mit', t, 0.9);
+  const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: -0.02 + noise1(t * 1.1, 7) * 0.025, bob: 0 });
+  if (o.ask) { // little shrug on "Ach so"
+    const k = Math.sin(clamp(seg(t, L.m2.start, L.m2.start + 0.5)) * Math.PI);
+    S.bob = -10 * k; S.tilt -= 0.06 * eo(seg(t, L.m2.words[2].start, L.m2.words[2].start + 0.3));
+  }
+  if (type === 'mitECU') S.tilt = -0.07 + 0.015 * Math.sin(t * 2);
+  if (o.perfekt) { S.bob = -8 * Math.sin(clamp(seg(t, L.m4.start, L.m4.start + 0.4)) * Math.PI); S.tilt = 0.04; }
+  drawPerson(c, 'mit', S);
+}
+
+function chefFrozen(c, t) {
+  c.drawImage(BG.chef, 0, 0);
+  const F = chefFace(t, 'surprised');
+  F.brow = -0.7; F.raise = 18; F.eyeOpen = 1.45; F.lid = 0; F.pupil = 0.7; F.px = 0; F.py = 0;
+  F.mouth = { open: 0.42, smile: -0.3, smirk: 0, wide: 0.75, tall: 46 }; F.red = 0.2;
+  const S = Object.assign(F, { x: 540, y: 1110, s: 2.05, tilt: 0, lean: 0, bob: -6 });
+  drawPerson(c, 'chef', S);
+  chefDeskCU(c, 1370, 2.05);
+}
+
+function wideScene(c, t, o) {
+  c.drawImage(BG.wide, 0, 0);
+  // door: open
+  // --- chef
+  const seatedY = 870, standY = 650;
+  let chefY = seatedY, cArms, CF = chefFace(t, 'slam');
+  CF.turn = 0.45; CF.px = 1;
+  if (o.fired) {
+    const jump = eback(seg(t, L.c5.start - 0.12, L.c5.start + 0.12), 1.2);
+    chefY = lerp(seatedY, standY, jump);
+    CF.brow = 1.2; CF.red = 0.85; CF.eyeOpen = 1.15; CF.lid = 0.1; CF.mouth.tall = 62; CF.mouth.wide = 1.25;
+    const p = eo(seg(t, L.c5.start, L.c5.start + 0.18));
+    cArms = { r: { h: [lerp(170, 330, p), lerp(380, 60, p)], kind: p > 0.5 ? 'point' : 'fist', bend: 1 },
+              l: { h: [lerp(-170, -150, p), lerp(380, 300, p)], kind: 'fist', bend: -1 } };
+    if (t > L.c5.end + 0.05) { CF.mouth.open = 0; }
+  }
+  if (o.exit) {
+    // standing, stunned; sinks back into the chair
+    const sink = eio(seg(t, 17.2, 17.75));
+    chefY = lerp(standY, seatedY, sink);
+    CF.brow = -0.4; CF.raise = 10; CF.eyeOpen = 1.25; CF.lid = 0; CF.red = 0.3;
+    CF.mouth = { open: 0.35, smile: -0.2, smirk: 0, wide: 0.8, tall: 44 };
+    CF.px = 1; CF.turn = 0.4;
+    cArms = { r: { h: [lerp(300, 190, eo(seg(t, T.wide2, T.wide2 + 0.4))), lerp(120, 380, eo(seg(t, T.wide2, T.wide2 + 0.4)))], kind: 'open', bend: 1 },
+              l: { h: [-175, 380], kind: 'fist', bend: -1 } };
+  }
+  lipsync(CF, 'chef', t, 1.1);
+  const [sx, sy] = shake(t, L.c5.start, 14, 0.45);
+  chair(c, 255, 1090, 0.8);
+  drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, lean: o.fired ? 0.04 : 0 }));
+  wideDesk(c);
+  // --- coat rack + jacket
+  const rackX = 790, floorY = 1478;
+  coatRack(c, rackX, floorY, 1.0);
+  // --- employee
+  const MF = mitFace(t, {});
+  MF.turn = -0.5; MF.px = -1; MF.mouth.smile = 0.3;
+  let ex = 620, walk = null, amp = 0, dir = -1, jacketOnRack = true, jacketBack = null;
+  let mArms = { l: { h: [-95, 420], kind: 'fist', bend: 1 }, r: { h: [95, 420], kind: 'fist', bend: -1 } }; // hands in pockets
+  if (o.fired && t > L.c5.end) { MF.mouth.smile = 0.8; MF.mouth.smirk = 0.4; }
+  if (o.exit) {
+    MF.mouth.smile = 0.85; MF.mouth.smirk = 0.3; MF.lid = 0.35;
+    const tTurn = T.wide2 + 0.12, tGrab = 16.45, tSling = 16.75, tWalk = 16.85, tGone = 17.78;
+    if (t > tTurn) { MF.turn = 0.5; MF.px = 1; dir = 1; }
+    // step to rack
+    const k1 = eio(seg(t, tTurn, tGrab));
+    ex = lerp(620, 700, k1);
+    if (t > tTurn && t < tGrab) { walk = (t - tTurn) * 15; amp = 0.6; }
+    // grab jacket: right hand to hook
+    if (t > tTurn) {
+      const g = eo(seg(t, tTurn + 0.05, tGrab));
+      const sl = eio(seg(t, tGrab, tSling));
+      const hook = [(rackX + 45 - ex) / 0.82, (floorY - 650 - 726) / 0.82 + 40];
+      const shoulder = [120, -60];
+      const h = t < tGrab ? [lerp(95, hook[0], g), lerp(420, hook[1], g)] : [lerp(hook[0], shoulder[0], sl), lerp(hook[1], shoulder[1], sl)];
+      mArms.r = { h, kind: 'fist', bend: -1 };
+      if (t >= tGrab) { jacketOnRack = false; if (t >= tSling) jacketBack = [shoulder[0] + 10, shoulder[1]]; }
+    }
+    // walk out to the right
+    if (t > tWalk) {
+      const k2 = seg(t, tWalk, tGone);
+      ex = lerp(700, 1260, k2);
+      walk = (t - tWalk) * 13; amp = 1;
+      mArms.l = { h: [-150 + Math.sin(walk) * 50, 400], kind: 'fist', bend: 1 };
+    }
+  }
+  if (jacketOnRack) drawJacketHanging(c, rackX + 45, floorY - 650, 0.78, 0.05);
+  lipsync(MF, 'mit', t, 0.9);
+  const S = Object.assign(MF, { x: ex, y: 726, s: 0.82, arms: mArms, legs: { walk: walk ?? 0, amp, dir }, jacketBack, bob: amp ? -Math.abs(Math.sin(walk)) * 10 : 0 });
+  if (jacketBack) S.jacketBack = jacketBack;
+  drawPerson(c, 'mit', S);
+  // jacket in hand while walking (drawn in front when held before sling)
+  if (!jacketOnRack && !jacketBack) {
+    const h = S.arms.r.h; drawJacketHanging(c, ex + h[0] * 0.82, 726 + h[1] * 0.82, 0.78, -0.2);
+  }
+  // door frame front edge (so he walks "through")
+  c.fillStyle = '#7E5A3E'; c.fillRect(1068, 560, 30, 900);
+}
+
+function chefAlone(c, t) {
+  c.drawImage(BG.chef, 0, 0);
+  c.fillStyle = 'rgba(40,60,90,0.12)'; c.fillRect(0, 0, W, H);
+  const F = chefFace(t, 'surprised');
+  const flinch = Math.sin(clamp(seg(t, 18.28, 18.5)) * Math.PI);
+  F.brow = -0.5; F.raise = 12 + 6 * flinch; F.eyeOpen = 1.25 + 0.2 * flinch; F.lid = Math.max(0, blink(t, 11)); F.pupil = 0.8;
+  if (t > 18.32 && t < 18.44) F.lid = 1;     // blink on the door slam
+  F.px = 0.9; F.py = 0;
+  F.mouth = { open: 0.4 + 0.05 * Math.sin(t * 2), smile: -0.35, smirk: 0, wide: 0.78, tall: 50 };
+  F.red = 0.15;
+  const S = Object.assign(F, { x: 540, y: 1270 - flinch * 14, s: 1.75, tilt: 0.06, lean: -0.03, bob: 0 });
+  S.arms = { r: { h: [175, 230], kind: 'open', bend: 1 }, l: { h: [-175, 230], kind: 'open', bend: -1 } };
+  drawPerson(c, 'chef', S);
+  chefDeskCU(c, 1500, 1.75);
+}
+
+// ================================================================== OVERLAYS
+function captions(c, t) {
+  if (t >= T.freeze - 0.02) return;
+  const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
+  if (!line) return;
+  const toks = line.text.split(' ');
+  const ws = line.words;
+  // chunk into groups of <= 3 words / 16 chars
+  const chunks = []; let cur = [];
+  toks.forEach((tk, i) => {
+    cur.push(i);
+    const len = cur.map(j => toks[j]).join(' ').length;
+    const endPunct = /[.,!?]$/.test(tk);
+    if (cur.length >= 3 || len >= 15 || endPunct) { chunks.push(cur); cur = []; }
+  });
+  if (cur.length) chunks.push(cur);
+  let ch = chunks[0];
+  for (const k of chunks) if (ws[k[0]] && t >= ws[k[0]].start - 0.06) ch = k;
+  const col = line.speaker === 'chef' ? '#FFD43B' : '#5EF0C8';
+  const words = ch.map(j => toks[j].toUpperCase());
+  let fs = 84; const font = s => `900 ${s}px Inter`;
+  while (!fitText(c, words.join(' '), font(fs), 840) && fs > 50) fs -= 4;
+  c.font = font(fs); c.textBaseline = 'middle'; c.textAlign = 'left';
+  const sp = c.measureText(' ').width * 1.9;
+  const widths = words.map(w => c.measureText(w).width);
+  const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let x = 540 - total / 2; const y = 1475;
+  // speaker tag
+  c.font = '800 34px Inter';
+  const tag = line.speaker === 'chef' ? 'CHEF' : 'MITARBEITER';
+  const tw = c.measureText(tag).width + 34;
+  c.fillStyle = col; rr(c, 540 - tw / 2, y - fs / 2 - 62, tw, 48, 24); c.fill();
+  c.fillStyle = '#111'; c.textAlign = 'center'; c.fillText(tag, 540, y - fs / 2 - 37);
+  c.textAlign = 'left';
+  words.forEach((w, i) => {
+    const wi = ch[i], wd = ws[wi];
+    const active = wd && t >= wd.start - 0.04 && t <= (ws[wi + 1] ? ws[wi + 1].start : line.end + 0.3);
+    const pop = wd ? eback(seg(t, wd.start - 0.04, wd.start + 0.08), 2.5) : 1;
+    const sc = active ? lerp(0.9, 1.08, pop) : 1;
+    c.save(); c.translate(x + widths[i] / 2, y); c.scale(sc, sc);
+    c.font = font(fs); c.textAlign = 'center';
+    c.lineJoin = 'round'; c.lineWidth = fs * 0.2; c.strokeStyle = '#0d0d0d'; c.strokeText(w, 0, 4);
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillText(w, 0, 10);
+    c.fillStyle = active ? col : '#FFFFFF'; c.fillText(w, 0, 4);
+    c.restore();
+    x += widths[i] + sp;
+  });
+}
+
+function titleCard(c, t) {
+  if (t > T.freeze) return;
+  // big at the start, then a small header
+  const k = eio(seg(t, 1.6, 2.0));
+  const pop = eback(seg(t, 0.0, 0.3), 2);
+  const y = lerp(330, 200, k), fs = lerp(84, 40, k);
+  c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.035, 0, k));
+  c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const l1 = 'DER CHEF HAT', l2 = 'IMMER RECHT!';
+  const lh = fs * 1.12;
+  const w = Math.max(c.measureText(l1).width, c.measureText(l2).width) + fs * 0.9;
+  c.fillStyle = '#E0312B'; rr(c, -w / 2, -lh - fs * 0.25, w, lh * 2 + fs * 0.5, fs * 0.28); c.fill();
+  c.fillStyle = '#fff'; c.fillText(l1, 0, -lh / 2 + 2); c.fillStyle = '#FFE14D'; c.fillText(l2, 0, lh / 2 + 2);
+  c.restore();
+}
+
+function vignette(c, a = 0.38) {
+  if (!BG.vig) {
+    const v = mkCanvas(W, H), g = v.getContext('2d');
+    const gr = g.createRadialGradient(W / 2, H * 0.45, H * 0.25, W / 2, H * 0.5, H * 0.72);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); BG.vig = v;
+  }
+  c.globalAlpha = a; c.drawImage(BG.vig, 0, 0); c.globalAlpha = 1;
+}
+function grain(c, t) {
+  if (!BG.grain) {
+    const g = mkCanvas(512, 512), x = g.getContext('2d'), im = x.createImageData(512, 512);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    x.putImageData(im, 0, 0); BG.grain = g;
+  }
+  c.save(); c.globalAlpha = 0.035; c.globalCompositeOperation = 'overlay';
+  const ox = Math.floor(hash(Math.floor(t * 30)) * 512), oy = Math.floor(hash(Math.floor(t * 30) + 3) * 512);
+  for (let y = -oy; y < H; y += 512) for (let x = -ox; x < W; x += 512) c.drawImage(BG.grain, x, y);
+  c.restore();
+}
+
+function freezeText(c, t) {
+  const d = t - T.freeze;
+  // flash
+  c.fillStyle = `rgba(255,255,255,${0.85 * (1 - eo(seg(d, 0, 0.22)))})`; c.fillRect(0, 0, W, H);
+  const lines = ['MANCHMAL IST', 'KÜNDIGUNG', 'EIN UPGRADE.'];
+  const cols = ['#FFFFFF', '#FFFFFF', '#FFE14D'];
+  const pop = eback(seg(d, 0.1, 0.32), 2.6);
+  c.save(); c.translate(540, 430); c.rotate(-0.045); c.scale(pop, pop);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const fs = 104, lh = 132;
+  c.font = `900 ${fs}px Unbounded`;
+  const w = Math.max(...lines.map(l => c.measureText(l).width)) + 90;
+  c.fillStyle = 'rgba(12,12,16,0.86)'; rr(c, -w / 2, -lh * 1.5 - 40, w, lh * 3 + 80, 34); c.fill();
+  c.fillStyle = '#E0312B'; rr(c, -w / 2, -lh * 1.5 - 40, w, 16, 8); c.fill();
+  lines.forEach((l, i) => {
+    const y = (i - 1) * lh + 6;
+    c.lineJoin = 'round'; c.lineWidth = 18; c.strokeStyle = '#000'; c.strokeText(l, 0, y);
+    c.fillStyle = cols[i]; c.fillText(l, 0, y);
+  });
+  // up arrow badge
+  c.restore();
+}
+
+// ================================================================== FRAME
+function renderShot(c, t, sh) {
+  const [a, b, type, o] = sh;
+  if (type === 'chefCU' || type === 'chefMCU') chefSceneCU(c, t, o, type);
+  else if (type === 'mitCU' || type === 'mitECU') mitSceneCU(c, t, o, type);
+  else if (type === 'chefFrozen') chefFrozen(c, t);
+  else if (type === 'wide') wideScene(c, t, o);
+  else if (type === 'chefAlone') chefAlone(c, t);
+}
+
+function camFor(t, sh) {
+  const [a, b, type, o] = sh;
+  const d = t - a;
+  let z = 1, cx = W / 2, cy = H / 2;
+  const [hx, hy] = handheld(t, 5);
+  cx += hx; cy += hy;
+  if (type === 'chefCU' && o.hook) { z = lerp(1.28, 1.04, eo(seg(d, 0, 0.35))) + d * 0.03; cy -= 40; }
+  else if (type === 'chefCU' && o.surprised) { z = lerp(1.0, 1.16, eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.12))); cy -= 60; }
+  else if (type === 'chefMCU') { z = 1.0 + d * 0.025; }
+  else if (type === 'mitCU') { z = 1.02 + d * 0.02; cy -= 20; }
+  else if (type === 'mitECU') { z = 1.0 + d * 0.035; cy -= 40; }
+  else if (type === 'chefFrozen') { z = lerp(1.0, 1.38, eo(seg(d, 0, 0.16))); cy = lerp(H / 2, 760, eo(seg(d, 0, 0.16))); cx = 560; }
+  else if (type === 'wide') { z = o.exit ? 1.0 + d * 0.01 : 1.04; cx = o.exit ? lerp(540, 600, eio(seg(t, 16.8, 17.8))) : 520; }
+  else if (type === 'chefAlone') { z = 1.0 + Math.min(d, 1.2) * 0.06; cy -= 30; }
+  // impacts
+  if (o.slam) { const [sx, sy] = shake(t, L.c4.start + 0.06, 22, 0.4); cx += sx; cy += sy; }
+  if (type === 'chefFrozen') { const [sx, sy] = shake(t, a, 10, 0.25); cx += sx; cy += sy; }
+  if (type === 'wide' && o.fired) { const [sx, sy] = shake(t, L.c5.start, 16, 0.5); cx += sx; cy += sy; z += 0.05 * eo(seg(t, L.c5.start - 0.05, L.c5.start + 0.2)); }
+  z = Math.max(z, 1.035);
+  const hw = W / (2 * z), hh = H / (2 * z);
+  cx = clamp(cx, hw, W - hw); cy = clamp(cy, hh, H - hh);
+  return [cx, cy, z];
+}
+
+function renderFrame(fi) {
+  let t = fi / FPS;
+  const frozen = t >= T.freeze;
+  const tt = frozen ? T.freeze - 0.0001 : t;
+  const sh = SHOTS.find(s => tt >= s[0] && tt < s[1]) || SHOTS[SHOTS.length - 1];
+  ctx.save();
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  let [cx, cy, z] = camFor(tt, sh);
+  if (frozen) { const d = t - T.freeze; z *= 1 + 0.06 * eo(seg(d, 0, 1)); }
+  withCam(ctx, cx, cy, z, () => renderShot(ctx, tt, sh));
+  if (frozen) { ctx.fillStyle = 'rgba(20,20,30,0.25)'; ctx.fillRect(0, 0, W, H); }
+  vignette(ctx, frozen ? 0.55 : 0.35);
+  if (sh[2] === 'chefFrozen') { // comic tension: radial speed-lines
+    const d = tt - sh[0];
+    ctx.save(); ctx.globalAlpha = 0.18 * (1 - seg(d, 0.2, 0.6)); ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
+    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + hash(i) * 0.1; ctx.beginPath(); ctx.moveTo(540 + Math.cos(a) * 1500, 900 + Math.sin(a) * 1500); ctx.lineTo(540 + Math.cos(a) * (620 + hash(i + 4) * 120), 900 + Math.sin(a) * (620 + hash(i + 4) * 120)); ctx.stroke(); }
+    ctx.restore();
+  }
+  titleCard(ctx, t);
+  captions(ctx, t);
+  if (frozen) freezeText(ctx, t);
+  grain(ctx, t);
+  ctx.restore();
+}
+
+// ================================================================== REFERENCE SHEET
+function renderSheet() {
+  const c = ctx;
+  c.fillStyle = '#EDEAE4'; c.fillRect(0, 0, W, H);
+  c.font = '900 64px Unbounded'; c.textAlign = 'center'; c.fillStyle = '#1b1b1b';
+  c.fillText('FIGUREN-REFERENZ', 540, 140);
+  const cf = chefFace(0, 'lecture'); cf.lid = 0.35;
+  drawPerson(c, 'chef', Object.assign(cf, { x: 290, y: 640, s: 0.95, legs: { amp: 0 }, arms: { l: { h: [-175, 400], kind: 'fist', bend: -1 }, r: { h: [175, 400], kind: 'fist', bend: 1 } } }));
+  const mf = mitFace(0, {}); mf.turn = -0.2;
+  drawPerson(c, 'mit', Object.assign(mf, { x: 790, y: 660, s: 0.95, legs: { amp: 0 }, arms: { l: { h: [-160, 410], kind: 'fist', bend: 1 }, r: { h: [160, 410], kind: 'fist', bend: -1 } } }));
+  c.font = '900 52px Inter'; c.fillStyle = '#E0312B'; c.fillText('CHEF', 290, 1650); c.fillStyle = '#1F8A70'; c.fillText('MITARBEITER', 790, 1650);
+  c.font = '600 32px Inter'; c.fillStyle = '#333';
+  ['~50 Jahre · weißes Hemd', 'dunkle Krawatte · Geheimratsecken', 'selbstgefällig, tiefe Stimme'].forEach((s, i) => c.fillText(s, 290, 1710 + i * 44));
+  ['~35 Jahre · Ärmel hochgekrempelt', 'braune Haare · Dreitagebart', 'müde, trocken, ironisch'].forEach((s, i) => c.fillText(s, 790, 1710 + i * 44));
+}
+
+async function init() {
+  await document.fonts.load('900 80px Unbounded'); await document.fonts.load('900 80px Inter'); await document.fonts.load('800 30px Inter');
+  BG.chef = buildChefBG(); BG.mit = buildMitBG(); BG.wide = buildWideBG();
+  return true;
+}
+window.init = init; window.renderFrame = renderFrame; window.renderSheet = renderSheet;
+window.grab = (q = 0.93) => cv.toDataURL('image/jpeg', q);
+window.grabPng = () => cv.toDataURL('image/png');

@@ -77,3 +77,26 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## der-chef-hat-immer-recht.mp4 (2D-Comedy-Sketch, exakt 20 s)
+
+„DER CHEF HAT IMMER RECHT!“ – Chef (~50, weißes Hemd, dunkle Krawatte) vs. Mitarbeiter (~35, Ärmel hochgekrempelt).
+Dialog 1:1 nach Drehbuch, keine Erzählstimme. Figuren-Referenz: `figuren-referenz.png` (alle Einstellungen nutzen dieselben Zeichenfunktionen).
+
+| Zeit | Szene |
+|---|---|
+| 0–4 s | Hook: Nahaufnahme Chef („Warum sind Sie heute schon wieder zu spät?“), Gegenschuss Mitarbeiter, „Und?!“ mit Punch-Zoom |
+| 4–13 s | Eskalation: Zeigefinger-Belehrung, „Wann darf ich gehen?“, Faust auf den Tisch, Detail-Grinsen „Dann fangen Sie doch schon mal an.“ |
+| 13–14 s | Chef erstarrt – Crash-Zoom + Comedy-Sting |
+| 14–19 s | „Sie sind gefeuert!“ (springt auf) → „Perfekt! …maximal flexibel.“ → Jacke, Abgang, Tür knallt, Chef sitzt mit offenem Mund da |
+| 19–20 s | Freeze Frame + „MANCHMAL IST KÜNDIGUNG EIN UPGRADE.“ |
+
+Stimmen: edge-tts `de-DE-ConradNeural` (Chef) / `de-DE-FlorianMultilingualNeural` (Mitarbeiter); Lippen-Synchron aus der Lautstärke-Hüllkurve,
+Wort-für-Wort-Untertitel (gelb = Chef, mint = Mitarbeiter); Büro-Atmo, Tastatur, Tisch-Schlag, Stuhl, Tür, Record-Scratch synthetisch.
+
+```bash
+cd src/chef
+python3 tts.py && python3 build_audio.py   # Stimmen + 20-s-Mix + timeline.json
+node render.js                             # Canvas-Animation (Playwright/Chromium) -> ../../der-chef-hat-immer-recht.mp4
+node render.js stills 0.5 9.2 19.5         # Kontrollbilder;  node render.js sheet -> figuren-referenz.png
+```
