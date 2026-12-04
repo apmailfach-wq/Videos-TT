@@ -386,6 +386,44 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
             ctx.set_line_width(7)
             ctx.stroke()
             return
+        if st.get('shoe_kind') == 'oxford':   # polished leather dress shoe
+            ctx.new_path()
+            ctx.move_to(fx - 34, fy - 8)
+            ctx.line_to(fx - 34, fy)
+            ctx.line_to(fx - 14, fy)
+            ctx.line_to(fx - 14, fy - 8)
+            ctx.close_path()
+            fs(ctx, C('#2a1a10'), lw * 0.7)          # heel block
+            ctx.new_path()
+            ctx.move_to(fx - 34, fy - 8)
+            ctx.curve_to(fx - 38, fy - 30, fx - 34, fy - 44, fx - 26, fy - 46)
+            ctx.curve_to(fx - 6, fy - 42, fx + 12, fy - 44, fx + 24, fy - 40)
+            ctx.curve_to(fx + 46, fy - 30, fx + 70, fy - 20, fx + 72, fy - 8)
+            ctx.curve_to(fx + 72, fy - 2, fx + 66, fy, fx + 58, fy)
+            ctx.line_to(fx - 10, fy)
+            ctx.close_path()
+            fs(ctx, col, lw * 0.9)
+            ctx.move_to(fx - 12, fy - 4)
+            ctx.line_to(fx + 64, fy - 4)
+            src(ctx, C('#2a1a10'))
+            ctx.set_line_width(5)
+            ctx.stroke()
+            ctx.move_to(fx + 30, fy - 36)                 # toe-cap seam
+            ctx.curve_to(fx + 26, fy - 24, fx + 32, fy - 12, fx + 38, fy - 8)
+            src(ctx, mix(col, (0, 0, 0, 1), 0.4))
+            ctx.set_line_width(3)
+            ctx.stroke()
+            for k in range(2):
+                ctx.move_to(fx + 2 + k * 9, fy - 42)
+                ctx.line_to(fx + 10 + k * 9, fy - 38)
+            ctx.stroke()
+            ctx.new_path()                                 # polish shine
+            ctx.move_to(fx + 40, fy - 26)
+            ctx.curve_to(fx + 52, fy - 24, fx + 60, fy - 18, fx + 64, fy - 12)
+            src(ctx, (1, 1, 1, 0.55))
+            ctx.set_line_width(5)
+            ctx.stroke()
+            return
         light = sum(col[:3]) / 3 > 0.6
         sole = mix(col, (0.18, 0.18, 0.2, 1), 0.35) if light else mix(col, (0.92, 0.9, 0.86, 1), 0.75)
         # sole: flat bottom, rounded toe, small heel
@@ -606,6 +644,23 @@ def draw_torso(ctx, st, hip_y, sh_y, lw):
         src(ctx, OUT)
         ctx.set_line_width(lw * 0.8)
         ctx.stroke()
+        if st.get('pocket'):  # pocket square + buttons
+            ctx.new_path()
+            ctx.move_to(-bw * 0.72, sh_y + 58)
+            ctx.line_to(-bw * 0.6, sh_y + 44)
+            ctx.line_to(-bw * 0.5, sh_y + 54)
+            ctx.line_to(-bw * 0.4, sh_y + 46)
+            ctx.line_to(-bw * 0.36, sh_y + 58)
+            ctx.close_path()
+            fs(ctx, st['pocket'], lw * 0.4)
+            ctx.move_to(-bw * 0.76, sh_y + 58)
+            ctx.line_to(-bw * 0.32, sh_y + 58)
+            src(ctx, OUT)
+            ctx.set_line_width(lw * 0.5)
+            ctx.stroke()
+            for k in range(2):
+                ell(ctx, 6, sh_y + 108 + k * 34, 5, 5)
+                fs(ctx, C('#1a1a1a'), 2)
     elif kind == 'jacket':
         ctx.move_to(0, sh_y)
         ctx.line_to(0, hip_y + 22)
@@ -694,6 +749,41 @@ def draw_hair_front(ctx, st, cx, cy, rx, ry, lw):
             for k, (ox, oy, r) in enumerate(((1.0, -0.2, 0.26), (1.08, 0.05, 0.24), (0.98, 0.28, 0.2))):
                 ell(ctx, cx + sx * rx * ox, cy + ry * oy, rx * r, ry * r)
                 fs(ctx, hair, lw * 0.8)
+    elif hs == 'gent':
+        # silver, neatly combed side parting with volume swept to one side; grey temples
+        ctx.new_path()
+        ctx.move_to(cx - rx * 1.03, cy + ry * 0.12)
+        ctx.curve_to(cx - rx * 1.12, cy - ry * 0.9, cx - rx * 0.6, cy - ry * 1.28, cx + rx * 0.05, cy - ry * 1.22)
+        ctx.curve_to(cx + rx * 0.75, cy - ry * 1.2, cx + rx * 1.15, cy - ry * 0.85, cx + rx * 1.03, cy + ry * 0.12)
+        ctx.line_to(cx + rx * 0.92, cy + ry * 0.1)
+        ctx.curve_to(cx + rx * 0.9, cy - ry * 0.35, cx + rx * 0.7, cy - ry * 0.62, cx + rx * 0.3, cy - ry * 0.7)
+        ctx.curve_to(cx - rx * 0.05, cy - ry * 0.74, cx - rx * 0.3, cy - ry * 0.62, cx - rx * 0.38, cy - ry * 0.78)
+        ctx.curve_to(cx - rx * 0.6, cy - ry * 0.6, cx - rx * 0.85, cy - ry * 0.4, cx - rx * 0.92, cy + ry * 0.1)
+        ctx.close_path()
+        fs(ctx, hair, lw)
+        # parting line and combed strands
+        dk = mix(hair, (0, 0, 0, 1), 0.3)
+        ctx.new_path()
+        ctx.move_to(cx - rx * 0.38, cy - ry * 0.8)
+        ctx.curve_to(cx - rx * 0.42, cy - ry * 1.0, cx - rx * 0.35, cy - ry * 1.12, cx - rx * 0.25, cy - ry * 1.2)
+        src(ctx, dk)
+        ctx.set_line_width(4)
+        ctx.stroke()
+        for k in range(4):
+            o = k * 0.17
+            ctx.move_to(cx - rx * (0.22 - o), cy - ry * (1.12 - o * 0.25))
+            ctx.curve_to(cx + rx * (0.15 + o), cy - ry * (1.12 - o * 0.2), cx + rx * (0.5 + o * 0.6),
+                         cy - ry * (0.95 - o * 0.4), cx + rx * (0.65 + o * 0.35), cy - ry * (0.62 - o * 0.6))
+        src(ctx, mix(hair, (0, 0, 0, 1), 0.18))
+        ctx.set_line_width(3)
+        ctx.stroke()
+        ctx.new_path()
+        ctx.move_to(cx - rx * 0.1, cy - ry * 1.08)
+        ctx.curve_to(cx + rx * 0.2, cy - ry * 1.15, cx + rx * 0.45, cy - ry * 1.05, cx + rx * 0.6, cy - ry * 0.9)
+        src(ctx, (1, 1, 1, 0.55))
+        ctx.set_line_width(7)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.stroke()
     elif hs in ('short', 'cap', 'curly'):
         if hs == 'curly':
             for i in range(9):

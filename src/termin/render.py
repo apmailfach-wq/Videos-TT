@@ -119,9 +119,10 @@ SKELETON = dict(KEVIN, skin=C('#efe7cf'), stubble=False)
 RECEP = person_style(5, hair_style='bun', hair=C('#b3452b'), top=C('#f7f7f7'), top_kind='shirt',
                      skin=C('#f3c6a5'), glasses=True, detail=2, head_rx=92, head_ry=98, eye_scale=0.9,
                      shoulder_w=72, torso=190)
-PRIVAT = person_style(31, hair_style='short', hair=C('#2a2a2a'), top=C('#1f2a44'), top_kind='jacket',
-                      bottom=C('#1f2a44'), shoe=C('#151515'), skin=C('#f3c6a5'), detail=2,
-                      head_rx=90, head_ry=98, eye_scale=0.9)
+PRIVAT = person_style(31, hair_style='gent', hair=C('#d4d6d9'), top=C('#23314f'), top_kind='suit',
+                      tie=C('#8a1f2b'), pocket=C('#f3efe4'), bottom=C('#23314f'), bottom_kind='suit',
+                      shoe=C('#6b3d1f'), shoe_accent=C('#6b3d1f'), shoe_kind='oxford',
+                      skin=C('#f6d2b8'), detail=2, glasses=True, head_rx=90, head_ry=100, eye_scale=0.85)
 AXEGUY = person_style(17, hair_style='short', hair=C('#1b1b1b'), top=C('#2fae7a'), top_kind='tshirt',
                       skin=C('#e9b48c'), detail=2, head_rx=96, head_ry=104, eye_scale=0.95)
 
@@ -476,10 +477,54 @@ def counter_front(ctx):
 
 
 def monitor(ctx):
-    rrect(ctx, 500, -620, 40, 230, 8)
-    fs(ctx, C('#30343b'), 5)
-    rrect(ctx, 470, -392, 110, 30, 6)
-    fs(ctx, C('#30343b'), 4)
+    """Flat-screen monitor in 3/4 view, screen turned towards the receptionist, plus keyboard & mouse."""
+    ctx.save()
+    ctx.translate(62, 0)       # keep her face clear
+    # stand
+    rrect(ctx, 528, -438, 16, 78, 4)
+    fs(ctx, C('#4a4f57'), 4)
+    ell(ctx, 536, -356, 46, 9)
+    fs(ctx, C('#3a3e45'), 4)
+    # back shell / thickness (side facing the viewer)
+    poly(ctx, [(548, -632), (574, -622), (574, -436), (548, -428)])
+    fs(ctx, C('#2b2f36'), 5)
+    # screen face, foreshortened
+    poly(ctx, [(470, -650), (548, -632), (548, -428), (470, -414)])
+    fs(ctx, C('#1d2026'), 5)
+    g = cairo.LinearGradient(476, -640, 542, -425)
+    g.add_color_stop_rgb(0, 0.55, 0.78, 0.95)
+    g.add_color_stop_rgb(1, 0.30, 0.52, 0.78)
+    ctx.set_source(g)
+    poly(ctx, [(478, -638), (541, -623), (541, -437), (478, -425)])
+    ctx.fill()
+    # calendar-booking UI rows on the screen
+    for k in range(7):
+        y0 = -610 + k * 24
+        ctx.move_to(484, y0 + (k * 0.0))
+        ctx.line_to(534, y0 + 3)
+        src(ctx, (1, 1, 1, 0.75) if k else (0.9, 0.2, 0.2, 0.9))
+        ctx.set_line_width(7 if k == 0 else 4)
+        ctx.stroke()
+    # glare
+    poly(ctx, [(484, -632), (500, -628), (486, -560), (480, -562)])
+    src(ctx, (1, 1, 1, 0.35))
+    ctx.fill()
+    # power LED
+    ell(ctx, 536, -440, 3, 3)
+    src(ctx, C('#5be36b'))
+    ctx.fill()
+    ctx.restore()
+    # keyboard + mouse on the counter
+    poly(ctx, [(318, -352), (452, -352), (446, -366), (324, -366)])
+    fs(ctx, C('#e6e6e2'), 4)
+    for k in range(9):
+        ctx.move_to(330 + k * 13, -361)
+        ctx.line_to(338 + k * 13, -361)
+    src(ctx, (0.45, 0.45, 0.45, 1))
+    ctx.set_line_width(4)
+    ctx.stroke()
+    ell(ctx, 680, -360, 15, 8)
+    fs(ctx, C('#e6e6e2'), 4)
 
 
 def receptionist(ctx, t, x=440, look_up=0.0, call=False, **kw):
