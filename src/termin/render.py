@@ -63,14 +63,14 @@ TURN = 29.65
 JAW_SHOT = 32.65
 JAW = 32.85
 NEXT = 33.60         # next patient (axe)
-A1 = 34.15           # "Hallo! Ist ein Notfall."  (-> 36.07)
-R3B = 36.30          # "Haben Sie eine Überweisung…" – cut -> loop
-END = 38.10
+A1 = 34.15           # "Hallo! Ich hab gehört, bei Ihnen kriegt man ganz schnell 'nen Termin?"  (-> 37.75)
+R3B = 37.95          # "Haben Sie eine Überweisung…" – cut -> loop
+END = 39.65
 
 VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('r3', 'recep', 'r3.mp3', R3), ('k2', 'kevin', 'k2.mp3', K2),
           ('r1', 'recep', 'r1_b.mp3', R1), ('k3', 'kevin', 'k3.mp3', K3), ('r4', 'recep', 'r4.mp3', R4),
           ('k4', 'kevin', 'k4.mp3', K4), ('r5', 'recep', 'r5.mp3', R5), ('r6', 'recep', 'r6.mp3', R6),
-          ('r2', 'recep', 'r2_a.mp3', R2), ('a1', 'axe', 'a1.mp3', A1), ('r3b', 'recep', 'r3.mp3', R3B)]
+          ('r2', 'recep', 'r2_a.mp3', R2), ('a1', 'axe', 'a2.mp3', A1), ('r3b', 'recep', 'r3.mp3', R3B)]
 
 MONTHS = ['JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER',
           'OKTOBER', 'NOVEMBER', 'DEZEMBER']
