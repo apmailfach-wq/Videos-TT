@@ -23,7 +23,23 @@ for n in counts:
     groups.append(words[i:i + n])
     i += n
 assert i == len(words), (i, len(words))
-cuts = [0.0] + [max(g[0]["start"] - 0.12, prev[-1]["end"] + 0.02) for prev, g in zip(groups, groups[1:])] + [total]
+import re
+log = subprocess.run(["ffmpeg", "-i", src, "-af", "silencedetect=n=-35dB:d=0.12", "-f", "null", "-"],
+                     capture_output=True, text=True).stderr
+st = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log)]
+en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
+sil = list(zip(st, en))
+
+
+def cut_between(prev_last, first):
+    """Middle of the first silence after the previous scene's last word starts (keeps laughs etc. with the
+    next scene)."""
+    c = [(a + b) / 2 for a, b in sil if prev_last["start"] < (a + b) / 2 < first["start"]]
+    return c[0] if c else first["start"] - 0.1
+
+
+cuts = [0.0] + [cut_between(prev[-1], g[0]) for prev, g in zip(groups, groups[1:])] + [total]
+print("cuts", [round(c, 2) for c in cuts])
 res = []
 for k, g in enumerate(groups):
     a, b = cuts[k], cuts[k + 1]

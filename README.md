@@ -82,7 +82,7 @@ python3 render.py preview 5 30 # Standbilder
 
 **Thema:** „Diese Traube = bis zu 5 Jahre Gefängnis?!“ – Obst im Supermarkt probieren ist Diebstahl,
 eine Chipstüte im Laden leer essen und die leere Tüte bezahlen dagegen nicht.
-Länge ca. 46 s · Stimme `de-DE-ConradNeural` (+14 %) · Look wie das Hunde-Video: Farbverlauf je Kapitel,
+Länge ca. 44 s · Stimme **ElevenLabs „Jan – Social Media Creator“** (eleven_v4, mit Regie-Tags) · Look wie das Hunde-Video: Farbverlauf je Kapitel,
 Supermarkt-Kulisse, Strichmännchen mit Traube in der Hand, gelbe Wort-Untertitel, „Keine Rechtsberatung“.
 
 | Abschnitt | Inhalt |
@@ -93,8 +93,13 @@ Supermarkt-Kulisse, Strichmännchen mit Traube in der Hand, gelbe Wort-Untertite
 | 3 Die Folgen | Meist eingestellt (§ 153 StPO), aber Strafanzeige, Hausverbot, Festhalten bis zur Polizei (§ 127 StPO) |
 | Frage | „Habt ihr im Supermarkt schon mal heimlich eine Traube probiert?“ |
 
+Effekte: Bildwackeln + Blitz bei jedem Stempel, Untertitel mit gelber Box hinter dem gesprochenen Wort.
+
 ```bash
 cd src/traube
-python3 tts.py      # Voiceover + Wort-Timings -> build/traube/
-python3 render.py   # rendert ../../traube-video.mp4
+# ElevenLabs-Version (Wort-Timings liegen in elevenlabs_words.json):
+python3 build_el_voice.py /pfad/zur/elevenlabs.mp3   # schneidet in den Sprechpausen -> build/traube_el/
+VOICE_DIR=traube_el python3 render.py                # rendert ../../traube-video.mp4
+# Alternative ohne ElevenLabs:
+python3 tts.py && python3 render.py
 ```

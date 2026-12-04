@@ -1077,7 +1077,7 @@ def build_cards():
     c.prop(stamp("VS", INK, 70, fill=True), 545, 1160, w0 + 0.5, enter="stamp")
     c = card(wE, wD, B, tint="green", emoji="😋")
     c.text(wE, "CHIPS IM LADEN LEER ESSEN?", "*ERLAUBT*").text(wW, "WENN DU DIE LEERE TÜTE", "AN DER *KASSE* ZAHLST")
-    c.prop(chips_bag(320), 320, 1150, at("chips", "Chips"), rot=-6, enter="pop")
+    c.prop(chips_bag(320), 320, 1150, wE + 0.05, rot=-6, enter="pop")
     c.prop(chips_bag(300, empty=True), 330, 1180, at("chips", "leer"), rot=-12, enter="pop", z=1)
     c.prop(stamp("ERLAUBT", TEAL, 58, fill=True), 360, 1440, at("chips", "essen"), rot=-6, enter="stamp", z=2)
     c.prop(receipt([("Chips Paprika", "1,99", INK), ("(leere Tüte)", "", GREY)]), 790, 1170,
