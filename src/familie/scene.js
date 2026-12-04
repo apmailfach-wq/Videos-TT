@@ -278,10 +278,10 @@ function handV2Parts(kind, curl = 0) {
   const F = (x, y, len, w0, w1, a) => P2.push(c => fingerPath(c, x, y, len, w0, w1, a));
   const R = (x, y, w, h, r) => P2.push(c => rr(c, x, y, w, h, r));
   if (kind === 'open') {
-    R(-2, -31, 60, 62, 26);                                                   // palm
-    const Y = [-21, -7, 7, 21], Ln = [33, 39, 37, 28], A = [-0.12, -0.04, 0.04, 0.13];
-    for (let i = 0; i < 4; i++) { const l = Ln[i] * (1 - curl * 0.45); F(46, Y[i], l, 17, 14, A[i] + curl * 0.5); det.push([46, Y[i], l, A[i] + curl * 0.5]); }
-    F(16, -24, 27, 21, 16, -0.85);                                             // thumb
+    R(-2, -30, 56, 60, 25);                                                   // palm
+    const Y = [-20, -6.7, 6.7, 20], Ln = [27, 32, 30, 22], A = [-0.08, -0.025, 0.03, 0.1];
+    for (let i = 0; i < 4; i++) { const l = Ln[i] * (1 - curl * 0.45); F(43, Y[i], l, 17, 14, A[i] + curl * 0.5); det.push([43, Y[i], l, A[i] + curl * 0.5]); }
+    F(15, -23, 24, 21, 16, -0.8);                                              // thumb
     return { P2, det, palm: true };
   }
   if (kind === 'relaxed') {
@@ -300,7 +300,8 @@ function handV2Parts(kind, curl = 0) {
 }
 function drawHand(c, ch, x, y, kind, dir, flip = 1, curl = 0) {
   if (kind === 'palm') kind = 'open';
-  c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.3, flip * 1.3);
+  const hs = ch === CHAR.mit ? 1.16 : 1.22;
+  c.save(); c.translate(x, y); c.rotate(dir); c.scale(hs, flip * hs);
   c.lineJoin = 'round'; c.lineCap = 'round';
   const H = handV2Parts(kind, curl);
   c.strokeStyle = INK; c.lineWidth = 7.5;
@@ -348,6 +349,36 @@ function drawArmCU(c, who, ch, side, A) {
     hose(el, wr, 64, 52, sleeve, 0, 0.9);
     hose(el, wr, 58, 58, ch.shirtShade, 0.83, 0.93);                           // shirt cuff
   }
+}
+function smoothArms(fn, t) {
+  const cur = fn(t); if (!cur) return cur;
+  const N = 14, dt = 1 / 60, tau = 0.075;
+  const avg = (tt) => {
+    const out = {};
+    for (const key of ['l', 'r']) {
+      if (!cur[key]) continue;
+      let sx = 0, sy = 0, sr = 0, sc = 0, sw = 0;
+      for (let i = 0; i < N; i++) {
+        const A = (fn(tt - i * dt) || {})[key] || { h: [ (key === 'l' ? -1 : 1) * 200, 760 ], rot: 0, curl: 0 };
+        const w = Math.exp(-i * dt / tau);
+        sx += A.h[0] * w; sy += A.h[1] * w; sr += (A.rot || 0) * w; sc += (A.curl || 0) * w; sw += w;
+      }
+      out[key] = { x: sx / sw, y: sy / sw, rot: sr / sw, curl: sc / sw };
+    }
+    return out;
+  };
+  const a = avg(t), p = avg(t - 1 / 30);
+  for (const key of ['l', 'r']) {
+    if (!cur[key]) continue;
+    const sd = key === 'l' ? -1 : 1, A = cur[key];
+    const vx = (a[key].x - p[key].x) * 30, vy = (a[key].y - p[key].y) * 30;
+    const idle = [noise1(t * 0.7, 11 + sd) * 5, noise1(t * 0.6, 21 + sd) * 6];
+    A.h = [a[key].x + idle[0], a[key].y + idle[1]];
+    // wrist trails the motion: hand tips against the direction of travel
+    A.rot = a[key].rot + clamp(-vx * 0.0006 + vy * 0.0004 * sd, -0.3, 0.3) + noise1(t * 0.9, 31 + sd) * 0.04;
+    A.curl = a[key].curl;
+  }
+  return cur;
 }
 function cuArm(side, k, hand, kind, lift = 0, extra = {}) {
   const rest = [side * 200, 760];
@@ -1013,8 +1044,7 @@ function mitFace(t, o) {
 }
 
 // ---------------------------------------------------------------- close-up scenes
-function chefSceneCU(c, t, o, type) {
-  c.drawImage(BG.chef, 0, 0);
+function chefState(t, o, type) {
   let s = 2.05, ny = 1110, deskTop = 1370;
   if (type === 'chefMCU') { s = 1.55; ny = 1170; deskTop = 1430; }
   const F = chefFace(t, o);
@@ -1031,7 +1061,7 @@ function chefSceneCU(c, t, o, type) {
   if (o.confused) { S.tilt = 0.1; S.bob = -12 * eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.1)); }
   if (o.stop) { // both palms up "stop!" + head shake
     const k = eback(seg(t, T.c3, T.c3 + 0.2), 1.5);
-    const w = Math.sin(t * 15) * 10;
+    const w = Math.sin(t * 9) * 7;
     S.arms = { l: cuArm(-1, k, [-205 + w, 90], 'open', 0, { rot: 0.1 }), r: cuArm(1, k, [205 + w, 90], 'open', 0, { rot: -0.1 }) };
     S.tilt = Math.sin(t * 14) * 0.05; S.lean = -0.03;
   }
@@ -1044,6 +1074,12 @@ function chefSceneCU(c, t, o, type) {
   if (o.mama) { S.lean = 0.05; S.tilt = 0.08;
     const k = eback(seg(t, L.c6.start, L.c6.start + 0.3), 1.4);
     S.arms = { l: cuArm(-1, k, [-150, 125], 'open', B * 25, { rot: -0.4 }), r: cuArm(1, k, [150, 125], 'open', B * 25, { rot: 0.45 }) }; S.bob = -10 * eo(seg(t, L.c6.start - 0.05, L.c6.start + 0.15)); }
+  return { S, s, deskTop };
+}
+function chefSceneCU(c, t, o, type) {
+  c.drawImage(BG.chef, 0, 0);
+  const { S, s, deskTop } = chefState(t, o, type);
+  S.arms = smoothArms(tt => chefState(tt, o, type).S.arms, t);
   drawPerson(c, 'chef', S);
   if (o.family) emojiPop(c, t, wordT('c1', 7), '❤️', 960, 420, 130, 0.2);
   if (o.confused) emojiPop(c, t, wordT('c2', 1), '❓', 960, 420, 150, 0.2);
@@ -1053,8 +1089,7 @@ function chefSceneCU(c, t, o, type) {
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
 }
 
-function mitSceneCU(c, t, o, type) {
-  c.drawImage(BG.mit, 0, 0);
+function mitState(t, o, type) {
   let s = 2.05, ny = 1110;
   if (type === 'mitECU') { s = 2.6; ny = 1230; }
   const F = mitFace(t, o);
@@ -1063,30 +1098,36 @@ function mitSceneCU(c, t, o, type) {
   const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: -0.02 + noise1(t * 1.1, 7) * 0.025, bob: 0, t, beat: B });
   if (o.ask) { S.bob = -6 * Math.sin(clamp(seg(t, 0.15, 0.6)) * Math.PI);
     const k = eback(seg(t, L.k1.start + 0.05, L.k1.start + 0.4), 1.3);
-    S.arms = { r: cuArm(1, k, [165, 150], 'open', B * 24, { rot: 0.3 + Math.sin(t * 2.5) * 0.06 }) }; }
+    S.arms = { r: cuArm(1, k, [160, 180], 'open', B * 24, { rot: 0.3 + Math.sin(t * 2.5) * 0.06 }) }; }
   if (o.papa) { S.tilt = -0.04 + 0.08 * eo(seg(t, wordT('k2', 1) - 0.1, wordT('k2', 1) + 0.2));
     const k = eback(seg(t, wordT('k2', 1) - 0.15, wordT('k2', 1) + 0.15), 1.2), wob = Math.sin(t * 5) * 4;
     S.arms = { l: cuArm(-1, k, [-24, 150 + wob], 'open', B * 10, { rot: 0.12, el: [-170, 455] }), r: cuArm(1, k, [24, 145 + wob], 'open', B * 10, { rot: -0.12, el: [170, 455] }) }; }
   if (o.puppy) { S.tilt = 0.08 + 0.02 * Math.sin(t * 3); }
   if (o.gimme) { const k = eback(seg(t, L.k3.start + 0.25, L.k3.start + 0.55), 1.4);
-    const beck = Math.max(0, Math.sin(t * 10)) * k;
-    S.arms = { r: cuArm(1, k, [165, 150], 'open', B * 22, { rot: 0.2, curl: beck }), l: cuArm(-1, k, [-165, 160], 'open', B * 18, { rot: -0.2, curl: beck }) }; }
+    const beck = (0.5 - 0.5 * Math.cos(t * 7)) * 0.8 * k;
+    S.arms = { r: cuArm(1, k, [160, 180], 'open', B * 22, { rot: 0.2, curl: beck }), l: cuArm(-1, k, [-160, 190], 'open', B * 18, { rot: -0.2, curl: beck }) }; }
   if (o.keys) { // "Schlüssel her" – grabbing hand
     const k = eback(seg(t, L.k4.start + 0.2, L.k4.start + 0.5));
-    const grab = Math.sin(t * 22) > 0 && t > L.k4.start + 0.6;
-    S.arms = { r: cuArm(1, k, [160, 145], grab ? 'fist' : 'open', B * 20 - (grab ? 10 : 0), { rot: 0.15 }) };
+    const grab = t > L.k4.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k4.start - 0.6) * 8)) : 0;
+    S.arms = { r: cuArm(1, k, [160, 165], 'open', B * 20 - grab * 8, { rot: 0.15, curl: grab * 0.9 }) };
   }
   if (o.whiny) { // points to the window, stamps
     const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.35));
-    S.arms = { l: cuArm(-1, k, [-175, 95], 'point', B * 15, { rot: -0.3, flip: 1 }) };
+    S.arms = { l: cuArm(-1, k, [-170, 130], 'point', B * 15, { rot: -0.3, flip: 1 }) };
     const st = wordT('k5', 5);
     S.bob = 14 * Math.max(0, Math.sin(clamp(seg(t, st, st + 0.25)) * Math.PI)) + 6 * Math.sin(t * 9);
     S.tilt = Math.sin(t * 7) * 0.05;
   }
   if (o.calm) { S.tilt = -0.07;
     const k = eo(seg(t, L.k6.start + 0.2, L.k6.start + 0.6));
-    S.arms = { r: cuArm(1, k, [160, 170], 'open', B * 14, { rot: -0.15 + Math.sin(t * 3) * 0.08 }) }; }
+    S.arms = { r: cuArm(1, k, [155, 195], 'open', B * 14, { rot: -0.15 + Math.sin(t * 3) * 0.08 }) }; }
   if (o.hr) { S.tilt = -0.08 + 0.015 * Math.sin(t * 2); }
+  return { S };
+}
+function mitSceneCU(c, t, o, type) {
+  c.drawImage(BG.mit, 0, 0);
+  const { S } = mitState(t, o, type);
+  S.arms = smoothArms(tt => mitState(tt, o, type).S.arms, t);
   drawPerson(c, 'mit', S);
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 960, 420, 130, 0.15);
   if (o.gimme) emojiPop(c, t, wordT('k3', 4), '💸', 960, 420, 150, 0.15);
