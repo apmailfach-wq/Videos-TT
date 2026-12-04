@@ -1258,14 +1258,14 @@ function titleCard(c, t) {
   if (t > T.freeze) return;
   const k = eio(seg(t, 1.9, 2.3));
   const pop = eback(seg(t, 0.0, 0.3), 2);
-  const y = lerp(330, 205, k), fs = lerp(62, 32, k);
+  const y = lerp(320, 225, k), fs = lerp(84, 44, k);
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const l1 = 'POV: DU NIMMST', l2 = 'DEINEN CHEF BEIM WORT';
-  const lh = fs * 1.2;
-  const w = Math.max(c.measureText(l1).width, c.measureText(l2).width) + fs * 0.9;
-  c.fillStyle = '#E0312B'; rr(c, -w / 2, -lh - fs * 0.25, w, lh * 2 + fs * 0.5, fs * 0.3); c.fill();
-  c.fillStyle = '#fff'; c.fillText(l1, 0, -lh / 2 + 2); c.fillStyle = '#FFE14D'; c.fillText(l2, 0, lh / 2 + 2);
+  const ls = ['POV: DU NIMMST', 'DEINEN CHEF', 'BEIM WORT'], cols = ['#fff', '#FFE14D', '#FFE14D'];
+  const lh = fs * 1.18, hh = lh * ls.length;
+  const w = Math.max(...ls.map(l => c.measureText(l).width)) + fs * 0.9;
+  c.fillStyle = '#E0312B'; rr(c, -w / 2, -hh / 2 - fs * 0.25, w, hh + fs * 0.5, fs * 0.3); c.fill();
+  ls.forEach((l, i) => { c.fillStyle = cols[i]; c.fillText(l, 0, -hh / 2 + lh * (i + 0.5) + 2); });
   c.restore();
 }
 
