@@ -310,7 +310,7 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
            arm_b=(8, 18), arm_f=(-8, 18), lean=0.0, head_tilt=0.0, turn=0.0,
            expr='neutral', mouth=0.0, look=(0, 0), blink=0.0, sweat=0.0,
            hold_b=None, hold_f=None, feet=None, bob=True, squash=1.0, mouth_item=None,
-           brow_extra=0.0, under_layer=None, hand_b=None, hand_f=None):
+           brow_extra=0.0, under_layer=None, hand_b=None, hand_f=None, head_extra=None):
     """Draw a full character. arm_* = (shoulder_deg, elbow_deg)."""
     ctx.save()
     ctx.translate(x, y)
@@ -451,6 +451,8 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
     ctx.rotate(math.radians(head_tilt))
     ctx.translate(0, -sh_y)
     draw_head(ctx, st, 0, head_cy, expr, mouth, look, blink, sweat, turn, lw, mouth_item, brow_extra)
+    if head_extra is not None:
+        head_extra(ctx, 0, head_cy, st['head_rx'], st['head_ry'], lw)
     ctx.restore()
     draw_arm((sfx * 0.72, sh_y + 18), arm_f, True, hold_f, hand_f)
     ctx.restore()
