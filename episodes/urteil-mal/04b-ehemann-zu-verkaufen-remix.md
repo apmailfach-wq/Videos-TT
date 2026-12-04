@@ -29,8 +29,8 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, ba
 - ✓ DENNIS (d3): „An der Eingangstür dieses Gerichts!“
   → Türschild: „EHEFRAU ZU VERSCHENKEN – Bitte NICHT zurückbringen!“
 - NEU · SABINE (trocken): „Und? Hat jemand angerufen?“
-- NEU · DENNIS (kleinlaut): „Deine Mutter. Sie will dich auch nicht zurück.“
-- NEU · KLAUS: „Das gibt Schmerzensgeld! Mindestens einen Euro!“
+- NEU · DENNIS (kleinlaut): „Deine Mutter. Sie hat mir sogar Schmerzensgeld angeboten. Falls ich keinen Käufer finde.“
+- NEU · SABINE (entsetzt, optional): „Wie viel?!“
 
 ## ENDE – KNALLER-KETTE (30–50 s)
 - ✓ RICHTER (r4, Facepalm): „Und dafür habe ich Jura studiert.“  → zieht Robe aus
