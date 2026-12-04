@@ -27,6 +27,13 @@ from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink
                     GRAIN, W, H, FPS, dust, radial_lines, speed_lines)
 import timeline as ZT  # noqa: E402  (synth helpers + decode)
 
+ZOOM = 1.18   # tighter framing for TikTok (less empty floor/wall, bigger characters)
+_Cam = Cam
+
+
+def Cam(cx, cy, z, rot=0.0):  # noqa: N802
+    return _Cam(cx, cy, z * ZOOM, rot)
+
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 ASSETS = os.path.join(ROOT, 'assets', 'termin')
 BUILD = os.path.join(ROOT, 'build', 'termin')
