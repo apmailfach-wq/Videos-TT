@@ -223,12 +223,94 @@ def _expr_defaults(expr):
     return E.get(expr, E['neutral'])
 
 
+# ----------------------------------------------------------------- hands
+def _capsule(ctx, x0, y0, x1, y1, r):
+    """Rounded finger segment as a closed path."""
+    ang = math.atan2(y1 - y0, x1 - x0)
+    ctx.new_sub_path()
+    ctx.arc(x1, y1, r, ang - math.pi / 2, ang + math.pi / 2)
+    ctx.arc(x0, y0, r, ang + math.pi / 2, ang + 3 * math.pi / 2)
+    ctx.close_path()
+
+
+def _merged(ctx, build, fill, lw):
+    """Fill several overlapping shapes as one silhouette with a single clean outline."""
+    ctx.new_path()
+    build()
+    src(ctx, OUT)
+    ctx.set_line_width(lw * 2)
+    ctx.stroke()
+    build()
+    src(ctx, fill)
+    ctx.fill()
+
+
+def _crease(ctx, pts, lw, a=0.85):
+    ctx.new_path()
+    poly(ctx, pts, close=False)
+    src(ctx, OUT[:3] + (a,))
+    ctx.set_line_width(lw * 0.7)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke()
+
+
+def hand(ctx, u, skin, lw, pose='relax', spread=0.0):
+    """Cartoon hand (3 fingers + thumb). Local frame: wrist at origin, +y along the
+    fingers, +x = thumb side.  u ~ wrist radius.
+    poses: relax, grip (wrapped around a held prop), fist, point, open."""
+    shade = mix(skin, (0.45, 0.15, 0.1, 1), 0.18)
+    if pose == 'open':
+        sp = 0.35 + 0.25 * spread
+        fingers = [(-sp * 1.15, 2.35), (-sp * 0.35, 2.55), (sp * 0.45, 2.45)]
+
+        def b():
+            ell(ctx, 0, 0.95 * u, 0.92 * u, 0.85 * u)
+            for ang, ln in fingers:
+                x1, y1 = math.sin(ang) * ln * u, 0.9 * u + math.cos(ang) * ln * u * 0.62
+                _capsule(ctx, math.sin(ang) * 0.5 * u, 1.1 * u, x1, y1, 0.27 * u)
+            _capsule(ctx, 0.6 * u, 0.7 * u, 1.45 * u, 0.25 * u, 0.28 * u)  # thumb out
+        _merged(ctx, b, skin, lw)
+        _crease(ctx, [(-0.25 * u, 1.35 * u), (-0.05 * u, 1.05 * u)], lw, 0.5)
+        return
+    if pose == 'relax':
+        def b():
+            ell(ctx, 0, 0.95 * u, 0.9 * u, 0.88 * u)
+            _capsule(ctx, -0.55 * u, 1.2 * u, -0.62 * u, 1.95 * u, 0.29 * u)
+            _capsule(ctx, -0.02 * u, 1.3 * u, -0.05 * u, 2.15 * u, 0.3 * u)
+            _capsule(ctx, 0.48 * u, 1.25 * u, 0.42 * u, 2.0 * u, 0.28 * u)
+            _capsule(ctx, 0.65 * u, 0.65 * u, 0.98 * u, 1.35 * u, 0.27 * u)  # thumb
+        _merged(ctx, b, skin, lw)
+        _crease(ctx, [(-0.3 * u, 1.55 * u), (-0.3 * u, 2.0 * u)], lw)
+        _crease(ctx, [(0.22 * u, 1.6 * u), (0.22 * u, 2.0 * u)], lw)
+        return
+    # grip / fist / point share a closed fist
+    ext = pose == 'point'
+
+    def b():
+        ell(ctx, 0.05 * u, 0.95 * u, 1.0 * u, 0.95 * u)
+        if ext:
+            _capsule(ctx, 0.25 * u, 1.3 * u, 0.3 * u, 2.75 * u, 0.29 * u)
+    _merged(ctx, b, skin, lw)
+    # curled fingers seen from the front: three rolls wrapping around the prop
+    n = 2 if ext else 3
+    for k in range(n):
+        y = (0.55 + 0.42 * k) * u + (0.42 * u if ext else 0)
+        rrect(ctx, -1.05 * u, y, 1.6 * u, 0.5 * u, 0.25 * u)
+        fs(ctx, skin if k % 2 == 0 else mix(skin, shade, 0.4), lw * 0.85)
+    # thumb across the front
+    ctx.new_path()
+    _capsule(ctx, 0.85 * u, 0.35 * u, 0.25 * u, 0.75 * u, 0.27 * u)
+    fs(ctx, skin, lw * 0.85)
+    ctx.new_path()
+
+
+
 # ------------------------------------------------------------------ figure
 def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
            arm_b=(8, 18), arm_f=(-8, 18), lean=0.0, head_tilt=0.0, turn=0.0,
            expr='neutral', mouth=0.0, look=(0, 0), blink=0.0, sweat=0.0,
            hold_b=None, hold_f=None, feet=None, bob=True, squash=1.0, mouth_item=None,
-           brow_extra=0.0, under_layer=None):
+           brow_extra=0.0, under_layer=None, hand_b=None, hand_f=None):
     """Draw a full character. arm_* = (shoulder_deg, elbow_deg)."""
     ctx.save()
     ctx.translate(x, y)
@@ -308,7 +390,7 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
             ctx.set_line_width(5)
             ctx.stroke()
 
-    def draw_arm(sp, ang, near, hold):
+    def draw_arm(sp, ang, near, hold, pose=None):
         e, h, a2 = fk(sp, ang[0], ang[1], st['upper'], st['fore'])
         col = st['top'] if near else mix(st['top'], (0, 0, 0, 1), 0.12)
         if st.get('top_kind') == 'tshirt':
@@ -330,17 +412,21 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
         ctx.save()
         ctx.translate(*h)
         ctx.rotate(-math.radians(a2))
-        if hold is not None:
-            if getattr(hold, 'upright', False):
-                # keep the prop vertical in world space (cups etc.), hand wraps around it
-                ctx.save()
-                ctx.rotate(math.radians(a2) - math.radians(lean))
+        u = st['arm_w'] * 0.7
+        if pose is None:
+            pose = 'grip' if hold is not None else ('open' if abs(ang[0]) > 115 else 'relax')
+        skin = st['skin'] if near else mix(st['skin'], (0, 0, 0, 1), 0.08)
+        if hold is not None and getattr(hold, 'upright', False):
+            # prop stays vertical in world space (cups etc.); the fist wraps around it
+            ctx.translate(0, 0.9 * u)
+            ctx.rotate(math.radians(a2) - math.radians(lean))
+            hold(ctx)
+            ctx.translate(0, -0.95 * u)
+            hand(ctx, u, skin, lw * 0.8, pose)
+        else:
+            if hold is not None:
                 hold(ctx)
-                ctx.restore()
-            else:
-                hold(ctx)
-        ell(ctx, 0, 6, st['arm_w'] * 0.62, st['arm_w'] * 0.66)
-        fs(ctx, st['skin'], lw)
+            hand(ctx, u, skin, lw * 0.8, pose)
         ctx.restore()
 
     # --- back leg + back arm
@@ -350,7 +436,7 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
 
     ctx.save()
     lean_tf()
-    draw_arm((sbx * 0.55, sh_y + 18), arm_b, False, hold_b)
+    draw_arm((sbx * 0.55, sh_y + 18), arm_b, False, hold_b, hand_b)
     ctx.restore()
 
     draw_leg(hf, feet_pts[1], True)
@@ -366,7 +452,7 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
     ctx.translate(0, -sh_y)
     draw_head(ctx, st, 0, head_cy, expr, mouth, look, blink, sweat, turn, lw, mouth_item, brow_extra)
     ctx.restore()
-    draw_arm((sfx * 0.72, sh_y + 18), arm_f, True, hold_f)
+    draw_arm((sfx * 0.72, sh_y + 18), arm_f, True, hold_f, hand_f)
     ctx.restore()
     ctx.restore()
 

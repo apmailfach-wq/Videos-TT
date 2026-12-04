@@ -136,6 +136,50 @@ def ring_mask(sx, sy, r, feather=60.0):
     return np.clip((r - d) / feather + 0.5, 0, 1)
 
 
+def contour_under(s, dst, px=3):
+    """Bolder outer silhouette line (ink weight variation like hand-inked cartoons)."""
+    a = np_view(s)
+    al = Image.fromarray(np.ascontiguousarray(a[..., 3])).resize((W // 2, H // 2), Image.BILINEAR)
+    al = al.filter(ImageFilter.MaxFilter(2 * px - 1)).resize((W, H), Image.BILINEAR)
+    g = np.asarray(al)
+    ol = np.zeros((H, W, 4), np.uint8)
+    ol[..., 0] = (g.astype(np.uint16) * int(OUT[2] * 255) // 255).astype(np.uint8)
+    ol[..., 1] = (g.astype(np.uint16) * int(OUT[1] * 255) // 255).astype(np.uint8)
+    ol[..., 2] = (g.astype(np.uint16) * int(OUT[0] * 255) // 255).astype(np.uint8)
+    ol[..., 3] = g
+    os_ = cairo.ImageSurface.create_for_data(memoryview(ol), cairo.FORMAT_ARGB32, W, H)
+    dst.set_source_surface(os_, 0, 0)
+    dst.paint()
+
+
+_BOIL = {}
+
+
+def boil(surf, seed, amp=1.25):
+    """Line boil: tiny smooth wobble that changes on every drawing (hand-drawn feel)."""
+    if seed not in _BOIL:
+        rs = np.random.RandomState(1000 + seed)
+        f = []
+        for _ in range(2):
+            im = Image.fromarray(rs.uniform(-1, 1, (24, 14)).astype(np.float32), mode='F')
+            f.append(np.asarray(im.resize((W, H), Image.BICUBIC)) * amp)
+
+        _BOIL[seed] = f
+    dx, dy = _BOIL[seed]
+    a = np_view(surf)
+    x = np.clip(XX + dx, 0, W - 1.001)
+    y = np.clip(YY + dy, 0, H - 1.001)
+    x0 = x.astype(np.int32)
+    y0 = y.astype(np.int32)
+    fx = (x - x0)[..., None]
+    fy = (y - y0)[..., None]
+    src_ = a.astype(np.float32)
+    out = (src_[y0, x0] * (1 - fx) * (1 - fy) + src_[y0, x0 + 1] * fx * (1 - fy)
+           + src_[y0 + 1, x0] * (1 - fx) * fy + src_[y0 + 1, x0 + 1] * fx * fy)
+    a[...] = (out + 0.5).astype(np.uint8)
+    surf.mark_dirty()
+
+
 class Frame:
     def __init__(self):
         self.surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
@@ -188,6 +232,7 @@ class Frame:
         c.restore()
         if grey > 0.001 or mask is not None:
             grey_inplace(s, grey, mask)
+        contour_under(s, self.ctx)
         if ga > 0.01:
             a = np_view(s)
             al = Image.fromarray(np.ascontiguousarray(a[..., 3])).resize((W // 4, H // 4), Image.BILINEAR)
@@ -446,8 +491,9 @@ def crowd_draw(ctx, c, t, freeze_t, owner=None):
         kw.update(arm_b=(-sw, 16), arm_f=(sw, 16))
     if kind == 'fries':
         has = t < TL.FRIES_TAKEN
-        kw.update(expr='chew', arm_f=(40, 115), arm_b=(10, 30),
-                  hold_f=(lambda cc: (cc.translate(0, -40), fries(cc, 0.8))) if has else None)
+        kw.update(expr='chew', arm_f=(60, 60), arm_b=(10, 30),
+                  hold_f=upright(lambda cc: (cc.translate(0, -10), fries(cc, 0.8))) if has else None,
+                  hand_f=None if has else 'grip')
     elif kind == 'coffee':
         has = t < TL.COFFEE_TAKEN
         kw.update(expr='talk', mouth=0.3, arm_f=(40, 70), arm_b=(-150, -10), walk=None,
@@ -900,7 +946,7 @@ FRZ = TL.FREEZE  # street freeze moment
 
 def kevin_street_x(t):
     # S2a walk from 0 to 1080
-    return kf(t, [(TL.S2A, 0.0), (TL.S2A + 0.15, 20.0), (TL.FRIES_REACH - 0.05, 1110.0)], ease=ss)
+    return kf(t, [(TL.S2A, 0.0), (TL.S2A + 0.15, 20.0), (TL.FRIES_REACH - 0.05, 800.0)], ease=ss)
 
 
 def shot_hook(F, t):
@@ -942,29 +988,49 @@ def shot_hook(F, t):
 
 
 def shot_walk(F, t):
-    """2.85 – 4.9: Kevin struts through the frozen crowd, steals the fries."""
+    """2.85 – 5.05: Kevin struts through the frozen crowd, steals the fries.
+    Acting beats: bouncy strut -> anticipation (lean back, arm cocks) -> snap reach with
+    overshoot -> grab -> yank to chest -> eats one fry."""
     kx = kevin_street_x(t)
-    cam = Cam(kx + 140, -640, 1.0)
+    R0, R1, GT = TL.FRIES_REACH - 0.15, TL.FRIES_REACH, TL.FRIES_TAKEN
+    push = ss(R0 - 0.2, GT, t)
+    cam = Cam(kx + 140 + 40 * push, -650 - 30 * push, 1.0 + 0.16 * push)
     F.draw(cam, lambda c: draw_sky(c, cam))
     F.draw(cam, lambda c: draw_street(c, cam, t, FRZ))
     F.draw(cam, lambda c: draw_street_front(c, t, FRZ))
     F.grey(1.0)
     walking = t < TL.FRIES_REACH - 0.05
-    reach = ss(TL.FRIES_REACH - 0.1, TL.FRIES_TAKEN, t) - ss(TL.FRIES_TAKEN + 0.05, TL.FRIES_TAKEN + 0.3, t)
-    has_fries = t >= TL.FRIES_TAKEN
-    eat = ss(TL.FRIES_TAKEN + 0.25, TL.FRIES_TAKEN + 0.45, t)
-    walk = kx / 30.0 if walking else None
-    sw = math.sin(kx / 30.0) * 34 if walking else 0
-    kw = dict(walk=walk, stride=62, expr='grin' if not has_fries else ('chew' if eat > 0.5 else 'grin'),
-              arm_b=(-sw, 22), arm_f=(lerp(sw, 72, reach), lerp(22, 0, reach)),
-              head_tilt=4 * math.sin(kx / 60.0) if walking else 0, mouth=0.0,
-              look=(0.4, 0) if not has_fries else (0, 0))
+    has_fries = t >= GT
+    w = kx / 34.0
+    if walking:
+        sw = math.sin(w) * 38
+        kw = dict(walk=w, stride=70, lift=42, lean=7 + 2 * math.sin(2 * w),
+                  squash=1 + 0.035 * math.cos(2 * w),
+                  arm_b=(-sw, 26 + abs(sw) * 0.5), arm_f=(sw, 26 + abs(sw) * 0.5),
+                  head_tilt=5 * math.sin(w), expr='grin', look=(0.5, 0))
+    else:
+        cock = ss(R0, R0 + 0.1, t) * (1 - ss(R1, R1 + 0.04, t))   # anticipation
+        snap = back_out(clamp((t - R1) / (GT - R1)), 1.4) * (1 - ss(GT + 0.02, GT + 0.16, t))
+        yank = back_out(clamp((t - GT - 0.02) / 0.16), 1.6)
+        eat = ss(GT + 0.22, GT + 0.36, t) * (1 - ss(TL.S2B - 0.1, TL.S2B, t) * 0)
+        arm_f = (lerp(lerp(20, -35, cock), 100, snap), lerp(lerp(25, 70, cock), 0, snap))
+        if has_fries:
+            arm_f = (lerp(lerp(100, 28, yank), 20, eat), lerp(lerp(0, 95, yank), 135, eat))
+        lean = lerp(-9 * cock, 5, snap) if not has_fries else lerp(5, -4, yank)
+        kw = dict(arm_f=arm_f, arm_b=(lerp(-10, -40, cock) + 25 * snap, 30), lean=lean,
+                  squash=1 - 0.05 * cock + 0.04 * snap,
+                  head_tilt=lerp(-6 * cock, 6, snap) + (-8 * eat if has_fries else 0),
+                  expr='smirk' if cock > 0.3 and snap < 0.3 else 'grin', look=(0.7, -0.1),
+                  hand_f='open' if (snap > 0.2 and not has_fries) else None)
+        if has_fries:
+            kw['expr'] = 'chew' if eat > 0.5 else 'amazed'
+            kw['look'] = (0.2, 0.3)
     if has_fries:
-        kw['arm_f'] = (lerp(60, 35, eat), lerp(20, 120, eat))
-        kw['hold_f'] = lambda c: (c.translate(0, -30), fries(c, 0.8, n_eaten=1))
-        if eat > 0.5:
+        kw['hold_f'] = upright(lambda c: (c.translate(0, -10), fries(c, 0.8, n_eaten=1)))
+        if kw.get('expr') == 'chew':
             kw['mouth_item'] = lambda c: (c.rotate(0.3), rrect(c, -40, -6, 70, 12, 4), fs(c, C('#ffd54a'), 3))
-    F.blur(1.5)
+    kw['mouth'] = 0.0
+    F.blur(1.5 + 1.5 * push)
     F.hero(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
     dust(F.ctx, t)
 
@@ -995,7 +1061,7 @@ def shot_coffee(F, t):
              lerp(lerp(20, 10, grab), 140, sip))
     arm_f = (lerp(arm_f[0], 38, thumbs), lerp(arm_f[1], 125, thumbs))
     kw = dict(expr=expr, arm_f=arm_f, arm_b=(lerp(15, 30, thumbs), lerp(40, 20, thumbs)),
-              hold_b=lambda c: (c.translate(0, -30), fries(c, 0.8, n_eaten=1)),
+              hold_b=upright(lambda c: (c.translate(0, -10), fries(c, 0.8, n_eaten=1))),
               head_tilt=lerp(0, -10, sip) + (math.sin(t * 22) * 4 if laugh else 0),
               lean=-6 * sip + (math.sin(t * 22) * 2 if laugh else 0))
     if has_coffee:
@@ -1391,17 +1457,51 @@ def post(F, t):
     F.surf.mark_dirty()
 
 
-def render_frame(i):
+DRAW_FPS = 15  # characters & world animated "on twos" like hand-drawn cartoons
+SMOOTH = [(TL.WHIP, TL.MARKET)]  # whip-pan stays on ones
+
+
+def base_time(i):
     t = i / FPS
+    if any(a <= t < b for a, b in SMOOTH):
+        return t, i
+    k = i // (FPS // DRAW_FPS)
+    return k / DRAW_FPS, k * (FPS // DRAW_FPS)
+
+
+def draw_base(tb, key):
     F = Frame()
     shot = SHOTS[0][1]
     for st, fn in SHOTS:
-        if t >= st:
+        if tb >= st:
             shot = fn
-    shot(F, t)
-    post(F, t)
+    shot(F, tb)
+    boil(F.surf, (key // 2) % 4)
+    return F
+
+
+def render_frame(i):
+    tb, key = base_time(i)
+    F = draw_base(tb, key)
+    post(F, i / FPS)
     a = np_view(F.surf)
     return a[..., [2, 1, 0]].tobytes()  # BGRA -> RGB
+
+
+def render_pair(j):
+    """Frames 2j and 2j+1 share one drawing when on twos."""
+    out = []
+    cache = {}
+    for i in (2 * j, 2 * j + 1):
+        tb, key = base_time(i)
+        if key not in cache:
+            cache[key] = np_view(draw_base(tb, key).surf).copy()
+        F = Frame()
+        np_view(F.surf)[...] = cache[key]
+        F.surf.mark_dirty()
+        post(F, i / FPS)
+        out.append(np_view(F.surf)[..., [2, 1, 0]].tobytes())
+    return out
 
 
 def main():
@@ -1426,8 +1526,12 @@ def main():
            '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT_MP4]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get('JOBS', os.cpu_count() or 2))) as pool:
-        for k, data in enumerate(pool.imap(render_frame, range(n), chunksize=4)):
-            p.stdin.write(data)
+        k = 0
+        for pair in pool.imap(render_pair, range((n + 1) // 2), chunksize=2):
+            for data in pair:
+                if k < n:
+                    p.stdin.write(data)
+                k += 1
             if k % 60 == 0:
                 print(f'frame {k}/{n}', flush=True)
     p.stdin.close()
