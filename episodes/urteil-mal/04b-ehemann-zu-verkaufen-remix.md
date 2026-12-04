@@ -10,7 +10,8 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, Sa
 ## SZENE 2 (4–10 s)
 - ✓ DENNIS (d1): „Einspruch! Ich bin schließlich ein Mensch!“
 - ✓ SABINE (s2): „Das dachte ich auch. Die ersten drei Jahre.“
-- NEU · KLAUS (Sabines Anwalt, hält Fotos hoch): „Hohes Gericht, meine Mandantin hat sogar Fotos gemacht. Bei Tageslicht. Das war mutig.“
+- NEU · KLAUS (Sabines Anwalt, stolz, hält das Handy-Foto hoch): „Hohes Gericht! Alle Angaben in der Anzeige waren absolut wahrheitsgemäß. Das Foto war nicht mal bearbeitet!“
+- NEU · SABINE (trocken, optional): „Leider.“
 
 ## SZENE 3 (10–20 s)
 - ✓ RICHTER (r2): „Und welchen Preis haben Sie verlangt?“
@@ -46,4 +47,4 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, Sa
 - Neue Pose Richter mit Handy; Handy-Display-Overlay mit Online-Anzeige + Aufrufzähler (0 → 1)
 - Recht-Karten bleiben: § 138 BGB, § 90 BGB · „Satire · Recht echt · keine Rechtsberatung“
 
-## Neue Aufnahmen: 9 Zeilen (Richter 1, Klaus 2, Sabine 2, Dennis 1, Horst 3 + „HORST!!“ Dennis & Sabine) – ca. 450–500 Credits
+## Neue Aufnahmen: 10 Zeilen (inkl. optional Sabine „Leider.“) (Richter 1, Klaus 2, Sabine 2, Dennis 1, Horst 3 + „HORST!!“ Dennis & Sabine) – ca. 450–500 Credits
