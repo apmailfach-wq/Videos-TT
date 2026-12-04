@@ -56,9 +56,11 @@ EVENTS = [
          expr={"dennis": "proud"}, pose={"dennis": "finger"}, fx=["sting"]),
     dict(id="door", pause=1.4, door=True, cam=W),
     dict(id="s6", who="sabine", text="Und? Hat jemand angerufen?", cam=("sabine", 1000, 920), expr={"sabine": "bored"}),
-    dict(id="d4", who="dennis", text="Deine Mutter. Sie hat mir sogar Schmerzensgeld angeboten. Falls ich keinen Käufer finde.",
+    dict(id="d5", who="dennis", text="Deine Mutter. Sie will dich auch nicht zurück. Sie ist bereit, mir sogar Schmerzensgeld "
+         "zu bezahlen, wenn ich dich behalte.",
          cam=("dennis", 1000, 880), pre=0.1, expr={"dennis": "nervous"}, expr2={"dennis": "proud"}),
-    dict(id="s7", who="sabine", text="Wie viel?!", cam=("sabine", 880, 820), expr={"sabine": "shock"}, fx=["shake"]),
+    dict(id="s9", who="sabine", text="Laber nicht. Meine Mutter zahlt nie für irgendwas.", cam=("sabine", 950, 860),
+         pre=0.15, expr={"sabine": "bored"}),
     # ---- ENDE: KNALLER-KETTE
     dict(id="r4", who="richard", text="Und dafür habe ich Jura studiert.", cam=("richard", 1000, 900), pre=0.35,
          expr={"richard": "tired"}, pose={"richard": "facepalm"}),
