@@ -1,4 +1,4 @@
-# 👑 KÖNIGSPROMPT – TikTok-Cartoon-Sketche (Format „Facharzt-Termin“)
+# 📜 GENERALDATEI – TikTok-Cartoon-Sketche (Format „Facharzt-Termin“)
 
 > **So benutzen:**
 > - In diesem Repository (Claude Code): nichts tun – `CLAUDE.md` verweist hierher und wird automatisch gelesen.

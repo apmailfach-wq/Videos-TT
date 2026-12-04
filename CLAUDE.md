@@ -1,6 +1,6 @@
 # Videos-TT – Projektregeln für Claude
 
-**Vollständige Format-Bibel: `KOENIGSPROMPT.md` – vor jedem neuen Sketch lesen und befolgen.**
+**Vollständige Format-Bibel: `GENERALDATEI.md` – vor jedem neuen Sketch lesen und befolgen.**
 Neuer Sketch starten: `bash tools/new_sketch.sh <name> <ausgabe.mp4>`.
 
 Ziel: deutsche Cartoon-Sketche für TikTok, die viral gehen.
