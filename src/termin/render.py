@@ -998,6 +998,104 @@ SHOTS = [
 ]
 
 
+# ------------------------------------------------------------------ subtitles (word-by-word, TikTok style)
+# (clip start, speaker, end (rel), [(word, rel start or None), ...], emphasised words)
+SUB_LINES = [
+    (K1, 'kevin', 2.72, [('Hallo!', 0.16), ('Äh…', 0.96), ('ist', 1.55), ('ein', 1.75), ('Notfall.', 1.96)], {'Notfall.'}),
+    (R3, 'recep', 2.96, [('Haben', 0.24), ('Sie', 0.5), ('eine', 0.66), ('Überweisung', 0.92), ('vom', 1.75),
+                         ('Hausarzt?', 2.0)], {'Überweisung'}),
+    (K2, 'kevin', 2.08, [('Ich', 0.24), ('hab', 0.42), ("'nen", 0.6), ('PFEIL', 0.8), ('im', 1.2), ('Kopf!!', 1.45)],
+     {'PFEIL'}),
+    (R1, 'recep', 3.84, [('Nächster', 0.16), ('freier', 0.8), ('Termin…', 1.3), ('im', 2.56), ('Oktober.', 2.9)],
+     {'Oktober.'}),
+    (K3, 'kevin', 3.2, [('Und…', 0.5), ('wenn', 1.04), ('ich', 1.4), ('privat', 1.68), ('versichert', 2.15),
+                        ('wäre?', 2.75)], {'privat'}),
+    (R4, 'recep', 3.12, [('Oh!', 0.16), ('Herr', 0.8), ('Doktor', 1.0), ('hat', 1.3), ('SOFORT', 1.48), ('Zeit', 2.2),
+                         ('für', 2.55), ('Sie!', 2.75)], {'SOFORT'}),
+    (K4, 'kevin', 1.52, [('War', 0.16), ('nur', 0.5), ('Spaß.', 0.85)], set()),
+    (R5, 'recep', 1.2, [('Oktober.', 0.16)], {'Oktober.'}),
+    (R6, 'recep', 3.12, [('Herr', 0.08), ('von', 0.4), ('Bergen!', 0.6), ('Der', 1.5), ('Doktor', 1.7),
+                         ('erwartet', 2.1), ('Sie', 2.55), ('schon!', 2.7)], set()),
+    (R2, 'recep', 3.28, [('Herr', 0.08), ('Müller?', 0.4), ('Der', 1.3), ('Doktor', 1.52), ('ist', 1.95),
+                         ('jetzt', 2.15), ('im', 2.45), ('Urlaub.', 2.64)], {'Urlaub.'}),
+    (A1, 'axe', 1.92, [('Hallo!', 0.08), ('Ist', 0.85), ('ein', 1.05), ('Notfall.', 1.24)], {'Notfall.'}),
+    (R3B, 'recep', 2.96, [('Haben', 0.24), ('Sie', 0.5), ('eine', 0.66), ('Überweisung', 0.92)], {'Überweisung'}),
+]
+SUB_COL = {'kevin': C('#ffb14a'), 'recep': C('#ff8fb0'), 'axe': C('#7fe08a')}
+SUB_SIZE = 62
+SUB_Y = SAFE_Y1 - 150     # baseline of the last line, inside the safe area
+
+
+def subtitles(ctx, t):
+    cur = None
+    for i, (st, who, end, words, emph) in enumerate(SUB_LINES):
+        stop = st + end + 0.45
+        if i + 1 < len(SUB_LINES):
+            stop = min(stop, SUB_LINES[i + 1][0] + SUB_LINES[i + 1][3][0][1] - 0.05)
+        if st + words[0][1] - 0.05 <= t < stop:
+            cur = (st, who, words, emph)
+    if cur is None:
+        return
+    st, who, words, emph = cur
+    ctx.save()
+    ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    space = SUB_SIZE * 0.3
+    items = []
+    for w, ws in words:
+        size = SUB_SIZE * (1.18 if w in emph else 1.0)
+        ctx.set_font_size(size)
+        items.append((w, st + ws, size, ctx.text_extents(w).x_advance))
+    # greedy wrap within the safe width
+    maxw = (SAFE_X1 - SAFE_X0) - 40
+    lines, line, lw_ = [], [], 0
+    for it in items:
+        add = it[3] + (space if line else 0)
+        if line and lw_ + add > maxw:
+            lines.append((line, lw_))
+            line, lw_ = [], 0
+            add = it[3]
+        line.append(it)
+        lw_ += add
+    lines.append((line, lw_))
+    lh = SUB_SIZE * 1.25
+    y0 = SUB_Y - (len(lines) - 1) * lh
+    # backing pill for readability
+    bw = max(w for _, w in lines) + 60
+    rrect(ctx, W / 2 - bw / 2, y0 - SUB_SIZE - 14, bw, lh * (len(lines) - 1) + SUB_SIZE + 46, 26)
+    src(ctx, (0, 0, 0, 0.45))
+    ctx.fill()
+    active = None
+    for w, ws, size, adv in items:
+        if t >= ws:
+            active = w
+    for li, (line, width) in enumerate(lines):
+        x = W / 2 - width / 2
+        y = y0 + li * lh
+        for w, ws, size, adv in line:
+            k = clamp((t - ws) / 0.12)
+            if k > 0:
+                pop = 1 + 0.25 * (1 - k) if k < 1 else 1.0
+                col = C('#ffe14d') if (w == active) else SUB_COL[who]
+                if w in emph and t >= ws:
+                    col = C('#ffe14d')
+                ctx.save()
+                ctx.translate(x + adv / 2, y - size * 0.35)
+                ctx.scale(pop, pop)
+                ctx.translate(-(x + adv / 2), -(y - size * 0.35))
+                ctx.set_font_size(size)
+                ctx.move_to(x, y)
+                ctx.text_path(w)
+                ctx.set_source_rgba(0, 0, 0, k)
+                ctx.set_line_width(12)
+                ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+                ctx.stroke_preserve()
+                ctx.set_source_rgba(col[0], col[1], col[2], k)
+                ctx.fill()
+                ctx.restore()
+            x += adv + space
+    ctx.restore()
+
+
 def post(F, t):
     ctx = F.ctx
     ctx.save()
@@ -1013,6 +1111,7 @@ def post(F, t):
             ctx.set_source_rgba(1, 1, 1, a * (1 - (t - ft) / 0.1))
             ctx.paint()
     hook_text(ctx, t)
+    subtitles(ctx, t)
     if os.environ.get('SAFE'):
         ctx.set_source_rgba(1, 0, 0, 0.25)
         ctx.rectangle(0, 0, W, SAFE_Y0)
