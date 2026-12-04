@@ -1093,7 +1093,7 @@ def build_cards():
     c.prop(stamp("DIEBSTAHL", RED, 60, fill=True), 540, 1440, at("chips", "wiegen"), rot=-7, enter="stamp")
 
     # ============================ 3 DIE FOLGEN
-    B = (3, "DIE FOLGEN")
+    B = (3, "WAS PASSIERT?")
     f0, fA, fU = s0("folgen"), at("folgen", "Aber"), at("folgen", "und")
     c = card(f0, fA, B, tint="orange", emoji="😅")
     c.text(f0, "BEI KLEINKRAM MEISTENS", "*EINGESTELLT*")
@@ -1485,8 +1485,8 @@ def render_frame(fi):
     frame.alpha_composite(hl)
     draw_emoji(frame, card, CARDS.index(card), t)
     draw_caption(frame, t)
-    draw_progress(frame, t, card.dark)
-    frame.alpha_composite(TAG[0], (W - 40 - TAG[0].width, 1852))
+    if card is not CARDS[-1]:   # the CTA card shows the full disclaimer line instead
+        frame.alpha_composite(TAG[0], (W - 40 - TAG[0].width, 1852))
     k = impact(card, t)
     if k > 0:
         amp = 22 * k * k
