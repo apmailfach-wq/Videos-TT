@@ -94,7 +94,7 @@ Der „Zeit-Ring“ (Schockwelle mit Uhr-Strichen) markiert jeden Stillstand.
 | 20,7–25,4 s | „Ihre Zeit ist abgelaufen. Ab jetzt stehen SIE still.“ – Sanduhr dreht sich, Kevin wird grau |
 | 25,4–29,9 s | Opa tätschelt den versteinerten Kevin, schiebt den Wagen weg: „Immer diese Anfänger.“ |
 
-Stimmen: ElevenLabs `eleven_v4` – Kevin „Synchro Sam“, Opa „Old Hubert“. SFX teils ElevenLabs, Musik/Pops/Scratch per Code.
+Stimmen: ElevenLabs `eleven_v4` – Kevin „Synchro Sam“, Opa „Reinhardt Ego – Old & Raucous“. SFX teils ElevenLabs, Musik/Pops/Scratch per Code.
 
 ```bash
 cd src/zeit

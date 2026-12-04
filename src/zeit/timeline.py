@@ -2,7 +2,7 @@
 
 Voices: ElevenLabs eleven_v4
   Kevin  – "Synchro Sam – Exaggerated Emotional Dub" (JTpoNHy6INFLV7b5DDwt)
-  Opa    – "Old Hubert – Grumpy" (ewagRbXRh3NCjjWM2qCI)
+  Opa    – "Reinhardt Ego – Old & Raucous" (xTKpeAf5MDgnOmAFEywI)
 """
 import math
 import os
@@ -32,7 +32,7 @@ MARKET = 9.80
 GRABS = [9.95, 10.22, 10.50, 10.78, 11.05, 11.30, 11.52]
 LOTTO_POSE = 11.80
 K3 = 11.90           # "Das ist ja besser als Lotto!"
-H1 = 14.15           # "[clears throat] Entschuldigung. Sie haben noch zehn Sekunden."
+H1 = 14.05           # "[clears throat] Entschuldigung. Sie haben noch zehn Sekunden."
 TICK_SHOT = 16.20
 SAND_START = 16.90
 GULP = 17.40
@@ -45,34 +45,34 @@ H2 = 20.75           # "Ihre Zeit ist abgelaufen. … Ab jetzt stehen SIE still.
 INSERT_A = 21.60
 SAND_END = 22.40
 STILL_SHOT = 22.65
-SIE = H2 + 3.52
-KEVIN_FREEZE = 25.20
-H3 = 25.45           # "[chuckles] [sighs] Immer diese Anfänger."
-PAT = 25.95
-PUSH = 27.00
-LOOKBACK = 29.00
-END = 29.90
+SIE = H2 + 3.36
+KEVIN_FREEZE = H2 + 4.30
+H3 = 25.25           # "[chuckles] [sighs] Immer diese Anfänger."
+PAT = H3 + 0.50
+PUSH = H3 + 1.55
+LOOKBACK = 29.25
+END = 30.15
 
 VOICES = [  # (id, speaker, file, start)
     ('k1', 'kevin', 'k1_a.mp3', K1),
     ('k2', 'kevin', 'k2_a.mp3', K2),
     ('k3', 'kevin', 'k3_b.mp3', K3),
-    ('h1', 'opa', 'h1_b.mp3', H1),
+    ('h1', 'opa', 'h1r_b.mp3', H1),
     ('k4', 'kevin', 'k4_b.mp3', K4),
-    ('h2', 'opa', 'h2_b.mp3', H2),
-    ('h3', 'opa', 'h3_b.mp3', H3),
+    ('h2', 'opa', 'h2r_b.mp3', H2),
+    ('h3', 'opa', 'h3r_a.mp3', H3),
 ]
 
 SUBS = [  # for the separate .srt (not burned in)
     (K1 + 0.05, K1 + 2.1, 'ICH KANN DIE ZEIT ANHALTEN!'),
     (K2 + 0.9, K2 + 3.4, 'Ab heute gelten MEINE Regeln!'),
     (K3 + 0.05, K3 + 2.1, 'Das ist ja besser als Lotto!'),
-    (H1 + 1.0, H1 + 1.9, 'Entschuldigung.'),
-    (H1 + 2.1, H1 + 3.9, 'Sie haben noch zehn Sekunden.'),
+    (H1 + 0.9, H1 + 1.75, 'Entschuldigung.'),
+    (H1 + 2.05, H1 + 4.05, 'Sie haben noch zehn Sekunden.'),
     (K4 + 0.3, K4 + 2.45, 'Ä-ähm … WER sind Sie?!'),
-    (H2 + 0.1, H2 + 1.8, 'Ihre Zeit ist abgelaufen.'),
-    (H2 + 2.5, H2 + 4.5, 'Ab jetzt stehen SIE still.'),
-    (H3 + 2.0, H3 + 3.97, 'Immer diese Anfänger.'),
+    (H2 + 0.05, H2 + 1.75, 'Ihre Zeit ist abgelaufen.'),
+    (H2 + 2.35, H2 + 4.25, 'Ab jetzt stehen SIE still.'),
+    (H3 + 2.6, H3 + 4.48, 'Immer diese Anfänger.'),
 ]
 
 
