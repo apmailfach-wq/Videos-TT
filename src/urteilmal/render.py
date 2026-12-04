@@ -757,7 +757,12 @@ class Scene:
         if e.get("horst_judge"):
             hide = hide | {"horst"}
         if "horst" not in hide and not e.get("horst_final") and not front:
-            put(self.char_state("horst", e, t, frame), horst_pos[0] - HX, horst_pos[1] - HY + bob("h"))
+            hs_ = self.char_state("horst", e, t, frame)
+            top_ = horst_pos[1] - HY + bob("h")
+            cut_ = 2545 - top_            # unterhalb des Geländers nichts mehr zeigen (Beine verdeckt)
+            if 0 < cut_ < hs_.height:
+                hs_ = hs_.crop((0, 0, hs_.width, cut_))
+            put(hs_, horst_pos[0] - HX, top_)
         put(self.rail, 0, self.rail_y)
         if "horst" not in hide and front:
             base_y = horst_pos[1] - HY + chars.SH - 14
