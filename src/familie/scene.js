@@ -987,7 +987,7 @@ function deskPhone(c, x, y, s, ringing, t, call = false) {
   if (call) { c.fillStyle = '#2BD96B'; ell(c, -140, -20, 9, 9); c.fill(); }
   if (ringing || call) {
     c.fillStyle = '#082A30'; c.font = '900 17px Inter'; c.textAlign = 'center';
-    c.fillText('PERSONAL-', 30, -64); c.fillText('ABTEILUNG', 30, -44);
+    c.fillText('GEWERK-', 30, -64); c.fillText('SCHAFT', 30, -44);
     if (ringing) { ell(c, -140, -20, 8, 8); c.fillStyle = Math.sin(t * 20) > 0 ? '#FF3B30' : '#5a1a18'; c.fill(); }
   }
   c.restore();

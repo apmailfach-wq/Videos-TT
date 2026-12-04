@@ -381,17 +381,17 @@
    ]
   },
   "k8": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/MIVkFZwuIgWv6dacEZUG/aMBVQ8Sqzbc5hpGBvdYS/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=mDSfotJGWTzU80XLnjEt3SqBfZQ=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NJIcgNd0pAV8tO6wHWMq/TWGFCpjdaDtwHoPy2LOr/content.mp3?Expires=1796414400&KeyName=assets-cdn-key-1&Signature=-NFmi_2Fwsq2xiBLtg19pbVZLT4=",
    "words": [
     {
      "text": "Die",
-     "start": 0.24,
-     "end": 0.48
+     "start": 0.16,
+     "end": 0.24
     },
     {
-     "text": "Personalabteilung.",
-     "start": 0.64,
-     "end": 2.72
+     "text": "Gewerkschaft.",
+     "start": 0.32,
+     "end": 1.68
     }
    ]
   },

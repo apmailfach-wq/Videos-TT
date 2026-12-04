@@ -16,7 +16,7 @@ LINES = [
     ("k6", "mit",  "Papa. Man kann seine Familie nicht feuern.",  "-2%",  "-4Hz",  0.0, 0.45),
     ("k7", "mit",  "Ich sag's Mama.",                             "+0%",  "+6Hz",  0.0, 0.80),
     ("c6", "chef", "Wer ist denn Mama?!",                         "+8%",  "+14Hz", 3.0, 0.15),
-    ("k8", "mit",  "Die Personalabteilung.",                      "-6%",  "-2Hz",  0.0, 0.30),
+    ("k8", "mit",  "Die Gewerkschaft.",                           "-6%",  "-2Hz",  0.0, 0.30),
     ("c7", "chef", "...Ja, Mama?",                                "+0%",  "+0Hz",  1.0, 1.75),
 ]
 TAIL = 2.0   # Freeze + Text
