@@ -455,9 +455,8 @@ def reception(ctx, t, page=0, flip=0.0, door_k=0.0):
     text(ctx, 'Dr. Sommer', -425, -515, 30, C('#2c4a40'))
     calendar(ctx, 560, -930, 210, 230, page, flip)
     plant(ctx, -780, 0, 1.0)
-    # clock
-    ell(ctx, 900, -1000, 70, 70)
-    fs(ctx, C('#ffffff'), 5)
+    # clock (second hand ticks in real time)
+    wall_clock(ctx, 900, -1000, 72, 9.2 + t / 3600.0, sec=t)
 
 
 def counter_front(ctx):
@@ -584,22 +583,43 @@ def season_window(ctx, x, y, w, h, ph):
     ctx.fill()
 
 
-def wall_clock(ctx, x, y, r, tm):
+def wall_clock(ctx, x, y, r, tm, sec=None):
+    """Classic station-style wall clock: dark rim, white dial, ticks, numerals, hands, red second hand."""
+    ell(ctx, x + 6, y + 8, r * 1.12, r * 1.12)          # soft drop shadow on the wall
+    src(ctx, (0, 0, 0, 0.12))
+    ctx.fill()
+    ell(ctx, x, y, r * 1.12, r * 1.12)
+    fs(ctx, C('#3b3f46'), 6)                              # rim
     ell(ctx, x, y, r, r)
-    fs(ctx, C('#ffffff'), 6)
-    for k in range(12):
+    fs(ctx, C('#fbfaf6'), 4)                              # dial
+    for k in range(60):
+        a = k / 60 * TAU
+        big = k % 5 == 0
+        r0 = r * (0.80 if big else 0.88)
+        ctx.move_to(x + math.sin(a) * r0, y - math.cos(a) * r0)
+        ctx.line_to(x + math.sin(a) * r * 0.94, y - math.cos(a) * r * 0.94)
+        src(ctx, OUT)
+        ctx.set_line_width(5 if big else 2)
+        ctx.stroke()
+    for n, k in ((12, 0), (3, 3), (6, 6), (9, 9)):
         a = k / 12 * TAU
-        ctx.move_to(x + math.sin(a) * r * 0.78, y - math.cos(a) * r * 0.78)
-        ctx.line_to(x + math.sin(a) * r * 0.9, y - math.cos(a) * r * 0.9)
+        text(ctx, str(n), x + math.sin(a) * r * 0.6, y - math.cos(a) * r * 0.6 + r * 0.11, r * 0.30, OUT)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
     src(ctx, OUT)
-    ctx.set_line_width(4)
-    ctx.stroke()
-    for ang, ln, wd in ((tm / 12 * TAU, 0.5, 8), (tm * TAU, 0.78, 5)):
-        ctx.move_to(x, y)
+    for ang, ln, wd in ((tm / 12 * TAU, 0.48, r * 0.11), (tm * TAU, 0.74, r * 0.07)):
+        ctx.move_to(x - math.sin(ang) * r * 0.1, y + math.cos(ang) * r * 0.1)
         ctx.line_to(x + math.sin(ang) * r * ln, y - math.cos(ang) * r * ln)
         ctx.set_line_width(wd)
-        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         ctx.stroke()
+    sa = (int(sec) / 60 * TAU) if sec is not None else (tm * 60 % 1) * TAU
+    ctx.move_to(x - math.sin(sa) * r * 0.18, y + math.cos(sa) * r * 0.18)
+    ctx.line_to(x + math.sin(sa) * r * 0.82, y - math.cos(sa) * r * 0.82)
+    src(ctx, C('#d8322b'))
+    ctx.set_line_width(r * 0.035 + 1)
+    ctx.stroke()
+    ell(ctx, x, y, r * 0.08, r * 0.08)
+    src(ctx, C('#d8322b'))
+    ctx.fill()
 
 
 def waiting_room(ctx, t, lapse=0.0):
