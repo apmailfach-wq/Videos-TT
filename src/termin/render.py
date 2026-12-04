@@ -27,13 +27,13 @@ from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink
                     GRAIN, W, H, FPS, dust, radial_lines, speed_lines)
 import timeline as ZT  # noqa: E402  (synth helpers + decode)
 
-ZOOM = 0.92   # slightly wider overall so nothing falls off the phone screen
+ZOOM = 0.80   # wide framing: everything stays well inside the phone screen
 _Cam = Cam
 
 
 def Cam(cx, cy, z, rot=0.0):  # noqa: N802
     if z > 1.4:          # soften close-ups: keep the whole face/prop inside the frame
-        z = 1.4 + (z - 1.4) * 0.55
+        z = 1.4 + (z - 1.4) * 0.45
     return _Cam(cx, cy, z * ZOOM, rot)
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
