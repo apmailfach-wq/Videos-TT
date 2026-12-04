@@ -19,4 +19,4 @@ LINES = [
     ("k8", "mit",  "Die Gewerkschaft.",                           "-6%",  "-2Hz",  0.0, 0.30),
     ("c7", "chef", "...Ja, Mama?",                                "+0%",  "+0Hz",  1.0, 1.75),
 ]
-TAIL = 2.0   # Freeze + Text
+TAIL = 3.15   # Freeze + Text + CTA (Kommentar, Folgen)

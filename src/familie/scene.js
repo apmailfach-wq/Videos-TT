@@ -1308,12 +1308,30 @@ function freezeText(c, t) {
   c.restore();
   // comment bait
   const k = eo(seg(d, 0.45, 0.7));
-  c.save(); c.globalAlpha = k; c.translate(540, 1300 + (1 - k) * 30);
-  c.font = '900 50px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const txt = 'MARKIER DEINEN CHEF 👇';
-  const tw = c.measureText(txt).width + 70; c.fillStyle = 'rgba(12,12,16,0.9)'; rr(c, -tw / 2, -50, tw, 100, 50); c.fill();
+  c.save(); c.globalAlpha = k; c.translate(540, 1240 + (1 - k) * 30);
+  c.font = '900 52px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const txt = '💬 MARKIER DEINEN CHEF';
+  const tw = c.measureText(txt).width + 80; c.fillStyle = 'rgba(12,12,16,0.92)'; rr(c, -tw / 2, -52, tw, 104, 52); c.fill();
   c.fillStyle = '#fff'; c.fillText(txt, 0, 2);
   c.restore();
+  // follow button "+"
+  const k2 = eback(seg(d, 0.9, 1.15), 2.2), tap = d > 1.4 ? Math.max(0, Math.sin((d - 1.4) * 7)) : 0;
+  c.save(); c.translate(540, 1420); c.scale(k2 * (1 - 0.06 * tap), k2 * (1 - 0.06 * tap));
+  c.font = '900 52px Inter'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  const ft = 'FOLGEN FÜR TEIL 2', fw = c.measureText(ft).width, bw = fw + 190;
+  c.fillStyle = '#FE2C55'; rr(c, -bw / 2, -56, bw, 112, 56); c.fill();
+  c.fillStyle = '#fff'; ell(c, -bw / 2 + 64, 0, 40, 40); c.fill();
+  c.strokeStyle = '#FE2C55'; c.lineWidth = 12; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-bw / 2 + 64 - 20, 0); c.lineTo(-bw / 2 + 64 + 20, 0); c.moveTo(-bw / 2 + 64, -20); c.lineTo(-bw / 2 + 64, 20); c.stroke();
+  c.fillStyle = '#fff'; c.fillText(ft, -bw / 2 + 128, 3);
+  c.restore();
+  if (d > 1.15) { // tapping finger on the "+"
+    c.font = '900 52px Inter'; const px = 540 - (c.measureText(ft).width + 190) / 2 + 64;
+    const a = eo(seg(d, 1.15, 1.35));
+    c.save(); c.globalAlpha = a; c.translate(px + 55, 1420 + 205 + 30 * (1 - tap) + (1 - a) * 60); c.scale(1.7, 1.7);
+    drawHand(c, CHAR.mit, 0, 0, 'point', -Math.PI / 2 - 0.15, 1, 0);
+    c.restore();
+  }
 }
 
 // ================================================================== FRAME

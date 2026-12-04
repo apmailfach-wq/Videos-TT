@@ -203,7 +203,7 @@ def door_close():
 
 
 L = {l["id"]: l for l in lines}
-FREEZE = round((TOTAL - 1.15) * FPS) / FPS
+FREEZE = round((L["c7"]["end"] + 0.85) * FPS) / FPS
 RING = L["k8"]["end"] + 0.25
 
 
