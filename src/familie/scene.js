@@ -265,51 +265,45 @@ function capsule(c, x, y, len, w, ang) {
   c.save(); c.translate(x, y); c.rotate(ang); rr(c, -w / 2, -w / 2, len + w, w, w / 2); c.restore();
 }
 function fs(c, fill, lw = 3.6) { c.fillStyle = fill; c.fill(); c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
-// cartoon hand, wrist at (x,y), pointing along dir.
-// kinds: fist | open | point | palm | relaxed. Drawn as ONE silhouette: all parts are outlined first,
-// then filled, so there are no "sausage" outlines inside the hand.
-function handParts(kind) {
-  const P_ = [];
-  const cap = (x, y, len, w, a) => P_.push(c => capsule(c, x, y, len, w, a));
-  const box = (x, y, w, h, r) => P_.push(c => rr(c, x, y, w, h, r));
-  const det = [];
-  if (kind === 'open' || kind === 'palm' || kind === 'relaxed') {
+// ---------------------------------------------------------------- cartoon hands (mittens)
+// Wrist at origin, hand points along +x, thumb on -y. Every part is outlined first and then filled,
+// so the hand reads as ONE clean shape.
+function mittenParts(kind) {
+  const parts = [], lines = [];
+  const E = (x, y, rx, ry, r = 0) => parts.push(c => ell(c, x, y, rx, ry, r));
+  const C = (x, y, len, w, a) => parts.push(c => capsule(c, x, y, len, w, a));
+  if (kind === 'point') {
+    E(26, 4, 27, 25);
+    C(38, -12, 40, 17, -0.08);
+    C(14, -18, 18, 17, -0.9);
+    lines.push(c => { c.beginPath(); c.arc(34, 10, 12, -0.6, 1.2); });
+  } else if (kind === 'fist') {
+    E(28, 0, 29, 27);
+    C(16, -20, 20, 17, -0.4);
+    lines.push(c => { c.beginPath(); c.moveTo(44, -10); c.quadraticCurveTo(52, 0, 44, 12); });
+  } else {
     const rel = kind === 'relaxed';
-    box(-6, -25, 52, 50, 21);                                                     // palm
-    const Y = rel ? [-15, -5, 5, 15] : [-18, -6, 6, 18];
-    const A = rel ? [-0.05, 0, 0.03, 0.08] : [-0.30, -0.10, 0.08, 0.27];
-    const Ln = rel ? [30, 36, 34, 26] : [34, 42, 40, 30];
-    for (let i = 0; i < 4; i++) { cap(40, Y[i], Ln[i], 15, A[i]); det.push([40, Y[i], Ln[i], A[i]]); }
-    cap(10, rel ? 16 : 20, rel ? 22 : 26, 17, rel ? 0.55 : 1.0);                  // thumb
-    return { P_, det, crease: kind === 'palm' };
+    E(34, 2, rel ? 32 : 35, rel ? 24 : 27);
+    C(rel ? 12 : 10, rel ? -16 : -20, rel ? 18 : 24, 17, rel ? -0.5 : -0.95);
+    lines.push(c => { c.beginPath(); c.moveTo(52, -6); c.lineTo(66, -7); c.moveTo(52, 8); c.lineTo(65, 10); });
+    if (kind === 'palm') lines.push(c => { c.beginPath(); c.arc(26, 6, 13, -1.3, 0.9); });
   }
-  box(-4, -27, 58, 54, 22);                                                       // fist block
-  if (kind === 'point') { cap(48, -15, 52, 15, -0.04); det.push([48, -15, 52, -0.04]); }
-  const n = kind === 'point' ? 3 : 4;
-  for (let i = 0; i < n; i++) { const yy = (kind === 'point' ? -1 : -19) + i * 12.5; box(42, yy - 6.5, 22, 13, 6.5); }
-  cap(12, 15, 30, 16, -0.3);                                                      // thumb over fingers
-  return { P_, det, knuckles: n, point: kind === 'point' };
+  return { parts, lines };
 }
 function drawHand(c, ch, x, y, kind, dir, flip = 1) {
-  c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.16, flip * 1.16);
+  c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.12, flip * 1.12);
   c.lineJoin = 'round'; c.lineCap = 'round';
-  const H = handParts(kind);
-  c.strokeStyle = INK; c.lineWidth = 8;
-  for (const f of H.P_) { f(c); c.stroke(); }
+  const H = mittenParts(kind);
+  c.strokeStyle = INK; c.lineWidth = 8.5;
+  for (const f of H.parts) { f(c); c.stroke(); }
   c.fillStyle = ch.skin;
-  for (const f of H.P_) { f(c); c.fill(); }
-  // soft shading on the lower edge
-  c.save(); for (const f of H.P_) { f(c); } c.clip();
-  c.fillStyle = ch.shade; c.globalAlpha = 0.45; ell(c, 30, 30, 70, 16); c.fill(); c.restore();
-  // finger separation (thin, soft)
-  c.strokeStyle = 'rgba(60,30,20,0.45)'; c.lineWidth = 2.2;
-  for (let i = 1; i < H.det.length; i++) {
-    const [fx, fy, len, a] = H.det[i], [gx, gy, , b] = H.det[i - 1];
-    const mx = (fx + gx) / 2, my = (fy + gy) / 2, aa = (a + b) / 2;
-    c.beginPath(); c.moveTo(mx + Math.cos(aa) * 4, my + Math.sin(aa) * 4); c.lineTo(mx + Math.cos(aa) * (len * 0.75), my + Math.sin(aa) * (len * 0.75)); c.stroke();
-  }
-  if (H.knuckles) { for (let i = 1; i < H.knuckles; i++) { const yy = (H.point ? -1 : -19) + i * 12.5 - 6.2; c.beginPath(); c.moveTo(46, yy); c.lineTo(62, yy); c.stroke(); } }
-  if (H.crease) { c.strokeStyle = ch.shade; c.lineWidth = 3; c.beginPath(); c.arc(20, 2, 15, -1.1, 1.0); c.stroke(); }
+  for (const f of H.parts) { f(c); c.fill(); }
+  c.save(); c.beginPath(); for (const f of H.parts) f(c); c.clip();
+  c.fillStyle = ch.shade; c.globalAlpha = 0.5; ell(c, 34, 30, 60, 14); c.fill();
+  c.fillStyle = '#fff'; c.globalAlpha = 0.18; ell(c, 30, -12, 22, 7); c.fill();
+  c.restore();
+  c.strokeStyle = 'rgba(70,35,25,0.55)'; c.lineWidth = 2.6;
+  for (const f of H.lines) { f(c); c.stroke(); }
   c.restore();
 }
 
@@ -319,31 +313,58 @@ function limb(c, pts, w, col) {
   c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const p of pts.slice(1)) c.lineTo(p[0], p[1]); c.stroke();
 }
 
+// ---------------------------------------------------------------- rubber-hose arms
+function qpt(a, b, cp, t) { const u = 1 - t; return [u * u * a[0] + 2 * u * t * cp[0] + t * t * b[0], u * u * a[1] + 2 * u * t * cp[1] + t * t * b[1]]; }
+function hosePath(c, a, b, cp, t0, t1, w0, w1) {
+  const N = 18, Lp = [], Rp = [];
+  for (let i = 0; i <= N; i++) {
+    const t = lerp(t0, t1, i / N), p = qpt(a, b, cp, t);
+    const p2 = qpt(a, b, cp, Math.min(1, t + 0.01)), p1 = qpt(a, b, cp, Math.max(0, t - 0.01));
+    let tx = p2[0] - p1[0], ty = p2[1] - p1[1]; const n = Math.hypot(tx, ty) || 1; tx /= n; ty /= n;
+    const w = lerp(w0, w1, (t - t0) / Math.max(1e-6, t1 - t0)) / 2;
+    Lp.push([p[0] - ty * w, p[1] + tx * w]); Rp.push([p[0] + ty * w, p[1] - tx * w]);
+  }
+  c.beginPath(); c.moveTo(Lp[0][0], Lp[0][1]);
+  for (const q of Lp) c.lineTo(q[0], q[1]);
+  const e = qpt(a, b, cp, t1), e2 = qpt(a, b, cp, t1 - 0.01);
+  const ang = Math.atan2(e[1] - e2[1], e[0] - e2[0]);
+  c.arc(e[0], e[1], w1 / 2, ang + Math.PI / 2, ang - Math.PI / 2, true);
+  for (let i = Rp.length - 1; i >= 0; i--) c.lineTo(Rp[i][0], Rp[i][1]);
+  const s0 = qpt(a, b, cp, t0), s1 = qpt(a, b, cp, t0 + 0.01);
+  const a0 = Math.atan2(s1[1] - s0[1], s1[0] - s0[0]);
+  c.arc(s0[0], s0[1], w0 / 2, a0 - Math.PI / 2, a0 + Math.PI / 2, true);
+  c.closePath();
+}
 function drawArm(c, who, ch, side, A) {
-  const sx = side * ch.sw * 0.80, sy = 52;
-  const U = 158, F = 146;
+  const S0 = [side * ch.sw * 0.80, 58];
   const [hx, hy] = A.h;
-  const [ex, ey] = A.el || ik(sx, sy, hx, hy, U, F, A.bend ?? (side > 0 ? -1 : 1));
-  const sleeve = A.shade ? ch.shirtShade : ch.shirt;
-  const wx = lerp(ex, hx, 0.96), wy = lerp(ey, hy, 0.96);
-  const dir = Math.atan2(hy - ey, hx - ex);
+  const d = Math.hypot(hx - S0[0], hy - S0[1]) || 1;
+  const Lr = Math.max(d * 1.12, Math.min(215, d + 70));
+  const bul = Math.sqrt(Math.max(0, Lr * Lr - d * d)) * 0.5 * (A.curl ?? 1);
+  let nx = -(hy - S0[1]) / d, ny = (hx - S0[0]) / d;
+  if (ny + 0.6 * side * nx < 0) { nx = -nx; ny = -ny; }
+  if (A.inward) { nx = -nx; ny = -ny; }
+  const cp = [(S0[0] + hx) / 2 + nx * bul, (S0[1] + hy) / 2 + ny * bul];
+  const end = qpt(S0, [hx, hy], cp, 0.985), pre = qpt(S0, [hx, hy], cp, 0.94);
+  const dir = Math.atan2(end[1] - pre[1], end[0] - pre[0]) + (A.rot || 0);
+  // thumb towards the top of the screen
+  const flip = A.flip ?? (Math.cos(dir) >= 0 ? 1 : -1);
+  const sleeve = ch.shirt, W0 = 56, W1 = 40;
+  const fill = (col, t0, t1, w0, w1) => { hosePath(c, S0, [hx, hy], cp, t0, t1, w0, w1); c.fillStyle = col; c.fill(); c.lineWidth = 4.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); };
   if (who === 'mit') {
-    const mx = lerp(ex, hx, 0.22), my = lerp(ey, hy, 0.22);
-    limb(c, [[mx, my], [wx, wy]], 44, ch.skin);                               // forearm
-    drawHand(c, ch, wx, wy, A.kind || 'fist', dir, A.flip ?? -side);
-    c.strokeStyle = ch.skin; c.lineCap = 'butt'; c.lineWidth = 36;            // hide the wrist seam
-    c.beginPath(); c.moveTo(lerp(ex, hx, 0.86), lerp(ey, hy, 0.86)); c.lineTo(wx + Math.cos(dir) * 6, wy + Math.sin(dir) * 6); c.stroke();
-    limb(c, [[sx, sy], [ex, ey], [mx, my]], 60, sleeve);                      // sleeve
-    limb(c, [[lerp(ex, hx, 0.1), lerp(ey, hy, 0.1)], [mx, my]], 64, P.shirtBShade); // rolled cuff
+    fill(ch.skin, 0.45, 0.97, lerp(W0, W1, 0.45) - 6, W1 - 6);
+    drawHand(c, ch, end[0], end[1], A.kind || 'relaxed', dir, flip);
+    fill(sleeve, 0.0, 0.5, W0, lerp(W0, W1, 0.5));
+    fill(ch.shirtShade, 0.43, 0.53, lerp(W0, W1, 0.45) + 6, lerp(W0, W1, 0.53) + 6);
   } else {
-    drawHand(c, ch, wx, wy, A.kind || 'fist', dir, A.flip ?? -side);
-    limb(c, [[sx, sy], [ex, ey], [lerp(ex, hx, 0.88), lerp(ey, hy, 0.88)]], 56, sleeve);
-    limb(c, [[lerp(ex, hx, 0.84), lerp(ey, hy, 0.84)], [lerp(ex, hx, 0.9), lerp(ey, hy, 0.9)]], 58, ch.shirtShade);
+    drawHand(c, ch, end[0], end[1], A.kind || 'relaxed', dir, flip);
+    fill(sleeve, 0.0, 0.9, W0, W1 + 4);
+    fill(ch.shirtShade, 0.84, 0.92, W1 + 8, W1 + 8);
   }
 }
 
 function gArm(side, k, hand, kind, B = 0, flip) {
-  const hx = lerp(side * 200, hand[0], k), hy = lerp(470, hand[1], k) - B;
+  const hx = lerp(side * 185, hand[0], k), hy = lerp(440, hand[1], k) - B;
   const el = [side * lerp(200, 205, k), Math.max(lerp(560, 228, k), hy + 70)];
   return { h: [hx, hy], el, kind, flip: flip ?? side };
 }
@@ -426,7 +447,7 @@ function drawPersonRaw(c, who, S) {
   drawTorso(c, who, ch, S);
   c.restore();
   const bt = S.beat || 0;
-  c.save(); c.translate(0, 4 - br * 2.5 - bt * 7); c.rotate((S.tilt || 0) + bt * 0.035 * (who === 'chef' ? 1 : -1)); c.scale(1.07, 1.07); drawHead(c, who, S, 0); c.restore();
+  c.save(); c.translate(0, 4 - br * 2.5 - bt * 7); c.rotate((S.tilt || 0) + bt * 0.035 * (who === 'chef' ? 1 : -1)); c.scale(1.14, 1.14); drawHead(c, who, S, 0); c.restore();
   c.translate(0, -br * 2);
   if (S.arms) { if (S.arms.l) drawArm(c, who, ch, -1, S.arms.l); if (S.arms.r) drawArm(c, who, ch, 1, S.arms.r); }
   c.restore();
@@ -806,7 +827,7 @@ function mitSceneCU(c, t, o, type) {
   }
   if (o.whiny) { // points to the window, stamps
     const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.35));
-    S.arms = { l: { h: [lerp(-200, -215, k), lerp(460, -20, k) - B * 15], kind: 'point', bend: -1 } };
+    S.arms = { l: { h: [lerp(-185, -195, k), lerp(440, 20, k) - B * 15], kind: 'point', rot: -0.55 * k } };
     const st = wordT('k5', 5);
     S.bob = 14 * Math.max(0, Math.sin(clamp(seg(t, st, st + 0.25)) * Math.PI)) + 6 * Math.sin(t * 9);
     S.tilt = Math.sin(t * 7) * 0.05;
@@ -869,7 +890,7 @@ function wideScene(c, t, o) {
     const tArrive = L.k7.start - 0.12;
     const k = seg(t, T.walk, tArrive);
     ex = lerp(620, 990, eio(k));
-    if (t < tArrive) { MF.turn = 0.5; MF.px = 1; dir = 1; walk = (t - T.walk) * 14; amp = 0.9;
+    if (t < tArrive) { MF.turn = 0.5; MF.px = 1; dir = 1; walk = (t - T.walk) * 12; amp = 0.6;
       mArms.l = { h: [-150 + Math.sin(walk) * 55, 395], kind: 'relaxed', bend: -1, flip: 1 }; mArms.r = { h: [150 - Math.sin(walk) * 55, 395], kind: 'relaxed', bend: 1, flip: -1 }; }
     else { MF.mouth.smile = 0.7; MF.mouth.smirk = 0.5; MF.raiseR = 10; }   // turns back at the door
   }
@@ -984,7 +1005,8 @@ function freezeText(c, t) {
   c.save(); c.globalAlpha = k; c.translate(540, 1300 + (1 - k) * 30);
   c.font = '900 50px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const txt = 'MARKIER DEINEN CHEF 👇';
-  c.lineWidth = 12; c.strokeStyle = '#000'; c.lineJoin = 'round'; c.strokeText(txt, 0, 0); c.fillStyle = '#fff'; c.fillText(txt, 0, 0);
+  const tw = c.measureText(txt).width + 70; c.fillStyle = 'rgba(12,12,16,0.9)'; rr(c, -tw / 2, -50, tw, 100, 50); c.fill();
+  c.fillStyle = '#fff'; c.fillText(txt, 0, 2);
   c.restore();
 }
 
