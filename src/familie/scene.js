@@ -434,7 +434,194 @@ function drawJacketHanging(c, x, y, s, swing = 0) {
 }
 
 // Full character. S = {x,y,s, lean, tilt, bob, arms:{l,r}, legs, jacket, ...E}
+function drawFace(c, who, E) {
+  const ch = CHAR[who];
+  const turn = E.turn || 0;
+  const fx = turn * 24;
+  // eyes
+  const ey = HCY - 4;
+  for (const s of [-1, 1]) drawEye(c, ch, fx + s * ch.eyeSep, ey, E, s);
+  if (who === 'mit') { c.fillStyle = 'rgba(230,120,100,0.16)'; for (const s of [-1, 1]) { ell(c, fx + s * 62, ey + 44, 24, 13); c.fill(); } }
+  if (E.tired) { // tired under-eye lines
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.arc(fx + s * ch.eyeSep, ey + 8, 19, 0.45, Math.PI - 0.45); c.stroke(); }
+  }
+  // brows
+  const by = ey - 36;
+  drawBrow(c, ch, fx - ch.eyeSep, by, E.browL ?? E.brow, -1, (E.raiseL || 0) + (E.raise || 0));
+  drawBrow(c, ch, fx + ch.eyeSep, by, E.browR ?? E.brow, 1, (E.raiseR || 0) + (E.raise || 0));
+  // forehead wrinkles when raising
+  const rz = Math.max(E.raise || 0, E.raiseL || 0, E.raiseR || 0);
+  if (who === 'chef' && rz > 6) {
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.globalAlpha = clamp((rz - 6) / 10);
+    for (let i = 0; i < 2; i++) { c.beginPath(); c.moveTo(fx - 38, HCY - 70 - i * 13); c.quadraticCurveTo(fx, HCY - 78 - i * 13, fx + 38, HCY - 70 - i * 13); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  if (who === 'chef' && (E.brow || 0) > 0.6) { // angry frown lines
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5;
+    c.beginPath(); c.moveTo(fx - 7, by + 4); c.lineTo(fx - 4, by + 20); c.moveTo(fx + 7, by + 4); c.lineTo(fx + 4, by + 20); c.stroke();
+  }
+  // nose
+  const nx = fx + turn * 12, ny = HCY + 30;
+  c.fillStyle = ch.shade;
+  const nw = who === 'chef' ? 20 : 16;
+  c.beginPath(); c.moveTo(nx - 3 + turn * 4, ny - 46); c.quadraticCurveTo(nx + nw * 0.3 + turn * 8, ny - 18, nx + nw * (0.7 + turn * 0.3), ny + 4);
+  c.lineTo(nx - 2, ny + 6); c.closePath(); c.globalAlpha = 0.55; c.fill(); c.globalAlpha = 1;
+  ell(c, nx, ny + 4, nw, 11); c.fillStyle = ch.shade; c.fill();
+  ell(c, nx + turn * 3, ny, nw * 0.8, 9); c.fillStyle = ch.skin; c.fill();
+  if (who === 'chef') { ell(c, nx - 3, ny - 3, 5, 3); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fill(); }
+  // nasolabial lines (age)
+  if (who === 'chef') {
+    c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(nx + s * 30, ny + 8); c.quadraticCurveTo(nx + s * 44, ny + 34, nx + s * 42, ny + 54); c.stroke(); }
+  }
+  if (who === 'chef') { // big boss moustache
+    const mx = fx + turn * 8, my = HCY + 58;
+    c.fillStyle = '#5E5752'; c.strokeStyle = INK; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(mx, my - 6);
+    c.bezierCurveTo(mx + 20, my - 16, mx + 52, my - 10, mx + 60, my + 10);
+    c.bezierCurveTo(mx + 40, my + 4, mx + 20, my + 8, mx, my + 4);
+    c.bezierCurveTo(mx - 20, my + 8, mx - 40, my + 4, mx - 60, my + 10);
+    c.bezierCurveTo(mx - 52, my - 10, mx - 20, my - 16, mx, my - 6);
+    c.closePath(); c.fill(); c.stroke();
+  }
+  // mouth
+  const mw = who === 'chef' ? 64 : 56;
+  drawMouth(c, ch, fx + turn * 8, HCY + 76, mw, E.mouth);
+}
+
+// ================================================================== BEAN CHARACTERS (no arms, no hands)
+const BEAN = {
+  mit:  { top: -318, wTop: 136, wMid: 146, wBot: 140, bot: 440, collar: -22 },
+  chef: { top: -315, wTop: 128, wMid: 150, wBot: 172, bot: 440, collar: -18 },
+};
+function beanPath(c, b) {
+  const { top, wTop, wMid, wBot, bot } = b;
+  c.beginPath();
+  c.moveTo(0, top);
+  c.bezierCurveTo(wTop * 0.8, top, wTop, top + 60, wTop, top + 150);
+  c.bezierCurveTo(wTop, top + 260, wMid, 60, wMid, 160);
+  c.bezierCurveTo(wMid, 300, wBot, bot - 70, wBot * 0.86, bot - 25);
+  c.bezierCurveTo(wBot * 0.6, bot + 4, -wBot * 0.6, bot + 4, -wBot * 0.86, bot - 25);
+  c.bezierCurveTo(-wBot, bot - 70, -wMid, 300, -wMid, 160);
+  c.bezierCurveTo(-wMid, 60, -wTop, top + 260, -wTop, top + 150);
+  c.bezierCurveTo(-wTop, top + 60, -wTop * 0.8, top, 0, top);
+  c.closePath();
+}
+function collarCurve(c, b, x0 = -400, x1 = 400) {
+  c.moveTo(x0, b.collar + 30); c.lineTo(-b.wMid * 1.4, b.collar + 30);
+  c.quadraticCurveTo(0, b.collar - 34, b.wMid * 1.4, b.collar + 30); c.lineTo(x1, b.collar + 30);
+}
+function drawBeanHair(c, who, b) {
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  if (who === 'mit') {
+    c.fillStyle = P.empHair;
+    c.beginPath();
+    c.moveTo(-b.wTop - 4, b.top + 128);
+    c.bezierCurveTo(-b.wTop - 10, b.top + 20, -60, b.top - 34, 10, b.top - 40);       // left side up to quiff
+    c.bezierCurveTo(80, b.top - 46, 150, b.top - 10, b.wTop + 6, b.top + 120);         // quiff over to the right
+    c.bezierCurveTo(b.wTop - 10, b.top + 100, 100, b.top + 70, 60, b.top + 76);        // right temple
+    c.bezierCurveTo(30, b.top + 50, -10, b.top + 92, -40, b.top + 70);                 // fringe strands
+    c.bezierCurveTo(-60, b.top + 100, -96, b.top + 84, -b.wTop - 4, b.top + 128);
+    c.closePath(); c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
+    c.strokeStyle = P.empHairHi; c.lineWidth = 6;
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-70 + i * 45, b.top + 20 - i * 6); c.quadraticCurveTo(-30 + i * 45, b.top - 18 - i * 4, 20 + i * 45, b.top - 8 - i * 3); c.stroke(); }
+  } else {
+    // shiny bald top
+    c.fillStyle = 'rgba(255,255,255,0.35)'; ell(c, -38, b.top + 42, 30, 14, -0.3); c.fill();
+    // grey side hair
+    c.fillStyle = '#9A948F'; c.strokeStyle = INK; c.lineWidth = 5;
+    for (const sd of [-1, 1]) {
+      c.beginPath();
+      const x = sd * b.wTop;
+      c.moveTo(x - sd * 4, b.top + 175);
+      c.bezierCurveTo(x + sd * 22, b.top + 160, x + sd * 22, b.top + 120, x + sd * 6, b.top + 108);
+      c.bezierCurveTo(x + sd * 16, b.top + 90, x + sd * 4, b.top + 66, x - sd * 14, b.top + 70);
+      c.bezierCurveTo(x - sd * 22, b.top + 100, x - sd * 22, b.top + 150, x - sd * 4, b.top + 175);
+      c.closePath(); c.fill(); c.stroke();
+    }
+    // three brave comb-over strands
+    c.strokeStyle = '#6E6863'; c.lineWidth = 4;
+    for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-70 + i * 8, b.top + 40 + i * 9); c.quadraticCurveTo(0, b.top - 8 + i * 9, 80 - i * 6, b.top + 44 + i * 9); c.stroke(); }
+  }
+}
+function drawBeanClothes(c, who, b) {
+  c.save(); beanPath(c, b); c.clip();
+  // body clothes below the collar line
+  c.beginPath(); collarCurve(c, b); c.lineTo(400, 600); c.lineTo(-400, 600); c.closePath();
+  if (who === 'chef') {
+    c.fillStyle = '#2E3A56'; c.fill();
+    // white shirt V + red tie
+    c.fillStyle = '#F6F6F3'; c.beginPath(); c.moveTo(-56, b.collar - 8); c.lineTo(56, b.collar - 8); c.lineTo(0, 190); c.closePath(); c.fill();
+    c.fillStyle = '#C8322B'; c.beginPath(); c.moveTo(-13, b.collar + 4); c.lineTo(13, b.collar + 4); c.lineTo(9, b.collar + 26); c.lineTo(-9, b.collar + 26); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-9, b.collar + 26); c.lineTo(9, b.collar + 26); c.lineTo(20, 150); c.lineTo(0, 178); c.lineTo(-20, 150); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke();
+    // lapels
+    c.strokeStyle = '#1F283E'; c.lineWidth = 6;
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * 56, b.collar - 6); c.lineTo(sd * 16, 190); c.stroke(); }
+    c.fillStyle = '#E8E8E4'; for (const sd of [-1, 1]) { rr(c, sd * 105 - 14, 100, 28, 10, 3); c.fill(); } // pocket square
+    c.fillStyle = '#C9A84C'; for (let i = 0; i < 2; i++) { ell(c, 22, 230 + i * 60, 6, 6); c.fill(); }
+  } else {
+    c.fillStyle = P.shirtB; c.fill();
+    c.fillStyle = P.shirtBShade; ell(c, b.wMid * 0.95, 260, 60, 260); c.fill();
+    // collar points
+    c.fillStyle = '#A7C5E4'; c.strokeStyle = INK; c.lineWidth = 4;
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(0, b.collar - 2); c.lineTo(sd * 74, b.collar - 4); c.lineTo(sd * 52, b.collar + 52); c.closePath(); c.fill(); c.stroke(); }
+    c.strokeStyle = P.shirtBShade; c.lineWidth = 4; c.beginPath(); c.moveTo(0, b.collar + 10); c.lineTo(0, 460); c.stroke();
+    c.fillStyle = '#E9EEF5'; for (let i = 0; i < 4; i++) { ell(c, 0, 70 + i * 80, 6, 6); c.fill(); }
+    c.strokeStyle = P.shirtBShade; c.lineWidth = 4; rr(c, 40, 80, 56, 60, 8); c.stroke();
+  }
+  // collar seam line
+  c.beginPath(); c.moveTo(-b.wMid * 1.4, b.collar + 30); c.quadraticCurveTo(0, b.collar - 34, b.wMid * 1.4, b.collar + 30);
+  c.strokeStyle = INK; c.lineWidth = 4.5; c.stroke();
+  c.restore();
+}
+function drawBean(c, who, S) {
+  const ch = CHAR[who], b = BEAN[who];
+  const t = S.t ?? 0, br = Math.sin(t * 2.3 + (who === 'chef' ? 1 : 0));
+  const bt = S.beat || 0;
+  c.save();
+  c.translate(S.x, S.y); c.scale(S.s, S.s);
+  // feet (only when the whole figure is visible)
+  if (S.legs) {
+    const G = S.legs, amp = G.amp || 0;
+    for (const sd of [-1, 1]) {
+      const ph = (G.walk || 0) + (sd > 0 ? Math.PI : 0);
+      const lift = amp ? Math.max(0, Math.sin(ph)) * 26 : 0, fwd = amp ? Math.cos(ph) * 26 * (G.dir || 1) : 0;
+      ell(c, sd * 52 + fwd + (G.dir || 0) * 10, b.bot + 14 - lift, 46, 22); fs(c, who === 'chef' ? '#151515' : P.empShoe, 5);
+    }
+  }
+  // whole body: lean + tilt around the bottom, squash & stretch on speech beats, breathing
+  const lift = amp0(S);
+  c.translate(0, b.bot + (S.bob || 0) - lift); c.rotate((S.lean || 0) + (S.tilt || 0) * 0.6);
+  const sq = S.squash || 0;
+  c.scale(1 - bt * 0.022 + br * 0.004 + sq * 0.08, 1 + bt * 0.035 + br * 0.008 - sq * 0.1);
+  c.translate(0, -b.bot);
+  // ears behind the bean
+  for (const sd of [-1, 1]) {
+    const ex = sd * (b.wTop + 2) - (S.turn || 0) * 12;
+    ell(c, ex, b.top + 170, 20, 30); fs(c, ch.skin, 5);
+    ell(c, ex + sd * 3, b.top + 170, 9, 17); c.fillStyle = ch.shade; c.fill();
+  }
+  beanPath(c, b); c.fillStyle = ch.skin; c.fill();
+  c.save(); beanPath(c, b); c.clip();
+  c.fillStyle = ch.shade; c.globalAlpha = 0.45; ell(c, -(S.turn || 0) * 60 - b.wMid * 1.0, 40, b.wMid * 0.42, 420); c.fill(); c.globalAlpha = 1;
+  if ((S.red || 0) > 0) { c.fillStyle = `rgba(225,60,50,${0.32 * S.red})`; c.fillRect(-300, b.top - 10, 600, b.collar - b.top + 30); }
+  if ((S.pale || 0) > 0) { c.fillStyle = `rgba(212,232,226,${0.55 * S.pale})`; c.fillRect(-300, b.top - 10, 600, b.collar - b.top + 30); }
+  c.restore();
+  drawBeanClothes(c, who, b);
+  beanPath(c, b); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
+  drawBeanHair(c, who, b);
+  // face (re-uses the expression system)
+  c.save(); c.translate((S.tilt || 0) * 30, -bt * 4); c.rotate((S.tilt || 0) * 0.5); c.scale(1.14, 1.14);
+  drawFace(c, who, S);
+  c.restore();
+  c.restore();
+}
+function amp0(S) { return 0; }
+
 function drawPersonRaw(c, who, S) {
+  if (USE_BEAN) return drawBean(c, who, S);
   const ch = CHAR[who];
   c.save();
   c.translate(S.x, S.y); c.scale(S.s, S.s);
@@ -453,6 +640,7 @@ function drawPersonRaw(c, who, S) {
   c.restore();
 }
 
+const USE_BEAN = true;
 let LAYER = null;
 function drawPerson(c, who, S) {
   if (c !== ctx) return drawPersonRaw(c, who, S);
@@ -740,6 +928,14 @@ function sweat(c, x, y, s, k) {
   c.restore();
 }
 
+function emojiPop(c, t, t0, em, x, y, size = 120, rot = 0) {
+  const d = t - t0; if (d < 0) return;
+  const k = eback(seg(d, 0, 0.22), 2.2);
+  c.save(); c.translate(x, y - d * 25); c.rotate(rot + Math.sin(d * 6) * 0.06); c.scale(k, k);
+  c.globalAlpha = 1 - seg(d, 1.6, 2.0);
+  c.font = `${size}px "Noto Color Emoji"`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(em, 0, 0); c.restore();
+}
 // ---------------------------------------------------------------- faces
 function chefFace(t, o) {
   const F = baseFace('chef');
@@ -801,6 +997,10 @@ function chefSceneCU(c, t, o, type) {
     const k = eback(seg(t, L.c6.start, L.c6.start + 0.3), 1.4);
     S.arms = { l: gArm(-1, k, [-225, 70], 'palm', B * 25), r: gArm(1, k, [225, 70], 'palm', B * 25) }; S.bob = -10 * eo(seg(t, L.c6.start - 0.05, L.c6.start + 0.15)); }
   drawPerson(c, 'chef', S);
+  if (o.family) emojiPop(c, t, wordT('c1', 7), '❤️', 960, 420, 130, 0.2);
+  if (o.confused) emojiPop(c, t, wordT('c2', 1), '❓', 960, 420, 150, 0.2);
+  if (o.slam) emojiPop(c, t, L.c4.start, '💢', 960, 420, 150);
+  if (o.mama) emojiPop(c, t, wordT('c6', 3), '❓', 960, 420, 160, 0.2);
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
 }
@@ -837,6 +1037,10 @@ function mitSceneCU(c, t, o, type) {
     S.arms = { r: gArm(1, k, [140, 140], 'open', B * 14) }; }
   if (o.hr) { S.tilt = -0.08 + 0.015 * Math.sin(t * 2); }
   drawPerson(c, 'mit', S);
+  if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 960, 420, 130, 0.15);
+  if (o.gimme) emojiPop(c, t, wordT('k3', 4), '💸', 960, 420, 150, 0.15);
+  if (o.keys) emojiPop(c, t, wordT('k4', 6), '🚗', 960, 420, 150, -0.1);
+  if (o.whiny) emojiPop(c, t, wordT('k5', 5), '🪟', 190, 800, 140, -0.15);
 }
 
 function chefPhone(c, t) {
@@ -877,6 +1081,7 @@ function wideScene(c, t, o) {
   const [sx, sy] = o.fired ? shake(t, L.c5.start, 14, 0.45) : [0, 0];
   chair(c, 255, 1090, 0.8);
   drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, lean: o.fired ? 0.04 : 0, t, beat: beat('chef', t) }));
+  if (o.fired) emojiPop(c, t, L.c5.start, '💢', 420, 660, 120);
   wideDesk(c);
   coatRack(c, 790, 1478, 1.0);
   drawJacketHanging(c, 835, 828, 0.78, 0.05);
@@ -895,7 +1100,7 @@ function wideScene(c, t, o) {
     else { MF.mouth.smile = 0.7; MF.mouth.smirk = 0.5; MF.raiseR = 10; }   // turns back at the door
   }
   lipsync(MF, 'mit', t, 0.9);
-  drawPerson(c, 'mit', Object.assign(MF, { x: ex, y: 726, s: 0.82, arms: mArms, t, beat: beat('mit', t), legs: { walk, amp, dir }, bob: amp ? -Math.abs(Math.sin(walk)) * 10 : 0 }));
+  drawPerson(c, 'mit', Object.assign(MF, { x: ex, y: 1000, s: 0.95, arms: mArms, t, beat: beat('mit', t), legs: { walk, amp, dir }, bob: amp ? -Math.abs(Math.sin(walk)) * 10 : 0 }));
   c.fillStyle = '#7E5A3E'; c.fillRect(1068, 560, 30, 900);
 }
 
