@@ -723,7 +723,9 @@ def season_window(ctx, x, y, w, h, p, t=0.0):
     src(ctx, OUT)
     ctx.set_line_width(4)
     ctx.stroke()
-    # season + year plate under the window, readable on a phone
+    # season + year plate under the window, readable on a phone (hidden while the private patient passes)
+    if PRIV_A <= t < PRIV_B:
+        return
     rrect(ctx, x + w / 2 - 150, y + h + 30, 300, 62, 12)
     fs(ctx, C('#2c4a40'), 4)
     text(ctx, f'{SEASONS[season]} {year}', x + w / 2, y + h + 74, 34, C('#ffffff'))
