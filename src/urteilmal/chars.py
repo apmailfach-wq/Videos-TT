@@ -109,8 +109,7 @@ def draw_body(d, spec, name, pose):
     # Schattenseite
     sh = [(HX + bw / 2 - 60, top + 60), (HX + bw / 2 - 40, top + 40), (HX + bw / 2 + 20, top + 160),
           (HX + bw / 2 + 30, SH), (HX + bw / 2 - 40, SH)]
-    if name not in ("dennis", "sabine", "horst"):
-        d.polygon(P(sh), fill=darker(col, 0.82))
+    # keine Schattenfläche auf der Kleidung (bei allen Figuren entfernt)
 
     if name != "dennis":
         for sx in (-1, 1):
