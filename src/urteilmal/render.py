@@ -394,6 +394,48 @@ def ad_card(img, t_in):
     img.paste(lay, (int(CX - nw / 2), int(760 - nh / 2)), lay)
 
 
+@lru_cache(maxsize=4)
+def phone_ad_layer(views):
+    """Handy (bildschirmfüllend) mit Online-Anzeige 'EHEMANN, gebraucht' (Folge 4 Remix)."""
+    w, h = 820, 1500
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([0, 0, w, h], radius=90, fill=(26, 26, 32), outline=INK, width=10)
+    d.rounded_rectangle([40, 70, w - 40, h - 70], radius=40, fill=(250, 250, 250))
+    d.rounded_rectangle([w / 2 - 90, 24, w / 2 + 90, 48], radius=12, fill=(10, 10, 12))
+    d.rectangle([40, 110, w - 40, 230], fill=(46, 160, 90))
+    d.text((w / 2, 170), "Kleinanzeigen", font=font(F_UNB, 54), fill=(255, 255, 255), anchor="mm")
+    # Foto: Dennis (unbearbeitet)
+    ph = chars.sprite("dennis", "upset", 0, False, (0.0, 0.1), "", "", 0)
+    ph = ph.crop((140, 80, 580, 560)).resize((440, 480), Image.LANCZOS)
+    d.rectangle([80, 260, w - 80, 760], fill=(208, 216, 226), outline=INK, width=6)
+    lay.paste(ph, (int(w / 2 - 220), 270), ph)
+    d.text((w / 2, 820), "EHEMANN, gebraucht", font=font(F_UNB, 42), fill=INK, anchor="mm")
+    y = 905
+    for line in ("• Leichte Gebrauchsspuren", "• Schnarcht", "• Fernbedienung inklusive"):
+        d.text((90, y), line, font=font(F_INTER_B, 44), fill=(40, 36, 46), anchor="lm")
+        y += 68
+    d.text((w / 2, 1150), "1 € VB", font=font(F_UNB, 84), fill=(200, 30, 40), anchor="mm")
+    d.text((w / 2, 1240), "nur Selbstabholung", font=font(F_INTER, 44), fill=INK, anchor="mm")
+    txt = f"👁 {views} Aufruf" + ("" if views == 1 else "e")
+    d.rounded_rectangle([w / 2 - 210, 1300, w / 2 + 210, 1380], radius=40,
+                        fill=(255, 230, 60) if views else (235, 235, 240), outline=INK, width=5)
+    d.text((w / 2 + 20, 1340), txt.replace("👁 ", ""), font=font(F_UNB7, 42), fill=INK, anchor="mm")
+    em = emoji("👁", 46)
+    lay.paste(em, (int(w / 2 - 170), 1318), em)
+    return lay
+
+
+def phone_ad(img, t_in, views):
+    s_ = ease_back(t_in / 0.35)
+    if s_ <= 0.02:
+        return
+    lay = phone_ad_layer(views)
+    sc = 0.95 * s_ * 1420 / lay.height
+    lay = lay.resize((int(lay.width * sc), int(lay.height * sc)), Image.BILINEAR)
+    img.paste(lay, (int(CX - lay.width / 2), int(980 - lay.height / 2)), lay)
+
+
 def rocket_flame(img, cx, cy, t):
     """Raketenflamme + Rauch unter Dennis' Schuhen (Folge 4)."""
     d = ImageDraw.Draw(img)
@@ -764,6 +806,9 @@ class Scene:
         if e.get("ad"):
             img = Image.blend(img, Image.new("RGB", img.size, (10, 8, 16)), 0.55)
             ad_card(img, tr)
+        if "phone_ad" in e:
+            img = Image.blend(img, Image.new("RGB", img.size, (10, 8, 16)), 0.6)
+            phone_ad(img, tr + e.get("phone_t0", 0.0), e["phone_ad"])
         # --- Effekte & Text
         fx = e.get("fx", [])
         if "lines" in fx and tr < 1.6:

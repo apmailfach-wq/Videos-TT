@@ -433,7 +433,7 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
     img = Image.new("RGBA", (S(SW), S(SH)), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     draw_hair_back(d, name, spec)
-    if name == "richard" and extra == "norobe":   # Robe ausgezogen: weißes Hemd + dunkle Krawatte (Folge 4)
+    if name == "richard" and "norobe" in extra:   # Robe ausgezogen: weißes Hemd + dunkle Krawatte (Folge 4)
         spec = dict(spec, body=(244, 244, 246))
         draw_body(d, spec, "richard_hemd", pose)
         top = HY + spec["head"][1] - 8
@@ -521,6 +521,13 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
         draw_brow(d, cx, cy - 52, sx, inner, outer, bcol, thick)
     if name == "richard" and pose != "facepalm":
         draw_face_extras(d, name, spec, "__glasses__", mouth)
+    if "sun" in extra:   # Sonnenbrille (Folge 4: Urlaub)
+        for sx in (-1, 1):
+            d.rounded_rectangle(box(HX + sx * spec["eye_dx"], HY + spec["eye_dy"], 40, 26), radius=S(12),
+                                fill=(20, 20, 26), outline=INK, width=S(5))
+            d.line(P([(HX + sx * spec["eye_dx"] - 22, HY + spec["eye_dy"] - 12),
+                      (HX + sx * spec["eye_dx"] - 8, HY + spec["eye_dy"] - 18)]), fill=(120, 130, 150), width=S(4))
+        d.line(P([(HX - 12, HY + spec["eye_dy"] - 6), (HX + 12, HY + spec["eye_dy"] - 6)]), fill=INK, width=S(6))
     # Mund
     mk = ex_spec["mouth"]
     my = HY + 96
@@ -636,6 +643,17 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
                   fill=(255, 232, 80), outline=INK, width=S(4))
         d.text((S(px_), S(py_ - 8 * g)), "Finger weg", font=font(F_HAND, S(15 * g)), fill=(30, 30, 120), anchor="mm")
         d.text((S(px_), S(py_ + 10 * g)), "R.", font=font(F_HAND, S(17 * g)), fill=(30, 30, 120), anchor="mm")
+        d.ellipse(box(hx, hy, 34, 34), fill=spec["skin"], outline=INK, width=S(6))
+    elif pose == "phone":   # hält das Handy mit der Anzeige zur Kamera (Folge 4)
+        hx, hy = draw_arm(d, spec, 1, [(HX + bw / 2 - 30, top + 90), (HX + bw / 2 + 70, top + 10), (HX + bw / 2 + 30, HY - 40)])
+        px, py = hx - 6, hy - 96
+        d.rounded_rectangle(box(px, py, 58, 100), radius=S(14), fill=(30, 30, 36), outline=INK, width=S(5))
+        d.rounded_rectangle(box(px, py + 4, 48, 82), radius=S(6), fill=(255, 255, 255))
+        d.rectangle(box(px, py - 66, 48, 12), fill=(46, 160, 90))
+        d.ellipse(box(px, py - 18, 26, 26), fill=(240, 204, 178), outline=INK, width=S(3))
+        d.chord(box(px, py - 30, 28, 18), 180, 360, fill=(110, 72, 40))
+        d.text((S(px), S(py + 34)), "1 €", font=font(F_BLACK, S(26)), fill=(200, 30, 40), anchor="mm")
+        d.text((S(px), S(py + 62)), "EHEMANN", font=font(F_BLACK, S(14)), fill=INK, anchor="mm")
         d.ellipse(box(hx, hy, 34, 34), fill=spec["skin"], outline=INK, width=S(6))
     elif pose == "mop":   # hält einen Wischmopp hoch (Folge 3)
         hx, hy = draw_arm(d, spec, 1, [(HX + bw / 2 - 30, top + 90), (HX + bw / 2 + 60, top + 170), (HX + bw / 2 + 20, top + 40)])

@@ -48,3 +48,14 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, ba
 - Recht-Karten bleiben: § 138 BGB, § 90 BGB · „Satire · Recht echt · keine Rechtsberatung“
 
 ## Neue Aufnahmen: 10 Zeilen (inkl. optional Sabine „Leider.“) (Richter 1, Klaus 2, Sabine 2, Dennis 1, Horst 3 + „HORST!!“ Dennis & Sabine) – ca. 450–500 Credits
+
+## PRODUZIERT (04.12.2026)
+Video: `urteil-mal-04-frau-verkauft-ihren-mann.mp4` (64 s) · Code: `src/urteilmal/timeline04r.py` · Credits: ca. 860
+
+### TikTok-Beschreibung
+Frau verkauft ihren Mann im Internet – für 1 € 😭 0 Aufrufe … bis der Gerichtsdiener zuschlägt 😳⚖️
+Wer würde seinen Partner auf den Mond schießen? 🚀👇
+Satire · Recht echt · keine Rechtsberatung
+
+#urteilmal #ehekrach #comedy #fyp #fürdich #lustig #humor #ehe #beziehung #kleinanzeigen #gericht #satire
+Pin: Ehrlich: Wie viel wäre euer Partner auf Kleinanzeigen wert? 😏💶 Markiert ihn/sie!
