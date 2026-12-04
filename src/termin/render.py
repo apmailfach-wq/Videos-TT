@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'zeit'))
 
 import cairo  # noqa: E402
-from cartoon import (C, OUT, KEVIN, TAU, person_style, figure, mix, src, fs, ell, rrect, poly,  # noqa: E402
+from cartoon import (upright, C, OUT, KEVIN, TAU, person_style, figure, mix, src, fs, ell, rrect, poly,  # noqa: E402
                      text, shadow, limb)
 from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink, np_view, boil,  # noqa: E402
                     GRAIN, W, H, FPS, dust, radial_lines, speed_lines)
@@ -34,24 +34,43 @@ OUT_MP4 = os.path.join(ROOT, 'facharzt-termin.mp4')
 SR = ZT.SR
 
 # ------------------------------------------------------------------ timeline
-K1 = 0.15            # "Hallo! Äh… ist ein Notfall."   (Äh 1.11, Notfall 2.11–2.87)
+K1 = 0.15            # "Hallo! Äh… ist ein Notfall."   (Notfall 2.11–2.87)
 POINT = 1.05
-SHOT_B = 2.70        # receptionist, typing
-R1 = 2.80            # "Nächster freier Termin… [sigh] im Oktober."
-FLIP_A, FLIP_B = 3.45, 5.30
-CAL = 5.30           # punch-in on the calendar
-KCU = 6.05           # Kevin close-up, deadpan
-TL0 = 6.80           # time-lapse
-SKEL = 9.25          # becomes a skeleton (poof)
-TL1 = 9.90
-R2 = 10.00           # "Herr Müller? … Der Doktor ist jetzt im Urlaub."
-TURN = 10.35
-JAW_SHOT = 13.35
-JAW = 13.55
-NEXT = 14.30         # next patient (axe) – loop back
-END = 15.30
+SHOT_B = 2.95        # receptionist, typing
+R3 = 3.00            # "Haben Sie eine Überweisung vom Hausarzt?"  (-> 5.96)
+KSHOUT = 6.00        # Kevin close-up
+K2 = 6.05            # "Ich hab 'nen PFEIL im Kopf!"  (PFEIL 6.85, -> 8.13)
+SHOT_B2 = 8.25
+R1 = 8.30            # "Nächster freier Termin… [sigh] im Oktober."  (im Oktober 10.86)
+FLIP_A, FLIP_B = 8.90, 10.80
+CAL = 10.80          # punch-in on the calendar: OKTOBER 2031
+KCU = 11.55          # Kevin deadpan
+TWO = 12.20          # two-shot
+K3 = 12.35           # "Und… wenn ich privat versichert wäre?"  (privat 14.03, -> 15.55)
+SWEET = 15.80        # receptionist transforms
+R4 = 15.75           # "Oh! Herr Doktor hat SOFORT Zeit für Sie!"  (-> 18.87)
+KCU2 = 19.00
+K4 = 19.05           # "War nur Spaß."  (-> 20.57)
+SNAP = 20.70         # straight back to bored
+R5 = 20.75           # "Oktober."  (-> 21.95)
+TL0 = 22.20          # time-lapse
+PRIV_A, PRIV_B = 23.55, 26.95   # time-lapse pauses: private patient walks past
+R6 = 23.70           # "Herr von Bergen! Der Doktor erwartet Sie schon!"  (-> 26.82)
+SKEL = 28.55         # becomes a skeleton (poof)
+TL1 = 29.20
+R2 = 29.30           # "Herr Müller? … Der Doktor ist jetzt im Urlaub."  (Urlaub -> 32.58)
+TURN = 29.65
+JAW_SHOT = 32.65
+JAW = 32.85
+NEXT = 33.60         # next patient (axe)
+A1 = 34.15           # "Hallo! Ist ein Notfall."  (-> 36.07)
+R3B = 36.30          # "Haben Sie eine Überweisung…" – cut -> loop
+END = 38.10
 
-VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('r1', 'recep', 'r1_b.mp3', R1), ('r2', 'recep', 'r2_a.mp3', R2)]
+VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('r3', 'recep', 'r3.mp3', R3), ('k2', 'kevin', 'k2.mp3', K2),
+          ('r1', 'recep', 'r1_b.mp3', R1), ('k3', 'kevin', 'k3.mp3', K3), ('r4', 'recep', 'r4.mp3', R4),
+          ('k4', 'kevin', 'k4.mp3', K4), ('r5', 'recep', 'r5.mp3', R5), ('r6', 'recep', 'r6.mp3', R6),
+          ('r2', 'recep', 'r2_a.mp3', R2), ('a1', 'axe', 'a1.mp3', A1), ('r3b', 'recep', 'r3.mp3', R3B)]
 
 MONTHS = ['JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER',
           'OKTOBER', 'NOVEMBER', 'DEZEMBER']
@@ -89,6 +108,9 @@ SKELETON = dict(KEVIN, skin=C('#efe7cf'), stubble=False)
 RECEP = person_style(5, hair_style='bun', hair=C('#b3452b'), top=C('#f7f7f7'), top_kind='shirt',
                      skin=C('#f3c6a5'), glasses=True, detail=2, head_rx=92, head_ry=98, eye_scale=0.9,
                      shoulder_w=72, torso=190)
+PRIVAT = person_style(31, hair_style='short', hair=C('#2a2a2a'), top=C('#1f2a44'), top_kind='jacket',
+                      bottom=C('#1f2a44'), shoe=C('#151515'), skin=C('#f3c6a5'), detail=2,
+                      head_rx=90, head_ry=98, eye_scale=0.9)
 AXEGUY = person_style(17, hair_style='short', hair=C('#1b1b1b'), top=C('#2fae7a'), top_kind='tshirt',
                       skin=C('#e9b48c'), detail=2, head_rx=96, head_ry=104, eye_scale=0.95)
 
@@ -571,7 +593,7 @@ def shot_enter(F, t, who='kevin'):
     else:
         sw = math.sin(w) * 30 if walking else 0
         kw = dict(walk=w if walking else None, stride=60, lift=34, arm_b=(-sw, 22), arm_f=(sw, 22),
-                  expr='grin', look=(0.7, 0), blink=blink(t, 2.0), head_extra=axe_head)
+                  expr='grin', look=(0.7, 0), blink=blink(t, 2.0), head_extra=axe_head, mouth=mouth('axe', t))
         F.hero(cam, lambda c: (receptionist(c, t), counter_front(c), monitor(c),
                                shadow(c, x, 4, 130), figure(c, AXEGUY, x, 0, 1.0, **kw)), ga=0.0)
 
@@ -619,8 +641,21 @@ def shot_kcu(F, t):
                                arm_f=(10, 20), head_extra=arrow_head(wob * 3)), ga=0.0)
 
 
+LP_PAUSE = 0.42
+
+
 def lapse_k(t):
-    return clamp((t - TL0) / (SKEL - TL0))
+    if t < PRIV_A:
+        return LP_PAUSE * clamp((t - TL0) / (PRIV_A - TL0))
+    if t < PRIV_B:
+        return LP_PAUSE
+    return LP_PAUSE + (1 - LP_PAUSE) * clamp((t - PRIV_B) / (SKEL - PRIV_B))
+
+
+def gold_card(c):
+    rrect(c, -70, -125, 140, 90, 10)
+    fs(c, C('#e8c04a'), 5)
+    text(c, 'PRIVAT', 0, -69, 30, C('#5a3d00'))
 
 
 def sit_kw(t, lapse):
@@ -637,8 +672,39 @@ def shot_lapse(F, t):
     if t < SKEL:
         g = ss(0.1, 0.95, lp)
         kw = sit_kw(t, lp)
-        F.hero(cam, lambda c: (seated(c, KEVIN, WX + 20, SEAT_Y, head_extra=lambda *a: (beard(g)(*a), arrow_head()(*a)),
-                                      **kw)), ga=0.0)
+        pk = clamp((t - PRIV_A) / (PRIV_B - PRIV_A - 0.4))
+        px = lerp(WX - 470, WX + 760, pk)
+        if PRIV_A <= t < PRIV_B:
+            kw.update(expr='nervous', look=(clamp((px - WX - 20) / 260, -1, 1), -0.1),
+                      head_tilt=clamp((px - WX - 20) / 300, -1, 1) * 8, blink=blink(t, 0.2))
+        lean_in = back_out(clamp((t - PRIV_A) / 0.3)) * (1 - ss(PRIV_B - 0.35, PRIV_B - 0.05, t))
+
+        def draw(c):
+            if lean_in > 0.01:
+                c.save()
+                c.rectangle(WX - 520, -2000, 220, 2000)
+                c.clip()
+                figure(c, RECEP, WX - 640 + 170 * lean_in, 0, 1.0, face=1, expr='grin', mouth=mouth('recep', t),
+                       blink=blink(t, 1.3), look=(0.9, 0.0), arm_f=(150, 20), arm_b=(10, 20), lean=8, head_tilt=8,
+                       hand_f='open')
+                c.restore()
+            seated(c, KEVIN, WX + 20, SEAT_Y, head_extra=lambda *a: (beard(g)(*a), arrow_head()(*a)), **kw)
+        F.hero(cam, draw, ga=0.0)
+        if PRIV_A <= t < PRIV_B:
+            w = px / 30.0
+            sw = math.sin(w) * 26
+            F.hero(cam, lambda c: (shadow(c, px, 70, 130),
+                                   figure(c, PRIVAT, px, 70, 1.02, walk=w, stride=56, lift=26, expr='smug',
+                                          look=(0.6, -0.3), head_tilt=-7, arm_b=(-sw, 20),
+                                          arm_f=(35, 30), hold_f=upright(gold_card), blink=0.0)),
+                   glow=(1.0, 0.82, 0.3), ga=0.75)
+            sx, sy = cam.to_screen(px, -680) if hasattr(cam, 'to_screen') else (None, None)
+            if sx is not None:
+                pa = ss(PRIV_A, PRIV_A + 0.2, t) * (1 - ss(PRIV_B - 0.6, PRIV_B - 0.4, t))
+                sx = clamp(sx, 280, W - 280)
+                rrect(F.ctx, sx - 250, sy - 60, 500, 90, 45)
+                fs(F.ctx, C('#e8c04a', pa), 6)
+                text(F.ctx, 'PRIVATPATIENT', sx, sy + 2, 52, C('#3a2700', pa))
     else:
         kw = sit_kw(t, 1.0)
         kw.update(expr='neutral', blink=0.0, arm_f=(15, 60))
@@ -657,12 +723,14 @@ def shot_lapse(F, t):
     # fast-forward HUD
     ctx = F.ctx
     if t < TL1:
-        a = 0.85 if int(t * 4) % 2 == 0 else 0.55
+        paused = PRIV_A <= t < PRIV_B
+        a = 0.85 if (int(t * 4) % 2 == 0 or paused) else 0.55
         poly(ctx, [(700, 455), (750, 487), (700, 519)])
-        poly(ctx, [(750, 455), (800, 487), (750, 519)])
+        if not paused:
+            poly(ctx, [(750, 455), (800, 487), (750, 519)])
         src(ctx, (1, 1, 1, a))
         ctx.fill()
-        text(ctx, 'x1000', 920, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
+        text(ctx, 'x1' if paused else 'x1000', 920, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
 
 
 def shot_recall(F, t):
@@ -701,11 +769,124 @@ def shot_jaw(F, t):
                                  head_extra=lambda *a: (skull(jaw=jaw * 1.2)(*a), arrow_head()(*a)), **kw), ga=0.0)
 
 
+def shot_kshout(F, t):
+    """Kevin close-up: 'Ich hab 'nen PFEIL im Kopf!'"""
+    lt = t - KSHOUT
+    pfeil = ss(K2 + 0.75, K2 + 0.85, t)
+    cam = Cam(-40, -620, 2.0 + 0.25 * pfeil)
+    cam = cam.shaken(10 * pfeil * math.exp(-max(0, t - K2 - 0.85) * 5), t)
+    F.draw(cam, lambda c: reception(c, t, page=0))
+    F.blur(3)
+    F.hero(cam, lambda c: kevin(c, t, -80, expr='shout' if pfeil > 0.5 else 'shock', look=(0.6, 0),
+                               arm_f=(lerp(30, 115, ss(0, 0.2, lt)), lerp(20, 55, ss(0, 0.2, lt))), hand_f='point',
+                               arm_b=(lerp(10, -40, pfeil), lerp(20, 60, pfeil)), hand_b='open',
+                               head_extra=arrow_head(math.sin(t * 30) * pfeil)), ga=0.0)
+
+
+def shot_two(F, t):
+    """Two-shot: Kevin leans on the counter, sly: '…wenn ich privat versichert wäre?'"""
+    lt = t - TWO
+    cam = Cam(170, -580, 1.3 + 0.12 * ss(TWO, SWEET, t))
+    F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
+    F.blur(0.8)
+    sly = ss(K3 + 1.6, K3 + 1.9, t)
+    F.hero(cam, lambda c: (receptionist(c, t),
+                           counter_front(c), monitor(c),
+                           kevin(c, t, -70, expr='smirk', look=(0.8, 0.1), lean=6 + 4 * sly,
+                                 arm_f=(lerp(60, 75, sly), lerp(60, 40, sly)), arm_b=(15, 30),
+                                 brow_extra=10 * sly + 6 * math.sin(t * 14) * sly,
+                                 head_extra=arrow_head())), ga=0.0)
+
+
+def sparkle(ctx, x, y, r, a):
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.new_path()
+    for k in range(8):
+        ang = k / 8 * TAU
+        rr = r if k % 2 == 0 else r * 0.25
+        ctx.line_to(math.cos(ang) * rr, math.sin(ang) * rr)
+    ctx.close_path()
+    src(ctx, (1, 1, 1, a))
+    ctx.fill()
+    ctx.restore()
+
+
+def heart(ctx, x, y, r, col):
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.new_path()
+    ctx.move_to(0, r * 0.9)
+    ctx.curve_to(-r * 1.6, -r * 0.2, -r * 0.6, -r * 1.3, 0, -r * 0.45)
+    ctx.curve_to(r * 0.6, -r * 1.3, r * 1.6, -r * 0.2, 0, r * 0.9)
+    ctx.close_path()
+    fs(ctx, col, 4)
+    ctx.restore()
+
+
+def shot_sweet(F, t):
+    """'Oh! Herr Doktor hat SOFORT Zeit für Sie!' – pink glow, sparkles, hearts."""
+    lt = t - SWEET
+    pop = back_out(clamp(lt / 0.22), 2.5)
+    cam = Cam(360, -700, lerp(1.7, 2.35, pop))
+    F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
+    ctx = F.ctx
+    ctx.save()
+    g = cairo.RadialGradient(W / 2, H * 0.45, 50, W / 2, H * 0.45, H * 0.7)
+    g.add_color_stop_rgba(0, 1, 0.85, 0.95, 0.85)
+    g.add_color_stop_rgba(1, 1, 0.45, 0.7, 0.75)
+    ctx.set_source(g)
+    ctx.paint()
+    ctx.restore()
+    radial_lines(ctx, W / 2, H * 0.45, 0.8, t, col=(1, 1, 1))
+    F.hero(cam, lambda c: (receptionist(c, t, call=True, expr='grin', look=(0.4, -0.15), head_tilt=6 * math.sin(lt * 5),
+                                        arm_f=(lerp(38, 95, pop), lerp(72, 110, pop)),
+                                        arm_b=(lerp(34, 92, pop), lerp(76, 112, pop)), hand_f='open', hand_b='open',
+                                        squash=1 + 0.05 * math.sin(lt * 9) * math.exp(-lt * 2)),
+                           counter_front(c)), glow=(1.0, 0.6, 0.85), ga=0.8)
+    for k in range(16):
+        ph = (lt * 1.6 + k * 0.37) % 1
+        x = (k * 263) % W
+        y = H * 0.9 - ph * H * 0.8
+        if k % 3 == 0:
+            heart(ctx, x, y, 26 + 8 * math.sin(k), C('#ff4f8b', 0.9 * (1 - ph)))
+        else:
+            sparkle(ctx, x, y, 30 * (1 - ph) + 8, 0.95 * (1 - ph))
+
+
+def shot_kcu2(F, t):
+    """Kevin deadpan: 'War nur Spaß.'"""
+    lt = t - KCU2
+    cam = Cam(-60, -630, 2.25)
+    F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
+    F.blur(3)
+    F.hero(cam, lambda c: kevin(c, t, -80, expr='smirk' if lt > 0.15 else 'bored', look=(0.2, 0),
+                               arm_f=(10, 20), head_extra=arrow_head()), ga=0.0)
+
+
+def shot_snap(F, t):
+    """Straight back to bored: 'Oktober.'"""
+    lt = t - SNAP
+    cam = Cam(500, -700, 1.75 + 0.05 * lt)
+    F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
+    F.blur(0.8)
+    F.hero(cam, lambda c: (receptionist(c, t), counter_front(c), monitor(c)), ga=0.0)
+    if lt < 0.25:  # leftover sparkles fading
+        for k in range(6):
+            sparkle(F.ctx, 200 + k * 140, 700 + (k % 2) * 200, 26, 0.9 * (1 - lt / 0.25))
+
+
 SHOTS = [
     (0.0, shot_enter),
     (SHOT_B, shot_recep),
+    (KSHOUT, shot_kshout),
+    (SHOT_B2, shot_recep),
     (CAL, shot_cal),
     (KCU, shot_kcu),
+    (TWO, shot_two),
+    (SWEET, shot_sweet),
+    (KCU2, shot_kcu2),
+    (SNAP, shot_snap),
     (TL0, shot_lapse),
     (TL1, shot_recall),
     (JAW_SHOT, shot_jaw),
@@ -844,6 +1025,26 @@ def poof_snd():
     return ZT.onepole(ZT.noise(n, 21), 900) * 3 * np.exp(-t * 7)
 
 
+def choir(dur, base=523.25):
+    """Angelic 'aaah' pad."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * t)
+    x = np.zeros(n)
+    for f, a in ((base, 1.0), (base * 1.25, 0.8), (base * 1.5, 0.7), (base * 2, 0.35)):
+        ph = 2 * np.pi * np.cumsum(f * vib) / SR
+        x += a * (np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph))
+    env = np.minimum(1, t / 0.12) * np.minimum(1, (dur - t) / 0.5).clip(0, 1)
+    return x * env * 0.12
+
+
+def tape_stop(dur=0.4):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 300 * (1 - t / dur) ** 2 + 30
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * (1 - t / dur) * 0.5
+
+
 def build_audio(path):
     n = int((END + 0.2) * SR)
     mix = np.zeros((n, 2))
@@ -861,26 +1062,39 @@ def build_audio(path):
         v = ZT.decode(os.path.join(ASSETS, 'voice', fn))
         r = np.sqrt(np.mean(v[np.abs(v) > 0.02] ** 2)) + 1e-6
         put(v * (0.2 / r), start, 1.0)
-    # music: calm muzak, fast-forward chipmunk version during time-lapse
-    calm = muzak(TL0 + 0.05)
-    calm *= np.minimum(1, (TL0 - np.arange(len(calm)) / SR) / 0.05)
-    put(calm, 0.0, 0.28)
-    fast = muzak((TL1 - TL0) * 3, bpm=96)[::3]
-    put(fast, TL0, 0.22)
-    put(tick_fast(TL1 - TL0), TL0, 0.25)
-    put(muzak(END - TL1 + 0.3, bpm=96, seed=2) * 0.8, TL1, 0.18 * 1.0)
+    # music: calm muzak; chipmunk fast-forward version during the time-lapse
+    def calm_until(t0, t1, g, seed=0):
+        x = muzak(t1 - t0 + 0.05, seed=seed)
+        x *= np.minimum(1, ((t1 - t0) - np.arange(len(x)) / SR) / 0.05).clip(0, 1)
+        put(x, t0, g)
+    calm_until(0.0, TL0, 0.26)
+    for a_, b_ in ((TL0, PRIV_A), (PRIV_B, TL1)):
+        put(muzak((b_ - a_) * 3 + 0.1, bpm=96)[::3][:int((b_ - a_) * SR)], a_, 0.22)
+        put(tick_fast(b_ - a_), a_, 0.25)
+    calm_until(PRIV_A, PRIV_B, 0.2, seed=3)
+    put(tape_stop(), PRIV_A - 0.25, 0.5)
+    put(ZT.whoosh(0.3), PRIV_B - 0.1, 0.5)
+    calm_until(TL1, END + 0.2, 0.16, seed=2)
     # sfx
     door = ZT.decode(os.path.join(ASSETS, 'sfx', 'door_a.mp3'))
     put(door, 0.0, 0.8)
     put(door, NEXT, 0.8)
-    put(typing(1.9), SHOT_B, 0.5, 0.3)
+    put(typing(2.9), SHOT_B, 0.45, 0.3)
+    put(typing(2.4, seed=9), SHOT_B2, 0.45, 0.3)
+    put(typing(1.4, seed=5), SNAP, 0.45, 0.3)
     for k in range(40):
         tt = FLIP_A + (FLIP_B - FLIP_A) * (k / 40) ** (1 / 1.6)
         put(page_flick(k), tt, 0.5, -0.2)
     put(ZT.whoosh(0.35) * 0.8, CAL - 0.2, 0.6)
     put(ZT.ding(1046), CAL, 0.5)
     put(boing(), KCU + 0.15, 0.5)
+    put(ZT.whoosh(0.3), K2 + 0.7, 0.4)
+    put(choir(2.9), SWEET - 0.05, 0.42)
+    for k in range(10):
+        put(ZT.ding(2093 + 220 * (k % 4)) * 0.4, SWEET + k * 0.27, 0.25, (-0.6 + 0.13 * k))
+    put(ZT.scratch(), SNAP - 0.05, 0.5)
     put(ZT.whoosh(0.4), TL0 - 0.1, 0.6)
+    put(choir(1.2, base=392.0), PRIV_A + 0.05, 0.25)
     put(poof_snd(), SKEL, 0.6)
     put(creak(), TURN, 0.8)
     bones = ZT.decode(os.path.join(ASSETS, 'sfx', 'bones_a.mp3'))
