@@ -27,11 +27,13 @@ from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink
                     GRAIN, W, H, FPS, dust, radial_lines, speed_lines)
 import timeline as ZT  # noqa: E402  (synth helpers + decode)
 
-ZOOM = 1.18   # tighter framing for TikTok (less empty floor/wall, bigger characters)
+ZOOM = 0.92   # slightly wider overall so nothing falls off the phone screen
 _Cam = Cam
 
 
 def Cam(cx, cy, z, rot=0.0):  # noqa: N802
+    if z > 1.4:          # soften close-ups: keep the whole face/prop inside the frame
+        z = 1.4 + (z - 1.4) * 0.55
     return _Cam(cx, cy, z * ZOOM, rot)
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -867,7 +869,7 @@ def shot_kshout(F, t):
 def shot_two(F, t):
     """Two-shot: Kevin leans on the counter, sly: '…wenn ich privat versichert wäre?'"""
     lt = t - TWO
-    cam = Cam(170, -580, 1.3 + 0.12 * ss(TWO, SWEET, t))
+    cam = Cam(220, -580, 1.3 + 0.12 * ss(TWO, SWEET, t))
     F.draw(cam, lambda c: reception(c, t, page=len(PAGES) - 1))
     F.blur(0.8)
     sly = ss(K3 + 1.6, K3 + 1.9, t)
