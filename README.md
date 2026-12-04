@@ -77,3 +77,31 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## der-mann-der-die-zeit-anhalten-konnte.mp4 (Cartoon-Pilot #1)
+
+**Format:** eigener 2D-Cartoon für Erwachsene, 1080×1920, 30 fps, 29,9 s, keine eingebrannten Untertitel
+(separat: `der-mann-der-die-zeit-anhalten-konnte.srt`).
+**Markenzeichen:** steht die Zeit still, wird die Welt blau-grau – nur wer die Zeit kontrolliert, bleibt farbig.
+Der „Zeit-Ring“ (Schockwelle mit Uhr-Strichen) markiert jeden Stillstand.
+
+| Zeit | Szene |
+|---|---|
+| 0–2,9 s | Hook: „ICH KANN DIE ZEIT ANHALTEN!“ → Zeit-Ring, Straße friert ein (Taube, Niesen, Hund in der Luft) |
+| 2,9–9,5 s | Kevin klaut Pommes und Kaffee: „Ab heute gelten MEINE Regeln!“ |
+| 9,5–14 s | Whip-Pan in den Supermarkt, Wagen füllt sich: „Das ist ja besser als Lotto!“ |
+| 14–20,7 s | *Räuspern* – „Sie haben noch zehn Sekunden.“ Ticken, Schweiß, Blick nach unten: ein winziger Opa vom **ZEITAMT** |
+| 20,7–25,4 s | „Ihre Zeit ist abgelaufen. Ab jetzt stehen SIE still.“ – Sanduhr dreht sich, Kevin wird grau |
+| 25,4–29,9 s | Opa tätschelt den versteinerten Kevin, schiebt den Wagen weg: „Immer diese Anfänger.“ |
+
+Stimmen: ElevenLabs `eleven_v4` – Kevin „Synchro Sam“, Opa „Old Hubert“. SFX teils ElevenLabs, Musik/Pops/Scratch per Code.
+
+```bash
+cd src/zeit
+python3 render.py                    # rendert ../../der-mann-der-die-zeit-anhalten-konnte.mp4 (inkl. Tonmischung)
+python3 render.py preview 2.4 25.4   # Standbilder -> build/zeit/stills/
+```
+- `src/zeit/cartoon.py` – Zeichen-Kit (Figuren mit Posen/Mimik, Requisiten), pycairo
+- `src/zeit/render.py` – Welten, Shots, Kamera, Freeze-Grading, Post
+- `src/zeit/timeline.py` – Timing aller Beats, Lip-Sync aus Lautstärke, Tonmischung, SRT
+- `assets/zeit/` – Sprach-Takes (je 2 Varianten, `_a`/`_b`) und SFX
