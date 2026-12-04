@@ -11,9 +11,9 @@ VOICE = "voice04"
 OUT = "urteil-mal-04-frau-verkauft-ihren-mann.mp4"
 TEMPO = 1.25
 DOENER = "none"
-HOOK = [("FRAU VERKAUFT", (255, 232, 0)), ("IHREN MANN!", (255, 232, 0))]   # knallgelb
-HOOK_Y = 470
-HOOK_SIZE = 76
+HOOK = [("FRAU", (255, 232, 0)), ("VERKAUFT", (255, 232, 0)), ("IHREN MANN!", (255, 232, 0))]   # knallgelb
+HOOK_Y = 520
+HOOK_SIZE = 100
 W = ("wide", 2160, 2000)
 NR = {"richard": "norobe"}
 HJ = dict(horst_judge=True, hide={"richard"}, extra={"horst": "robe"})

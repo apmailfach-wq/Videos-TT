@@ -363,8 +363,9 @@ def draw_face_extras(d, name, spec, expr_name, mouth_open):
     if name in ("klaus", "dennis", "horst"):   # Bartschatten / Stoppeln
         layer = Image.new("RGBA", (S(SW), S(SH)), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
-        a = {"klaus": 60, "dennis": 70, "horst": 0}[name]
-        ld.chord(box(HX, HY + ry * 0.3, rx * spec["jaw"] - 6, ry * 0.62), 0, 180, fill=(70, 50, 44, a))
+        a = 0   # kein Bartschatten mehr (Wunsch: keine Schatten im Gesicht)
+        if a:
+            ld.chord(box(HX, HY + ry * 0.3, rx * spec["jaw"] - 6, ry * 0.62), 0, 180, fill=(70, 50, 44, a))
         if name == "klaus":
             import random as _r
             rnd = _r.Random(4)
