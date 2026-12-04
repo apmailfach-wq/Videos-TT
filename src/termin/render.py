@@ -334,16 +334,18 @@ def reception(ctx, t, page=0, flip=0.0, door_k=0.0):
     ctx.restore()
     door(ctx, -560, 270, 640, door_k, 'EINGANG')
     # sign + posters
-    rrect(ctx, 80, -1180, 560, 110, 16)
+    rrect(ctx, 60, -1080, 450, 100, 16)
     fs(ctx, C('#2c7a63'), 5)
-    text(ctx, 'ANMELDUNG', 360, -1108, 62, C('#ffffff'))
+    text(ctx, 'ANMELDUNG', 285, -1012, 56, C('#ffffff'))
     rrect(ctx, -180, -980, 220, 290, 6)
     fs(ctx, C('#fff8e6'), 4)
     text(ctx, 'Bitte', -70, -900, 34, C('#2c4a40'))
     text(ctx, 'Karte', -70, -850, 34, C('#2c4a40'))
     text(ctx, 'bereit-', -70, -800, 34, C('#2c4a40'))
     text(ctx, 'halten!', -70, -750, 34, C('#e2392f'))
-    text(ctx, 'Praxis Dr. Sommer', 360, -1250, 40, C('#2c4a40'), weight=cairo.FONT_WEIGHT_NORMAL)
+    rrect(ctx, -545, -560, 240, 70, 6)
+    fs(ctx, C('#f2f2f2'), 3)
+    text(ctx, 'Dr. Sommer', -425, -515, 30, C('#2c4a40'))
     calendar(ctx, 560, -930, 210, 230, page, flip)
     plant(ctx, -780, 0, 1.0)
     # clock
@@ -504,11 +506,11 @@ def waiting_room(ctx, t, lapse=0.0):
     ctx.set_line_width(14)
     ctx.stroke()
     season_window(ctx, WX + 230, -1060, 330, 420, lapse * 4.2)
-    wall_clock(ctx, WX - 380, -1060, 70, 10.25 + lapse * 1800)
-    rrect(ctx, WX - 230, -1110, 330, 230, 8)
+    wall_clock(ctx, WX - 380, -890, 62, 10.25 + lapse * 1800)
+    rrect(ctx, WX - 250, -960, 340, 220, 8)
     fs(ctx, C('#fff8e6'), 4)
-    text(ctx, 'Wartezeit:', WX - 65, -1040, 40, C('#2c4a40'))
-    text(ctx, 'ca. 10 Min.', WX - 65, -970, 48, C('#e2392f'))
+    text(ctx, 'Wartezeit:', WX - 80, -885, 42, C('#2c4a40'))
+    text(ctx, 'ca. 10 Min.', WX - 80, -805, 52, C('#e2392f'))
     for cx in (WX + 300,):
         chair(ctx, cx, web=lapse)
     chair(ctx, WX + 20, web=0)
@@ -538,6 +540,9 @@ def hook_text(ctx, t):
     ctx.save()
     ctx.translate(W / 2, 330)
     ctx.scale(pop, pop)
+    rrect(ctx, -440, -70, 880, 100, 30)
+    src(ctx, (0, 0, 0, 0.55 * a))
+    ctx.fill()
     text(ctx, 'Facharzt in Deutschland:', 0, 0, 64, (1, 1, 1, a), outline=(0, 0, 0, a), ow=14)
     ctx.restore()
 
@@ -653,11 +658,11 @@ def shot_lapse(F, t):
     ctx = F.ctx
     if t < TL1:
         a = 0.85 if int(t * 4) % 2 == 0 else 0.55
-        poly(ctx, [(380, 440), (450, 485), (380, 530)])
-        poly(ctx, [(450, 440), (520, 485), (450, 530)])
+        poly(ctx, [(700, 455), (750, 487), (700, 519)])
+        poly(ctx, [(750, 455), (800, 487), (750, 519)])
         src(ctx, (1, 1, 1, a))
         ctx.fill()
-        text(ctx, 'x1000', 640, 515, 80, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=10)
+        text(ctx, 'x1000', 920, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
 
 
 def shot_recall(F, t):

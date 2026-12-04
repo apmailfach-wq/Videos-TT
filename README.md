@@ -105,3 +105,14 @@ python3 render.py preview 2.4 25.4   # Standbilder -> build/zeit/stills/
 - `src/zeit/render.py` – Welten, Shots, Kamera, Freeze-Grading, Post
 - `src/zeit/timeline.py` – Timing aller Beats, Lip-Sync aus Lautstärke, Tonmischung, SRT
 - `assets/zeit/` – Sprach-Takes (je 2 Varianten, `_a`/`_b`) und SFX
+
+
+## Sketch: Facharzt-Termin (15 s)
+
+`facharzt-termin.mp4` – Kevin kommt mit einem Pfeil im Kopf in die Praxis („Ist ein Notfall.“),
+nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett,
+„Herr Müller? Der Doktor ist jetzt im Urlaub.“ – Kiefer fällt ab, nächster Patient mit Axt (Loop).
+
+- Render: `cd src/termin && python3 render.py` (Stills: `python3 render.py preview 3 7.5`)
+- Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
+- Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
