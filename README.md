@@ -100,3 +100,11 @@ python3 tts.py && python3 build_audio.py   # Stimmen + 20-s-Mix + timeline.json
 node render.js                             # Canvas-Animation (Playwright/Chromium) -> ../../der-chef-hat-immer-recht.mp4
 node render.js stills 0.5 9.2 19.5         # Kontrollbilder;  node render.js sheet -> figuren-referenz.png
 ```
+
+## wir-sind-eine-familie.mp4 (Comedy-Sketch, 28 s)
+
+„WENN DER CHEF SAGT: ‚WIR SIND EINE FAMILIE‘“. Kevin will mehr Gehalt und nimmt den Spruch wörtlich:
+„Okay, Papa.“ → Taschengeld (= Gehalt), das Auto am Wochenende (= Dienstwagen), ein eigenes Zimmer mit Fenster (= Einzelbüro)
+→ „Sie sind gefeuert!“ → „Man kann seine Familie nicht feuern.“ → „Ich sag's Mama.“ – „Wer ist denn Mama?!“ – „Die Personalabteilung.“
+→ das Telefon klingelt: PERSONALABTEILUNG. Freeze: „SAG NIEMALS ‚WIR SIND EINE FAMILIE.‘“ + „MARKIER DEINEN CHEF“.
+Gleiche Figuren wie im Chef-Video. Quelle: `src/familie/` (`python3 tts.py && python3 build_audio.py && node render.js`).
