@@ -458,7 +458,7 @@ def sprite(name, expr_name="", mouth=0, blink=False, look=(0.0, 0.0), pose="", e
         for sx in (-1, 1):
             d.ellipse(box(HX + sx * (rx + 4), HY + 78, 26, 30), outline=(232, 186, 50), width=S(8))
     outline_mask(img, m)
-    paste_shape(img, m, spec["skin"], shade=None if name in ("sabine", "horst") else (-26, -18))
+    paste_shape(img, m, spec["skin"], shade=None)   # keine Gesichtsschatten (bei allen entfernt)
     d = ImageDraw.Draw(img)
     beard = draw_face_extras(d, name, spec, expr_name, mouth)
     if beard is not None:
