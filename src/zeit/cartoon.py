@@ -134,6 +134,11 @@ def shadow(ctx, x, y, rx, a=0.28):
 def text(ctx, s, x, y, size, color, weight=cairo.FONT_WEIGHT_BOLD, align=0.5,
          font='DejaVu Sans', outline=None, ow=0):
     ctx.save()
+    m = ctx.get_matrix()
+    if m.xx * m.yy - m.xy * m.yx < 0:  # mirrored character: keep text readable
+        ctx.translate(x, 0)
+        ctx.scale(-1, 1)
+        ctx.translate(-x, 0)
     ctx.select_font_face(font, cairo.FONT_SLANT_NORMAL, weight)
     ctx.set_font_size(size)
     ext = ctx.text_extents(s)
@@ -213,6 +218,7 @@ def _expr_defaults(expr):
         'bored': ('half', (4, 4, -4), (36, -2, 0.0)),
         'surprised': ('wide', (-14, -14, 18), (30, 0, 0.45)),
         'sip': ('closed', (-6, -6, 8), (20, 0, 0.0)),
+        'wink': ('wink', (4, -10, 6), (50, 18, 0.0)),
     }
     return E.get(expr, E['neutral'])
 
@@ -640,6 +646,8 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
     for i, ex_ in enumerate(ex):
         erx, ery = 27 * es * rx / 104, 33 * es * ry / 114
         kind = eyes_kind
+        if kind == 'wink':
+            kind = 'closed' if i == 1 else 'half'
         if blink > 0.5 and kind in ('open', 'wide', 'half', 'smug'):
             kind = 'closed'
         if kind in ('open', 'wide', 'smug', 'half'):

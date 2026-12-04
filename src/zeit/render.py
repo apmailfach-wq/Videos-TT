@@ -12,6 +12,7 @@ from multiprocessing import Pool
 
 import cairo
 import numpy as np
+from PIL import Image, ImageFilter
 
 from cartoon import (C, OUT, KEVIN, OPA, TAU, person_style, figure, mix, src, fs, ell, rrect, poly,
                      text, shadow, fries, coffee, hourglass, cart, pigeon, dog, droplets,
@@ -165,6 +166,48 @@ class Frame:
 
     def grey(self, amount, mask=None):
         grey_inplace(self.surf, amount, mask)
+
+    def blur(self, r):
+        """Depth of field: blur everything drawn so far (the background)."""
+        if r < 0.5:
+            return
+        a = np_view(self.surf)
+        im = Image.frombuffer('RGBA', (W, H), a.tobytes(), 'raw', 'RGBA', 0, 1)
+        sm = im.resize((W // 2, H // 2), Image.BILINEAR).filter(ImageFilter.GaussianBlur(r / 2))
+        a[...] = np.asarray(sm.resize((W, H), Image.BILINEAR))
+        self.surf.mark_dirty()
+
+    def hero(self, cam, fn, glow=(1.0, 0.72, 0.3), ga=0.6, grey=0.0, mask=None):
+        """Characters with power over time: own layer + warm aura."""
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        c = cairo.Context(s)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        c.save()
+        cam.apply(c)
+        fn(c)
+        c.restore()
+        if grey > 0.001 or mask is not None:
+            grey_inplace(s, grey, mask)
+        if ga > 0.01:
+            a = np_view(s)
+            al = Image.fromarray(np.ascontiguousarray(a[..., 3])).resize((W // 4, H // 4), Image.BILINEAR)
+            al = al.filter(ImageFilter.GaussianBlur(7)).resize((W, H), Image.BILINEAR)
+            g = np.asarray(al).astype(np.float32) * ga
+            if mask is not None:
+                g *= (1 - mask) if grey > 0 else 1
+            gl = np.empty((H, W, 4), np.uint8)
+            gl[..., 0] = g * glow[2]
+            gl[..., 1] = g * glow[1]
+            gl[..., 2] = g * glow[0]
+            gl[..., 3] = g
+            gs = cairo.ImageSurface.create_for_data(memoryview(gl), cairo.FORMAT_ARGB32, W, H)
+            self.ctx.save()
+            self.ctx.set_operator(cairo.OPERATOR_ADD)
+            self.ctx.set_source_surface(gs, 0, 0)
+            self.ctx.paint()
+            self.ctx.restore()
+        self.ctx.set_source_surface(s, 0, 0)
+        self.ctx.paint()
 
 
 # ============================================================ STREET WORLD
@@ -727,6 +770,9 @@ def kevin(ctx, t, x, y=0, s=1.0, **kw):
     kw.setdefault('blink', blink(t, 0.3))
     if 'mouth' not in kw:
         kw['mouth'] = mouth('kevin', t)
+    kw.setdefault('squash', 1 + 0.012 * math.sin(t * 2.6))
+    kw['brow_extra'] = kw.get('brow_extra', 0) + 8 * kw['mouth']
+    kw['head_tilt'] = kw.get('head_tilt', 0) + 3 * kw['mouth'] * math.sin(t * 9)
     shadow(ctx, x, y + 4, 140 * s)
     figure(ctx, KEVIN, x, y, s, **kw)
 
@@ -739,6 +785,8 @@ def opa(ctx, t, x, y=0, s=OPA_S, **kw):
     if 'mouth' not in kw:
         kw['mouth'] = mouth('opa', t)
     kw.setdefault('expr', 'calm')
+    kw.setdefault('squash', 1 + 0.015 * math.sin(t * 2.1 + 1))
+    kw['brow_extra'] = kw.get('brow_extra', 0) + 6 * kw['mouth']
     shadow(ctx, x, y + 4, 110 * s)
     figure(ctx, OPA, x, y, s, **kw)
 
@@ -858,7 +906,8 @@ def kevin_street_x(t):
 def shot_hook(F, t):
     """0 – 2.85: shout, freeze, pull out."""
     pull = eo(clamp((t - (FRZ + 0.22)) / 0.45))
-    z = lerp(lerp(1.85, 2.35, ss(0, FRZ, t)), 0.66, pull)
+    crash = eo(t / 0.28)
+    z = lerp(lerp(1.15, 1.85, crash) + 0.5 * ss(0.3, FRZ, t), 0.66, pull)
     cy = lerp(-560, -760, pull)
     cx = lerp(10, 280, pull)
     cam = Cam(cx, cy, z)
@@ -879,11 +928,13 @@ def shot_hook(F, t):
     arms = kf(t, [(0.0, 0.0), (0.75, 0.0), (1.05, 1.0)])
     expr = 'shout' if t < FRZ + 0.15 else 'amazed'
     look = (0, 0) if t < FRZ + 0.4 else (math.sin((t - FRZ) * 5) * 0.9, -0.2)
-    F.draw(cam, lambda c: kevin(c, t, 0, 0, 1.0, expr=expr,
+    F.blur(lerp(2.5, 0, pull) + 6 * (1 - crash))
+    F.hero(cam, lambda c: kevin(c, t, 0, 0, 1.0, expr=expr,
                                 arm_b=(lerp(10, -150, arms), lerp(20, -25, arms)),
                                 arm_f=(lerp(-6, 150, arms), lerp(20, 25, arms)),
                                 look=look, head_tilt=-4 * arms + noise1(t, 2) * 2 * (t < FRZ),
-                                squash=1 + 0.03 * math.sin(t * 30) * (t < FRZ)))
+                                squash=1 + 0.03 * math.sin(t * 30) * (t < FRZ)),
+           ga=0.6 * ss(FRZ, FRZ + 0.3, t))
     if t >= FRZ:
         R = (t - FRZ) * 5200
         time_ring(F.ctx, kx, ky, R, clamp(1.2 - R / 2600), t)
@@ -913,7 +964,8 @@ def shot_walk(F, t):
         kw['hold_f'] = lambda c: (c.translate(0, -30), fries(c, 0.8, n_eaten=1))
         if eat > 0.5:
             kw['mouth_item'] = lambda c: (c.rotate(0.3), rrect(c, -40, -6, 70, 12, 4), fs(c, C('#ffd54a'), 3))
-    F.draw(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
+    F.blur(1.5)
+    F.hero(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
     dust(F.ctx, t)
 
 
@@ -948,7 +1000,8 @@ def shot_coffee(F, t):
               lean=-6 * sip + (math.sin(t * 22) * 2 if laugh else 0))
     if has_coffee:
         kw['hold_f'] = lambda c: (c.translate(0, -50), c.rotate(-0.4 - 0.5 * sip), coffee(c, 0.7, steam=t))
-    F.draw(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
+    F.blur(3.0 + 3 * punch)
+    F.hero(cam, lambda c: kevin(c, t, kx, 0, 1.0, **kw))
     dust(F.ctx, t)
     if thumbs > 0.5:
         sx, sy = cam.to_screen(kx, -620)
@@ -1045,7 +1098,8 @@ def shot_run(F, t):
                 c.set_line_width(8)
                 c.stroke()
                 c.restore()
-    F.draw(cam, fg)
+    F.blur(2.0)
+    F.hero(cam, fg)
     speed_lines(F.ctx, t, 0.35)
 
 
@@ -1075,7 +1129,8 @@ def shot_lotto(F, t):
     def fg(c):
         cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7))
         kevin(c, t, KX, 0, 1.0, **kevin_lotto_kw(t))
-    F.draw(cam, fg)
+    F.blur(3.5)
+    F.hero(cam, fg)
     dust(F.ctx, t, seed=7)
 
 
@@ -1092,7 +1147,8 @@ def shot_throat(F, t):
     kw = kevin_lotto_kw(t)
     kw.update(expr='shock' if t > TL.H1 + 0.08 else 'smug', mouth=0.0, look=(dart, 0),
               brow_extra=6 * math.sin(t * 18) * (t > TL.H1 + 0.08))
-    F.draw(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)), kevin(c, t, KX, 0, 1.0, **kw)))
+    F.blur(lerp(3.5, 8, snap))
+    F.hero(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)), kevin(c, t, KX, 0, 1.0, **kw)))
 
 
 def shot_tick(F, t):
@@ -1112,7 +1168,8 @@ def shot_tick(F, t):
               arm_b=(lerp(kw['arm_b'][0], 10, lower), lerp(kw['arm_b'][1], 20, lower)),
               arm_f=(lerp(kw['arm_f'][0], 10, lower), lerp(kw['arm_f'][1], 30, lower)),
               squash=1 - 0.04 * math.exp(-((t - TL.GULP) * 10) ** 2))
-    F.draw(cam, lambda c: kevin(c, t, KX, 0, 1.0, **kw))
+    F.blur(8)
+    F.hero(cam, lambda c: kevin(c, t, KX, 0, 1.0, **kw), ga=0.45)
     dust(F.ctx, t, seed=7)
 
 
@@ -1143,7 +1200,8 @@ def shot_reveal(F, t):
         if two:
             kw.update(arm_f=(30, 90), lean=-6)
         kevin(c, t, KX, 0, 1.0, **kw)
-    F.draw(cam, fg)
+    F.blur(4.5)
+    F.hero(cam, fg)
     dust(F.ctx, t, seed=7)
 
 
@@ -1165,7 +1223,8 @@ def shot_abgelaufen(F, t):
         opa_hourglass(c, t, OPA_X, 0, OPA_S, raise_=raise_, glow=0.4 if insert else 0.0)
         kevin(c, t, KX, 0, 1.0, face=-1, expr='nervous', sweat=1.0, look=(0.3, 0.8), head_tilt=16,
               arm_b=(10, 20), arm_f=(30, 90))
-    F.draw(cam, fg)
+    F.blur(9 if insert else 4.5)
+    F.hero(cam, fg, ga=0.75 if insert else 0.6)
     if insert and sand_left(t) <= 0:
         # little "stop" flash when the last grain lands
         k = clamp((t - TL.SAND_END) / 0.2)
@@ -1194,20 +1253,21 @@ def shot_stillstand(F, t):
               mouth=0.6 + 0.25 * math.sin(tt * 30), squash=1 + 0.02 * math.sin(tt * 40), lean=-4)
     hx, hy = OPA_X + 66 * OPA_S, -lerp(230, 420, 1.0) * OPA_S
     sx, sy = cam.to_screen(hx, hy)
+    F.blur(4.5)
     if t < frozen_at:
-        F.draw(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)),
-                               kevin(c, tt, KX, 0, 1.0, **kw)))
+        F.hero(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)),
+                               kevin(c, tt, KX, 0, 1.0, **kw)), ga=0.55)
     else:
         R = (t - frozen_at) * 4200
-        F.layer(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)),
+        F.hero(cam, lambda c: (cart(c, CART_X, 0, 0.95, contents=cart_contents(t, n=7)),
                                 kevin(c, tt, KX, 0, 1.0, **kw)),
-                grey=1.0, mask=ring_mask(sx, sy, R, 80))
+                grey=1.0, mask=ring_mask(sx, sy, R, 80), ga=0.55 * (1 - ss(frozen_at, frozen_at + 0.4, t)))
 
     def fg(c):
         opa(c, t, OPA_X, 0, **opa_kw(t, arm_f=(150, 30), arm_b=(140, 40), look=(0.6, -0.6),
                                      expr='smirk' if t > TL.SIE else 'calm'))
         opa_hourglass(c, t, OPA_X, 0, OPA_S, raise_=1.0, flip=flip, glow=flip * (1 - ss(frozen_at, frozen_at + 0.6, t)))
-    F.draw(cam, fg)
+    F.hero(cam, fg, glow=(1.0, 0.85, 0.4), ga=0.6 + 0.4 * flip)
     if t > frozen_at:
         R = (t - frozen_at) * 4200
         time_ring(F.ctx, sx, sy, R, clamp(1.2 - R / 2600), t)
@@ -1216,7 +1276,7 @@ def shot_stillstand(F, t):
 
 def opa_exit_x(t):
     return kf(t, [(TL.H3, OPA_X), (TL.PAT, KX - 70), (TL.PAT + 0.55, KX - 70), (TL.PUSH, CART_X - 300),
-                  (TL.END, CART_X + 650)], ease=ss)
+                  (TL.END, CART_X + 120)], ease=ss)
 
 
 def shot_finale(F, t):
@@ -1224,7 +1284,7 @@ def shot_finale(F, t):
     u = t - TL.H3
     ox = opa_exit_x(t)
     pushing = t >= TL.PUSH
-    cam = Cam(lerp(KX + 60, KX + 320, ss(TL.PUSH, TL.END, t)), -500, 1.05 + 0.02 * u)
+    cam = Cam(lerp(KX + 60, KX + 330, ss(TL.PUSH, TL.END, t)), -500, 1.05 + 0.02 * u)
     F.draw(cam, lambda c: market_world(c, cam, t))
     F.grey(1.0)
     frozen_t = TL.KEVIN_FREEZE
@@ -1232,6 +1292,7 @@ def shot_finale(F, t):
               arm_b=(-160, 10), arm_f=(160, 10), mouth=0.6 + 0.25 * math.sin(frozen_t * 30),
               squash=1 + 0.02 * math.sin(frozen_t * 40), lean=-4)
     cart_x = CART_X if not pushing else ox + 300
+    F.blur(3.0)
     F.layer(cam, lambda c: kevin(c, frozen_t, KX, 0, 1.0, **kw), grey=1.0)
 
     def fg(c):
@@ -1246,7 +1307,7 @@ def shot_finale(F, t):
         else:
             okw = opa_kw(t, expr='smirk')
         if t > TL.LOOKBACK:
-            okw.update(face=-1, expr='smirk', look=(0.6, 0))
+            okw.update(face=-1, expr='wink' if t > TL.LOOKBACK + 0.35 else 'smirk', look=(0.6, 0))
         if moving:
             okw.update(walk=ox / 9.0, stride=26, lift=14)
         hg_x = ox
@@ -1259,7 +1320,7 @@ def shot_finale(F, t):
             c.rotate(math.pi)
             hourglass(c, 0.4, sand=1.0, running=False)
             c.restore()
-    F.draw(cam, fg)
+    F.hero(cam, fg, glow=(1.0, 0.85, 0.4), ga=0.6)
     dust(F.ctx, t, seed=7)
 
 
@@ -1297,6 +1358,14 @@ def post(F, t):
     g.add_color_stop_rgba(1, 0.02, 0.0, 0.05, 0.55)
     ctx.set_source(g)
     ctx.paint()
+    # tension: darker edges while the clock ticks
+    ten = ss(TL.H1, TL.TICK_SHOT, t) * (1 - ss(TL.STILL_SHOT + 2.4, TL.H3, t))
+    if ten > 0:
+        g = cairo.RadialGradient(W / 2, H * 0.42, H * 0.2, W / 2, H * 0.45, H * 0.65)
+        g.add_color_stop_rgba(0, 0, 0, 0, 0)
+        g.add_color_stop_rgba(1, 0, 0.02, 0.08, 0.5 * ten)
+        ctx.set_source(g)
+        ctx.paint()
     # freeze flashes
     for ft, dur, a in ((TL.FREEZE, 0.12, 0.9), (TL.KEVIN_FREEZE, 0.12, 0.8)):
         if ft <= t < ft + dur:
@@ -1307,8 +1376,15 @@ def post(F, t):
         ctx.set_source_rgba(0, 0, 0, clamp((t - (TL.END - 0.12)) / 0.12))
         ctx.paint()
     ctx.restore()
-    # grain
     a = np_view(F.surf)
+    # chromatic 'hit' on each freeze
+    for ft in (TL.FREEZE, TL.KEVIN_FREEZE):
+        if ft <= t < ft + 0.25:
+            d = int(round(18 * (1 - (t - ft) / 0.25)))
+            if d > 0:
+                a[..., 2] = np.roll(a[..., 2], d, axis=1)
+                a[..., 0] = np.roll(a[..., 0], -d, axis=1)
+    # grain
     gidx = int(t * FPS) % len(GRAIN)
     rgb = a[..., :3].astype(np.int16) + GRAIN[gidx]
     a[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
