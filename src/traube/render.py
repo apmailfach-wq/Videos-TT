@@ -1037,7 +1037,7 @@ def build_cards():
         eat += [(tt, "eat2", 400), (tt + 0.25, "eat", 400)]
         tt += 0.5
     c.fig("you", GROUND, eat, facing=1, s=1.6, grape=True)
-    c.prop(stamp("STRAFBAR", RED, 58, fill=True), 640, 960, tG, rot=-8, enter="stamp")
+    c.prop(stamp("STRAFBAR", RED, 58, fill=True), 600, 760, tG, rot=-8, enter="stamp")
     c.prop(stamp("KEIN WITZ.", INK, 46), 300, 1140, tK, rot=6, enter="stamp")
 
     # ============================ 1 DIEBSTAHL
@@ -1107,8 +1107,8 @@ def build_cards():
     c.prop(stamp("HAUSVERBOT", RED, 62, fill=True), 540, 1360, at("folgen", "Hausverbot"), rot=-6, enter="stamp")
     c = card(fU, s1("folgen"), B, tint="orange", scene=True, emoji="🚔", accent=RED)
     c.text(fU, "DER LADEN DARF DICH", "*FESTHALTEN*").text(at("folgen", "bis"), "BIS DIE", "*POLIZEI* KOMMT")
-    c.fig("foe", GROUND + 30, [(fU, "push", 620)], facing=-1)
-    c.fig("you", GROUND, [(fU, "cower", 420)], facing=1, shake=(fU, s1("folgen")))
+    c.fig("foe", GROUND + 30, [(fU, "push", 640)], facing=-1, s=1.6)
+    c.fig("you", GROUND, [(fU, "cower", 400)], facing=1, s=1.6, shake=(fU, s1("folgen")))
     c.fig("cop", GROUND + 30, [(fU, "walk1", 1300), (at("folgen", "Polizei"), "walk1", 1250),
                                (at("folgen", "Polizei") + 0.5, "walk2", 1080), (s1("folgen"), "walk1", 900)],
           facing=-1)
@@ -1308,6 +1308,7 @@ F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_CAP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 CARD_EMOJI = ["⚽", "🚨", "🤔", "🌿", "🍺", "🚗", "😎", "🥱", "🐢", "🚔", "🩸", "😬", "⚠️", "⚖️", "💸", "🚨", "🔰", "😞", "✅", "💬"]
 YELLOW = (255, 226, 0)
+CAP_HL = (255, 214, 0)
 
 
 @lru_cache(maxsize=64)
@@ -1378,16 +1379,21 @@ def build_caps():
 @lru_cache(maxsize=2048)
 def cap_img(ci, active):
     c = CAPS[ci]
-    f = font(F_CAP, 76)
-    sp = f.getlength(" ")
+    f = font(F_CAP, 84)
+    sp = f.getlength(" ") + 6
     ws = [f.getlength(w["text"]) for w in c["words"]]
     tw = sum(ws) + sp * (len(ws) - 1)
-    im = Image.new("RGBA", (int(tw + 60), 130), (0, 0, 0, 0))
+    im = Image.new("RGBA", (int(tw + 80), 150), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    x = 30
+    x = 40
     for i, (w, ww) in enumerate(zip(c["words"], ws)):
-        d.text((x, 65), w["text"], font=f, fill=YELLOW if i == active else PAPER, anchor="lm",
-               stroke_width=10, stroke_fill=(0, 0, 0))
+        if i == active:
+            d.rounded_rectangle([x - 16, 20, x + ww + 16, 130], radius=22, fill=(0, 0, 0), outline=(0, 0, 0),
+                                width=8)
+            d.rounded_rectangle([x - 12, 24, x + ww + 12, 126], radius=20, fill=CAP_HL)
+            d.text((x, 75), w["text"], font=f, fill=INK, anchor="lm")
+        else:
+            d.text((x, 75), w["text"], font=f, fill=PAPER, anchor="lm", stroke_width=11, stroke_fill=(0, 0, 0))
         x += ww + sp
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
     sh.putalpha(im.getchannel("A").filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * 0.5)))
@@ -1422,6 +1428,17 @@ CAPS = []
 
 
 SS = 2
+
+
+def impact(card, t):
+    """Strength (0..1) of the most recent stamp hit on this card."""
+    best = 0.0
+    for p in card.props:
+        if p.enter == "stamp":
+            dt = t - (p.t + 0.12)
+            if 0 <= dt < 0.35:
+                best = max(best, 1 - dt / 0.35)
+    return best
 
 
 def render_frame(fi):
@@ -1470,6 +1487,17 @@ def render_frame(fi):
     draw_caption(frame, t)
     draw_progress(frame, t, card.dark)
     frame.alpha_composite(TAG[0], (W - 40 - TAG[0].width, 1852))
+    k = impact(card, t)
+    if k > 0:
+        amp = 22 * k * k
+        dx = int(math.sin(t * 97) * amp)
+        dy = int(math.cos(t * 83) * amp)
+        sh = Image.new("RGBA", (W, H), (255, 255, 255, 255))
+        sh.alpha_composite(frame, (dx, dy))
+        frame = sh
+        if k > 0.75:
+            fl = Image.new("RGBA", (W, H), (255, 255, 255, int(110 * (k - 0.75) / 0.25)))
+            frame.alpha_composite(fl)
     return frame.convert("RGB").tobytes()
 
 

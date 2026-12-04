@@ -1,0 +1,537 @@
+[
+{
+"text": "Diese",
+"start": 0.08,
+"end": 0.4
+},
+{
+"text": "EINE",
+"start": 0.56,
+"end": 0.88
+},
+{
+"text": "Traube",
+"start": 0.96,
+"end": 1.44
+},
+{
+"text": "kann",
+"start": 1.52,
+"end": 1.68
+},
+{
+"text": "dich",
+"start": 1.76,
+"end": 1.92
+},
+{
+"text": "bis",
+"start": 2.0,
+"end": 2.08
+},
+{
+"text": "zu",
+"start": 2.16,
+"end": 2.24
+},
+{
+"text": "fünf",
+"start": 2.48,
+"end": 2.72
+},
+{
+"text": "Jahre",
+"start": 2.88,
+"end": 3.12
+},
+{
+"text": "ins",
+"start": 3.24,
+"end": 3.36
+},
+{
+"text": "Gefängnis",
+"start": 3.4,
+"end": 3.92
+},
+{
+"text": "bringen.",
+"start": 3.96,
+"end": 4.28
+},
+{
+"text": "Kein",
+"start": 4.96,
+"end": 5.12
+},
+{
+"text": "Witz.",
+"start": 5.2,
+"end": 5.72
+},
+{
+"text": "Wer",
+"start": 6.053,
+"end": 6.08
+},
+{
+"text": "im",
+"start": 6.16,
+"end": 6.24
+},
+{
+"text": "Supermarkt",
+"start": 6.4,
+"end": 6.8
+},
+{
+"text": "Obst",
+"start": 6.88,
+"end": 7.12
+},
+{
+"text": "probiert,",
+"start": 7.2,
+"end": 7.6
+},
+{
+"text": "ohne",
+"start": 7.68,
+"end": 7.84
+},
+{
+"text": "zu",
+"start": 7.92,
+"end": 8.0
+},
+{
+"text": "bezahlen,",
+"start": 8.16,
+"end": 8.6
+},
+{
+"text": "begeht",
+"start": 8.64,
+"end": 9.04
+},
+{
+"text": "Diebstahl.",
+"start": 9.12,
+"end": 9.84
+},
+{
+"text": "Paragraf",
+"start": 10.0,
+"end": 10.48
+},
+{
+"text": "242",
+"start": 10.64,
+"end": 11.76
+},
+{
+"text": "Strafgesetzbuch.",
+"start": 11.84,
+"end": 13.2
+},
+{
+"text": "Mundraub",
+"start": 13.28,
+"end": 13.76
+},
+{
+"text": "gibt",
+"start": 13.84,
+"end": 14.0
+},
+{
+"text": "es",
+"start": 14.04,
+"end": 14.08
+},
+{
+"text": "seit",
+"start": 14.12,
+"end": 14.32
+},
+{
+"text": "1975",
+"start": 14.36,
+"end": 15.52
+},
+{
+"text": "nicht",
+"start": 15.6,
+"end": 15.76
+},
+{
+"text": "mehr.",
+"start": 15.84,
+"end": 16.32
+},
+{
+"text": "Und",
+"start": 17.2,
+"end": 17.36
+},
+{
+"text": "jetzt",
+"start": 17.44,
+"end": 17.68
+},
+{
+"text": "wird's",
+"start": 17.72,
+"end": 17.92
+},
+{
+"text": "absurd:",
+"start": 18.04,
+"end": 18.8
+},
+{
+"text": "Eine",
+"start": 18.88,
+"end": 19.04
+},
+{
+"text": "Tüte",
+"start": 19.12,
+"end": 19.36
+},
+{
+"text": "Chips",
+"start": 19.44,
+"end": 19.76
+},
+{
+"text": "darfst",
+"start": 19.84,
+"end": 20.08
+},
+{
+"text": "du",
+"start": 20.12,
+"end": 20.16
+},
+{
+"text": "im",
+"start": 20.2,
+"end": 20.24
+},
+{
+"text": "Laden",
+"start": 20.32,
+"end": 20.64
+},
+{
+"text": "aufreißen",
+"start": 20.72,
+"end": 21.28
+},
+{
+"text": "und",
+"start": 21.36,
+"end": 21.44
+},
+{
+"text": "leer",
+"start": 21.52,
+"end": 21.76
+},
+{
+"text": "essen,",
+"start": 21.92,
+"end": 22.32
+},
+{
+"text": "wenn",
+"start": 22.347,
+"end": 22.4
+},
+{
+"text": "du",
+"start": 22.48,
+"end": 22.56
+},
+{
+"text": "die",
+"start": 22.64,
+"end": 22.72
+},
+{
+"text": "leere",
+"start": 22.8,
+"end": 23.04
+},
+{
+"text": "Tüte",
+"start": 23.12,
+"end": 23.44
+},
+{
+"text": "an",
+"start": 23.52,
+"end": 23.6
+},
+{
+"text": "der",
+"start": 23.64,
+"end": 23.68
+},
+{
+"text": "Kasse",
+"start": 23.76,
+"end": 24.08
+},
+{
+"text": "bezahlst.",
+"start": 24.16,
+"end": 24.88
+},
+{
+"text": "Die",
+"start": 25.104,
+"end": 25.12
+},
+{
+"text": "Traube",
+"start": 25.2,
+"end": 25.6
+},
+{
+"text": "wird",
+"start": 25.64,
+"end": 25.76
+},
+{
+"text": "aber",
+"start": 25.84,
+"end": 26.0
+},
+{
+"text": "nach",
+"start": 26.053,
+"end": 26.16
+},
+{
+"text": "Gewicht",
+"start": 26.2,
+"end": 26.56
+},
+{
+"text": "verkauft.",
+"start": 26.64,
+"end": 27.32
+},
+{
+"text": "Gegessen",
+"start": 27.44,
+"end": 27.84
+},
+{
+"text": "ist",
+"start": 27.92,
+"end": 28.0
+},
+{
+"text": "gegessen,",
+"start": 28.08,
+"end": 28.64
+},
+{
+"text": "die",
+"start": 28.72,
+"end": 28.8
+},
+{
+"text": "kann",
+"start": 28.853,
+"end": 28.96
+},
+{
+"text": "keiner",
+"start": 29.04,
+"end": 29.28
+},
+{
+"text": "mehr",
+"start": 29.32,
+"end": 29.44
+},
+{
+"text": "wiegen.",
+"start": 29.52,
+"end": 29.92
+},
+{
+"text": "Bei",
+"start": 30.208,
+"end": 30.24
+},
+{
+"text": "Kleinkram",
+"start": 30.28,
+"end": 30.8
+},
+{
+"text": "wird",
+"start": 30.84,
+"end": 30.96
+},
+{
+"text": "das",
+"start": 31.04,
+"end": 31.12
+},
+{
+"text": "Verfahren",
+"start": 31.2,
+"end": 31.6
+},
+{
+"text": "meistens",
+"start": 31.64,
+"end": 32.0
+},
+{
+"text": "eingestellt.",
+"start": 32.08,
+"end": 32.96
+},
+{
+"text": "Aber:",
+"start": 33.04,
+"end": 33.56
+},
+{
+"text": "Anzeige,",
+"start": 33.76,
+"end": 34.44
+},
+{
+"text": "Hausverbot,",
+"start": 34.56,
+"end": 35.44
+},
+{
+"text": "und",
+"start": 35.52,
+"end": 35.68
+},
+{
+"text": "der",
+"start": 35.76,
+"end": 35.92
+},
+{
+"text": "Laden",
+"start": 35.96,
+"end": 36.16
+},
+{
+"text": "darf",
+"start": 36.24,
+"end": 36.4
+},
+{
+"text": "dich",
+"start": 36.453,
+"end": 36.56
+},
+{
+"text": "festhalten,",
+"start": 36.64,
+"end": 37.36
+},
+{
+"text": "bis",
+"start": 37.44,
+"end": 37.52
+},
+{
+"text": "die",
+"start": 37.6,
+"end": 37.68
+},
+{
+"text": "Polizei",
+"start": 37.76,
+"end": 38.16
+},
+{
+"text": "kommt.",
+"start": 38.24,
+"end": 38.64
+},
+{
+"text": "Habt",
+"start": 38.867,
+"end": 39.04
+},
+{
+"text": "ihr",
+"start": 39.08,
+"end": 39.2
+},
+{
+"text": "im",
+"start": 39.28,
+"end": 39.36
+},
+{
+"text": "Supermarkt",
+"start": 39.52,
+"end": 39.84
+},
+{
+"text": "schon",
+"start": 39.88,
+"end": 40.0
+},
+{
+"text": "mal",
+"start": 40.08,
+"end": 40.16
+},
+{
+"text": "heimlich",
+"start": 40.24,
+"end": 40.64
+},
+{
+"text": "eine",
+"start": 40.68,
+"end": 40.8
+},
+{
+"text": "Traube",
+"start": 40.88,
+"end": 41.2
+},
+{
+"text": "probiert?",
+"start": 41.28,
+"end": 41.92
+},
+{
+"text": "Schreibt's",
+"start": 42.0,
+"end": 42.32
+},
+{
+"text": "in",
+"start": 42.36,
+"end": 42.4
+},
+{
+"text": "die",
+"start": 42.44,
+"end": 42.48
+},
+{
+"text": "Kommentare!",
+"start": 42.56,
+"end": 43.36
+}
+]
