@@ -63,14 +63,14 @@ TURN = 29.65
 JAW_SHOT = 32.65
 JAW = 32.85
 NEXT = 33.60         # next patient (axe)
-A1 = 34.15           # "Hallo! Ich hab gehört, bei Ihnen kriegt man ganz schnell 'nen Termin?"  (-> 37.75)
-R3B = 37.95          # "Haben Sie eine Überweisung…" – cut -> loop
-END = 39.65
+A1 = 34.15           # "Hallo! Ist ein Notfall."  (-> 36.07)
+R3B = 36.30          # "Haben Sie eine Überweisung…" – cut -> loop
+END = 38.10
 
 VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('r3', 'recep', 'r3.mp3', R3), ('k2', 'kevin', 'k2.mp3', K2),
           ('r1', 'recep', 'r1_b.mp3', R1), ('k3', 'kevin', 'k3.mp3', K3), ('r4', 'recep', 'r4.mp3', R4),
           ('k4', 'kevin', 'k4.mp3', K4), ('r5', 'recep', 'r5.mp3', R5), ('r6', 'recep', 'r6.mp3', R6),
-          ('r2', 'recep', 'r2_a.mp3', R2), ('a1', 'axe', 'a2.mp3', A1), ('r3b', 'recep', 'r3.mp3', R3B)]
+          ('r2', 'recep', 'r2_a.mp3', R2), ('a1', 'axe', 'a1.mp3', A1), ('r3b', 'recep', 'r3.mp3', R3B)]
 
 MONTHS = ['JANUAR', 'FEBRUAR', 'MÄRZ', 'APRIL', 'MAI', 'JUNI', 'JULI', 'AUGUST', 'SEPTEMBER',
           'OKTOBER', 'NOVEMBER', 'DEZEMBER']
@@ -221,22 +221,96 @@ def skull(jaw=0.0, turn=0.0):
 
 
 def axe_head(ctx, cx, cy, rx, ry, lw):
+    """A proper cartoon axe stuck in the top of the head: steel blade sunk in, wooden handle, grip wrap."""
+    ex, ey = cx + rx * 0.18, cy - ry * 0.93          # entry point on the skull
+    ang = -0.18
     ctx.save()
-    ctx.translate(cx + rx * 0.25, cy - ry * 0.85)
-    ctx.rotate(0.5)
-    rrect(ctx, -9, -260, 18, 260, 7)
-    fs(ctx, C('#8a5a2e'), lw * 0.8)
+    # clip: everything outside the head ellipse, so the edge looks buried in the skull
     ctx.new_path()
-    ctx.move_to(-10, -40)
-    ctx.curve_to(-70, -40, -95, 0, -88, 40)
-    ctx.line_to(-10, 30)
-    ctx.close_path()
-    fs(ctx, C('#aeb8c2'), lw)
+    ctx.rectangle(-4000, -4000, 8000, 8000)
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(rx * 0.97, ry * 0.97)
+    ctx.arc_negative(0, 0, 1, TAU, 0)
     ctx.restore()
-    # a little blood-free cartoon star
-    ell(ctx, cx + rx * 0.05, cy - ry * 0.75, 16, 10)
-    src(ctx, (1, 1, 1, 0.6))
-    ctx.fill()
+    ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    ctx.clip()
+    ctx.set_fill_rule(cairo.FILL_RULE_WINDING)
+    ctx.translate(ex, ey)
+    ctx.rotate(ang)
+    # handle: sticks out sideways (an axe that chopped down lands with its handle roughly horizontal)
+    ctx.save()
+    ctx.translate(0, -88)
+    ctx.rotate(-math.pi / 2)
+    ctx.scale(1, -1)
+    ctx.new_path()
+    ctx.move_to(-12, 0)
+    ctx.curve_to(-18, -120, -6, -230, -15, -330)
+    ctx.line_to(14, -332)
+    ctx.curve_to(21, -230, 10, -120, 12, 0)
+    ctx.close_path()
+    g = cairo.LinearGradient(-16, 0, 16, 0)
+    g.add_color_stop_rgb(0, 0.55, 0.33, 0.16)
+    g.add_color_stop_rgb(0.45, 0.78, 0.52, 0.28)
+    g.add_color_stop_rgb(1, 0.50, 0.30, 0.14)
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    src(ctx, OUT)
+    ctx.set_line_width(lw * 0.8)
+    ctx.stroke()
+    for k, (y0, y1) in enumerate(((-50, -110), (-140, -210), (-80, -160))):
+        ctx.move_to(-4 + 5 * k, y0)
+        ctx.curve_to(-1 + 5 * k, (y0 + y1) / 2, -6 + 5 * k, (y0 + y1) / 2, -3 + 5 * k, y1)
+    src(ctx, (0.35, 0.2, 0.08, 0.7))
+    ctx.set_line_width(3)
+    ctx.stroke()
+    rrect(ctx, -18, -328, 36, 60, 8)
+    fs(ctx, C('#2b2b2b'), lw * 0.8)
+    for k in range(4):
+        ctx.move_to(-17, -316 + k * 14)
+        ctx.line_to(17, -308 + k * 14)
+    src(ctx, (1, 1, 1, 0.25))
+    ctx.set_line_width(3)
+    ctx.stroke()
+    ctx.restore()
+    # blade: fan shape, cutting edge curved downward (into the head)
+    ctx.save()
+    ctx.scale(0.8, 0.8)
+    ctx.new_path()
+    ctx.move_to(-30, -120)
+    ctx.line_to(30, -120)
+    ctx.line_to(32, -78)
+    ctx.curve_to(60, -55, 92, -20, 100, 30)
+    ctx.curve_to(40, 52, -40, 52, -100, 30)
+    ctx.curve_to(-92, -20, -60, -55, -32, -78)
+    ctx.close_path()
+    g = cairo.LinearGradient(-100, -60, 100, 40)
+    g.add_color_stop_rgb(0, 0.45, 0.50, 0.56)
+    g.add_color_stop_rgb(0.5, 0.80, 0.85, 0.90)
+    g.add_color_stop_rgb(1, 0.52, 0.57, 0.63)
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    src(ctx, OUT)
+    ctx.set_line_width(lw)
+    ctx.stroke()
+    # bright bevel along the edge
+    ctx.new_path()
+    ctx.move_to(-86, 14)
+    ctx.curve_to(-35, 32, 35, 32, 86, 14)
+    src(ctx, (1, 1, 1, 0.85))
+    ctx.set_line_width(9)
+    ctx.stroke()
+    # shine streak
+    ctx.move_to(-48, -50)
+    ctx.line_to(-20, -8)
+    src(ctx, (1, 1, 1, 0.55))
+    ctx.set_line_width(7)
+    ctx.stroke()
+    # eye/rivet where the handle goes through
+    rrect(ctx, -32, -132, 64, 40, 9)
+    fs(ctx, C('#6b737c'), lw * 0.8)
+    ctx.restore()
+    ctx.restore()
 
 
 def seated(ctx, st, x, seat_y, s=1.0, legs_fwd=120, **kw):
