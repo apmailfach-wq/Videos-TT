@@ -23,6 +23,14 @@ function noise1(t, seed = 0) { const i = Math.floor(t), f = t - i; const a = has
 const L = {}; TL.lines.forEach(l => (L[l.id] = l));
 const FPS = TL.fps;
 function env(spk, t) { const f = Math.round(t * FPS); const a = TL.env[spk]; return a[clamp(f, 0, a.length - 1)] || 0; }
+function beat(spk, t) {
+  let b = 0;
+  for (const l of TL.lines) { if (l.speaker !== spk || t < l.start - 0.1 || t > l.end + 0.6) continue;
+    for (const w of l.words) { const d = t - w.start + 0.04; if (d < 0) continue;
+      const amp = clamp(0.45 + (w.text.length - 3) * 0.09, 0.4, 1);
+      b = Math.max(b, amp * Math.sin(Math.min(d / 0.09, 1) * Math.PI / 2) * Math.exp(-Math.max(0, d - 0.09) / 0.2)); } }
+  return b;
+}
 function speaking(spk, t) { return TL.lines.some(l => l.speaker === spk && t >= l.start - 0.02 && t <= l.end + 0.02); }
 
 // ------------------------------------------------------------------ palette
@@ -46,7 +54,7 @@ const CHAR = {
   mit:  { skin: P.empSkin, shade: P.empShade, hw: 93, chinY: 114, jaw: 0.52, eyeSep: 39, brow: 11, hair: P.empHair,
           sw: 150, waist: 118, shirt: P.shirtB, shirtShade: P.shirtBShade, pants: P.empPants, shoe: P.empShoe },
 };
-const HCY = -178; // head centre y
+const HCY = -152; // head centre y (kurzer, kräftiger Hals)
 
 function headPath(c, ch) {
   const hw = ch.hw, top = HCY - 128, chin = HCY + ch.chinY, j = ch.jaw;
@@ -62,7 +70,7 @@ function headPath(c, ch) {
 function drawEye(c, ch, x, y, E, side) {
   const ry = 15 * E.eyeOpen, rx = 21;
   // socket shade
-  ell(c, x, y + 1, rx + 5, ry + 6); c.fillStyle = ch.shade; c.globalAlpha = 0.35; c.fill(); c.globalAlpha = 1;
+  ell(c, x, y + 1, rx + 5, ry + 6); c.fillStyle = ch.shade; c.globalAlpha = 0.14; c.fill(); c.globalAlpha = 1;
   c.save();
   ell(c, x, y, rx, ry); c.fillStyle = P.eyeW; c.fill(); c.clip();
   const px = x + E.px * 9, py = y + E.py * 6;
@@ -171,7 +179,8 @@ function drawHead(c, who, E, t) {
   const turn = E.turn || 0;
   const fx = turn * 24;
   // neck
-  rr(c, -40, -78, 80, 92, 22); fs(c, ch.shade, 4.5);
+  rr(c, -46, -70, 92, 92, 26); fs(c, ch.shade, 4.5);
+  c.fillStyle = 'rgba(0,0,0,0.10)'; ell(c, 0, -46, 46, 18); c.fill();
   // ears
   for (const s of [-1, 1]) {
     const ex = s * ch.hw * 0.98 - turn * 10;
@@ -186,8 +195,6 @@ function drawHead(c, who, E, t) {
   ell(c, -turn * 70 - ch.hw * 0.95 * (turn >= 0 ? 1 : -1), HCY + 20, ch.hw * 0.45, 190); c.fill();
   c.globalAlpha = 1;
   if (who === 'mit') { // stubble
-    c.fillStyle = 'rgba(80,50,35,0.10)';
-    ell(c, fx * 0.6, HCY + ch.chinY - 22, ch.hw * 0.9, 62); c.fill();
 
   } else { // jowls / double chin
     c.strokeStyle = ch.shade; c.lineWidth = 5; c.lineCap = 'round';
@@ -198,7 +205,8 @@ function drawHead(c, who, E, t) {
   // eyes
   const ey = HCY - 4;
   for (const s of [-1, 1]) drawEye(c, ch, fx + s * ch.eyeSep, ey, E, s);
-  if (who === 'mit' || E.tired) { // tired under-eye lines
+  if (who === 'mit') { c.fillStyle = 'rgba(230,120,100,0.16)'; for (const s of [-1, 1]) { ell(c, fx + s * 62, ey + 44, 24, 13); c.fill(); } }
+  if (E.tired) { // tired under-eye lines
     c.strokeStyle = ch.shade; c.lineWidth = 3.5; c.lineCap = 'round';
     for (const s of [-1, 1]) { c.beginPath(); c.arc(fx + s * ch.eyeSep, ey + 8, 19, 0.45, Math.PI - 0.45); c.stroke(); }
   }
@@ -257,25 +265,51 @@ function capsule(c, x, y, len, w, ang) {
   c.save(); c.translate(x, y); c.rotate(ang); rr(c, -w / 2, -w / 2, len + w, w, w / 2); c.restore();
 }
 function fs(c, fill, lw = 3.6) { c.fillStyle = fill; c.fill(); c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
-// cartoon hand, wrist at (x,y), pointing along dir. kinds: fist | open | point | palm
-function drawHand(c, ch, x, y, kind, dir, flip = 1) {
-  c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.08, flip * 1.08);
-  c.lineJoin = 'round';
-  const sk = ch.skin;
-  if (kind === 'open' || kind === 'palm') {
-    capsule(c, 14, 22, 26, 17, 0.95); fs(c, sk);                          // thumb
-    rr(c, -4, -27, 56, 54, 19); fs(c, sk);                                 // palm
-    const L = [36, 44, 42, 32], Y = [-18.5, -6.2, 6.2, 18.5], A = [-0.24, -0.08, 0.07, 0.22];
-    for (let i = 0; i < 4; i++) { capsule(c, 46, Y[i], L[i], 14.5, A[i]); fs(c, sk); }
-    if (kind === 'palm') { c.strokeStyle = ch.shade; c.lineWidth = 3; c.beginPath(); c.arc(22, 4, 16, -1.2, 1.0); c.stroke(); }
-  } else {
-    rr(c, -4, -28, 62, 56, 21); fs(c, sk);                                 // fist / palm block
-    if (kind === 'point') { capsule(c, 50, -14, 50, 15, -0.03); fs(c, sk); }
-    // curled fingers
-    const n = kind === 'point' ? 3 : 4;
-    for (let i = 0; i < n; i++) { const yy = (kind === 'point' ? -2 : -19) + i * 12.5; rr(c, 44, yy - 6.5, 24, 13, 6.5); fs(c, sk, 3); }
-    capsule(c, 10, 14, 30, 16, -0.25); fs(c, sk);                          // thumb across
+// cartoon hand, wrist at (x,y), pointing along dir.
+// kinds: fist | open | point | palm | relaxed. Drawn as ONE silhouette: all parts are outlined first,
+// then filled, so there are no "sausage" outlines inside the hand.
+function handParts(kind) {
+  const P_ = [];
+  const cap = (x, y, len, w, a) => P_.push(c => capsule(c, x, y, len, w, a));
+  const box = (x, y, w, h, r) => P_.push(c => rr(c, x, y, w, h, r));
+  const det = [];
+  if (kind === 'open' || kind === 'palm' || kind === 'relaxed') {
+    const rel = kind === 'relaxed';
+    box(-6, -25, 52, 50, 21);                                                     // palm
+    const Y = rel ? [-15, -5, 5, 15] : [-18, -6, 6, 18];
+    const A = rel ? [-0.05, 0, 0.03, 0.08] : [-0.30, -0.10, 0.08, 0.27];
+    const Ln = rel ? [30, 36, 34, 26] : [34, 42, 40, 30];
+    for (let i = 0; i < 4; i++) { cap(40, Y[i], Ln[i], 15, A[i]); det.push([40, Y[i], Ln[i], A[i]]); }
+    cap(10, rel ? 16 : 20, rel ? 22 : 26, 17, rel ? 0.55 : 1.0);                  // thumb
+    return { P_, det, crease: kind === 'palm' };
   }
+  box(-4, -27, 58, 54, 22);                                                       // fist block
+  if (kind === 'point') { cap(48, -15, 52, 15, -0.04); det.push([48, -15, 52, -0.04]); }
+  const n = kind === 'point' ? 3 : 4;
+  for (let i = 0; i < n; i++) { const yy = (kind === 'point' ? -1 : -19) + i * 12.5; box(42, yy - 6.5, 22, 13, 6.5); }
+  cap(12, 15, 30, 16, -0.3);                                                      // thumb over fingers
+  return { P_, det, knuckles: n, point: kind === 'point' };
+}
+function drawHand(c, ch, x, y, kind, dir, flip = 1) {
+  c.save(); c.translate(x, y); c.rotate(dir); c.scale(1.16, flip * 1.16);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  const H = handParts(kind);
+  c.strokeStyle = INK; c.lineWidth = 8;
+  for (const f of H.P_) { f(c); c.stroke(); }
+  c.fillStyle = ch.skin;
+  for (const f of H.P_) { f(c); c.fill(); }
+  // soft shading on the lower edge
+  c.save(); for (const f of H.P_) { f(c); } c.clip();
+  c.fillStyle = ch.shade; c.globalAlpha = 0.45; ell(c, 30, 30, 70, 16); c.fill(); c.restore();
+  // finger separation (thin, soft)
+  c.strokeStyle = 'rgba(60,30,20,0.45)'; c.lineWidth = 2.2;
+  for (let i = 1; i < H.det.length; i++) {
+    const [fx, fy, len, a] = H.det[i], [gx, gy, , b] = H.det[i - 1];
+    const mx = (fx + gx) / 2, my = (fy + gy) / 2, aa = (a + b) / 2;
+    c.beginPath(); c.moveTo(mx + Math.cos(aa) * 4, my + Math.sin(aa) * 4); c.lineTo(mx + Math.cos(aa) * (len * 0.75), my + Math.sin(aa) * (len * 0.75)); c.stroke();
+  }
+  if (H.knuckles) { for (let i = 1; i < H.knuckles; i++) { const yy = (H.point ? -1 : -19) + i * 12.5 - 6.2; c.beginPath(); c.moveTo(46, yy); c.lineTo(62, yy); c.stroke(); } }
+  if (H.crease) { c.strokeStyle = ch.shade; c.lineWidth = 3; c.beginPath(); c.arc(20, 2, 15, -1.1, 1.0); c.stroke(); }
   c.restore();
 }
 
@@ -286,24 +320,33 @@ function limb(c, pts, w, col) {
 }
 
 function drawArm(c, who, ch, side, A) {
-  const sx = side * ch.sw * 0.78, sy = 46;
-  const U = 165, F = 150;
+  const sx = side * ch.sw * 0.80, sy = 52;
+  const U = 158, F = 146;
   const [hx, hy] = A.h;
-  const [ex, ey] = ik(sx, sy, hx, hy, U, F, A.bend ?? (side > 0 ? -1 : 1));
+  const [ex, ey] = A.el || ik(sx, sy, hx, hy, U, F, A.bend ?? (side > 0 ? -1 : 1));
   const sleeve = A.shade ? ch.shirtShade : ch.shirt;
-  const wx = lerp(ex, hx, 0.97), wy = lerp(ey, hy, 0.97);
+  const wx = lerp(ex, hx, 0.96), wy = lerp(ey, hy, 0.96);
+  const dir = Math.atan2(hy - ey, hx - ex);
   if (who === 'mit') {
-    const mx = lerp(ex, hx, 0.2), my = lerp(ey, hy, 0.2);
-    limb(c, [[mx, my], [wx, wy]], 46, ch.skin);                            // forearm
-    limb(c, [[sx, sy], [ex, ey], [mx, my]], 62, sleeve);                   // sleeve
-    limb(c, [[lerp(ex, hx, 0.12), lerp(ey, hy, 0.12)], [mx, my]], 66, P.shirtBShade); // rolled cuff
+    const mx = lerp(ex, hx, 0.22), my = lerp(ey, hy, 0.22);
+    limb(c, [[mx, my], [wx, wy]], 44, ch.skin);                               // forearm
+    drawHand(c, ch, wx, wy, A.kind || 'fist', dir, A.flip ?? -side);
+    c.strokeStyle = ch.skin; c.lineCap = 'butt'; c.lineWidth = 36;            // hide the wrist seam
+    c.beginPath(); c.moveTo(lerp(ex, hx, 0.86), lerp(ey, hy, 0.86)); c.lineTo(wx + Math.cos(dir) * 6, wy + Math.sin(dir) * 6); c.stroke();
+    limb(c, [[sx, sy], [ex, ey], [mx, my]], 60, sleeve);                      // sleeve
+    limb(c, [[lerp(ex, hx, 0.1), lerp(ey, hy, 0.1)], [mx, my]], 64, P.shirtBShade); // rolled cuff
   } else {
-    limb(c, [[sx, sy], [ex, ey], [lerp(ex, hx, 0.84), lerp(ey, hy, 0.84)]], 58, sleeve);
-    limb(c, [[lerp(ex, hx, 0.8), lerp(ey, hy, 0.8)], [lerp(ex, hx, 0.86), lerp(ey, hy, 0.86)]], 60, ch.shirtShade);
+    drawHand(c, ch, wx, wy, A.kind || 'fist', dir, A.flip ?? -side);
+    limb(c, [[sx, sy], [ex, ey], [lerp(ex, hx, 0.88), lerp(ey, hy, 0.88)]], 56, sleeve);
+    limb(c, [[lerp(ex, hx, 0.84), lerp(ey, hy, 0.84)], [lerp(ex, hx, 0.9), lerp(ey, hy, 0.9)]], 58, ch.shirtShade);
   }
-  drawHand(c, ch, wx, wy, A.kind || 'fist', Math.atan2(hy - ey, hx - ex), A.flip ?? -side);
 }
 
+function gArm(side, k, hand, kind, B = 0, flip) {
+  const hx = lerp(side * 200, hand[0], k), hy = lerp(470, hand[1], k) - B;
+  const el = [side * lerp(200, 205, k), Math.max(lerp(560, 228, k), hy + 70)];
+  return { h: [hx, hy], el, kind, flip: flip ?? side };
+}
 function drawLegs(c, ch, G) {
   // hips at y=430; G.walk = phase (radians) or null, G.amp
   const hipY = 430, th = 240, sh = 235;
@@ -323,12 +366,12 @@ function drawLegs(c, ch, G) {
 function drawTorso(c, who, ch, E) {
   const sw = ch.sw, wa = ch.waist;
   c.beginPath();
-  c.moveTo(-sw * 0.55, 6);
-  c.quadraticCurveTo(-sw, 10, -sw * 0.98, 80);
+  c.moveTo(-40, -22);
+  c.bezierCurveTo(-sw * 0.45, 0, -sw * 0.95, -2, -sw * 0.99, 80);
   c.lineTo(-wa * (who === 'chef' ? 1.08 : 1), 440);
   c.lineTo(wa * (who === 'chef' ? 1.08 : 1), 440);
-  c.lineTo(sw * 0.98, 80);
-  c.quadraticCurveTo(sw, 10, sw * 0.55, 6);
+  c.lineTo(sw * 0.99, 80);
+  c.bezierCurveTo(sw * 0.95, -2, sw * 0.45, 0, 40, -22);
   c.closePath();
   c.fillStyle = ch.shirt; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
   c.save(); c.clip();
@@ -341,17 +384,17 @@ function drawTorso(c, who, ch, E) {
   if (who === 'chef') {
     // collar + tie
     c.fillStyle = P.tie;
-    c.beginPath(); c.moveTo(-18, 26); c.lineTo(18, 26); c.lineTo(13, 52); c.lineTo(-13, 52); c.closePath(); c.fill();
-    c.beginPath(); c.moveTo(-12, 52); c.lineTo(12, 52); c.lineTo(30, 300); c.lineTo(0, 338); c.lineTo(-30, 300); c.closePath(); c.fill();
-    c.fillStyle = P.tieShade; c.beginPath(); c.moveTo(4, 60); c.lineTo(12, 52); c.lineTo(30, 300); c.lineTo(0, 338); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-19, 10); c.lineTo(19, 10); c.lineTo(13, 46); c.lineTo(-13, 46); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-12, 46); c.lineTo(12, 46); c.lineTo(30, 300); c.lineTo(0, 338); c.lineTo(-30, 300); c.closePath(); c.fill();
+    c.fillStyle = P.tieShade; c.beginPath(); c.moveTo(4, 54); c.lineTo(12, 46); c.lineTo(30, 300); c.lineTo(0, 338); c.closePath(); c.fill();
     c.fillStyle = '#fff';
-    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 2, 4); c.lineTo(s * 52, -8); c.lineTo(s * 40, 40); c.lineTo(s * 16, 30); c.closePath(); c.fill();
-      c.strokeStyle = ch.shirtShade; c.lineWidth = 3; c.stroke(); }
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 4, 8); c.lineTo(s * 44, -30); c.lineTo(s * 50, 30); c.lineTo(s * 16, 26); c.closePath(); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 3.5; c.stroke(); }
   } else {
     // open collar, V of skin, buttons, chest pocket
-    c.fillStyle = ch.skin; c.beginPath(); c.moveTo(-30, 0); c.lineTo(30, 0); c.lineTo(0, 64); c.closePath(); c.fill();
+    c.fillStyle = ch.skin; c.beginPath(); c.moveTo(-36, -22); c.lineTo(36, -22); c.lineTo(0, 62); c.closePath(); c.fill();
     c.fillStyle = ch.shirtShade;
-    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 30, -4); c.lineTo(s * 70, -6); c.lineTo(s * 52, 46); c.lineTo(s * 4, 66); c.closePath(); c.fill(); }
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 34, -30); c.lineTo(s * 74, -14); c.lineTo(s * 56, 44); c.lineTo(s * 4, 66); c.closePath(); c.fill(); c.lineWidth = 3.5; c.strokeStyle = INK; c.stroke(); }
     c.fillStyle = '#e9eef5'; for (let i = 0; i < 5; i++) { ell(c, 2, 100 + i * 70, 4.5, 4.5); c.fill(); }
     c.strokeStyle = ch.shirtShade; c.lineWidth = 3; c.beginPath(); c.moveTo(2, 66); c.lineTo(2, 440); c.stroke();
     rr(c, 40, 120, 56, 62, 6); c.stroke();
@@ -378,8 +421,13 @@ function drawPersonRaw(c, who, S) {
   c.translate(0, 430); c.rotate(S.lean || 0); c.translate(0, -430 + (S.bob || 0));
   if (S.jacketBack) { const j = S.jacketBack; drawJacketHanging(c, j[0], j[1], 0.9, 0.25); }
   // shadow arms behind (shade) if crossing
+  const br = S.t !== undefined ? Math.sin(S.t * 2.3 + (who === 'chef' ? 1 : 0)) : 0;
+  c.save(); c.translate(0, 440); c.scale(1 + br * 0.006, 1 + br * 0.012); c.translate(0, -440);
   drawTorso(c, who, ch, S);
-  c.save(); c.translate(0, 4); c.rotate(S.tilt || 0); drawHead(c, who, S, 0); c.restore();
+  c.restore();
+  const bt = S.beat || 0;
+  c.save(); c.translate(0, 4 - br * 2.5 - bt * 7); c.rotate((S.tilt || 0) + bt * 0.035 * (who === 'chef' ? 1 : -1)); c.scale(1.07, 1.07); drawHead(c, who, S, 0); c.restore();
+  c.translate(0, -br * 2);
   if (S.arms) { if (S.arms.l) drawArm(c, who, ch, -1, S.arms.l); if (S.arms.r) drawArm(c, who, ch, 1, S.arms.r); }
   c.restore();
 }
@@ -707,25 +755,30 @@ function chefSceneCU(c, t, o, type) {
   if (type === 'chefMCU') { s = 1.55; ny = 1170; deskTop = 1430; }
   const F = chefFace(t, o);
   lipsync(F, 'chef', t, o.slam || o.mama ? 1.1 : 1);
-  const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: noise1(t * 1.3, 4) * 0.03, bob: 0 });
+  const B = beat('chef', t);
+  const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: noise1(t * 1.3, 4) * 0.03, bob: 0, t, beat: B });
   if (o.family) { // hand on heart, leaning back, benevolent
     S.lean = -0.05; S.tilt = -0.06 + 0.02 * Math.sin(t * 2);
     const k = eo(seg(t, L.c1.start + 0.2, L.c1.start + 0.6));
-    S.arms = { l: { h: [lerp(-170, -40, k), lerp(330, 110, k)], kind: 'open', bend: 1 } };
+    S.arms = { l: { h: [lerp(-170, -30, k), lerp(380, 120, k) - B * 6], kind: 'open', bend: 1 },
+               r: { h: [lerp(190, 230, k) + Math.sin(t * 2.2) * 6, lerp(380, 260, k) - B * 22], kind: 'palm', bend: -1, flip: 1 } };
   }
   if (o.confused) { S.tilt = 0.1; S.bob = -12 * eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.1)); }
   if (o.stop) { // both palms up "stop!" + head shake
     const k = eback(seg(t, T.c3, T.c3 + 0.2), 1.5);
-    S.arms = { l: { h: [lerp(-170, -250, k), lerp(330, 0, k)], kind: 'open', bend: -1 }, r: { h: [lerp(170, 250, k), lerp(330, 0, k)], kind: 'open', bend: 1 } };
-    S.tilt = Math.sin(t * 16) * 0.06;
+    const w = Math.sin(t * 15) * 10;
+    S.arms = { l: gArm(-1, k, [-215 + w, 60], 'open'), r: gArm(1, k, [215 + w, 60], 'open') };
+    S.tilt = Math.sin(t * 14) * 0.05; S.lean = -0.03;
   }
   if (o.slam) {
     const ts = L.c4.start + 0.02;
     const hy = t < ts - 0.07 ? lerp(120, -60, eo(seg(t, T.c4, ts - 0.07))) : lerp(-60, 175, ei(seg(t, ts - 0.07, ts)));
-    S.arms = { r: { h: [175, hy], kind: 'fist', bend: 1 }, l: { h: [-170, 175], kind: 'fist', bend: -1 } };
+    S.arms = { r: { h: [185, hy], kind: 'fist', bend: -1 }, l: { h: [-190, 240], kind: 'fist', bend: 1 } };
     S.lean = 0.06; S.bob = t > ts ? 8 : 0;
   }
-  if (o.mama) { S.lean = 0.05; S.tilt = 0.08; S.bob = -10 * eo(seg(t, L.c6.start - 0.05, L.c6.start + 0.15)); }
+  if (o.mama) { S.lean = 0.05; S.tilt = 0.08;
+    const k = eback(seg(t, L.c6.start, L.c6.start + 0.3), 1.4);
+    S.arms = { l: gArm(-1, k, [-225, 70], 'palm', B * 25), r: gArm(1, k, [225, 70], 'palm', B * 25) }; S.bob = -10 * eo(seg(t, L.c6.start - 0.05, L.c6.start + 0.15)); }
   drawPerson(c, 'chef', S);
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
@@ -737,24 +790,30 @@ function mitSceneCU(c, t, o, type) {
   if (type === 'mitECU') { s = 2.6; ny = 1230; }
   const F = mitFace(t, o);
   lipsync(F, 'mit', t, 0.9);
-  const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: -0.02 + noise1(t * 1.1, 7) * 0.025, bob: 0 });
-  if (o.ask) { S.bob = -6 * Math.sin(clamp(seg(t, 0.15, 0.6)) * Math.PI); }
+  const B = beat('mit', t);
+  const S = Object.assign(F, { x: 540, y: ny, s, lean: 0, tilt: -0.02 + noise1(t * 1.1, 7) * 0.025, bob: 0, t, beat: B });
+  if (o.ask) { S.bob = -6 * Math.sin(clamp(seg(t, 0.15, 0.6)) * Math.PI);
+    const k = eback(seg(t, L.k1.start + 0.05, L.k1.start + 0.4), 1.3);
+    S.arms = { r: gArm(1, k, [165, 115], 'open', B * 22) }; }
   if (o.papa) { S.tilt = -0.04 + 0.08 * eo(seg(t, wordT('k2', 1) - 0.1, wordT('k2', 1) + 0.2)); }
   if (o.puppy) { S.tilt = 0.08 + 0.02 * Math.sin(t * 3); }
-  if (o.gimme) { const k = eback(seg(t, L.k3.start + 0.3, L.k3.start + 0.6)); S.arms = { r: { h: [lerp(160, 150, k), lerp(430, 205, k)], kind: 'palm', bend: 1, flip: 1 } }; }
+  if (o.gimme) { const k = eback(seg(t, L.k3.start + 0.25, L.k3.start + 0.55), 1.4);
+    S.arms = { r: gArm(1, k, [150, 110], 'palm', B * 26 - Math.sin(t * 9) * 5 * k), l: gArm(-1, k, [-150, 125], 'palm', B * 20) }; }
   if (o.keys) { // "Schlüssel her" – grabbing hand
     const k = eback(seg(t, L.k4.start + 0.2, L.k4.start + 0.5));
     const grab = Math.sin(t * 22) > 0 && t > L.k4.start + 0.6;
-    S.arms = { r: { h: [lerp(160, 150, k), lerp(430, 200, k) + (grab ? 8 : 0)], kind: grab ? 'fist' : 'palm', bend: 1, flip: 1 } };
+    S.arms = { r: gArm(1, k, [160, 105], grab ? 'fist' : 'palm', B * 20 - (grab ? 10 : 0)) };
   }
   if (o.whiny) { // points to the window, stamps
     const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.35));
-    S.arms = { l: { h: [lerp(-160, -215, k), lerp(430, 30, k)], kind: 'point', bend: -1 } };
+    S.arms = { l: { h: [lerp(-200, -215, k), lerp(460, -20, k) - B * 15], kind: 'point', bend: -1 } };
     const st = wordT('k5', 5);
     S.bob = 14 * Math.max(0, Math.sin(clamp(seg(t, st, st + 0.25)) * Math.PI)) + 6 * Math.sin(t * 9);
     S.tilt = Math.sin(t * 7) * 0.05;
   }
-  if (o.calm) { S.tilt = -0.07; }
+  if (o.calm) { S.tilt = -0.07;
+    const k = eo(seg(t, L.k6.start + 0.2, L.k6.start + 0.6));
+    S.arms = { r: gArm(1, k, [140, 140], 'open', B * 14) }; }
   if (o.hr) { S.tilt = -0.08 + 0.015 * Math.sin(t * 2); }
   drawPerson(c, 'mit', S);
 }
@@ -767,9 +826,9 @@ function chefPhone(c, t) {
   F.brow = -0.6; F.raise = 14; F.eyeOpen = 1.35; F.lid = 0; F.pupil = 0.7; F.px = lerp(0.2, -0.5, look); F.py = lerp(0, 1, look);
   F.mouth = { open: lerp(0.15, 0.45, eo(seg(d, 0, 0.4))), smile: -0.4, smirk: 0, wide: 0.75, tall: 46 };
   F.red = 0; F.pale = eo(seg(d, 0.1, 0.9));
-  const S = Object.assign(F, { x: 540, y: 1180, s: 1.85, tilt: lerp(0, 0.08, look), lean: 0, bob: -12 * eo(seg(d, 0, 0.2)) });
+  const S = Object.assign(F, { t, x: 540, y: 1310, s: 1.85, tilt: lerp(0, 0.08, look), lean: 0, bob: -12 * eo(seg(d, 0, 0.2)) });
   drawPerson(c, 'chef', S);
-  sweat(c, 540 + 170, 1180 - 330 * 1.0, 1.4, seg(d, 0.6, 1.8));
+  sweat(c, 540 + 170, 1310 - 330 * 1.0, 1.4, seg(d, 0.6, 1.8));
   chefDeskCU(c, 1440, 1.85);
   deskPhone(c, 540, 1560, 1.55, t >= TL.ring, t);
 }
@@ -796,7 +855,7 @@ function wideScene(c, t, o) {
   lipsync(CF, 'chef', t, 1.1);
   const [sx, sy] = o.fired ? shake(t, L.c5.start, 14, 0.45) : [0, 0];
   chair(c, 255, 1090, 0.8);
-  drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, lean: o.fired ? 0.04 : 0 }));
+  drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, lean: o.fired ? 0.04 : 0, t, beat: beat('chef', t) }));
   wideDesk(c);
   coatRack(c, 790, 1478, 1.0);
   drawJacketHanging(c, 835, 828, 0.78, 0.05);
@@ -804,18 +863,18 @@ function wideScene(c, t, o) {
   const MF = mitFace(t, { calm: true });
   MF.turn = -0.5; MF.px = -1;
   let ex = 620, walk = 0, amp = 0, dir = -1;
-  const mArms = { l: { h: [-95, 420], kind: 'fist', bend: 1 }, r: { h: [95, 420], kind: 'fist', bend: -1 } };
+  const mArms = { l: { h: [-150, 400], kind: 'relaxed', bend: -1, flip: 1 }, r: { h: [150, 400], kind: 'relaxed', bend: 1, flip: -1 } };
   if (o.fired) { MF.lid = 0.4; MF.mouth.smile = 0.15; }
   if (o.door) {
     const tArrive = L.k7.start - 0.12;
     const k = seg(t, T.walk, tArrive);
     ex = lerp(620, 990, eio(k));
     if (t < tArrive) { MF.turn = 0.5; MF.px = 1; dir = 1; walk = (t - T.walk) * 14; amp = 0.9;
-      mArms.l = { h: [-150 + Math.sin(walk) * 45, 400], kind: 'fist', bend: 1 }; mArms.r = { h: [150 - Math.sin(walk) * 45, 400], kind: 'fist', bend: -1 }; }
+      mArms.l = { h: [-150 + Math.sin(walk) * 55, 395], kind: 'relaxed', bend: -1, flip: 1 }; mArms.r = { h: [150 - Math.sin(walk) * 55, 395], kind: 'relaxed', bend: 1, flip: -1 }; }
     else { MF.mouth.smile = 0.7; MF.mouth.smirk = 0.5; MF.raiseR = 10; }   // turns back at the door
   }
   lipsync(MF, 'mit', t, 0.9);
-  drawPerson(c, 'mit', Object.assign(MF, { x: ex, y: 726, s: 0.82, arms: mArms, legs: { walk, amp, dir }, bob: amp ? -Math.abs(Math.sin(walk)) * 10 : 0 }));
+  drawPerson(c, 'mit', Object.assign(MF, { x: ex, y: 726, s: 0.82, arms: mArms, t, beat: beat('mit', t), legs: { walk, amp, dir }, bob: amp ? -Math.abs(Math.sin(walk)) * 10 : 0 }));
   c.fillStyle = '#7E5A3E'; c.fillRect(1068, 560, 30, 900);
 }
 
@@ -910,7 +969,7 @@ function freezeText(c, t) {
   const lines = ['SAG NIEMALS', '„WIR SIND', 'EINE FAMILIE.“'];
   const cols = ['#FFFFFF', '#FFE14D', '#FFE14D'];
   const pop = eback(seg(d, 0.1, 0.32), 2.6);
-  c.save(); c.translate(540, 450); c.rotate(-0.045); c.scale(pop, pop);
+  c.save(); c.translate(540, 400); c.rotate(-0.045); c.scale(pop, pop);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   const fs = 100, lh = 128;
   c.font = `900 ${fs}px Unbounded`;

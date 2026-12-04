@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 fetch_elevenlabs.py)",
+      "Bash(cd /home/user/Videos-TT/src/familie && python3 fetch_elevenlabs.py)"
+    ]
+  }
+}
