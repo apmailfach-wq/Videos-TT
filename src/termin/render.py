@@ -585,47 +585,148 @@ def cobweb(ctx, x, y, r, dirx=1, diry=1):
     ctx.restore()
 
 
-def season_window(ctx, x, y, w, h, ph):
-    """ph cycles 0..1 = one year: spring, summer, autumn, winter."""
-    sky = [C('#9fd6ff'), C('#6ec1ff'), C('#f0b77a'), C('#b8c7d6')]
-    k = (ph % 1) * 4
-    i = int(k) % 4
-    c = mix(sky[i], sky[(i + 1) % 4], k - int(k))
-    rrect(ctx, x - 16, y - 16, w + 32, h + 32, 8)
+SEASONS = ['WINTER', 'FRÜHLING', 'SOMMER', 'HERBST']
+
+
+def season_of(p):
+    """p = years since Jan 2026 (fractional). Returns (season index, blend to next, year)."""
+    month = (p % 1) * 12                      # 0 = Jan
+    sk = ((month + 1) % 12) / 3               # Dec-Feb winter, Mar-May spring, ...
+    return int(sk) % 4, sk - int(sk), 2026 + int(p)
+
+
+def tree(ctx, x, y, h, season, blend, t):
+    """Tree standing at (x, y) ground, height h, drawn for the given season."""
+    trunk = C('#6b4a33')
+    ctx.new_path()
+    ctx.move_to(x - 14, y)
+    ctx.curve_to(x - 10, y - h * 0.3, x - 8, y - h * 0.5, x - 6, y - h * 0.62)
+    ctx.line_to(x + 6, y - h * 0.62)
+    ctx.curve_to(x + 8, y - h * 0.5, x + 10, y - h * 0.3, x + 14, y)
+    ctx.close_path()
+    fs(ctx, trunk, 4)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for (dx, dy, ex, ey, wd) in ((0, 0.55, -0.32, 0.82, 9), (0, 0.5, 0.34, 0.8, 9), (0, 0.6, 0.04, 0.98, 8),
+                                 (-0.18, 0.7, -0.38, 0.95, 5), (0.2, 0.68, 0.42, 0.93, 5)):
+        ctx.move_to(x + dx * h, y - dy * h)
+        ctx.line_to(x + ex * h, y - ey * h)
+        src(ctx, OUT)
+        ctx.set_line_width(wd + 6)
+        ctx.stroke_preserve()
+        src(ctx, trunk)
+        ctx.set_line_width(wd)
+        ctx.stroke()
+    blobs = [(-0.22, 0.8, 0.26), (0.22, 0.8, 0.26), (0, 0.92, 0.3), (-0.05, 0.72, 0.26)]
+    if season == 0:   # winter: bare, snow on branches
+        for (dx, dy, ex, ey, wd) in ((0, 0.55, -0.32, 0.82, 9), (0, 0.5, 0.34, 0.8, 9), (0, 0.6, 0.04, 0.98, 8)):
+            ell(ctx, x + ex * h, y - ey * h - 4, 14, 6)
+            src(ctx, (1, 1, 1, 1))
+            ctx.fill()
+        return
+    col = {1: C('#9ee07a'), 2: C('#2f9a52'), 3: C('#e3862c')}[season]
+    scale = {1: 0.75, 2: 1.0, 3: 0.9}[season]
+    for bx, by, r in blobs:
+        ell(ctx, x + bx * h, y - by * h, r * h * scale, r * h * 0.8 * scale)
+        fs(ctx, col, 4)
+    if season == 1:   # spring blossoms
+        for k in range(14):
+            a = k * 2.4
+            ell(ctx, x + math.cos(a) * h * 0.3 * ((k % 4) / 4 + 0.3), y - h * 0.83 + math.sin(a) * h * 0.18, 7, 7)
+            src(ctx, C('#ffb6d0'))
+            ctx.fill()
+    if season == 2:   # summer: apples
+        for k in range(6):
+            a = k * 1.9
+            ell(ctx, x + math.cos(a) * h * 0.25, y - h * 0.82 + math.sin(a) * h * 0.15, 9, 9)
+            fs(ctx, C('#e2392f'), 2)
+    if season == 3:   # autumn: falling leaves
+        for k in range(8):
+            ph = (t * 0.9 + k * 0.137) % 1
+            lx = x + (k - 3.5) * h * 0.11 + math.sin(t * 5 + k) * 14
+            ly = y - h * 0.7 + ph * h * 0.7
+            ell(ctx, lx, ly, 9, 5, rot=t * 4 + k)
+            src(ctx, C('#d4561e') if k % 2 else C('#f0a830'))
+            ctx.fill()
+
+
+def season_window(ctx, x, y, w, h, p, t=0.0):
+    """Window onto the street; p = years since Jan 2026. Seasons are drawn so they read at a glance."""
+    season, blend, year = season_of(p)
+    sky = [C('#c9d6e2'), C('#a9dcff'), C('#5fb8ff'), C('#f2c48d')][season]
+    ground = [C('#ffffff'), C('#8fd46a'), C('#59b54c'), C('#c99a4a')][season]
+    rrect(ctx, x - 18, y - 18, w + 36, h + 36, 8)
     fs(ctx, C('#f7f3ea'), 5)
     ctx.save()
     ctx.rectangle(x, y, w, h)
     ctx.clip()
-    src(ctx, c)
+    src(ctx, sky)
     ctx.paint()
-    # sun / moon sweeping fast
-    sa = ph * 4 * math.pi
-    ell(ctx, x + w / 2 + math.cos(sa) * w * 0.4, y + h * 0.55 - math.sin(sa) * h * 0.4, 34, 34)
-    src(ctx, C('#ffe36b'))
-    ctx.fill()
-    # tree
-    rrect(ctx, x + w * 0.62, y + h * 0.45, 26, h * 0.6, 6)
-    src(ctx, C('#6b4a33'))
-    ctx.fill()
-    leaves = [C('#9be07a'), C('#3fa463'), C('#e08a2c'), None][i]
-    if leaves:
-        ell(ctx, x + w * 0.66, y + h * 0.38, w * 0.3, h * 0.22)
-        fs(ctx, leaves, 4)
-    if i == 3:  # snow
-        for s_ in range(14):
-            px = x + (s_ * 53 + ph * 900) % w
-            py = y + (s_ * 97 + ph * 2600) % h
-            ell(ctx, px, py, 5, 5)
-            src(ctx, (1, 1, 1, 0.9))
-            ctx.fill()
-        ctx.rectangle(x, y + h - 26, w, 26)
+    gy = y + h * 0.78
+    # sun (summer strong, spring/autumn soft), clouds in winter/autumn
+    if season in (1, 2, 3):
+        ell(ctx, x + w * 0.2, y + h * 0.18, 34 if season == 2 else 26, 34 if season == 2 else 26)
+        fs(ctx, C('#ffe14d') if season == 2 else C('#ffeaa0'), 3)
+    if season in (0, 3):
+        for cx_, cy_ in ((0.25, 0.16), (0.7, 0.1)):
+            for dx in (-28, 0, 28):
+                ell(ctx, x + w * cx_ + dx, y + h * cy_ + (0 if dx else -10), 30, 20)
+                src(ctx, (0.95, 0.95, 0.97, 1) if season == 0 else (0.85, 0.82, 0.8, 1))
+                ctx.fill()
+    # distant house
+    hx = x + w * 0.04
+    ctx.rectangle(hx, gy - 70, 90, 70)
+    fs(ctx, C('#e9d8c0'), 3)
+    poly(ctx, [(hx - 10, gy - 68), (hx + 45, gy - 112), (hx + 100, gy - 68)])
+    fs(ctx, C('#c4533c'), 3)
+    if season == 0:
+        poly(ctx, [(hx - 10, gy - 68), (hx + 45, gy - 112), (hx + 100, gy - 68), (hx + 45, gy - 100)])
         src(ctx, (1, 1, 1, 1))
         ctx.fill()
+    ctx.rectangle(hx + 30, gy - 50, 26, 24)
+    fs(ctx, C('#ffe9a8'), 2)
+    # ground
+    ctx.rectangle(x, gy, w, h - (gy - y))
+    src(ctx, ground)
+    ctx.fill()
+    ctx.move_to(x, gy)
+    ctx.line_to(x + w, gy)
+    src(ctx, OUT)
+    ctx.set_line_width(3)
+    ctx.stroke()
+    if season == 1:  # flowers
+        for k in range(7):
+            ell(ctx, x + 20 + k * w / 7, gy + 18 + (k % 2) * 10, 6, 6)
+            src(ctx, [C('#ff6fa0'), C('#ffd54d'), C('#ffffff')][k % 3])
+            ctx.fill()
+    tree(ctx, x + w * 0.66, gy + 4, h * 0.75, season, blend, t)
+    if season == 0:  # snowman + snowfall
+        sx_ = x + w * 0.3
+        for r, oy in ((26, -22), (19, -60), (13, -89)):
+            ell(ctx, sx_, gy + oy, r, r)
+            fs(ctx, C('#ffffff'), 3)
+        poly(ctx, [(sx_ + 4, gy - 89), (sx_ + 22, gy - 86), (sx_ + 4, gy - 84)])
+        src(ctx, C('#f08a24'))
+        ctx.fill()
+        for k in range(22):
+            px = x + (k * 53 + t * 40) % w
+            py = y + (k * 97 + t * 160) % h
+            ell(ctx, px, py, 5, 5)
+            src(ctx, (1, 1, 1, 0.95))
+            ctx.fill()
     ctx.restore()
+    # window frame cross
     ctx.rectangle(x + w / 2 - 6, y, 12, h)
     ctx.rectangle(x, y + h / 2 - 6, w, 12)
     src(ctx, C('#f7f3ea'))
     ctx.fill()
+    ctx.rectangle(x, y, w, h)
+    src(ctx, OUT)
+    ctx.set_line_width(4)
+    ctx.stroke()
+    # season + year plate under the window, readable on a phone
+    rrect(ctx, x + w / 2 - 150, y + h + 30, 300, 62, 12)
+    fs(ctx, C('#2c4a40'), 4)
+    text(ctx, f'{SEASONS[season]} {year}', x + w / 2, y + h + 74, 34, C('#ffffff'))
 
 
 def wall_clock(ctx, x, y, r, tm, sec=None):
@@ -677,7 +778,7 @@ def waiting_room(ctx, t, lapse=0.0):
     src(ctx, C('#f7f3ea'))
     ctx.set_line_width(14)
     ctx.stroke()
-    season_window(ctx, WX + 230, -1060, 330, 420, lapse * 4.2)
+    season_window(ctx, WX + 110, -1080, 270, 320, 0.95 + lapse * 4.8, t)
     wall_clock(ctx, WX - 380, -890, 62, 10.25 + lapse * 1800)
     rrect(ctx, WX - 250, -960, 340, 220, 8)
     fs(ctx, C('#fff8e6'), 4)
@@ -874,12 +975,15 @@ def shot_lapse(F, t):
     if t < TL1:
         paused = PRIV_A <= t < PRIV_B
         a = 0.85 if (int(t * 4) % 2 == 0 or paused) else 0.55
-        poly(ctx, [(640, 455), (690, 487), (640, 519)])
+        rrect(ctx, 128, 392, 330, 76, 38)
+        src(ctx, (0, 0, 0, 0.5))
+        ctx.fill()
+        poly(ctx, [(160, 410), (198, 430), (160, 450)])
         if not paused:
-            poly(ctx, [(690, 455), (740, 487), (690, 519)])
+            poly(ctx, [(198, 410), (236, 430), (198, 450)])
         src(ctx, (1, 1, 1, a))
         ctx.fill()
-        text(ctx, 'x1' if paused else 'x1000', 850, 510, 64, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=9)
+        text(ctx, 'x1' if paused else 'x1000', 345, 450, 52, (1, 1, 1, a), outline=(0, 0, 0, a * 0.7), ow=8)
 
 
 def shot_recall(F, t):
