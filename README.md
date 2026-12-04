@@ -2,6 +2,28 @@
 
 Automatisch generierte TikTok-Videos (1080×1920, 30 fps) – komplett per Code gerendert.
 
+## paket-zugestellt.mp4
+
+**PAKET ZUGESTELLT – NERVEN VERLOREN!** (Alltagklar1) · Cartoon-Sketch, ca. 46 s, 1080×1920
+Stimmen: ElevenLabs eleven_v4 – Kevin (Synchro Sam), Paketbote (Reinhardt Ego), Mann mit Campingstuhl (Ken Guru)
+
+| Szene | Zeit | Inhalt |
+|---|---|---|
+| Hook | 0–4.5 s | Kevin wartet direkt an der Tür: „Heute kriegen die mich nicht!“ |
+| Bote | 4.5–11 s | klingelt nicht, klebt die Karte, Foto, „Mission erfolgreich.“ |
+| Wut | 11–17 s | „ICH SITZE SEIT DREI STUNDEN HINTER DIESER TÜR!“ |
+| Paketshop | 17–24.7 s | Schlange, Mann mit Campingstuhl: „Ich warte seit gestern.“ |
+| 12:01 Uhr | 24.7–31 s | Öffnungszeiten 10–12, Tür zu: „Das ist doch nicht euer Ernst!“ |
+| SMS | 31–36.7 s | Paket geht zurück: „Ich war doch gerade beim Paket!“ |
+| Finale | 36.7–46 s | Neu bestellt, Kevin reißt die Tür auf – Karte auf die Stirn. „WEM IST DAS SCHON PASSIERT?!“ |
+
+```bash
+cd src/paketbote
+python3 render.py preview 40.1 41.0   # Standbilder -> build/paketbote/stills/
+python3 render.py                    # rendert ../../paket-zugestellt.mp4
+python3 ../../tools/safe_check.py ../../paket-zugestellt.mp4
+```
+
 ## notwehr-video.mp4
 
 **Thema:** Strafe nach einer Schlägerei, wenn man selbst angegriffen wurde (Rechtslage in Deutschland)
