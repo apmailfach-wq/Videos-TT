@@ -34,7 +34,7 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, ba
 
 ## ENDE – KNALLER-KETTE (30–50 s)
 - ✓ RICHTER (r4, Facepalm): „Und dafür habe ich Jura studiert.“  → zieht Robe aus
-- ✓ RICHTER (r5): „Ich kündige. Sofort!“
+- NEU · RICHTER (ruhig, trocken): „Verrückte Welt. Ich bin ab jetzt im Urlaub.“  → setzt Sonnenbrille auf und geht (Bild-Gag)
 - ✓ HORST (h2, in Robe, Hammer, BÄM!): „Nächster Fall!“
 - NEU · HORST: „Urteil: Beide verkauft. An mich. Für zwei Euro.“
 - NEU · DENNIS & SABINE (gleichzeitig): „HORST!!“
@@ -44,7 +44,7 @@ Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, ba
 - Einblendung: „AB AUF DEN MOND? SCHREIBT'S IN DIE KOMMENTARE!“ + „FOLGT UNS FÜR NEUE FÄLLE!“
 
 ## Technik (0 Credits)
-- Neue Pose Richter mit Handy; Handy-Display-Overlay mit Online-Anzeige + Aufrufzähler (0 → 1)
+- Neue Pose Richter mit Handy; Richter mit Sonnenbrille (geht ab); Handy-Display-Overlay mit Online-Anzeige + Aufrufzähler (0 → 1)
 - Recht-Karten bleiben: § 138 BGB, § 90 BGB · „Satire · Recht echt · keine Rechtsberatung“
 
 ## Neue Aufnahmen: 10 Zeilen (inkl. optional Sabine „Leider.“) (Richter 1, Klaus 2, Sabine 2, Dennis 1, Horst 3 + „HORST!!“ Dennis & Sabine) – ca. 450–500 Credits
