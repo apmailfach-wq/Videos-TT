@@ -1,0 +1,49 @@
+# URTEIL MAL! – Folge 4 REMIX: „Ehemann zu verkaufen“ (ca. 50 s) – DREHBUCH (noch nicht produziert)
+
+Stand: festgehalten, wartet auf grünes Licht. ✓ = Aufnahme vorhanden (0 Credits, `src/urteilmal/voice04/` bzw. `voice/`), NEU = aufnehmen.
+Ziel: Gag alle ~3 s, Knaller-Kette am Ende, Callbacks (1 €, Selbstabholung, Sackkarre).
+
+## HOOK (0–4 s)
+- NEU · RICHTER (fassungslos, hält Handy mit der Anzeige zur Kamera): „Sie haben Ihren Ehemann im Internet zum Verkauf angeboten?!“
+- ✓ SABINE (s1): „Ja. Aber es wollte ihn keiner haben.“
+
+## SZENE 2 (4–10 s)
+- ✓ DENNIS (d1): „Einspruch! Ich bin schließlich ein Mensch!“
+- ✓ SABINE (s2): „Das dachte ich auch. Die ersten drei Jahre.“
+- NEU · KLAUS (Sabines Anwalt, hält Fotos hoch): „Hohes Gericht, meine Mandantin hat sogar Fotos gemacht. Bei Tageslicht. Das war mutig.“
+
+## SZENE 3 (10–20 s)
+- ✓ RICHTER (r2): „Und welchen Preis haben Sie verlangt?“
+- ✓ SABINE (s3): „Einen Euro. Selbstabholung.“
+  → Zoom ins Handydisplay des Richters, Online-Anzeige bildschirmfüllend:
+    EHEMANN, gebraucht · [Foto Dennis] · Leichte Gebrauchsspuren · Schnarcht · Fernbedienung inklusive · 1 € VB · nur Selbstabholung · 👁 0 Aufrufe
+- ✓ HORST (h1, Hand hoch): „Ich nehm ihn!“  → Zähler springt auf „👁 1 Aufruf“
+- NEU · SABINE (schnipst sofort): „Verkauft!“
+- ✓ RICHTER (voice/08.mp3): „Horst.“
+- NEU · HORST: „Ich hol ihn mit der Sackkarre.“
+
+## SZENE 4 (20–30 s)
+- ✓ DENNIS (d2): „Ich habe sie sogar kostenlos angeboten!“
+- ✓ RICHTER (r3): „Wo denn bitte?“
+- ✓ DENNIS (d3): „An der Eingangstür dieses Gerichts!“
+  → Türschild: „EHEFRAU ZU VERSCHENKEN – Bitte NICHT zurückbringen!“
+- NEU · SABINE (trocken): „Und? Hat jemand angerufen?“
+- NEU · DENNIS (kleinlaut): „Deine Mutter. Sie will dich auch nicht zurück.“
+- NEU · KLAUS: „Das gibt Schmerzensgeld! Mindestens einen Euro!“
+
+## ENDE – KNALLER-KETTE (30–50 s)
+- ✓ RICHTER (r4, Facepalm): „Und dafür habe ich Jura studiert.“  → zieht Robe aus
+- ✓ RICHTER (r5): „Ich kündige. Sofort!“
+- ✓ HORST (h2, in Robe, Hammer, BÄM!): „Nächster Fall!“
+- NEU · HORST: „Urteil: Beide verkauft. An mich. Für zwei Euro.“
+- NEU · DENNIS & SABINE (gleichzeitig): „HORST!!“
+- NEU · HORST (zufrieden): „Selbstabholung.“
+- ✓ SPRECHER (n2): „Mal ehrlich: Wer von euch würde seinen Partner am liebsten auf den Mond schießen? Oder hat's schon getan?“
+  → Dennis hebt als Rakete ab, Sabine winkt
+- Einblendung: „AB AUF DEN MOND? SCHREIBT'S IN DIE KOMMENTARE!“ + „FOLGT UNS FÜR NEUE FÄLLE!“
+
+## Technik (0 Credits)
+- Neue Pose Richter mit Handy; Handy-Display-Overlay mit Online-Anzeige + Aufrufzähler (0 → 1)
+- Recht-Karten bleiben: § 138 BGB, § 90 BGB · „Satire · Recht echt · keine Rechtsberatung“
+
+## Neue Aufnahmen: 9 Zeilen (Richter 1, Klaus 2, Sabine 2, Dennis 1, Horst 3 + „HORST!!“ Dennis & Sabine) – ca. 450–500 Credits
