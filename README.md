@@ -77,3 +77,24 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## traube-video.mp4 (Alltag-absurd-Format)
+
+**Thema:** „Diese Traube = bis zu 5 Jahre Gefängnis?!“ – Obst im Supermarkt probieren ist Diebstahl,
+eine Chipstüte im Laden leer essen und die leere Tüte bezahlen dagegen nicht.
+Länge ca. 46 s · Stimme `de-DE-ConradNeural` (+14 %) · Look wie das Hunde-Video: Farbverlauf je Kapitel,
+Supermarkt-Kulisse, Strichmännchen mit Traube in der Hand, gelbe Wort-Untertitel, „Keine Rechtsberatung“.
+
+| Abschnitt | Inhalt |
+|---|---|
+| Hook | Strichmännchen nascht am Obststand → „BIS ZU 5 JAHRE GEFÄNGNIS?!“, Stempel STRAFBAR / KEIN WITZ |
+| 1 Diebstahl | „Ich probier nur eine!“ → Mitarbeiter erwischt ihn, § 242 StGB, Mundraub seit 1975 abgeschafft |
+| 2 Der Twist | Chips leer essen + leere Tüte bezahlen = erlaubt; Trauben nach Gewicht → Waage „??? kg“ → DIEBSTAHL |
+| 3 Die Folgen | Meist eingestellt (§ 153 StPO), aber Strafanzeige, Hausverbot, Festhalten bis zur Polizei (§ 127 StPO) |
+| Frage | „Habt ihr im Supermarkt schon mal heimlich eine Traube probiert?“ |
+
+```bash
+cd src/traube
+python3 tts.py      # Voiceover + Wort-Timings -> build/traube/
+python3 render.py   # rendert ../../traube-video.mp4
+```
