@@ -1,0 +1,389 @@
+{
+ "flow": "IRNMZrZSZEv9oK2LxJTs",
+ "voices": {
+  "chef": "Willy Lübke",
+  "mit": "Ben"
+ },
+ "lines": {
+  "c1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Nwn9qyhRxVZDQcZky2JK/sRQFOMRFjThqb7g8bRiD/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=tKSBS5E6i0OOdsEY1PnizQr13Ns=",
+   "words": [
+    {
+     "text": "Kevin,",
+     "start": 0.081,
+     "end": 0.521
+    },
+    {
+     "text": "vergiss",
+     "start": 0.641,
+     "end": 1.041
+    },
+    {
+     "text": "nicht:",
+     "start": 1.121,
+     "end": 1.521
+    },
+    {
+     "text": "Wir",
+     "start": 1.681,
+     "end": 1.921
+    },
+    {
+     "text": "sind",
+     "start": 2.001,
+     "end": 2.321
+    },
+    {
+     "text": "ein",
+     "start": 2.441,
+     "end": 2.561
+    },
+    {
+     "text": "Team!",
+     "start": 2.641,
+     "end": 3.361
+    }
+   ]
+  },
+  "k1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/N0PHYLOcnBy41UR7fxUE/My9G0R4NDxmPlhGyzPYg/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=TRnkI1GqCYkk5H9vCLiazqq9KMw=",
+   "words": [
+    {
+     "text": "Stimmt.",
+     "start": 0.288,
+     "end": 0.96
+    },
+    {
+     "text": "Darum",
+     "start": 1.2,
+     "end": 1.52
+    },
+    {
+     "text": "teilen",
+     "start": 1.6,
+     "end": 1.84
+    },
+    {
+     "text": "wir",
+     "start": 1.893,
+     "end": 2
+    },
+    {
+     "text": "ab",
+     "start": 2.08,
+     "end": 2.16
+    },
+    {
+     "text": "jetzt",
+     "start": 2.24,
+     "end": 2.48
+    },
+    {
+     "text": "dein",
+     "start": 2.52,
+     "end": 2.72
+    },
+    {
+     "text": "Gehalt.",
+     "start": 2.8,
+     "end": 3.36
+    }
+   ]
+  },
+  "c2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/jizlZGBbr8zUHz3bV5tV/Leu5SvupBtxBv0ojjCAz/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=svirSQ9RUBkI2APRzKbUOl-bgSI=",
+   "words": [
+    {
+     "text": "Bitte",
+     "start": 0.32,
+     "end": 0.56
+    },
+    {
+     "text": "was?",
+     "start": 0.8,
+     "end": 1.28
+    }
+   ]
+  },
+  "k2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/dAvleXetOyFcJ5HBTsYb/6VJ5DcZaGbk0kNWwlWhy/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=1c_JwogwhZnMHIFJItoIj3g93i8=",
+   "words": [
+    {
+     "text": "Team",
+     "start": 0.08,
+     "end": 0.32
+    },
+    {
+     "text": "heißt:",
+     "start": 0.4,
+     "end": 0.987
+    },
+    {
+     "text": "Alles",
+     "start": 1.12,
+     "end": 1.44
+    },
+    {
+     "text": "fifty-fifty.",
+     "start": 1.52,
+     "end": 2.64
+    }
+   ]
+  },
+  "c3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/UqYdOiF80Q96dQK0sofK/62iw5QwAnRef79dsaMqv/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=gXQ8Y0UlNKCUDK2aJbYqOfcJoTw=",
+   "words": [
+    {
+     "text": "So",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "läuft",
+     "start": 0.56,
+     "end": 0.88
+    },
+    {
+     "text": "das",
+     "start": 1,
+     "end": 1.12
+    },
+    {
+     "text": "nicht!",
+     "start": 1.2,
+     "end": 1.92
+    }
+   ]
+  },
+  "k3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Zd1YftGrkxoeliLbUUNR/i8ErWBlbAAYcmE74a6J4/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=p11pCmNH7PA3nX2F-Fz1b7ZTV1Q=",
+   "words": [
+    {
+     "text": "Den",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "Porsche",
+     "start": 0.32,
+     "end": 0.64
+    },
+    {
+     "text": "nehm",
+     "start": 0.72,
+     "end": 0.88
+    },
+    {
+     "text": "ich",
+     "start": 0.96,
+     "end": 1.04
+    },
+    {
+     "text": "Montag",
+     "start": 1.12,
+     "end": 1.44
+    },
+    {
+     "text": "bis",
+     "start": 1.52,
+     "end": 1.6
+    },
+    {
+     "text": "Mittwoch.",
+     "start": 1.68,
+     "end": 2.4
+    }
+   ]
+  },
+  "c4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/APKXx5BGJMbUcOPYraEo/BVHBmeXjXGOwv3g8lQlU/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=zn1LSrOj-XstIrMv1fkWFWEh4uk=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.16,
+     "end": 0.96
+    }
+   ]
+  },
+  "k4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/eDhxwIUZmVf6mk3ZeqKF/TEkn81o5i4dh4Gkc64EJ/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=C1pE92oLBQjSdcLohJE1TqhdmrE=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.217,
+     "end": 0.24
+    },
+    {
+     "text": "dein",
+     "start": 0.32,
+     "end": 0.56
+    },
+    {
+     "text": "Büro",
+     "start": 0.613,
+     "end": 0.96
+    },
+    {
+     "text": "wird",
+     "start": 1.013,
+     "end": 1.12
+    },
+    {
+     "text": "unser",
+     "start": 1.2,
+     "end": 1.44
+    },
+    {
+     "text": "Pausenraum.",
+     "start": 1.52,
+     "end": 2.48
+    }
+   ]
+  },
+  "c5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/9X1OFgqugHWRymTTPCx7/NP1uqBdPptdPFPcKwuGP/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=iVEE0CCad4deKSiD4-_7Z1ipnr8=",
+   "words": [
+    {
+     "text": "Na",
+     "start": 0.16,
+     "end": 0.4
+    },
+    {
+     "text": "gut.",
+     "start": 0.48,
+     "end": 1.04
+    },
+    {
+     "text": "Dann",
+     "start": 1.28,
+     "end": 1.52
+    },
+    {
+     "text": "teilen",
+     "start": 1.6,
+     "end": 1.92
+    },
+    {
+     "text": "wir",
+     "start": 1.973,
+     "end": 2.08
+    },
+    {
+     "text": "auch",
+     "start": 2.133,
+     "end": 2.24
+    },
+    {
+     "text": "die",
+     "start": 2.32,
+     "end": 2.4
+    },
+    {
+     "text": "Arbeit!",
+     "start": 2.48,
+     "end": 3.28
+    }
+   ]
+  },
+  "k5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/K9zp2MDGalV8FABVCvT5/Y7JecdLu17qtfNS8VtN5/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=kELOhSuAl8cy-tIlmA8dx2Ax9Xw=",
+   "words": [
+    {
+     "text": "Gerne.",
+     "start": 0.08,
+     "end": 0.68
+    },
+    {
+     "text": "Die",
+     "start": 0.88,
+     "end": 0.96
+    },
+    {
+     "text": "Überstunden",
+     "start": 1,
+     "end": 1.52
+    },
+    {
+     "text": "macht",
+     "start": 1.56,
+     "end": 1.68
+    },
+    {
+     "text": "der",
+     "start": 1.76,
+     "end": 1.84
+    },
+    {
+     "text": "Teamleiter.",
+     "start": 1.92,
+     "end": 2.8
+    }
+   ]
+  },
+  "c6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/LEzEpdZf7fh4ym5rvMal/9R5LG3DXmMFtaFDunnCX/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=ulIDSX7vpSVu-v456VZHm0BCRQk=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "wer",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "ist",
+     "start": 0.56,
+     "end": 0.72
+    },
+    {
+     "text": "der",
+     "start": 0.84,
+     "end": 0.96
+    },
+    {
+     "text": "Teamleiter?!",
+     "start": 1.12,
+     "end": 2
+    }
+   ]
+  },
+  "k6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/C1m192CJPn1OhNaGbUch/aBPUo1keaDi3YqcylWNY/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=I_Z-VNQWB7gm9YaCeZNtLcA1U2s=",
+   "words": [
+    {
+     "text": "Du.",
+     "start": 0.376,
+     "end": 0.64
+    },
+    {
+     "text": "Glückwunsch",
+     "start": 0.88,
+     "end": 1.44
+    },
+    {
+     "text": "zur",
+     "start": 1.48,
+     "end": 1.6
+    },
+    {
+     "text": "Beförderung!",
+     "start": 1.68,
+     "end": 2.64
+    }
+   ]
+  },
+  "c7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/E31HRVWc2IfvWbI33Z2R/jsuIsr115L9aF1ZF74se/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=PrVsK5drOT73G4oKPlWd4YJX1ik=",
+   "words": [
+    {
+     "text": "...Danke?",
+     "start": 0.4,
+     "end": 1.28
+    }
+   ]
+  }
+ }
+}
