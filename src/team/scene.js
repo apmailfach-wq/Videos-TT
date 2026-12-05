@@ -1148,7 +1148,9 @@ function mitFace(t, o) {
   F.turn = -0.35; F.px = -0.6; F.lid = 0.4; F.mouth.smile = 0.1; F.mouth.smirk = 0.1;
   if (o.share) { const k = eo(seg(t, L.k1.start, L.k1.start + 0.3));
     F.lid = 0.3; F.brow = -0.2; F.raise = 4; F.lower = 0.3 * k; F.mouth.smile = 0.7; F.mouth.grin = speaking('mit', t) ? 0 : k; }
-  if (o.fifty && t > wordT('k2', 3) - 0.1) { // "Du kriegst meins, ich krieg deins" – sincere puppy eyes
+  if (o.fifty && t > wordT('k2', 11) - 0.05) { // after the chop: smug grin
+    F.lid = 0.3; F.brow = -0.3; F.raiseR = 12; F.lower = 0.35; F.mouth.smile = 0.9; F.mouth.smirk = 0.5; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.px = -0.7; }
+  else if (o.fifty && t > wordT('k2', 3) - 0.1) { // innocent, sincere puppy eyes
     F.lid = 0.1; F.brow = -0.6; F.raise = 14; F.eyeOpen = 1.18; F.pupil = 1.25; F.sparkle = 1; F.mouth.smile = 0.8; F.lower = 0.1; }
   else if (o.fifty) { F.lid = 0.2; F.brow = -0.3; F.raise = 8; F.eyeOpen = 1.08; F.mouth.smile = 0.6; F.sparkle = 0.6; }
   if (o.keys && t > wordT('k3', 9) - 0.1) { // generous: "du kriegst mein Deutschlandticket"
@@ -1241,16 +1243,15 @@ function mitState(t, o, type) {
     S.arms = { l: cuArm(-1, k, [lerp(-24, -195, sp), lerp(150, 140, sp)], 'open', B * 10, { rot: lerp(0.12, -0.3, sp), el: [lerp(-180, -215, sp), 310] }),
                r: cuArm(1, k, [lerp(24, 195, sp), lerp(145, 140, sp)], 'open', B * 10, { rot: lerp(-0.12, 0.3, sp), el: [lerp(180, 215, sp), 310] }) };
     S.bob = -8 * Math.max(0, Math.sin(clamp(seg(t, L.k1.start, L.k1.start + 0.5)) * Math.PI)); S.tilt = -0.05; }
-  if (o.fifty) { // weighing scales ... then "du kriegst meins" (hand offers) / "ich krieg deins" (hand grabs)
-    const tD = wordT('k2', 3), tI = wordT('k2', 6), tE = wordT('k2', 8);
-    const k = eback(seg(t, L.k2.start + 0.1, L.k2.start + 0.4), 1.3) * (1 - eo(seg(t, tD - 0.2, tD))), sw = Math.sin(t * 6) * 26;
-    const off = eback(seg(t, tD - 0.15, tD + 0.15), 1.3), give = eo(seg(t, tI - 0.15, tI + 0.1));
-    const grab = eback(seg(t, tI - 0.1, tI + 0.2), 1.3), pull = eio(seg(t, tE - 0.05, tE + 0.3));
-    S.arms = { l: t < tD - 0.2 ? cuArm(-1, k, [-175, 165 + sw], 'open', 0, { rot: -0.25 })
-                              : cuArm(-1, off * (1 - give * 0.85), [-120, 70], 'open', 0, { rot: -0.9 }),
-               r: t < tD - 0.2 ? cuArm(1, k, [175, 165 - sw], 'open', 0, { rot: 0.25 })
-                              : cuArm(1, grab, [lerp(170, 40, pull), lerp(40, 120, pull)], 'open', 0, { rot: lerp(0.6, -0.3, pull), curl: pull * 0.9 }) };
-    S.tilt = t < tD - 0.2 ? Math.sin(t * 6) * 0.04 : -0.05; S.lean = -0.03 * pull; }
+  if (o.fifty) { // scales ... presents the pot ... karate chop on "durch zwei"
+    const tB = wordT('k2', 3), tC = wordT('k2', 10), tZ = wordT('k2', 11);
+    const k = eback(seg(t, L.k2.start + 0.1, L.k2.start + 0.4), 1.3) * (1 - eo(seg(t, tB - 0.2, tB))), sw = Math.sin(t * 6) * 26;
+    const pres = eback(seg(t, tB - 0.15, tB + 0.15), 1.3) * (1 - eo(seg(t, tC - 0.25, tC - 0.05)));
+    const raise = eo(seg(t, tC - 0.25, tC)), chop = ei(seg(t, tZ - 0.1, tZ));
+    if (t < tB - 0.2) S.arms = { l: cuArm(-1, k, [-175, 165 + sw], 'open', 0, { rot: -0.25 }), r: cuArm(1, k, [175, 165 - sw], 'open', 0, { rot: 0.25 }) };
+    else if (t < tC - 0.25) S.arms = { l: cuArm(-1, pres, [-140, 125], 'open', B * 10, { rot: -0.5 }), r: cuArm(1, pres, [200, 120], 'open', B * 10, { rot: 0.9 }) };
+    else S.arms = { r: cuArm(1, 1, [lerp(175, 150, raise), lerp(lerp(150, -60, raise), 150, chop)], 'open', 0, { rot: lerp(0.4, -1.45, raise) }) };
+    S.tilt = t < tB - 0.2 ? Math.sin(t * 6) * 0.04 : -0.05; S.bob = 6 * chop * (t < tZ + 0.2 ? 1 : 0); S.squash = -spring(t, tZ, 28, 8) * 0.5; }
   if (o.keys) { const k = eback(seg(t, L.k3.start + 0.2, L.k3.start + 0.5));
     const tT = wordT('k3', 12), up = eback(seg(t, tT - 0.25, tT + 0.05), 1.5);
     const grab = t > L.k3.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k3.start - 0.6) * 8)) : 0;
@@ -1299,7 +1300,8 @@ function mitSceneCU(c, t, o, type) {
   drawPerson(c, 'mit', S);
   mitDeskCU(c, deskTop, s);
   if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
-  if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 850, 470, 150, -0.1);
+  if (o.fifty) { emojiPop(c, t, wordT('k2', 2), '⚖️', 850, 470, 150, -0.1);
+    if (t > wordT('k2', 3) - 0.3) moneyPot(c, 790, deskTop + 6, t, wordT('k2', 3), wordT('k2', 4), wordT('k2', 11)); }
   if (o.keys) { if (t < wordT('k3', 9)) porschePop(c, t, wordT('k3', 1), 815, 500); if (t < wordT('k3', 9)) {} else emojiPop(c, t, wordT('k3', 12) + 0.1, '🚆', 850, 470, 150, 0.1); }
   if (o.keys && t > wordT('k3', 12) - 0.3) ticket(c, S, t, wordT('k3', 12));
   if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 850, 470, 150, 0.12);
@@ -1356,6 +1358,37 @@ function roster(c, S, t, t0, t1) { // Dienstplan: CHEF in every slot
       if (b === '🤒') { c.font = '36px "Noto Color Emoji"'; c.fillText(b, 0, 0); }
       else { c.fillStyle = '#E03131'; c.font = '700 32px DejaVuB'; c.fillText(b, 0, 2); }
       c.restore(); } });
+  c.restore();
+}
+function bundle(c, x, y, w, h, label, rot = 0) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = INK; rr(c, -w / 2 - 5, -h / 2 - 5, w + 10, h + 10, 8); c.fill();
+  c.fillStyle = '#8FD19E'; rr(c, -w / 2, -h / 2, w, h, 6); c.fill();
+  c.fillStyle = '#6BB57E'; for (let i = 1; i < Math.min(6, h / 7); i++) c.fillRect(-w / 2, -h / 2 + i * 7, w, 2);
+  c.fillStyle = '#F4E3A1'; c.fillRect(-11, -h / 2, 22, h);
+  if (label) { c.fillStyle = '#1B4D2B'; c.font = `700 ${Math.max(14, Math.min(24, h * 0.5))}px DejaVuB`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(255,255,255,0.85)'; const tw = c.measureText(label).width + 10; rr(c, -tw / 2, -12, tw, 24, 5); c.fill();
+    c.fillStyle = '#1B4D2B'; c.fillText(label, 0, 1); }
+  c.restore();
+}
+function moneyPot(c, x, base, t, tBig, tSmall, tSplit) { // Chef's fat salary + Kevin's tiny one -> pot -> "durch zwei"
+  const kp = eback(seg(t, tBig - 0.3, tBig), 1.6);
+  // flying bundles (before split)
+  if (t < tSplit) {
+    const fb = seg(t, tBig, tBig + 0.45), fs = seg(t, tSmall + 0.15, tSmall + 0.75);
+    if (fb < 1) bundle(c, lerp(x + 60, x, fb), lerp(base - 760, base - 120, fb * fb), 170, 90, 'CHEF', 0.25 - fb * 0.25);
+    if (t > tSmall && fs < 1) bundle(c, lerp(x - 40, x, fs), lerp(base - 700, base - 110, fs * fs), 50, 18, '', 0.4 + fs * 2);
+  }
+  // two equal halves pop out on the split
+  if (t >= tSplit - 0.02) { const ks = eback(seg(t, tSplit, tSplit + 0.25), 2);
+    for (const sd of [-1, 1]) bundle(c, x + sd * 72 * ks, base - 150 - 40 * ks, 120 * ks, 56 * ks, '50 %', sd * 0.15); }
+  // the pot
+  c.save(); c.translate(x, base); c.scale(kp, kp);
+  c.fillStyle = INK; rr(c, -112, -112, 224, 112, 22); c.fill(); rr(c, -128, -120, 256, 22, 11); c.fill();
+  c.fillStyle = '#9AA3AD'; rr(c, -105, -104, 210, 98, 18); c.fill();
+  c.fillStyle = '#C3CAD2'; rr(c, -121, -114, 242, 12, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(-80, -92, 18, 70);
+  c.fillStyle = INK; rr(c, -150, -96, 34, 16, 8); c.fill(); rr(c, 116, -96, 34, 16, 8); c.fill();
+  c.fillStyle = '#1B1F24'; c.font = '700 26px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GEHÄLTER', 0, -55);
   c.restore();
 }
 function ticket(c, S, t, t0) { // Deutschlandticket held up in Kevin's right hand
@@ -1463,7 +1496,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'DEINS.', 'NICHT!', 'PORSCHE', 'DEUTSCHLANDTICKET.', 'KEVIN!', 'ARBEIT!', 'KRANK.', 'EIN?!', 'TEAMLEITER!', 'WOCHENENDE,', 'EINGETRAGEN.']);
+const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'TOPF,', 'ZWEI.', 'NICHT!', 'PORSCHE', 'DEUTSCHLANDTICKET.', 'KEVIN!', 'ARBEIT!', 'KRANK.', 'EIN?!', 'TEAMLEITER!', 'WOCHENENDE,', 'EINGETRAGEN.']);
 function captions(c, t) {
   if (t < 0 || t >= TL.loop) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);

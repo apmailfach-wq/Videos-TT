@@ -106,52 +106,67 @@
    ]
   },
   "k2": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Uv3XpxptommjVub4gdw4/jW45LlRQknea55TusSCI/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=cfY4wE8s_mb7favbkhTMJk7jYyM=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/CDunMyiHxljMLCG0FMbF/OXCCxZImehdIkVOZLqu1/content.mp3?Expires=1796490000&KeyName=assets-cdn-key-1&Signature=Qp6ZjKQbhMWQ7kIPBPbrV1xI76I=",
    "words": [
     {
      "text": "Ganz",
      "start": 0.081,
-     "end": 0.401
+     "end": 0.321
     },
     {
      "text": "fair:",
      "start": 0.481,
-     "end": 0.881
+     "end": 0.801
     },
     {
      "text": "fifty-fifty.",
-     "start": 1.041,
-     "end": 1.961
+     "start": 0.961,
+     "end": 1.881
     },
     {
-     "text": "Du",
-     "start": 2.161,
-     "end": 2.241
+     "text": "Beide",
+     "start": 2.081,
+     "end": 2.321
     },
     {
-     "text": "kriegst",
-     "start": 2.281,
-     "end": 2.561
+     "text": "Gehälter",
+     "start": 2.361,
+     "end": 2.721
     },
     {
-     "text": "meins,",
-     "start": 2.641,
-     "end": 3.081
+     "text": "in",
+     "start": 2.801,
+     "end": 2.881
     },
     {
-     "text": "ich",
+     "text": "einen",
+     "start": 2.961,
+     "end": 3.121
+    },
+    {
+     "text": "Topf",
      "start": 3.201,
-     "end": 3.281
+     "end": 3.601
     },
     {
-     "text": "krieg",
-     "start": 3.321,
-     "end": 3.521
+     "text": "und",
+     "start": 3.868,
+     "end": 3.921
     },
     {
-     "text": "deins.",
-     "start": 3.561,
+     "text": "dann",
+     "start": 3.961,
      "end": 4.161
+    },
+    {
+     "text": "durch",
+     "start": 4.321,
+     "end": 4.481
+    },
+    {
+     "text": "zwei.",
+     "start": 4.561,
+     "end": 5.121
     }
    ]
   },

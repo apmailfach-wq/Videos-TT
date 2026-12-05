@@ -253,6 +253,13 @@ place(sfx, whoosh(0.3, False), W("c5", 7) - 0.3, -14)                  # file st
 place(sfx, thud(70, 0.5), W("c5", 7) - 0.02, -4)
 place(sfx, paper(), W("c5", 7), -10)
 place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
+place(sfx, whoosh(0.3, False), W("k2", 3) + 0.05, -17)                 # big bundle flies into pot
+place(sfx, thud(95, 0.3), W("k2", 3) + 0.42, -10)
+place(sfx, whoosh(0.15, False), W("k2", 4) + 0.2, -21)                  # tiny bundle
+sting([2093.0], 0.25, W("k2", 4) + 0.5, -24)                            # tiny "pling"
+place(sfx, whoosh(0.12), W("k2", 11) - 0.12, -15)                       # karate chop
+place(sfx, thud(130, 0.2), W("k2", 11), -9)
+place(sfx, paper(0.3), W("k2", 11) + 0.03, -13)
 place(sfx, whoosh(0.22), W("k3", 12) - 0.2, -17)                      # ticket flips up
 sting([1318.5, 1760.0], 0.35, W("k3", 12) + 0.05, -20)                  # "ding"
 for j, f in enumerate([392.0, 370.0, 311.1]):                          # sad little "krank" wobble
