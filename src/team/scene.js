@@ -1305,8 +1305,8 @@ function ticket(c, S, t, t0) { // Deutschlandticket held up in Kevin's right han
   c.fillStyle = '#E03131'; rr(c, -90, -56, 180, 112, 10); c.fill();
   c.fillStyle = '#FFFFFF'; rr(c, -78, -40, 60, 60, 8); c.fill();
   c.fillStyle = '#E03131'; c.font = '700 44px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('D', -48, -9);
-  c.fillStyle = '#FFFFFF'; c.font = '700 54px DejaVuB'; c.fillText('49€', 42, -10);
-  c.font = '700 19px DejaVuB'; c.fillText('DEUTSCHLANDTICKET', 0, 38);
+  c.fillStyle = '#FFFFFF'; c.font = '700 54px DejaVuB'; c.fillText('63€', 42, -10);
+  c.font = '700 15px DejaVuB'; c.fillText('DEUTSCHLANDTICKET', 0, 38);
   c.restore();
 }
 function coughPuffs(c, t, t0) {
