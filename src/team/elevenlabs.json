@@ -401,77 +401,77 @@
    ]
   },
   "k6": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/pUxC6lVNPqgTBSHnLhx6/63TJMZLudaMgTb6InYOz/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=Uf8QCPpAgFurYUU-EZBB3cZONHM=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/FR9cMPDZWgj8OYNQqyyx/SL7d33YQ9CUxrw0gjmef/content.mp3?Expires=1796482800&KeyName=assets-cdn-key-1&Signature=KEOy7K3B5DKtrFN9vq6IICZyjpQ=",
    "words": [
     {
-     "text": "Du,",
-     "start": 0.388,
-     "end": 0.52
+     "text": "Du!",
+     "start": 0.08,
+     "end": 0.6
     },
     {
-     "text": "Teamleiter!",
-     "start": 0.64,
-     "end": 1.56
+     "text": "Frühschicht,",
+     "start": 0.8,
+     "end": 1.48
     },
     {
-     "text": "Glückwunsch",
-     "start": 1.76,
-     "end": 2.24
+     "text": "Spätschicht,",
+     "start": 1.52,
+     "end": 2.28
     },
     {
-     "text": "zur",
+     "text": "Wochenende",
      "start": 2.32,
-     "end": 2.4
+     "end": 2.88
     },
     {
-     "text": "Beförderung:",
-     "start": 2.48,
-     "end": 3.32
+     "text": "ich",
+     "start": 3.36,
+     "end": 3.44
     },
     {
-     "text": "Mehr",
+     "text": "hab",
      "start": 3.52,
+     "end": 3.6
+    },
+    {
+     "text": "dich",
+     "start": 3.627,
      "end": 3.68
     },
     {
-     "text": "Verantwortung,",
+     "text": "schon",
      "start": 3.76,
-     "end": 4.6
+     "end": 3.84
     },
     {
-     "text": "gleiches",
-     "start": 4.72,
+     "text": "eingetragen.",
+     "start": 3.92,
+     "end": 4.64
+    },
+    {
+     "text": "Wir",
+     "start": 4.88,
+     "end": 4.96
+    },
+    {
+     "text": "sind",
+     "start": 5.04,
      "end": 5.12
     },
     {
-     "text": "Gehalt",
-     "start": 5.16,
-     "end": 5.52
-    },
-    {
-     "text": "und",
-     "start": 5.92,
-     "end": 6.16
+     "text": "doch",
+     "start": 5.2,
+     "end": 5.28
     },
     {
      "text": "ein",
-     "start": 6.4,
-     "end": 6.48
+     "start": 5.36,
+     "end": 5.52
     },
     {
-     "text": "Obstkorb!",
-     "start": 6.56,
-     "end": 7.36
-    }
-   ]
-  },
-  "c7": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/E31HRVWc2IfvWbI33Z2R/jsuIsr115L9aF1ZF74se/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=PrVsK5drOT73G4oKPlWd4YJX1ik=",
-   "words": [
-    {
-     "text": "...Danke?",
-     "start": 0.4,
-     "end": 1.28
+     "text": "Team!",
+     "start": 5.6,
+     "end": 6.32
     }
    ]
   }

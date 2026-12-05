@@ -11,7 +11,6 @@ LINES = [
     ("c5", "chef", "Na gut. Dann teilen wir auch die Arbeit!",     "", "", 2.0, 0.25),
     ("k5", "mit",  "Geht leider nicht. Ich bin ab heute krank. Team heißt: Einer springt ein.","", "", 0.0, 0.55),
     ("c6", "chef", "Und wer springt ein?!","", "", 3.0, 0.15),
-    ("k6", "mit",  "Du, Teamleiter! Glückwunsch zur Beförderung: Mehr Verantwortung, gleiches Gehalt, und ein Obstkorb!","", "", 0.0, 0.30),
-    ("c7", "chef", "...Danke?",                                    "", "", 1.0, 0.90),
+    ("k6", "mit",  "Du! Frühschicht, Spätschicht, Wochenende, ich hab dich schon eingetragen. Wir sind doch ein Team!","", "", 0.0, 0.30),
 ]
-TAIL = 2.0    # CTA + Rückkehr zum Anfang (Loop)
+TAIL = 3.6    # CTA + Rückkehr zum Anfang (Loop)

@@ -1006,7 +1006,7 @@ const FR = TL.freeze, END = TL.total;
 const T = {
   k1: L.k1.start - 0.08, c2: L.c2.start - 0.08, k2: L.k2.start - 0.08, c3: L.c3.start - 0.06, k3: L.k3.start - 0.08,
   c4: L.c4.start - 0.1, c5: L.c5.start - 0.1, k5: L.k5.start - 0.12, c6: L.c6.start - 0.08,
-  k6: L.k6.start - 0.08, c7: L.c7.start - 0.5, freeze: FR,
+  k6: L.k6.start - 0.08, c7: L.k6.end + 0.15, freeze: FR,
 };
 const SHOTS = [
   [0, T.k1, 'chefMCU', { team: true }],
@@ -1019,8 +1019,8 @@ const SHOTS = [
   [T.c5, T.k5, 'chefMCU', { files: true }],
   [T.k5, T.c6, 'mitCU', { sick: true }],
   [T.c6, T.k6, 'chefCU', { who: true }],
-  [T.k6, T.c7, 'mitCU', { congrats: true }],
-  [T.c7, END + 0.01, 'chefCU', { flattered: true }],
+  [T.k6, T.c7, 'mitCU', { roster: true }],
+  [T.c7, END + 0.01, 'chefCU', { stunned: true }],
 ];
 
 function shake(t, t0, amp, dur = 0.35) {
@@ -1133,6 +1133,9 @@ function chefFace(t, o) {
   if (o.who) { const k = eo(seg(t, L.c6.start - 0.05, L.c6.start + 0.2));
     F.browL = 1.0; F.browR = -0.5; F.raiseR = 18 * k; F.raiseL = -3; F.lid = 0.3; F.lower = 0.4 * k; F.eyeOpen = 1.0; F.red = 0.35; F.px = 0.1;
     F.mouth.smile = -0.35; F.mouth.tall = 44; }
+  if (o.stunned) { const d = t - T.c7, tw = (d % 0.45) < 0.09 && d > 0.3 ? 1 : 0;
+    F.brow = -0.2; F.raise = 16; F.lid = 0.25 * tw; F.eyeOpen = 1.3 - 0.25 * tw; F.pupil = 0.55; F.red = 0; F.pale = eo(seg(d, 0.1, 0.8)) * 0.8; F.px = 0; F.py = 0;
+    F.mouth.smile = -0.15; F.mouth.open = 0.18; F.mouth.wide = 0.6; F.mouth.tall = 30; F.squint = tw; }
   if (o.flattered) { const k = eo(seg(t, T.c7 + 0.1, T.c7 + 0.8));
     F.brow = -0.8; F.raise = 10; F.lid = 0.15; F.eyeOpen = 1.12; F.pupil = 1.35; F.sparkle = 1; F.red = 0; F.blush = k; F.px = 0; F.py = 0.2;
     F.mouth.smile = 0.45 * k; F.mouth.wide = 0.8; F.mouth.tall = 30; }
@@ -1161,6 +1164,9 @@ function mitFace(t, o) {
       F.lid = 0.6; F.brow = 1.0; F.raise = 10; F.mouth.smile = -0.6; F.pale = 0.5; F.px = -0.5; F.py = -0.4; }
     else { F.lid = 0.25; F.brow = -0.3; F.raise = 8; F.mouth.smile = 0.8; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.sparkle = 0.6; F.lower = 0.2; } }
   if (o.calm2) { F.lid = 0.55; F.brow = -0.1; F.raiseR = 6; F.lower = 0.15; F.mouth.smile = 0.5; F.mouth.smirk = 0.7; F.px = -0.7; }
+  if (o.roster) { const ti = wordT('k6', 9) - 0.1;
+    if (t < ti) { F.lid = 0.3; F.brow = -0.3; F.raiseR = 12; F.lower = 0.3; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.px = -0.7; }
+    else { F.lid = 0.05; F.brow = -0.7; F.raise = 14; F.eyeOpen = 1.2; F.pupil = 1.35; F.sparkle = 1; F.mouth.smile = 0.85; F.blush = 0.5; F.px = -0.5; } }
   if (o.congrats) { const k = eo(seg(t, wordT('k6', 1) - 0.1, wordT('k6', 1) + 0.15));
     F.lid = lerp(0.3, 0.05, k); F.eyeOpen = lerp(1, 1.12, k); F.brow = -0.4; F.raise = 4 + 8 * k; F.lower = 0.35 * k; F.sparkle = k;
     F.mouth.smile = 0.9; F.mouth.grin = speaking('mit', t) ? 0 : 1; }
@@ -1217,11 +1223,10 @@ function chefSceneCU(c, t, o, type) {
   if (o.confused) emojiPop(c, t, wordT('c2', 0) + 0.05, '😳', 850, 470, 150, 0.15);
   if (o.files) emojiPop(c, t, wordT('c5', 1), '😏', 850, 470, 140, -0.1);
   if (o.who) emojiPop(c, t, wordT('c6', 3), '🤨', 850, 470, 150, 0.15);
-  if (o.flattered) emojiPop(c, t, T.c7 + 0.35, '🥹', 850, 470, 150, -0.1);
+  if (o.stunned) { emojiPop(c, t, T.c7 + 0.35, '😶', 850, 470, 150, -0.1); sweat(c, 690, 700, 1.4, seg(t, T.c7 + 0.5, T.c7 + 2.2)); }
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
   if (o.files) fileStack(c, 770, deskTop + 30, t, wordT('c5', 7));
-  if (o.flattered) confetti(c, t, wordT('k6', 1));
 }
 
 function mitState(t, o, type) {
@@ -1267,6 +1272,12 @@ function mitState(t, o, type) {
   if (o.calm2) { S.tilt = -0.08; S.lean = -0.03;
     const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.5));
     S.arms = { r: cuArm(1, k, [155, 195], 'open', B * 14, { rot: -0.15 + Math.sin(t * 3) * 0.1 }) }; }
+  if (o.roster) { const t1 = wordT('k6', 1), ti = wordT('k6', 9);
+    const up = eback(seg(t, t1 - 0.3, t1 + 0.0), 1.5) * (1 - eio(seg(t, ti - 0.3, ti)));
+    const inn = eo(seg(t, ti - 0.2, ti + 0.15)), sw = Math.sin(t * 2.2) * 6 * inn;
+    if (inn < 0.05) S.arms = { r: cuArm(1, up, [175, 30], 'fist', 0, { rot: -0.1 }) };
+    else S.arms = { l: cuArm(-1, inn, [-26 + sw, 140], 'open', 0, { rot: 0.15, el: [-180, 310] }), r: cuArm(1, inn, [26 + sw, 138], 'open', 0, { rot: -0.15, el: [180, 310] }) };
+    S.tilt = inn > 0.05 ? -0.13 + Math.sin(t * 2.2) * 0.03 : 0.04; S.bob = -6 * up; S.squash = spring(t, wordT('k6', 13), 22, 7) * 0.5 * inn; }
   if (o.congrats) { const tw = wordT('k6', 1);
     const kp = eo(seg(t, L.k6.start, L.k6.start + 0.25)) * (1 - eo(seg(t, tw - 0.2, tw)));
     const kc = eo(seg(t, tw - 0.15, tw + 0.05)), gap = 34 + 40 * Math.abs(Math.sin((t - tw) * 11));
@@ -1289,13 +1300,63 @@ function mitSceneCU(c, t, o, type) {
   mitDeskCU(c, deskTop, s);
   if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
   if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 850, 470, 150, -0.1);
-  if (o.keys) { emojiPop(c, t, wordT('k3', 1), '🏎️', 850, 470, 150, -0.1); if (t < wordT('k3', 9)) {} else emojiPop(c, t, wordT('k3', 12) + 0.1, '🚆', 850, 470, 150, 0.1); }
+  if (o.keys) { if (t < wordT('k3', 9)) porschePop(c, t, wordT('k3', 1), 815, 500); if (t < wordT('k3', 9)) {} else emojiPop(c, t, wordT('k3', 12) + 0.1, '🚆', 850, 470, 150, 0.1); }
   if (o.keys && t > wordT('k3', 12) - 0.3) ticket(c, S, t, wordT('k3', 12));
   if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 850, 470, 150, 0.12);
   if (o.sick) { emojiPop(c, t, wordT('k5', 7), '🤒', 850, 470, 150, 0.12); if (t < wordT('k5', 0)) coughPuffs(c, t, L.k5.start); }
   if (o.calm2) emojiPop(c, t, wordT('k5', 5), '😎', 850, 470, 150, 0.12);
+  if (o.roster) { const ti = wordT('k6', 9); if (t > wordT('k6', 1) - 0.3 && t < ti) roster(c, S, t, wordT('k6', 1), ti);
+    emojiPop(c, t, wordT('k6', 13), '🤝', 850, 470, 150, 0.15); }
   if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 850, 470, 160, -0.15); confetti(c, t, wordT('k6', 1));
     if (t > wordT('k6', 11) - 0.3) fruitBasket(c, 820, deskTop + 8, t, wordT('k6', 11)); }
+}
+function porschePop(c, t, t0, x, y) { // classic 911 side view (no logo)
+  const d = t - t0; if (d < 0) return;
+  const k = eback(seg(d, 0, 0.25), 2.0), drive = Math.sin(d * 18) * 1.5;
+  c.save(); c.translate(x - 30 * eo(seg(d, 0, 0.3)), y + drive); c.scale(k, k); c.rotate(-0.04);
+  // speed lines
+  c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 6; c.lineCap = 'round';
+  for (const [yy, l] of [[-60, 40], [-38, 55], [-18, 35]]) { c.beginPath(); c.moveTo(138, yy); c.lineTo(138 + l, yy); c.stroke(); }
+  const body = () => { c.beginPath(); c.moveTo(-126, -16); c.lineTo(-129, -30); c.quadraticCurveTo(-127, -42, -110, -44);
+    c.quadraticCurveTo(-94, -60, -74, -47); c.lineTo(-38, -50); c.quadraticCurveTo(-22, -75, 4, -80);
+    c.bezierCurveTo(42, -82, 96, -60, 123, -32); c.lineTo(126, -16); c.closePath(); };
+  body(); c.lineWidth = 12; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke();
+  const g = c.createLinearGradient(0, -84, 0, -14); g.addColorStop(0, '#F25555'); g.addColorStop(1, '#B3171E');
+  body(); c.fillStyle = g; c.fill();
+  // windows: small front + teardrop rear side window
+  c.fillStyle = '#2F3B48'; c.beginPath(); c.moveTo(-30, -53); c.quadraticCurveTo(-16, -71, 6, -74); c.lineTo(8, -53); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(14, -53); c.lineTo(14, -74); c.quadraticCurveTo(52, -73, 74, -53); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(-22, -55); c.lineTo(-8, -69); c.lineTo(-2, -69); c.lineTo(-16, -55); c.fill();
+  // shine line, door, frog-eye headlight, tail light, chrome bumper strip
+  c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 4; c.beginPath(); c.moveTo(-70, -42); c.lineTo(100, -38); c.stroke();
+  c.strokeStyle = 'rgba(90,0,0,0.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-34, -50); c.lineTo(-38, -18); c.moveTo(40, -52); c.lineTo(38, -18); c.stroke();
+  c.fillStyle = '#FFF8D6'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.ellipse(-106, -46, 6, 9, 0.2, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = '#FFB000'; rr(c, 114, -32, 9, 8, 3); c.fill();
+  c.fillStyle = '#D9DDE3'; rr(c, -128, -24, 14, 6, 3); c.fill(); rr(c, 112, -24, 14, 6, 3); c.fill();
+  // wheels
+  for (const wx of [-80, 80]) { c.fillStyle = INK; c.beginPath(); c.arc(wx, -14, 25, 0, 7); c.fill();
+    c.fillStyle = '#C9CED6'; c.beginPath(); c.arc(wx, -14, 13, 0, 7); c.fill();
+    c.strokeStyle = '#7A828C'; c.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + d * 20; c.beginPath(); c.moveTo(wx, -14); c.lineTo(wx + Math.cos(a) * 12, -14 + Math.sin(a) * 12); c.stroke(); } }
+  c.restore();
+}
+function roster(c, S, t, t0, t1) { // Dienstplan: CHEF in every slot
+  const h = S.arms.r.h, x = S.x + h[0] * S.s + 25, y = S.y + h[1] * S.s - 125;
+  const k = 0.85 * eback(seg(t, t0 - 0.3, t0), 1.8) * (1 - ei(seg(t, t1 - 0.25, t1)));
+  c.save(); c.translate(x, y); c.rotate(-0.07 + Math.sin(t * 4) * 0.02); c.scale(k, k);
+  c.fillStyle = INK; rr(c, -160, -150, 320, 300, 16); c.fill();
+  c.fillStyle = '#FFFDF5'; rr(c, -153, -143, 306, 286, 12); c.fill();
+  c.fillStyle = '#5EF0C8'; rr(c, -153, -143, 306, 52, [12, 12, 0, 0]); c.fill();
+  c.fillStyle = '#111'; c.font = '700 30px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DIENSTPLAN', 0, -116);
+  const rows = [['FRÜH', 'CHEF'], ['SPÄT', 'CHEF'], ['SA/SO', 'CHEF'], ['KEVIN', '🤒']];
+  rows.forEach(([a, b], i) => { const ta = wordT('k6', [1, 2, 3, 8][i]) - 0.05, yy = -60 + i * 52, shown = t > ta;
+    c.strokeStyle = '#D6D0C4'; c.lineWidth = 2; c.beginPath(); c.moveTo(-140, yy + 26); c.lineTo(140, yy + 26); c.stroke();
+    c.fillStyle = '#555'; c.font = '700 24px DejaVuB'; c.textAlign = 'left'; c.fillText(a, -138, yy);
+    if (shown) { const kk = eback(seg(t, ta, ta + 0.15), 2);
+      c.save(); c.translate(70, yy); c.scale(kk, kk); c.textAlign = 'center';
+      if (b === '🤒') { c.font = '36px "Noto Color Emoji"'; c.fillText(b, 0, 0); }
+      else { c.fillStyle = '#E03131'; c.font = '700 32px DejaVuB'; c.fillText(b, 0, 2); }
+      c.restore(); } });
+  c.restore();
 }
 function ticket(c, S, t, t0) { // Deutschlandticket held up in Kevin's right hand
   const h = S.arms.r.h, x = S.x + h[0] * S.s, y = S.y + h[1] * S.s - 85;
@@ -1402,7 +1463,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'DEINS.', 'NICHT!', 'PORSCHE', 'DEUTSCHLANDTICKET.', 'KEVIN!', 'ARBEIT!', 'KRANK.', 'EIN?!', 'TEAMLEITER!', 'GEHALT,', 'OBSTKORB!', '...DANKE?']);
+const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'DEINS.', 'NICHT!', 'PORSCHE', 'DEUTSCHLANDTICKET.', 'KEVIN!', 'ARBEIT!', 'KRANK.', 'EIN?!', 'TEAMLEITER!', 'WOCHENENDE,', 'EINGETRAGEN.']);
 function captions(c, t) {
   if (t < 0 || t >= TL.loop) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
@@ -1421,7 +1482,7 @@ function captions(c, t) {
   const font = (sz) => `700 ${sz}px DejaVuB`;
   let fs = 62; const sizes = () => words.map(w => PUNCH.has(w) ? fs * 1.22 : fs);
   const meas = () => { const sz = sizes(); return words.map((w, i) => { c.font = font(sz[i]); return c.measureText(w).width; }); };
-  let widths = meas(); const gap = () => fs * 0.32;
+  let widths = meas(); const gap = () => fs * 0.45;
   while (widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1) > 800 && fs > 32) { fs -= 3; widths = meas(); }
   const sz = sizes(), total = widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1);
   const y = 1386, bh = Math.max(...sz) * 1.35;
@@ -1436,9 +1497,10 @@ function captions(c, t) {
     const wi = ch[i], wd = ws[wi];
     const shown = !wd || t >= wd.start - 0.05;
     const active = wd && shown && t <= (ws[wi + 1] ? ws[wi + 1].start : line.end + 0.3);
-    const pop = wd ? eback(seg(t, wd.start - 0.05, wd.start + 0.09), 2.5) : 1;
+    const pop = wd ? eback(seg(t, wd.start - 0.05, wd.start + 0.09), 1.6) : 1;
     if (shown) {
-      c.save(); c.translate(x + widths[i] / 2, y); c.scale(pop, pop);
+      const pp = 1 + (pop - 1) * Math.min(1, 160 / widths[i]);
+      c.save(); c.translate(x + widths[i] / 2, y); c.scale(pp, pp);
       c.font = font(sz[i]); c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineJoin = 'round'; c.lineWidth = sz[i] * 0.16; c.strokeStyle = '#0d0d0d'; c.strokeText(w, 0, 2);
       c.fillStyle = (active || PUNCH.has(w)) ? '#FFE14D' : '#FFFFFF'; c.fillText(w, 0, 2);
@@ -1449,7 +1511,7 @@ function captions(c, t) {
 }
 
 function ctaOverlay(c, t) {
-  const t0 = L.c7.end + 0.1, d = t - t0;
+  const t0 = L.k6.end + 1.3, d = t - t0;
   if (d < 0 || t >= TL.loop) return;
   const k = eback(seg(d, 0, 0.25), 2);
   c.save(); c.translate(540, 1120); c.scale(k, k);
@@ -1564,6 +1626,7 @@ function camFor(t, sh) {
   const [hx, hy] = handheld(t, 5); cx += hx; cy += hy;
   if (o.team) { z = 1.03 + Math.max(d, 0) * 0.01; }
   else if (o.who) { z = lerp(1.03, 1.14, eo(seg(d, 0, 0.25))); cy -= 40; }
+  else if (o.stunned) { z = 1.03 + eio(seg(d, 0, 2.5)) * 0.08; cy -= 40 * eio(seg(d, 0, 2.5)); }
   else if (o.flattered) { z = 1.04 + eio(seg(d, 0, 2.5)) * 0.06; cy -= 30 * eio(seg(d, 0, 2.5)); }
   else if (o.lounge) { z = 1.03; }
   else if (o.family) { z = 1.0 + d * 0.025; }

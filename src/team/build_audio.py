@@ -256,12 +256,14 @@ place(sfx, whoosh(0.22), W("k3", 12) - 0.2, -17)                      # ticket f
 sting([1318.5, 1760.0], 0.35, W("k3", 12) + 0.05, -20)                  # "ding"
 for j, f in enumerate([392.0, 370.0, 311.1]):                          # sad little "krank" wobble
     sting([f], 0.45 if j == 2 else 0.22, W("k5", 7) + 0.15 + j * 0.2, -21)
-place(sfx, whoosh(0.28, False), W("k6", 11) - 0.28, -15)                # fruit basket lands
-place(sfx, thud(110, 0.25), W("k6", 11) - 0.01, -9)
-sting([1568.0, 2093.0], 0.4, W("k6", 11) + 0.12, -21)                   # cheap "ta-da"
-place(sfx, popper(), W("k6", 1) + 0.05, -8)                             # party popper
-sting([523.3, 659.3, 784.0], 0.9, W("k6", 1) + 0.08, -16)               # little fanfare
-place(sfx, whoosh(0.2), L["c7"]["end"] + 0.08, -18)                    # CTA pops in
+place(sfx, paper(0.3), W("k6", 1) - 0.15, -12)                         # roster flips up
+sting([523.3, 659.3, 784.0], 0.7, W("k6", 13) + 0.05, -19)              # sweet "Team!" chord
+place(sfx, whoosh(0.22), L["k6"]["end"] + 0.1, -17)                    # cut to stunned chef
+for k in range(2):                                                      # crickets callback
+    place(sfx, cricket(), L["k6"]["end"] + 0.55 + k * 0.3, -20)
+for k in range(3):                                                      # eye twitch ticks
+    place(sfx, step(), L["k6"]["end"] + 0.5 + k * 0.45, -22)
+place(sfx, whoosh(0.2), L["k6"]["end"] + 1.25, -18)                    # CTA pops in
 place(sfx, whoosh(0.3), LOOP - 0.12, -15)                               # snap back -> loop
 
 
