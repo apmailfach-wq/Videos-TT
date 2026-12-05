@@ -24,3 +24,33 @@ def match(y, sr, speaker, limit=8.0):
     out = np.fft.irfft(np.fft.rfft(y) * 10 ** (g / 20), len(y))
     rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-9
     return (out * rms(y) / rms(out)).astype(np.float32)
+
+
+# ---------------------------------------------------------------- Sprechtempo
+# Ziel-Sprechtempo der Serie (Silben pro Sekunde, Pausen > 0.25 s nicht mitgezählt).
+# Familie-Folge lag bei Chef 3.21 / Kevin 3.14 – Nutzer wollte es noch etwas flotter (+8 %).
+TARGET_RATE = {"chef": 3.45, "mit": 3.40}
+
+
+def syllables(word):
+    import re
+    return max(1, len(re.findall(r"[aeiouäöüy]+", word.lower())))
+
+
+def speech_rate(lines_words):
+    """lines_words: Liste von Wortlisten [{text,start,end}] -> Silben/s"""
+    s = t = 0.0
+    for ws in lines_words:
+        if not ws: continue
+        s += sum(syllables(w["text"]) for w in ws)
+        t += sum(w["end"] - w["start"] for w in ws) + sum(min(b["start"] - a["end"], 0.25) for a, b in zip(ws, ws[1:]))
+    return s / max(t, 1e-6)
+
+
+def tempo_factors(man, lines):
+    """man: elevenlabs.json['lines'], lines: script.LINES -> {speaker: atempo-Faktor}"""
+    out = {}
+    for spk in {l[1] for l in lines}:
+        raw = speech_rate([man[l[0]]["words"] for l in lines if l[1] == spk])
+        out[spk] = min(1.35, max(0.75, TARGET_RATE[spk] / raw))
+    return out
