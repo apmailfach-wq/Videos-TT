@@ -252,6 +252,13 @@ place(sfx, whoosh(0.3, False), W("c5", 7) - 0.3, -14)                  # file st
 place(sfx, thud(70, 0.5), W("c5", 7) - 0.02, -4)
 place(sfx, paper(), W("c5", 7), -10)
 place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
+place(sfx, whoosh(0.22), W("k3", 12) - 0.2, -17)                      # ticket flips up
+sting([1318.5, 1760.0], 0.35, W("k3", 12) + 0.05, -20)                  # "ding"
+for j, f in enumerate([392.0, 370.0, 311.1]):                          # sad little "krank" wobble
+    sting([f], 0.45 if j == 2 else 0.22, W("k5", 7) + 0.15 + j * 0.2, -21)
+place(sfx, whoosh(0.28, False), W("k6", 11) - 0.28, -15)                # fruit basket lands
+place(sfx, thud(110, 0.25), W("k6", 11) - 0.01, -9)
+sting([1568.0, 2093.0], 0.4, W("k6", 11) + 0.12, -21)                   # cheap "ta-da"
 place(sfx, popper(), W("k6", 1) + 0.05, -8)                             # party popper
 sting([523.3, 659.3, 784.0], 0.9, W("k6", 1) + 0.08, -16)               # little fanfare
 place(sfx, whoosh(0.2), L["c7"]["end"] + 0.08, -18)                    # CTA pops in

@@ -1005,7 +1005,7 @@ function coatRack(c, x, floorY, s) {
 const FR = TL.freeze, END = TL.total;
 const T = {
   k1: L.k1.start - 0.08, c2: L.c2.start - 0.08, k2: L.k2.start - 0.08, c3: L.c3.start - 0.06, k3: L.k3.start - 0.08,
-  c4: L.c4.start - 0.1, k4: L.k4.start - 0.08, c5: L.c5.start - 0.1, k5: L.k5.start - 0.12, c6: L.c6.start - 0.08,
+  c4: L.c4.start - 0.1, c5: L.c5.start - 0.1, k5: L.k5.start - 0.12, c6: L.c6.start - 0.08,
   k6: L.k6.start - 0.08, c7: L.c7.start - 0.5, freeze: FR,
 };
 const SHOTS = [
@@ -1015,10 +1015,9 @@ const SHOTS = [
   [T.k2, T.c3, 'mitCU', { fifty: true }],
   [T.c3, T.k3, 'chefMCU', { stop: true }],
   [T.k3, T.c4, 'mitCU', { keys: true }],
-  [T.c4, T.k4, 'chefMCU', { slam: true }],
-  [T.k4, T.c5, 'mitCU', { lounge: true }],
+  [T.c4, T.c5, 'chefMCU', { slam: true }],
   [T.c5, T.k5, 'chefMCU', { files: true }],
-  [T.k5, T.c6, 'mitCU', { calm2: true }],
+  [T.k5, T.c6, 'mitCU', { sick: true }],
   [T.c6, T.k6, 'chefCU', { who: true }],
   [T.k6, T.c7, 'mitCU', { congrats: true }],
   [T.c7, END + 0.01, 'chefCU', { flattered: true }],
@@ -1146,10 +1145,21 @@ function mitFace(t, o) {
   F.turn = -0.35; F.px = -0.6; F.lid = 0.4; F.mouth.smile = 0.1; F.mouth.smirk = 0.1;
   if (o.share) { const k = eo(seg(t, L.k1.start, L.k1.start + 0.3));
     F.lid = 0.3; F.brow = -0.2; F.raise = 4; F.lower = 0.3 * k; F.mouth.smile = 0.7; F.mouth.grin = speaking('mit', t) ? 0 : k; }
-  if (o.fifty) { F.lid = 0.2; F.brow = -0.3; F.raise = 8; F.eyeOpen = 1.08; F.mouth.smile = 0.6; F.sparkle = 0.6; }
-  if (o.keys) { // dreaming of the Porsche
+  if (o.fifty && t > wordT('k2', 3) - 0.1) { // "Du kriegst meins, ich krieg deins" – sincere puppy eyes
+    F.lid = 0.1; F.brow = -0.6; F.raise = 14; F.eyeOpen = 1.18; F.pupil = 1.25; F.sparkle = 1; F.mouth.smile = 0.8; F.lower = 0.1; }
+  else if (o.fifty) { F.lid = 0.2; F.brow = -0.3; F.raise = 8; F.eyeOpen = 1.08; F.mouth.smile = 0.6; F.sparkle = 0.6; }
+  if (o.keys && t > wordT('k3', 9) - 0.1) { // generous: "du kriegst mein Deutschlandticket"
+    F.lid = 0.2; F.brow = -0.5; F.raise = 12; F.eyeOpen = 1.1; F.mouth.smile = 0.85; F.lower = 0.2; F.sparkle = 0.5; F.px = -0.8; F.py = 0; }
+  else if (o.keys) { // dreaming of the Porsche
     F.lid = 0.15; F.eyeOpen = 1.1; F.pupil = 1.3; F.sparkle = 1; F.px = -0.4; F.py = -0.9; F.brow = -0.4; F.raise = 10; F.mouth.smile = 0.75; F.mouth.grin = 0.7; }
   if (o.lounge) { F.lid = 0.05; F.eyeOpen = 1.15; F.brow = -0.5; F.raise = 12; F.mouth.smile = 0.9; F.mouth.grin = 1; F.lower = 0.25; F.sparkle = 0.8; }
+  if (o.sick) { const tg = wordT('k5', 0), tk = wordT('k5', 3), tc = wordT('k5', 8);
+    if (t < tg - 0.05) { // theatrical cough
+      F.lid = 0.75; F.brow = 0.5; F.lower = 0.6; F.mouth.smile = -0.2; F.px = 0; F.py = 0.3; }
+    else if (t < tk - 0.1) { F.lid = 0.45; F.brow = 0.6; F.raise = 6; F.mouth.smile = -0.3; F.px = -0.6; }
+    else if (t < tc - 0.15) { // fake-sick, suffering
+      F.lid = 0.6; F.brow = 1.0; F.raise = 10; F.mouth.smile = -0.6; F.pale = 0.5; F.px = -0.5; F.py = -0.4; }
+    else { F.lid = 0.25; F.brow = -0.3; F.raise = 8; F.mouth.smile = 0.8; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.sparkle = 0.6; F.lower = 0.2; } }
   if (o.calm2) { F.lid = 0.55; F.brow = -0.1; F.raiseR = 6; F.lower = 0.15; F.mouth.smile = 0.5; F.mouth.smirk = 0.7; F.px = -0.7; }
   if (o.congrats) { const k = eo(seg(t, wordT('k6', 1) - 0.1, wordT('k6', 1) + 0.15));
     F.lid = lerp(0.3, 0.05, k); F.eyeOpen = lerp(1, 1.12, k); F.brow = -0.4; F.raise = 4 + 8 * k; F.lower = 0.35 * k; F.sparkle = k;
@@ -1206,7 +1216,7 @@ function chefSceneCU(c, t, o, type) {
   if (o.team) emojiPop(c, t, wordT('c1', 6), '🤝', 850, 470, 150, 0.15);
   if (o.confused) emojiPop(c, t, wordT('c2', 0) + 0.05, '😳', 850, 470, 150, 0.15);
   if (o.files) emojiPop(c, t, wordT('c5', 1), '😏', 850, 470, 140, -0.1);
-  if (o.who) emojiPop(c, t, wordT('c6', 4), '🤨', 850, 470, 150, 0.15);
+  if (o.who) emojiPop(c, t, wordT('c6', 3), '🤨', 850, 470, 150, 0.15);
   if (o.flattered) emojiPop(c, t, T.c7 + 0.35, '🥹', 850, 470, 150, -0.1);
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
@@ -1226,26 +1236,49 @@ function mitState(t, o, type) {
     S.arms = { l: cuArm(-1, k, [lerp(-24, -195, sp), lerp(150, 140, sp)], 'open', B * 10, { rot: lerp(0.12, -0.3, sp), el: [lerp(-180, -215, sp), 310] }),
                r: cuArm(1, k, [lerp(24, 195, sp), lerp(145, 140, sp)], 'open', B * 10, { rot: lerp(-0.12, 0.3, sp), el: [lerp(180, 215, sp), 310] }) };
     S.bob = -8 * Math.max(0, Math.sin(clamp(seg(t, L.k1.start, L.k1.start + 0.5)) * Math.PI)); S.tilt = -0.05; }
-  if (o.fifty) { // weighing scales with both hands
-    const k = eback(seg(t, L.k2.start + 0.1, L.k2.start + 0.4), 1.3), sw = Math.sin(t * 6) * 26;
-    S.arms = { l: cuArm(-1, k, [-175, 165 + sw], 'open', 0, { rot: -0.25 }), r: cuArm(1, k, [175, 165 - sw], 'open', 0, { rot: 0.25 }) };
-    S.tilt = Math.sin(t * 6) * 0.04; }
+  if (o.fifty) { // weighing scales ... then "du kriegst meins" (hand offers) / "ich krieg deins" (hand grabs)
+    const tD = wordT('k2', 3), tI = wordT('k2', 6), tE = wordT('k2', 8);
+    const k = eback(seg(t, L.k2.start + 0.1, L.k2.start + 0.4), 1.3) * (1 - eo(seg(t, tD - 0.2, tD))), sw = Math.sin(t * 6) * 26;
+    const off = eback(seg(t, tD - 0.15, tD + 0.15), 1.3), give = eo(seg(t, tI - 0.15, tI + 0.1));
+    const grab = eback(seg(t, tI - 0.1, tI + 0.2), 1.3), pull = eio(seg(t, tE - 0.05, tE + 0.3));
+    S.arms = { l: t < tD - 0.2 ? cuArm(-1, k, [-175, 165 + sw], 'open', 0, { rot: -0.25 })
+                              : cuArm(-1, off * (1 - give * 0.85), [-120, 70], 'open', 0, { rot: -0.9 }),
+               r: t < tD - 0.2 ? cuArm(1, k, [175, 165 - sw], 'open', 0, { rot: 0.25 })
+                              : cuArm(1, grab, [lerp(170, 40, pull), lerp(40, 120, pull)], 'open', 0, { rot: lerp(0.6, -0.3, pull), curl: pull * 0.9 }) };
+    S.tilt = t < tD - 0.2 ? Math.sin(t * 6) * 0.04 : -0.05; S.lean = -0.03 * pull; }
   if (o.keys) { const k = eback(seg(t, L.k3.start + 0.2, L.k3.start + 0.5));
+    const tT = wordT('k3', 12), up = eback(seg(t, tT - 0.25, tT + 0.05), 1.5);
     const grab = t > L.k3.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k3.start - 0.6) * 8)) : 0;
-    S.arms = { r: cuArm(1, k, [160, 165], 'open', B * 20 - grab * 8, { rot: 0.15, curl: grab * 0.9 }) };
-    S.tilt = 0.06; }
+    S.arms = { r: cuArm(1, k, [lerp(160, 175, up), lerp(165, -20, up)], up > 0.5 ? 'fist' : 'open', B * 20 * (1 - up) - grab * 8 * (1 - up), { rot: lerp(0.15, -0.1, up), curl: grab * 0.9 * (1 - up) }) };
+    S.tilt = lerp(0.06, -0.06, up); S.bob = -8 * up; }
   if (o.lounge) { const k = eback(seg(t, wordT('k4', 5) - 0.15, wordT('k4', 5) + 0.15), 1.3);
     S.arms = { l: cuArm(-1, k, [-205, 105], 'open', B * 8, { rot: -0.35, el: [-215, 310] }), r: cuArm(1, k, [205, 105], 'open', B * 8, { rot: 0.35, el: [215, 310] }) };
     S.bob = -10 * k; S.squash = spring(t, wordT('k4', 5), 24, 7) * 0.5; }
+  if (o.sick) { const tg = wordT('k5', 0), tk = wordT('k5', 3), tc = wordT('k5', 8);
+    const kc = eo(seg(t, L.k5.start - 0.15, L.k5.start + 0.1)) * (1 - eo(seg(t, tg - 0.1, tg + 0.15)));
+    const hk = eo(seg(t, tk - 0.2, tk + 0.1)) * (1 - eo(seg(t, tc - 0.25, tc)));
+    const kt = eback(seg(t, tc - 0.1, tc + 0.2), 1.3);
+    const cough = t < tg ? Math.max(0, Math.sin((t - L.k5.start) * 11)) : 0;
+    if (kc > 0.02) S.arms = { r: cuArm(1, kc, [10, 40], 'fist', 0, { rot: -0.4, el: [175, 290] }) };
+    else if (hk > 0.02) S.arms = { l: cuArm(-1, hk, [-40, -290], 'open', 0, { rot: 1.4, flip: 1, el: [-200, 120] }) }; // back of hand on forehead
+    else if (t >= tc - 0.1) S.arms = { l: cuArm(-1, kt, [-150, 120], 'open', B * 18, { rot: -0.4 }), r: cuArm(1, kt, [150, 120], 'open', B * 18, { rot: 0.4 }) };
+    S.bob = 10 * cough; S.squash = -0.35 * cough; S.lean = 0.04 * cough;
+    S.tilt = t < tc - 0.15 && t > tk - 0.2 ? -0.16 : (t < tg ? 0.02 : -0.04); }
   if (o.calm2) { S.tilt = -0.08; S.lean = -0.03;
     const k = eo(seg(t, L.k5.start + 0.1, L.k5.start + 0.5));
     S.arms = { r: cuArm(1, k, [155, 195], 'open', B * 14, { rot: -0.15 + Math.sin(t * 3) * 0.1 }) }; }
   if (o.congrats) { const tw = wordT('k6', 1);
     const kp = eo(seg(t, L.k6.start, L.k6.start + 0.25)) * (1 - eo(seg(t, tw - 0.2, tw)));
     const kc = eo(seg(t, tw - 0.15, tw + 0.05)), gap = 34 + 40 * Math.abs(Math.sin((t - tw) * 11));
+    const tM = wordT('k6', 5), tO = wordT('k6', 11);
+    const km = eback(seg(t, tM - 0.15, tM + 0.15), 1.3), kg = eo(seg(t, wordT('k6', 7) - 0.15, wordT('k6', 7) + 0.1));
+    const ko = eback(seg(t, tO - 0.2, tO + 0.1), 1.4);
     if (t < tw - 0.1) S.arms = { l: cuArm(-1, kp, [-170, 130], 'point', 0, { rot: -0.3, flip: 1 }) };
+    else if (t > tO - 0.25) S.arms = { l: cuArm(-1, ko, [-205, 150], 'open', 0, { rot: -0.5 }), r: cuArm(1, ko, [215, 135], 'open', 0, { rot: 0.7 }) }; // ta-daa
+    else if (t > tM - 0.2) S.arms = { r: cuArm(1, km, [lerp(185, 150, kg), lerp(-60, 150, kg)], 'open', 0, { rot: lerp(0.1, 1.45, kg) }), // MEHR (up high) -> gleich (flat)
+                                      l: cuArm(-1, kg, [-150, 150], 'open', 0, { rot: -1.45 }) };
     else S.arms = { l: cuArm(-1, kc, [-gap, 150], 'open', 0, { rot: 0.12, el: [-180, 310] }), r: cuArm(1, kc, [gap, 145], 'open', 0, { rot: -0.12, el: [180, 310] }) };
-    S.bob = -6 * kc * Math.abs(Math.sin((t - tw) * 11)); }
+    S.bob = t < tM - 0.2 ? -6 * kc * Math.abs(Math.sin((t - tw) * 11)) : -8 * ko; }
   return { S, s, deskTop: ny + 182 * s };
 }
 function mitSceneCU(c, t, o, type) {
@@ -1256,10 +1289,47 @@ function mitSceneCU(c, t, o, type) {
   mitDeskCU(c, deskTop, s);
   if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
   if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 850, 470, 150, -0.1);
-  if (o.keys) emojiPop(c, t, wordT('k3', 1), '🏎️', 850, 470, 150, -0.1);
+  if (o.keys) { emojiPop(c, t, wordT('k3', 1), '🏎️', 850, 470, 150, -0.1); if (t < wordT('k3', 9)) {} else emojiPop(c, t, wordT('k3', 12) + 0.1, '🚆', 850, 470, 150, 0.1); }
+  if (o.keys && t > wordT('k3', 12) - 0.3) ticket(c, S, t, wordT('k3', 12));
   if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 850, 470, 150, 0.12);
+  if (o.sick) { emojiPop(c, t, wordT('k5', 7), '🤒', 850, 470, 150, 0.12); if (t < wordT('k5', 0)) coughPuffs(c, t, L.k5.start); }
   if (o.calm2) emojiPop(c, t, wordT('k5', 5), '😎', 850, 470, 150, 0.12);
-  if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 850, 470, 160, -0.15); confetti(c, t, wordT('k6', 1)); }
+  if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 850, 470, 160, -0.15); confetti(c, t, wordT('k6', 1));
+    if (t > wordT('k6', 11) - 0.3) fruitBasket(c, 820, deskTop + 8, t, wordT('k6', 11)); }
+}
+function ticket(c, S, t, t0) { // Deutschlandticket held up in Kevin's right hand
+  const h = S.arms.r.h, x = S.x + h[0] * S.s, y = S.y + h[1] * S.s - 85;
+  const k = eback(seg(t, t0 - 0.2, t0 + 0.1), 1.8);
+  c.save(); c.translate(x, y); c.rotate(-0.12 + Math.sin(t * 5) * 0.04); c.scale(k, k);
+  c.fillStyle = INK; rr(c, -96, -62, 192, 124, 14); c.fill();
+  c.fillStyle = '#E03131'; rr(c, -90, -56, 180, 112, 10); c.fill();
+  c.fillStyle = '#FFFFFF'; rr(c, -78, -40, 60, 60, 8); c.fill();
+  c.fillStyle = '#E03131'; c.font = '700 44px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('D', -48, -9);
+  c.fillStyle = '#FFFFFF'; c.font = '700 54px DejaVuB'; c.fillText('49€', 42, -10);
+  c.font = '700 19px DejaVuB'; c.fillText('DEUTSCHLANDTICKET', 0, 38);
+  c.restore();
+}
+function coughPuffs(c, t, t0) {
+  for (let i = 0; i < 3; i++) { const d = t - t0 - 0.15 - i * 0.42; if (d < 0 || d > 0.7) continue;
+    const k = d / 0.7; c.save(); c.globalAlpha = 0.85 * (1 - k); c.fillStyle = '#FFFFFF'; c.strokeStyle = INK; c.lineWidth = 4;
+    for (const [dx, dy, r] of [[0, 0, 22], [26, -14, 17], [18, 18, 15]]) { c.beginPath(); c.arc(470 - 160 * k + dx, 980 - 40 * k + dy, r * (0.6 + k), 0, 7); c.fill(); c.stroke(); }
+    c.restore(); }
+}
+function fruitBasket(c, x, base, t, t0) { // the "reward": a sad little fruit basket drops on the desk
+  const d = t - t0, fall = ei(seg(d, -0.25, 0)), sq = d > 0 ? spring(t, t0, 30, 9) * 0.25 : 0;
+  const y = lerp(base - 600, base, fall);
+  c.save(); c.translate(x, y); c.scale(1 + sq, 1 - sq);
+  c.font = '64px "Noto Color Emoji"'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [em, dx, dy, r] of [['🍌', -38, -92, -0.4], ['🍎', 30, -88, 0.1], ['🍇', -2, -112, 0.2], ['🍐', 62, -66, 0.3], ['🍊', -66, -64, 0]]) {
+    c.save(); c.translate(dx, dy); c.rotate(r); c.fillText(em, 0, 0); c.restore(); }
+  c.fillStyle = INK; c.beginPath(); c.moveTo(-112, -72); c.lineTo(112, -72); c.lineTo(88, 0); c.lineTo(-88, 0); c.closePath(); c.fill();
+  c.fillStyle = '#C08A4E'; c.beginPath(); c.moveTo(-104, -66); c.lineTo(104, -66); c.lineTo(83, -6); c.lineTo(-83, -6); c.closePath(); c.fill();
+  c.strokeStyle = '#8C5A2B'; c.lineWidth = 5; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 28, -64); c.lineTo(i * 23, -8); c.stroke(); }
+  c.beginPath(); c.moveTo(-98, -44); c.lineTo(98, -44); c.moveTo(-90, -24); c.lineTo(90, -24); c.stroke();
+  c.strokeStyle = INK; c.lineWidth = 10; c.beginPath(); c.ellipse(0, -72, 96, 118, 0, Math.PI * 1.06, Math.PI * 1.94); c.stroke();
+  c.strokeStyle = '#C08A4E'; c.lineWidth = 5; c.stroke();
+  c.fillStyle = '#E03131'; rr(c, 40, -60, 64, 34, 6); c.fill(); c.fillStyle = '#FFF'; c.font = '700 22px DejaVuB'; c.fillText('-30%', 72, -42);
+  c.restore();
 }
 
 function chefPhone(c, t) {
@@ -1332,12 +1402,13 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'NICHT!', 'PORSCHE', 'KEVIN!', 'PAUSENRAUM.', 'ARBEIT!', 'TEAMLEITER.', 'TEAMLEITER?!', 'BEFÖRDERUNG!', '...DANKE?']);
+const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'DEINS.', 'NICHT!', 'PORSCHE', 'DEUTSCHLANDTICKET.', 'KEVIN!', 'ARBEIT!', 'KRANK.', 'EIN?!', 'TEAMLEITER!', 'GEHALT,', 'OBSTKORB!', '...DANKE?']);
 function captions(c, t) {
   if (t < 0 || t >= TL.loop) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
   if (!line) return;
   const toks = line.text.split(' '), ws = line.words;
+  if (!ws.length || t < ws[0].start - 0.06) return;
   const chunks = []; let cur = [];
   toks.forEach((tk, i) => { cur.push(i);
     const len = cur.map(j => toks[j]).join(' ').length;
@@ -1351,7 +1422,7 @@ function captions(c, t) {
   let fs = 62; const sizes = () => words.map(w => PUNCH.has(w) ? fs * 1.22 : fs);
   const meas = () => { const sz = sizes(); return words.map((w, i) => { c.font = font(sz[i]); return c.measureText(w).width; }); };
   let widths = meas(); const gap = () => fs * 0.32;
-  while (widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1) > 800 && fs > 40) { fs -= 3; widths = meas(); }
+  while (widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1) > 800 && fs > 32) { fs -= 3; widths = meas(); }
   const sz = sizes(), total = widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1);
   const y = 1386, bh = Math.max(...sz) * 1.35;
   // dark box + speaker tag

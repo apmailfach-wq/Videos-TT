@@ -106,27 +106,52 @@
    ]
   },
   "k2": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/dAvleXetOyFcJ5HBTsYb/6VJ5DcZaGbk0kNWwlWhy/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=1c_JwogwhZnMHIFJItoIj3g93i8=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Uv3XpxptommjVub4gdw4/jW45LlRQknea55TusSCI/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=cfY4wE8s_mb7favbkhTMJk7jYyM=",
    "words": [
     {
-     "text": "Team",
-     "start": 0.08,
-     "end": 0.32
+     "text": "Ganz",
+     "start": 0.081,
+     "end": 0.401
     },
     {
-     "text": "heißt:",
-     "start": 0.4,
-     "end": 0.987
-    },
-    {
-     "text": "Alles",
-     "start": 1.12,
-     "end": 1.44
+     "text": "fair:",
+     "start": 0.481,
+     "end": 0.881
     },
     {
      "text": "fifty-fifty.",
-     "start": 1.52,
-     "end": 2.64
+     "start": 1.041,
+     "end": 1.961
+    },
+    {
+     "text": "Du",
+     "start": 2.161,
+     "end": 2.241
+    },
+    {
+     "text": "kriegst",
+     "start": 2.281,
+     "end": 2.561
+    },
+    {
+     "text": "meins,",
+     "start": 2.641,
+     "end": 3.081
+    },
+    {
+     "text": "ich",
+     "start": 3.201,
+     "end": 3.281
+    },
+    {
+     "text": "krieg",
+     "start": 3.321,
+     "end": 3.521
+    },
+    {
+     "text": "deins.",
+     "start": 3.561,
+     "end": 4.161
     }
    ]
   },
@@ -156,7 +181,7 @@
    ]
   },
   "k3": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Zd1YftGrkxoeliLbUUNR/i8ErWBlbAAYcmE74a6J4/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=p11pCmNH7PA3nX2F-Fz1b7ZTV1Q=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/xIXQid1Gl4wip1WO76Aj/JSutE6zB29QoQ3SmZz3m/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=n0CCcL5lBGOyuNSkOP4-ik3lGpU=",
    "words": [
     {
      "text": "Den",
@@ -169,29 +194,59 @@
      "end": 0.64
     },
     {
-     "text": "nehm",
-     "start": 0.72,
+     "text": "teilen",
+     "start": 0.68,
      "end": 0.88
     },
     {
-     "text": "ich",
+     "text": "wir",
      "start": 0.96,
      "end": 1.04
     },
     {
-     "text": "Montag",
+     "text": "auch.",
      "start": 1.12,
-     "end": 1.44
+     "end": 1.64
     },
     {
-     "text": "bis",
-     "start": 1.52,
-     "end": 1.6
-    },
-    {
-     "text": "Mittwoch.",
+     "text": "Ich",
      "start": 1.68,
-     "end": 2.4
+     "end": 1.84
+    },
+    {
+     "text": "nehm",
+     "start": 1.88,
+     "end": 2
+    },
+    {
+     "text": "den",
+     "start": 2.08,
+     "end": 2.16
+    },
+    {
+     "text": "Porsche",
+     "start": 2.2,
+     "end": 2.8
+    },
+    {
+     "text": "du",
+     "start": 2.88,
+     "end": 2.96
+    },
+    {
+     "text": "kriegst",
+     "start": 3.04,
+     "end": 3.28
+    },
+    {
+     "text": "mein",
+     "start": 3.32,
+     "end": 3.44
+    },
+    {
+     "text": "Deutschlandticket.",
+     "start": 3.52,
+     "end": 4.48
     }
    ]
   },
@@ -202,41 +257,6 @@
      "text": "Kevin!",
      "start": 0.16,
      "end": 0.96
-    }
-   ]
-  },
-  "k4": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/eDhxwIUZmVf6mk3ZeqKF/TEkn81o5i4dh4Gkc64EJ/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=C1pE92oLBQjSdcLohJE1TqhdmrE=",
-   "words": [
-    {
-     "text": "Und",
-     "start": 0.217,
-     "end": 0.24
-    },
-    {
-     "text": "dein",
-     "start": 0.32,
-     "end": 0.56
-    },
-    {
-     "text": "Büro",
-     "start": 0.613,
-     "end": 0.96
-    },
-    {
-     "text": "wird",
-     "start": 1.013,
-     "end": 1.12
-    },
-    {
-     "text": "unser",
-     "start": 1.2,
-     "end": 1.44
-    },
-    {
-     "text": "Pausenraum.",
-     "start": 1.52,
-     "end": 2.48
     }
    ]
   },
@@ -286,42 +306,77 @@
    ]
   },
   "k5": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/K9zp2MDGalV8FABVCvT5/Y7JecdLu17qtfNS8VtN5/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=kELOhSuAl8cy-tIlmA8dx2Ax9Xw=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/FGaCBZC0rIRNvLJmDRNm/anxcUcDDCVBIKLl33l5G/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=-0tWJYuoEzZN0Q1CL7HdqK_prYk=",
    "words": [
     {
-     "text": "Gerne.",
-     "start": 0.08,
-     "end": 0.68
-    },
-    {
-     "text": "Die",
-     "start": 0.88,
-     "end": 0.96
-    },
-    {
-     "text": "Überstunden",
-     "start": 1,
-     "end": 1.52
-    },
-    {
-     "text": "macht",
-     "start": 1.56,
+     "text": "Geht",
+     "start": 1.52,
      "end": 1.68
     },
     {
-     "text": "der",
+     "text": "leider",
      "start": 1.76,
-     "end": 1.84
+     "end": 2
     },
     {
-     "text": "Teamleiter.",
-     "start": 1.92,
-     "end": 2.8
+     "text": "nicht.",
+     "start": 2.04,
+     "end": 2.4
+    },
+    {
+     "text": "Ich",
+     "start": 3.36,
+     "end": 3.44
+    },
+    {
+     "text": "bin",
+     "start": 3.52,
+     "end": 3.6
+    },
+    {
+     "text": "ab",
+     "start": 3.68,
+     "end": 3.84
+    },
+    {
+     "text": "heute",
+     "start": 3.88,
+     "end": 4.16
+    },
+    {
+     "text": "krank.",
+     "start": 4.24,
+     "end": 4.88
+    },
+    {
+     "text": "Team",
+     "start": 5.2,
+     "end": 5.44
+    },
+    {
+     "text": "heißt:",
+     "start": 5.52,
+     "end": 6
+    },
+    {
+     "text": "Einer",
+     "start": 6.16,
+     "end": 6.4
+    },
+    {
+     "text": "springt",
+     "start": 6.48,
+     "end": 6.8
+    },
+    {
+     "text": "ein.",
+     "start": 6.88,
+     "end": 7.36
     }
    ]
   },
   "c6": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/LEzEpdZf7fh4ym5rvMal/9R5LG3DXmMFtaFDunnCX/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=ulIDSX7vpSVu-v456VZHm0BCRQk=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Q8YSHMWpsPP0Kb1PtCtQ/oai53EcIdnW3NijnrgS8/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=9kd02GrcLIxzgW2Ijnx9nxfhF0s=",
    "words": [
     {
      "text": "Und",
@@ -334,44 +389,79 @@
      "end": 0.48
     },
     {
-     "text": "ist",
+     "text": "springt",
      "start": 0.56,
-     "end": 0.72
-    },
-    {
-     "text": "der",
-     "start": 0.84,
      "end": 0.96
     },
     {
-     "text": "Teamleiter?!",
-     "start": 1.12,
-     "end": 2
+     "text": "ein?!",
+     "start": 1.04,
+     "end": 1.76
     }
    ]
   },
   "k6": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/C1m192CJPn1OhNaGbUch/aBPUo1keaDi3YqcylWNY/content.mp3?Expires=1796475600&KeyName=assets-cdn-key-1&Signature=I_Z-VNQWB7gm9YaCeZNtLcA1U2s=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/pUxC6lVNPqgTBSHnLhx6/63TJMZLudaMgTb6InYOz/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=Uf8QCPpAgFurYUU-EZBB3cZONHM=",
    "words": [
     {
-     "text": "Du.",
-     "start": 0.376,
-     "end": 0.64
+     "text": "Du,",
+     "start": 0.388,
+     "end": 0.52
+    },
+    {
+     "text": "Teamleiter!",
+     "start": 0.64,
+     "end": 1.56
     },
     {
      "text": "Glückwunsch",
-     "start": 0.88,
-     "end": 1.44
+     "start": 1.76,
+     "end": 2.24
     },
     {
      "text": "zur",
-     "start": 1.48,
-     "end": 1.6
+     "start": 2.32,
+     "end": 2.4
     },
     {
-     "text": "Beförderung!",
-     "start": 1.68,
-     "end": 2.64
+     "text": "Beförderung:",
+     "start": 2.48,
+     "end": 3.32
+    },
+    {
+     "text": "Mehr",
+     "start": 3.52,
+     "end": 3.68
+    },
+    {
+     "text": "Verantwortung,",
+     "start": 3.76,
+     "end": 4.6
+    },
+    {
+     "text": "gleiches",
+     "start": 4.72,
+     "end": 5.12
+    },
+    {
+     "text": "Gehalt",
+     "start": 5.16,
+     "end": 5.52
+    },
+    {
+     "text": "und",
+     "start": 5.92,
+     "end": 6.16
+    },
+    {
+     "text": "ein",
+     "start": 6.4,
+     "end": 6.48
+    },
+    {
+     "text": "Obstkorb!",
+     "start": 6.56,
+     "end": 7.36
     }
    ]
   },
