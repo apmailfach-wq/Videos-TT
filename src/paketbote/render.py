@@ -521,13 +521,26 @@ def flur(ctx, t, open_k=0.0, beyond=None, ready=False):
         ctx.close_path()
         fs(ctx, C(col), 5)
     # framed picture + clock
-    rrect(ctx, -385, -930, 240, 170, 6)
+    for nx, ny, half, top in ((-230, -985, 90, -900), (60, -985, 0, -925)):      # nails + hanging strings
+        if half:
+            ctx.move_to(nx - half, top)
+            ctx.line_to(nx, ny)
+            ctx.line_to(nx + half, top)
+        else:
+            ctx.move_to(nx, ny)
+            ctx.line_to(nx, top)
+        src(ctx, C('#5b4636'))
+        ctx.set_line_width(3)
+        ctx.stroke()
+        ell(ctx, nx, ny, 7, 7)
+        fs(ctx, C('#8d8d8d'), 3)
+    rrect(ctx, -350, -900, 240, 170, 6)
     fs(ctx, C('#7a5236'), 6)
-    rrect(ctx, -367, -912, 204, 134, 4)
+    rrect(ctx, -332, -882, 204, 134, 4)
     fs(ctx, C('#fff8e6'), 3)
-    text(ctx, 'Home', -265, -860, 34, C('#e2392f'))
-    text(ctx, 'sweet home', -265, -815, 30, C('#2c4a40'))
-    wall_clock(ctx, -30, -880, 56, 9.0 + (t if not ready else t + 3600 * 3) / 3600.0, sec=t)
+    text(ctx, 'Trautes Heim,', -230, -830, 25, C('#e2392f'))
+    text(ctx, 'Glück allein', -230, -786, 25, C('#2c4a40'))
+    wall_clock(ctx, 60, -868, 56, 9.0 + (t if not ready else t + 3600 * 3) / 3600.0, sec=t)
     # light switch + parcel-tracking calendar marker
     rrect(ctx, DOOR_X + DOOR_W + 50, -560, 46, 70, 6)
     fs(ctx, C('#ffffff'), 3)
@@ -581,7 +594,7 @@ def stair_door(ctx, open_k, note=0.0):
             ctx.save()
             ctx.translate(x + pw * 0.5, -470)
             ctx.rotate(-0.04)
-            notice_card(ctx, 170, 210, sx=sx)
+            notice_card(ctx, 230, 280, sx=sx)
             ctx.restore()
 
 
@@ -667,8 +680,20 @@ def sign_card(ctx, closed=0.0):
     ctx.restore()
 
 
+HOURS_X = SHOP_DOOR_X + SHOP_DOOR_W + 190
+
+
 def hours_sign(ctx):
-    x, y = SHOP_DOOR_X + SHOP_DOOR_W / 2, -400
+    x, y = HOURS_X, -560
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(1.25, 1.25)
+    ctx.translate(-x, -y)
+    _hours_sign(ctx, x, y)
+    ctx.restore()
+
+
+def _hours_sign(ctx, x, y):
     rrect(ctx, x - 128, y - 82, 256, 164, 8)
     fs(ctx, C('#ffffff'), 4)
     text(ctx, 'ÖFFNUNGSZEITEN', x, y - 46, 23, C('#1d1d1d'))
@@ -726,7 +751,6 @@ def shop_door(ctx, t, closed=0.0, blind=0.0, clerk=None):
     ctx.stroke()
     rrect(ctx, x + 22, -h * 0.5, 16, 70, 6)          # handle
     fs(ctx, C('#c9c9c9'), 4)
-    hours_sign(ctx)
     sign_card(ctx, closed)
 
 
@@ -771,6 +795,7 @@ def street(ctx, t, closed=0.0, blind=0.0, clerk=None):
     rrect(ctx, -420, -270, 1020, 270, 0)
     fs(ctx, C('#7d5b3d'), 6)
     shop_door(ctx, t, closed, blind, clerk)
+    hours_sign(ctx)
     # sidewalk
     ctx.rectangle(-2000, 0, 4000, 1600)
     src(ctx, C('#c9c4bb'))
@@ -894,9 +919,9 @@ def title_text(ctx, t):
         pill(ctx, ['Pakete in Deutschland:'], 330)
     if HOME2 <= t < DING + 0.2:
         a = clamp((t - HOME2) / 0.12) * (1 - ss(DING, DING + 0.2, t))
-        rrect(ctx, W / 2 - 330, 420, 660, 84, 30)
+        rrect(ctx, W / 2 - 330, 1290, 660, 84, 30)
         fs(ctx, C('#e8c04a', a), 6)
-        text(ctx, 'Neu bestellt. Tag 2.', W / 2, 482, 52, C('#3a2700', a))
+        text(ctx, 'Neu bestellt. Tag 2.', W / 2, 1352, 52, C('#3a2700', a))
 
 
 # ------------------------------------------------------------------ shots
@@ -931,7 +956,8 @@ def bote_x(t):
 
 def shot_treppe(F, t):
     """Stairwell: the Paketbote doesn't ring. Card on the door, proof photo, 'Mission erfolgreich.'"""
-    cam = Cam(20, -385, 0.90)
+    push = ss(NOTE_CU, NOTE_CU + 0.35, t) * (1 - ss(NOTE_CU_END - 0.35, NOTE_CU_END, t))
+    cam = Cam(lerp(20, 60, push), lerp(-385, -430, push), lerp(0.90, 1.32, push))
     note = 1.0 if t >= STICK else 0.0
     F.draw(cam, lambda c: treppe(c, t, note=note))
     F.blur(0.6)
@@ -988,7 +1014,7 @@ def shot_open(F, t):
     grabbed = t >= GRAB
     note = 0.0 if grabbed else 1.0
     zin = ss(LOOKCAM, LOOKCAM + 0.25, t)
-    cam = Cam(lerp(20, S_DOOR_X - 140, zin), lerp(-385, -430, zin), lerp(0.90, 1.2, zin))
+    cam = Cam(lerp(20, S_DOOR_X - 140, zin), lerp(-385, -430, zin), lerp(0.90, 1.05, zin))
     shout = ss(K2, K2 + 0.15, t)
     cam = cam.shaken(9 * shout * (1 - ss(K2 + 2.9, K2 + 3.1, t)), t)
     F.draw(cam, lambda c: treppe(c, t, open_k=open_k, note=note))
@@ -1094,13 +1120,61 @@ def shot_skel(F, t):
 
 def shot_sign(F, t):
     lt = t - SIGN
-    z = lerp(2.4, 2.3, eo(lt / 1.2))
-    cam = Cam(SHOP_DOOR_X + SHOP_DOOR_W / 2, -440, z)
+    z = lerp(1.2, 1.24, eo(lt / 2.0))
+    cam = Cam(SHOP_DOOR_X + 330, -470, z)
     F.draw(cam, lambda c: street(c, t))
+    F.blur(0.5)
+    F.hero(cam, lambda c: (queue(c, t), mann(c, t)), ga=0.0)
+
+
+KCAM = (-560, -500, 1.0)       # Kevin medium shot at the end of the queue (head low enough for badges)
+
+
+def clock_badge(ctx, t):
+    lt = t - WATCH
+    sec = 57 + min(3, int((lt + 0.05) / 0.4))
+    rolled = t >= ROLL
+    label = '12:01 Uhr' if rolled else f'12:00:{sec:02d}'
+    k = back_out(clamp((t - ROLL) / 0.2)) if rolled else back_out(clamp(lt / 0.2))
+    ctx.save()
+    ctx.translate(W / 2, 530)
+    ctx.scale(max(k, 0.01), max(k, 0.01))
+    rrect(ctx, -250, -70, 500, 120, 34)
+    src(ctx, (0, 0, 0, 0.7))
+    ctx.fill()
+    # little clock icon
+    ell(ctx, -195, -10, 38, 38)
+    fs(ctx, C('#fbfaf6'), 6)
+    ang = (0 if rolled else sec) / 60 * TAU
+    ctx.move_to(-195, -10)
+    ctx.line_to(-195, -40)
+    ctx.move_to(-195, -10)
+    ctx.line_to(-195 + math.sin(ang) * 30, -10 - math.cos(ang) * 30)
+    src(ctx, C('#d8322b'))
+    ctx.set_line_width(5)
+    ctx.stroke()
+    text(ctx, label, -135, 12, 62 if rolled else 58, C('#ff4d4d') if rolled else C('#ffffff'),
+         outline=OUT, ow=10, align=0.0)
+    ctx.restore()
+    if rolled and t < ROLL + 0.12:
+        ctx.set_source_rgba(1, 0.2, 0.2, 0.3 * (1 - (t - ROLL) / 0.12))
+        ctx.paint()
+
+
+def shot_watch(F, t):
+    """Kevin looks at his watch: 12:00:57 … 12:01 – whole scene stays visible."""
+    cam = Cam(*KCAM)
+    F.draw(cam, lambda c: street(c, t))
+    F.blur(1.5)
+    raise_k = ss(WATCH, WATCH + 0.25, t)
+    kw = dict(expr='nervous' if t < ROLL else 'shock', look=(0.5, 0.7), sweat=0.7,
+              arm_f=(lerp(10, 0, raise_k), lerp(18, 150, raise_k)), hand_f='fist', arm_b=(10, 18))
+    F.hero(cam, lambda c: (queue(c, t), mann(c, t, look=(-0.6, 0.0)), kevin(c, t, QX['kevin'], **kw)), ga=0.0)
+    clock_badge(F.ctx, t)
 
 
 def watch_insert(F, t):
-    """Kevin's wrist, analog watch with ticking second hand: 12:00:57 … 12:01."""
+    """(unused) Kevin's wrist, analog watch with ticking second hand: 12:00:57 … 12:01."""
     ctx = F.ctx
     F.draw(Cam(-480, -410, 0.92), lambda c: street(c, t))
     F.blur(6)
@@ -1180,7 +1254,7 @@ def watch_insert(F, t):
 
 def shot_lock(F, t):
     """Clerk locks the door at 12:01 sharp, flips the sign, blind comes down."""
-    cam = Cam(330, -490, 0.70)
+    cam = Cam(470, -490, 0.66)
     closed = ss(FLIP, FLIP + 0.3, t)
     blind = ss(FLIP + 0.25, FLIP + 0.65, t) * 0.55
     F.draw(cam, lambda c: street(c, t, closed=closed, blind=blind, clerk=clerk_fn(t)))
@@ -1195,14 +1269,14 @@ def shot_lock(F, t):
 def shot_rage(F, t):
     """'Das ist doch nicht euer ERNST!' – Kevin medium shot, closed shop behind."""
     lt = t - K4
-    cam = Cam(-560, -430, 1.0)
+    cam = Cam(*KCAM)
     cam = cam.shaken(7 * ss(K4 + 1.1, K4 + 1.2, t) * (1 - ss(K4 + 1.9, K4 + 2.1, t)), t)
     F.draw(cam, lambda c: street(c, t, closed=1.0, blind=0.55))
     F.blur(1.5)
     up = ss(K4, K4 + 0.25, t)
     phone_out = ss(BUZZ, BUZZ + 0.3, t)
-    kw = dict(expr='shout', look=(0, 0), turn=-0.5, arm_f=(lerp(15, 150, up), lerp(30, 170, up)),
-              arm_b=(lerp(10, 150, up), lerp(18, 170, up)), hand_f='fist', hand_b='fist', brow_extra=12,
+    kw = dict(expr='shout', look=(0, 0), turn=-0.5, arm_f=(lerp(15, 155, up), lerp(30, 12, up)),
+              arm_b=(lerp(10, -155, up), lerp(18, -12, up)), hand_f='fist', hand_b='fist', brow_extra=12,
               head_tilt=3 * math.sin(t * 30) * up)
     if t > K4 + 2.1:
         kw.update(expr='nervous', arm_f=(lerp(15, 45, phone_out), lerp(30, 120, phone_out)), hand_f=None,
@@ -1233,8 +1307,42 @@ def wrap(ctx, s, size, maxw):
     return out
 
 
+def shot_sms(F, t):
+    """Kevin reads the SMS on his phone; the message appears as a big bubble above him."""
+    cam = Cam(*KCAM)
+    F.draw(cam, lambda c: street(c, t, closed=1.0, blind=0.55))
+    F.blur(1.5)
+    kw = dict(expr='nervous', arm_f=(45, 120), hold_f=upright(phone_prop), arm_b=(10, 18),
+              look=(0.6, 0.6), sweat=0.6)
+    F.hero(cam, lambda c: (queue(c, t), mann(c, t, look=(-0.6, 0.0)), kevin(c, t, QX['kevin'], **kw)), ga=0.0)
+    ctx = F.ctx
+    lt = t - PHONE
+    k = back_out(clamp(lt / 0.25))
+    ctx.save()
+    ctx.translate(W / 2, 400)
+    ctx.scale(max(k, 0.01), max(k, 0.01))
+    ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    msg = 'Leider konnten wir Sie nicht antreffen. Ihr Paket geht zurück an den Absender.'
+    lines = wrap(ctx, msg, 40, 720)
+    bh = 92 + len(lines) * 52
+    rrect(ctx, -410, 0, 820, bh, 36)
+    fs(ctx, C('#ffffff'), 6)
+    ell(ctx, -350, 44, 24, 24)
+    fs(ctx, C('#c8302a'), 3)
+    text(ctx, 'P', -350, 54, 26, C('#ffffff'))
+    text(ctx, 'PAKETDIENST · SMS', -312, 56, 30, C('#c8302a'), align=0.0)
+    for i, ln in enumerate(lines):
+        text(ctx, ln, -370, 122 + i * 52, 40, C('#1d1d1d'), align=0.0)
+    # tail pointing down to Kevin's phone
+    ctx.move_to(-150, bh - 3)
+    ctx.line_to(-200, bh + 50)
+    ctx.line_to(-90, bh - 3)
+    fs(ctx, C('#ffffff'), 6)
+    ctx.restore()
+
+
 def phone_insert(F, t):
-    """Kevin's phone, big and readable: SMS from the Paketdienst."""
+    """(unused) Kevin's phone, big and readable: SMS from the Paketdienst."""
     ctx = F.ctx
     F.draw(Cam(-560, -430, 1.0), lambda c: street(c, t, closed=1.0, blind=0.55))
     F.blur(6)
@@ -1277,19 +1385,23 @@ def phone_insert(F, t):
 
 def shot_sms_react(F, t):
     """'Ich war doch gerade beim Paket!' – behind him the Paketbote carries his parcel away."""
-    cam = Cam(-560, -430, 1.0)
+    cam = Cam(*KCAM)
     F.draw(cam, lambda c: street(c, t, closed=1.0, blind=0.55))
     F.blur(1.5)
-    bx = kf(t, [(K5 + 0.2, 700.0), (HOME2, -1300.0)], ease=lambda k: k)
-    kw = dict(expr='shout', look=(0.1, 0.1), turn=-0.4, arm_f=(45, 120), hold_f=upright(phone_prop),
-              arm_b=(lerp(10, 120, ss(K5, K5 + 0.2, t)), 90), hand_b='open', brow_extra=8)
+    grab_x = QX['kevin'] + 215.0
+    bx = kf(t, [(K5 - 0.1, 750.0), (K5 + 0.75, grab_x), (HOME2 - 0.45, grab_x), (HOME2, grab_x - 40)], ease=lambda k: k)
+    walking = t < K5 + 0.75 or t > HOME2 - 0.45
+    grab = ss(K5 + 0.6, K5 + 0.8, t)
+    kw = dict(expr='shout', look=(0.9, 0.0), arm_b=(25, 55), hold_b=upright(phone_prop), brow_extra=8,
+              arm_f=(lerp(15, 82, grab), lerp(30, 8, grab)), hand_f='fist' if grab > 0.5 else 'open',
+              lean=-6 * grab)
 
     def draw(c):
         queue(c, t)
         mann(c, t, look=(-0.6, 0.0))
-        if t > K5 + 0.2:
-            bote(c, t, bx, y=-60, s=0.86, face=-1, walk=bx / 30, stride=55, lift=26, shades=1.0, mouth=0.0,
-                 arm_f=(40, 90), hold_f=upright(lambda cc: parcel(cc, 'KEVIN', 0.9)), arm_b=(40, 90))
+        bote(c, t, bx, y=30, s=0.96, face=-1, walk=bx / 30 if walking else None, stride=55, lift=26,
+             shades=1.0, mouth=0.0, look=(-0.9 if grab > 0.5 else 0.9, 0.0),
+             arm_f=(40, 90), hold_f=upright(lambda cc: parcel(cc, 'KEVIN', 0.9)), arm_b=(30, 70))
         kevin(c, t, QX['kevin'], **kw)
     F.hero(cam, draw, ga=0.0)
 
@@ -1320,7 +1432,7 @@ def forehead_card(ctx, cx, cy, rx, ry, lw):
     ctx.save()
     ctx.translate(cx + rx * 0.16, cy - ry * 0.74)
     ctx.rotate(-0.07)
-    notice_card(ctx, 214, 128, lines=['WIR HABEN SIE', 'LEIDER NICHT', 'ANGETROFFEN.'], big=True, size=21)
+    notice_card(ctx, 250, 150, lines=['WIR HABEN SIE', 'LEIDER NICHT', 'ANGETROFFEN.'], big=True, size=25)
     ctx.restore()
 
 
@@ -1390,7 +1502,7 @@ def finale(F, t, cam, blur=0.6):
     ctx = F.ctx
     if DING <= t < DING + 0.8:
         a = 1 - (t - DING) / 0.8
-        text(ctx, 'DING DONG!', W / 2, 600 - 30 * (t - DING), 72, C('#ffe14d', a), outline=(0, 0, 0, a), ow=12)
+        text(ctx, 'DING DONG!', W / 2 + 215, 740 - 30 * (t - DING), 56, C('#ffe14d', a), outline=(0, 0, 0, a), ow=12)
     if slap and t < SLAP + 0.15:
         hx, hy = cam.to_screen(KX2 + 20, -660)
         radial_lines(ctx, hx, hy, 1 - (t - SLAP) / 0.15, t, col=(1, 1, 1))
@@ -1398,7 +1510,7 @@ def finale(F, t, cam, blur=0.6):
 
 
 def shot_home2(F, t):
-    cam = Cam(200, -390, 0.86)
+    cam = Cam(160, -390, 0.86)
     hit = clamp((t - SLAP) / 0.25)
     cam = cam.shaken(10 * (1 - hit) * (t >= SLAP), t)
     finale(F, t, cam)
@@ -1407,13 +1519,13 @@ def shot_home2(F, t):
 def shot_face_cu(F, t):
     """Controlled close-up: the card on Kevin's forehead (the punchline)."""
     lt = t - FACE_CU
-    z = lerp(1.75, 1.9, eo(lt / 1.2))
-    finale(F, t, Cam(KX2 + 10, -650, z), blur=2.0)
+    z = lerp(1.1, 1.14, eo(lt / 2.0))
+    finale(F, t, Cam(KX2 + 70, -555, z), blur=1.2)
 
 
 def shot_frozen(F, t):
     """Bote walks off without a word. Kevin frozen. Pause."""
-    finale(F, t, Cam(200, -390, 0.86))
+    finale(F, t, Cam(160, -390, 0.86))
 
 
 def shot_black(F, t):
@@ -1442,17 +1554,15 @@ def shot_black(F, t):
 SHOTS = [
     (0.0, shot_flur),
     (STAIR, shot_treppe),
-    (NOTE_CU, shot_note_cu),
-    (NOTE_CU_END, shot_treppe),
     (OPEN, shot_open),
     (RUN, shot_run),
     (SHOP, shot_shop),
     (SKEL_SHOT, shot_skel),
     (SIGN, shot_sign),
-    (WATCH, watch_insert),
+    (WATCH, shot_watch),
     (LOCK, shot_lock),
     (K4 - 0.05, shot_rage),
-    (PHONE, phone_insert),
+    (PHONE, shot_sms),
     (PHONE_END, shot_sms_react),
     (HOME2, shot_home2),
     (FACE_CU, shot_face_cu),
