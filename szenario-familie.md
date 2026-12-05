@@ -26,3 +26,22 @@ Datei: `wir-sind-eine-familie.mp4` · Länge **37,9 s** · 1080×1920 · Titel o
 **Warum es funktioniert:** Alltags-Schmerz (Gehalt) → Chef-Floskel → Kevin nimmt sie wörtlich („Papa“) →
 4 Steigerungen (Taschengeld, Auto, Erbe, Unkündbarkeit) → Twist (Mama = Gewerkschaft) → Chef verliert
 und gehorcht. Kevins Pausen vor „Papa“ und vor der Pointe sind wichtig.
+
+---
+
+# Entwurf Folge „Kuscheln“ – Vergleich alt/neu (Zeiten neu = Schätzung bei Serien-Tempo)
+
+| # | Zeit alt | ALT | Zeit neu | NEU | Bild/Effekt neu |
+|---|---|---|---|---|---|
+| 1 | 0,1–2,6 | K: „Chef, ich hätte gern mehr Gehalt.“ | 0,1–3,3 | K: „Chef, ich würde dich so gerne kuscheln.“ | Kevin klimpert mit den Augen |
+| 2 | 2,9–6,3 | C: „Ach, Kevin. Wir sind hier doch eine Familie.“ | 3,5–6,9 | gleich | ❤️ |
+| 3 | 7,0–8,8 | K: „Okay… Papa.“ | 7,6–9,4 | gleich | 🥺 Arme auf |
+| 4 | 9,0–9,8 | C: „Wie bitte?“ | 9,6–10,5 | gleich | ❓ |
+| 5 | 10,0–12,6 | K: „Papa, ich brauch mehr Taschengeld.“ | 10,7–12,9 | K: „Papa, kriegst du ein Baby?“ | zeigt auf Chefbauch 🤰 |
+| 6 | 12,7–14,7 | C: „So war das nicht gemeint!“ | 13,0–15,0 | gleich | |
+| 7 | 14,9–17,1 | K: „Und am Wochenende krieg ich das Auto.“ | 15,2–17,0 | K: „Zehnmal mehr Gehalt und kein Excel?“ | 📊 |
+| 8 | 17,2–17,9 | C: „Kevin!“ | 17,1–17,8 | gleich | 💢 |
+| 9 | 18,0–20,6 | K: „Und wenn du stirbst, erb ich die Firma.“ | 17,9–20,4 | K: „Und wenn du stirbst, krieg ich den Porsche.“ | 🏎️ |
+| 10–14 | 20,7–31,7 | gefeuert / Familie nicht feuern / Mama / Gewerkschaft | 20,6–31,6 | gleich | |
+| 15 | 33,5–34,8 | C: „…Ja, Mama?“ | 33,4–36,9 | C: „…Ja, Mama? Ich kuschel ja schon.“ | umarmt Kevin steif, Kevin 😏 |
+| CTA | 35,6–37,9 | Markier deinen Chef + FOLGEN | 37,7–40,1 | gleich | |
