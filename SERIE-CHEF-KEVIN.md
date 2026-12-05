@@ -24,6 +24,9 @@ Requisiten, Emojis, PUNCH-Wörter, ctaOverlay-Start), `build_audio.py` (SFX-Bloc
 - **Fakten prüfen** (Preise etc., z. B. Deutschlandticket 2026 = 63 €, ab 01/2027 = 66,80 €).
 - Echte Dinge **korrekt abbilden** (Porsche = gezeichneter 911, kein Rennwagen-Emoji).
 - Pointe am besten als **Callback auf den Anfangssatz**, damit der Loop selbst die Pointe ist.
+- **Передразнивание / Nachäffen** kommt gut an: Kevin äfft den Chef nach (dessen Satz mit übertriebener
+  tiefer Stimme – Prompt-Tag `[mocking impression of his pompous boss, exaggerated deep booming voice]` –
+  plus die Geste des Chefs, Emoji 🎭). Ideal kombiniert mit dem Callback am Ende.
 - Ende: Reaktion des Chefs (stumm reicht) → CTA → nahtloser Loop zum ersten Frame.
 - **Keine** „Teil 2 / Folge 2, 3, 4“-Hinweise im Video.
 - Länge ca. 35–45 s.

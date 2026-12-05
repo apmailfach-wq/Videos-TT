@@ -1168,7 +1168,10 @@ function mitFace(t, o) {
   if (o.calm2) { F.lid = 0.55; F.brow = -0.1; F.raiseR = 6; F.lower = 0.15; F.mouth.smile = 0.5; F.mouth.smirk = 0.7; F.px = -0.7; }
   if (o.roster) { const ti = wordT('k6', 9) - 0.1;
     if (t < ti) { F.lid = 0.3; F.brow = -0.3; F.raiseR = 12; F.lower = 0.3; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.px = -0.7; }
-    else { F.lid = 0.05; F.brow = -0.7; F.raise = 14; F.eyeOpen = 1.2; F.pupil = 1.35; F.sparkle = 1; F.mouth.smile = 0.85; F.blush = 0.5; F.px = -0.5; } }
+    else { // parodies the boss: pompous, chin up, chef's own grin + fist pump
+      const k = eo(seg(t, wordT('k6', 13) - 0.15, wordT('k6', 13) + 0.1));
+      F.brow = -0.3; F.raise = 6 + 8 * k; F.lid = 0.35; F.eyeOpen = 1.05; F.py = 0.5; F.px = -0.2; F.lower = 0.3 + 0.1 * k;
+      F.mouth.smile = 0.8; F.mouth.wide = 1.2; F.mouth.grin = speaking('mit', t) ? 0 : 1; F.sparkle = k; } }
   if (o.congrats) { const k = eo(seg(t, wordT('k6', 1) - 0.1, wordT('k6', 1) + 0.15));
     F.lid = lerp(0.3, 0.05, k); F.eyeOpen = lerp(1, 1.12, k); F.brow = -0.4; F.raise = 4 + 8 * k; F.lower = 0.35 * k; F.sparkle = k;
     F.mouth.smile = 0.9; F.mouth.grin = speaking('mit', t) ? 0 : 1; }
@@ -1277,8 +1280,13 @@ function mitState(t, o, type) {
     const up = eback(seg(t, t1 - 0.3, t1 + 0.0), 1.5) * (1 - eio(seg(t, ti - 0.3, ti)));
     const inn = eo(seg(t, ti - 0.2, ti + 0.15)), sw = Math.sin(t * 2.2) * 6 * inn;
     if (inn < 0.05) S.arms = { r: cuArm(1, up, [175, 30], 'fist', 0, { rot: -0.1 }) };
-    else S.arms = { l: cuArm(-1, inn, [-26 + sw, 140], 'open', 0, { rot: 0.15, el: [-180, 310] }), r: cuArm(1, inn, [26 + sw, 138], 'open', 0, { rot: -0.15, el: [180, 310] }) };
-    S.tilt = inn > 0.05 ? -0.13 + Math.sin(t * 2.2) * 0.03 : 0.04; S.bob = -6 * up; S.squash = spring(t, wordT('k6', 13), 22, 7) * 0.5 * inn; }
+    else { // copies the chef's opening gesture: open hand + fist pump on "Team!"
+      const tw = wordT('k6', 13), pump = eback(seg(t, tw - 0.2, tw + 0.05), 1.6);
+      S.arms = { l: cuArm(-1, inn, [-175, 130], 'open', 0, { rot: -0.25 }),
+                 r: cuArm(1, inn, [lerp(185, 205, pump), lerp(170, -70, pump)], 'fist', 0, { rot: -0.2 }) };
+      S.bob = -14 * pump - 8 * inn; S.lean = -0.04 * inn; S.squash = spring(t, tw, 26, 6) * 0.8 - 0.25 * inn * (1 - pump); }
+    if (inn <= 0.05) S.bob = -6 * up;
+    S.tilt = inn > 0.05 ? 0.06 : 0.04; }
   if (o.congrats) { const tw = wordT('k6', 1);
     const kp = eo(seg(t, L.k6.start, L.k6.start + 0.25)) * (1 - eo(seg(t, tw - 0.2, tw)));
     const kc = eo(seg(t, tw - 0.15, tw + 0.05)), gap = 34 + 40 * Math.abs(Math.sin((t - tw) * 11));
@@ -1308,7 +1316,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.sick) { emojiPop(c, t, wordT('k5', 7), '🤒', 850, 470, 150, 0.12); if (t < wordT('k5', 0)) coughPuffs(c, t, L.k5.start); }
   if (o.calm2) emojiPop(c, t, wordT('k5', 5), '😎', 850, 470, 150, 0.12);
   if (o.roster) { const ti = wordT('k6', 9); if (t > wordT('k6', 1) - 0.3 && t < ti) roster(c, S, t, wordT('k6', 1), ti);
-    emojiPop(c, t, wordT('k6', 13), '🤝', 850, 470, 150, 0.15); }
+    emojiPop(c, t, wordT('k6', 9), '🎭', 850, 470, 150, -0.1); emojiPop(c, t, wordT('k6', 13), '🤝', 760, 560, 130, 0.15); }
   if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 850, 470, 160, -0.15); confetti(c, t, wordT('k6', 1));
     if (t > wordT('k6', 11) - 0.3) fruitBasket(c, 820, deskTop + 8, t, wordT('k6', 11)); }
 }
