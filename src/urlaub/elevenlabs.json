@@ -1,0 +1,474 @@
+{
+ "flow": "https://elevenlabs.io/app/flows/IRNMZrZSZEv9oK2LxJTs",
+ "voices": {
+  "chef": "Willy Lübke",
+  "mit": "Ben"
+ },
+ "lines": {
+  "k1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/59n8ljZOefretBNGyug5/nZHvTZcdJHX17FXJfClf/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=28Uu-HAvtJibOWVQicQHHyvgMHY=",
+   "words": [
+    {
+     "text": "Chef,",
+     "start": 0.24,
+     "end": 0.8
+    },
+    {
+     "text": "bitte...",
+     "start": 0.96,
+     "end": 1.84
+    },
+    {
+     "text": "nur",
+     "start": 1.88,
+     "end": 2.16
+    },
+    {
+     "text": "einen",
+     "start": 2.24,
+     "end": 2.48
+    },
+    {
+     "text": "Tag",
+     "start": 2.56,
+     "end": 2.8
+    },
+    {
+     "text": "Urlaub.",
+     "start": 2.88,
+     "end": 3.6
+    }
+   ]
+  },
+  "c1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/5hhTD0uuWCkblDC7cT4w/GZBNCu89YNU9gHemmlMJ/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=rDJsurCHmpm0r8wgF53_2s4I8nU=",
+   "words": [
+    {
+     "text": "Ach,",
+     "start": 0.16,
+     "end": 0.56
+    },
+    {
+     "text": "Kevin.",
+     "start": 0.64,
+     "end": 1.44
+    },
+    {
+     "text": "Wir",
+     "start": 1.68,
+     "end": 1.76
+    },
+    {
+     "text": "sind",
+     "start": 1.84,
+     "end": 2.0
+    },
+    {
+     "text": "hier",
+     "start": 2.053,
+     "end": 2.16
+    },
+    {
+     "text": "doch",
+     "start": 2.24,
+     "end": 2.32
+    },
+    {
+     "text": "eine",
+     "start": 2.36,
+     "end": 2.56
+    },
+    {
+     "text": "Familie.",
+     "start": 2.64,
+     "end": 3.68
+    }
+   ]
+  },
+  "k2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/QzokHWiMtiokInsXUUYk/OOzJciMcSfeRAJAhuACl/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=bNyeU_kYaFyl5yHmqYVTbgDMyh8=",
+   "words": [
+    {
+     "text": "Okay,",
+     "start": 0.4,
+     "end": 1.28
+    },
+    {
+     "text": "Papa.",
+     "start": 1.52,
+     "end": 2.32
+    }
+   ]
+  },
+  "c2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/20NytySHgNrd70Cf5XZw/bQ4IueEHuUQBi3esAjUK/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=gtbDMHmF9gCUq5VnQ184EgBatSE=",
+   "words": [
+    {
+     "text": "Wie",
+     "start": 0.24,
+     "end": 0.32
+    },
+    {
+     "text": "bitte?",
+     "start": 0.4,
+     "end": 1.12
+    }
+   ]
+  },
+  "k3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/MPZAJQuzwApgRQjwDLZu/ciM5hvaYSlTIBQZCwfop/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=SjisZgbInl0Kw8OeiHTwDO-9lDs=",
+   "words": [
+    {
+     "text": "Papa,",
+     "start": 0.081,
+     "end": 0.521
+    },
+    {
+     "text": "Malle!",
+     "start": 0.641,
+     "end": 1.161
+    },
+    {
+     "text": "Zwei",
+     "start": 1.361,
+     "end": 1.601
+    },
+    {
+     "text": "Wochen.",
+     "start": 1.681,
+     "end": 2.121
+    },
+    {
+     "text": "Du",
+     "start": 2.241,
+     "end": 2.321
+    },
+    {
+     "text": "zahlst.",
+     "start": 2.481,
+     "end": 3.201
+    }
+   ]
+  },
+  "c3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/gBqdEwoUu477ICjHOBEW/W0FwR02lgBqbCJf1wobM/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=zX9I-stZSCQI6XQkhNIfGz0RSrc=",
+   "words": [
+    {
+     "text": "So",
+     "start": 0.32,
+     "end": 0.4
+    },
+    {
+     "text": "war",
+     "start": 0.48,
+     "end": 0.64
+    },
+    {
+     "text": "das",
+     "start": 0.76,
+     "end": 0.88
+    },
+    {
+     "text": "nicht",
+     "start": 0.92,
+     "end": 1.12
+    },
+    {
+     "text": "gemeint!",
+     "start": 1.28,
+     "end": 2.0
+    }
+   ]
+  },
+  "k4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/G2LO60FPwTqAH2mzNW0i/LhlPnTJL310pLlJ2BCFr/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=8fH7f_QC_Pz4Hp1GsQl9YSbdlUA=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.08,
+     "end": 0.16
+    },
+    {
+     "text": "im",
+     "start": 0.24,
+     "end": 0.4
+    },
+    {
+     "text": "Porsche",
+     "start": 0.48,
+     "end": 0.88
+    },
+    {
+     "text": "sitz",
+     "start": 0.96,
+     "end": 1.12
+    },
+    {
+     "text": "ich",
+     "start": 1.24,
+     "end": 1.36
+    },
+    {
+     "text": "vorne!",
+     "start": 1.4,
+     "end": 2.32
+    }
+   ]
+  },
+  "c4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/WVp92JTHr1CsQCh120in/KGJBdwEKlSUXUoFIBCLW/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=Ztddr49S-l__nICLvG5VWzLcHms=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.16,
+     "end": 1.04
+    }
+   ]
+  },
+  "k5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/woL6sD8A9ju7i102uZ9m/vP20m6NqIcBdfNprmXEo/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=X3mK01bDIbJ2HhNeBJ8MTv4ABuQ=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.081,
+     "end": 0.161
+    },
+    {
+     "text": "wenn",
+     "start": 0.188,
+     "end": 0.241
+    },
+    {
+     "text": "du",
+     "start": 0.321,
+     "end": 0.481
+    },
+    {
+     "text": "alt",
+     "start": 0.561,
+     "end": 0.721
+    },
+    {
+     "text": "bist,",
+     "start": 0.801,
+     "end": 1.281
+    },
+    {
+     "text": "kommst",
+     "start": 1.441,
+     "end": 1.681
+    },
+    {
+     "text": "du",
+     "start": 1.721,
+     "end": 1.761
+    },
+    {
+     "text": "ins",
+     "start": 1.881,
+     "end": 2.001
+    },
+    {
+     "text": "billigste",
+     "start": 2.081,
+     "end": 2.561
+    },
+    {
+     "text": "Heim.",
+     "start": 2.641,
+     "end": 3.201
+    }
+   ]
+  },
+  "c5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/kE2LZABYfkOayJePP5tL/rdvxb5Epi5DSCcfhTMrh/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=npLbGJOQ2sN2kEBOeoJtvdd8b1o=",
+   "words": [
+    {
+     "text": "Raus!",
+     "start": 0.23,
+     "end": 0.72
+    },
+    {
+     "text": "Sie",
+     "start": 0.88,
+     "end": 0.96
+    },
+    {
+     "text": "sind",
+     "start": 1.04,
+     "end": 1.2
+    },
+    {
+     "text": "gefeuert!",
+     "start": 1.32,
+     "end": 2.08
+    }
+   ]
+  },
+  "k6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/agosLCrCeY29Gilp63tD/dYQ2Ek32GY8p9yYuwilr/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=3NArGiTL3rFGQkZ8JyEOCNv31yU=",
+   "words": [
+    {
+     "text": "Papa.",
+     "start": 0.08,
+     "end": 0.8
+    },
+    {
+     "text": "Man",
+     "start": 1.04,
+     "end": 1.28
+    },
+    {
+     "text": "kann",
+     "start": 1.32,
+     "end": 1.52
+    },
+    {
+     "text": "seine",
+     "start": 1.6,
+     "end": 1.84
+    },
+    {
+     "text": "Familie",
+     "start": 1.88,
+     "end": 2.32
+    },
+    {
+     "text": "nicht",
+     "start": 2.4,
+     "end": 2.56
+    },
+    {
+     "text": "feuern.",
+     "start": 2.64,
+     "end": 3.28
+    }
+   ]
+  },
+  "k7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/oBSD1quTMWNWpGG83BTO/RdLvtdX0IqQfEQYK28UP/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=snJZPQBcaHbjF2U7Z_QT3zjh-kA=",
+   "words": [
+    {
+     "text": "Ich",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "sag's",
+     "start": 0.56,
+     "end": 0.96
+    },
+    {
+     "text": "Mama.",
+     "start": 1.04,
+     "end": 2.0
+    }
+   ]
+  },
+  "c6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Z6pr4wzwSSEsKXuDYHfM/kf9SgKiZLsfMlNzXgr0K/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=23wd-Dymx17k5oBLaiyl9VLcWho=",
+   "words": [
+    {
+     "text": "Wer",
+     "start": 0.16,
+     "end": 0.32
+    },
+    {
+     "text": "ist",
+     "start": 0.4,
+     "end": 0.56
+    },
+    {
+     "text": "denn",
+     "start": 0.613,
+     "end": 0.72
+    },
+    {
+     "text": "Mama?!",
+     "start": 0.8,
+     "end": 1.52
+    }
+   ]
+  },
+  "k8": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/SK1og2p88EfcLujXVtxb/I6D2RGI3rSA96rp0dsvX/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=y2R4wofVsu0j30xD_KTJMtBmUwY=",
+   "words": [
+    {
+     "text": "Das",
+     "start": 0.08,
+     "end": 0.24
+    },
+    {
+     "text": "Finanzamt.",
+     "start": 0.32,
+     "end": 1.52
+    },
+    {
+     "text": "Die",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "kriegt",
+     "start": 1.96,
+     "end": 2.24
+    },
+    {
+     "text": "eh",
+     "start": 2.32,
+     "end": 2.4
+    },
+    {
+     "text": "schon",
+     "start": 2.44,
+     "end": 2.64
+    },
+    {
+     "text": "die",
+     "start": 2.68,
+     "end": 2.72
+    },
+    {
+     "text": "Hälfte.",
+     "start": 2.8,
+     "end": 3.36
+    }
+   ]
+  },
+  "c7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/qVI1RONICpDDBgKL2De8/6pA11fYNRH84q3WCq2pF/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=4e1clVgy6IcerQ2uoJuGvtFItPk=",
+   "words": [
+    {
+     "text": "Kevin,",
+     "start": 0.161,
+     "end": 0.681
+    },
+    {
+     "text": "mein",
+     "start": 0.801,
+     "end": 1.041
+    },
+    {
+     "text": "Sohn!",
+     "start": 1.121,
+     "end": 1.721
+    },
+    {
+     "text": "Drei",
+     "start": 2.001,
+     "end": 2.241
+    },
+    {
+     "text": "Wochen",
+     "start": 2.321,
+     "end": 2.641
+    },
+    {
+     "text": "Malle?",
+     "start": 2.721,
+     "end": 3.361
+    }
+   ]
+  }
+ }
+}
