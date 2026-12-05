@@ -7,6 +7,8 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "build" / "team"
 EL = OUT / "el"; EL.mkdir(parents=True, exist_ok=True)
 man = json.loads((HERE / "elevenlabs.json").read_text())["lines"]
+# Silben/s gemessen: Familie Chef 3.21, Kevin 3.14 | Team (roh) Chef 2.82, Kevin 3.54
+TEMPO = {"chef": 3.21 / 2.82, "mit": 3.14 / 3.54}
 res = []
 for lid, spk, text, *_ in LINES:
     mp3, wav = EL / f"{lid}.mp3", EL / f"{lid}.wav"
@@ -15,8 +17,10 @@ for lid, spk, text, *_ in LINES:
         ctx = ssl.create_default_context(cafile=ca) if os.path.exists(ca) else ssl.create_default_context()
         with urllib.request.urlopen(man[lid]["url"], context=ctx) as r:
             mp3.write_bytes(r.read())
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ar", "48000", "-ac", "1", str(wav)], check=True)
-    res.append(dict(id=lid, speaker=spk, text=text, wav=str(wav), words=man[lid]["words"], gain=0.0))
+    f = TEMPO[spk]   # Sprechtempo wie im Familie-Video (Tonhöhe bleibt)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
+    words = [dict(w, start=w["start"] / f, end=w["end"] / f) for w in man[lid]["words"]]
+    res.append(dict(id=lid, speaker=spk, text=text, wav=str(wav), words=words, gain=0.0))
     print("ok", lid)
 (OUT / "lines.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
 print("fertig -> jetzt: python3 build_audio.py && node render.js")
