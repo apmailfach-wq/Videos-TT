@@ -6,6 +6,7 @@ LINES = [
     ("c2", "chef", "Bitte was?",                                   "", "", 2.0, 0.45),
     ("k2", "mit",  "Ganz fair: fifty-fifty. Beide Gehälter in einen Topf, und dann durch zwei.","", "", 0.0, 0.15),
     ("c3", "chef", "So läuft das nicht!",                          "", "", 2.5, 0.12),
+    ("kx", "mit",  "So läuft das nicht!",                          "", "", 0.0, 0.10),   # Kevin äfft den Chef nach
     ("k3", "mit",  "Den Porsche teilen wir auch. Ich nehm den Porsche, du kriegst mein Deutschlandticket.","", "", 0.5, 0.15),
     ("c4", "chef", "Kevin!",                                       "", "", 4.0, 0.10),
     ("c5", "chef", "Na gut. Dann teilen wir auch die Arbeit!",     "", "", 2.0, 0.25),

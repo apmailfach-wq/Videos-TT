@@ -1004,7 +1004,7 @@ function coatRack(c, x, floorY, s) {
 // ================================================================== SHOTS
 const FR = TL.freeze, END = TL.total;
 const T = {
-  k1: L.k1.start - 0.08, c2: L.c2.start - 0.08, k2: L.k2.start - 0.08, c3: L.c3.start - 0.06, k3: L.k3.start - 0.08,
+  k1: L.k1.start - 0.08, c2: L.c2.start - 0.08, k2: L.k2.start - 0.08, c3: L.c3.start - 0.06, kx: L.kx.start - 0.06, k3: L.k3.start - 0.08,
   c4: L.c4.start - 0.1, c5: L.c5.start - 0.1, k5: L.k5.start - 0.12, c6: L.c6.start - 0.08,
   k6: L.k6.start - 0.08, c7: L.k6.end + 0.15, freeze: FR,
 };
@@ -1013,7 +1013,8 @@ const SHOTS = [
   [T.k1, T.c2, 'mitCU', { share: true }],
   [T.c2, T.k2, 'chefCU', { confused: true }],
   [T.k2, T.c3, 'mitCU', { fifty: true }],
-  [T.c3, T.k3, 'chefMCU', { stop: true }],
+  [T.c3, T.kx, 'chefMCU', { stop: true }],
+  [T.kx, T.k3, 'mitCU', { mimic: true }],
   [T.k3, T.c4, 'mitCU', { keys: true }],
   [T.c4, T.c5, 'chefMCU', { slam: true }],
   [T.c5, T.k5, 'chefMCU', { files: true }],
@@ -1153,6 +1154,8 @@ function mitFace(t, o) {
   else if (o.fifty && t > wordT('k2', 3) - 0.1) { // innocent, sincere puppy eyes
     F.lid = 0.1; F.brow = -0.6; F.raise = 14; F.eyeOpen = 1.18; F.pupil = 1.25; F.sparkle = 1; F.mouth.smile = 0.8; F.lower = 0.1; }
   else if (o.fifty) { F.lid = 0.2; F.brow = -0.3; F.raise = 8; F.eyeOpen = 1.08; F.mouth.smile = 0.6; F.sparkle = 0.6; }
+  if (o.mimic) { // whiny parody of the boss: eyes rolled up, sad brows, pursed mouth
+    F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
   if (o.keys && t > wordT('k3', 9) - 0.1) { // generous: "du kriegst mein Deutschlandticket"
     F.lid = 0.2; F.brow = -0.5; F.raise = 12; F.eyeOpen = 1.1; F.mouth.smile = 0.85; F.lower = 0.2; F.sparkle = 0.5; F.px = -0.8; F.py = 0; }
   else if (o.keys) { // dreaming of the Porsche
@@ -1255,6 +1258,9 @@ function mitState(t, o, type) {
     else if (t < tC - 0.25) S.arms = { l: cuArm(-1, pres, [-140, 125], 'open', B * 10, { rot: -0.5 }), r: cuArm(1, pres, [200, 120], 'open', B * 10, { rot: 0.9 }) };
     else S.arms = { r: cuArm(1, 1, [lerp(175, 150, raise), lerp(lerp(150, -60, raise), 150, chop)], 'open', 0, { rot: lerp(0.4, -1.45, raise) }) };
     S.tilt = t < tB - 0.2 ? Math.sin(t * 6) * 0.04 : -0.05; S.bob = 6 * chop * (t < tZ + 0.2 ? 1 : 0); S.squash = -spring(t, tZ, 28, 8) * 0.5; }
+  if (o.mimic) { const k = eback(seg(t, T.kx, T.kx + 0.2), 1.5), w = Math.sin(t * 9) * 7;
+    S.arms = { l: cuArm(-1, k, [-205 + w, 90], 'open', 0, { rot: 0.1 }), r: cuArm(1, k, [205 + w, 90], 'open', 0, { rot: -0.1 }) };
+    S.tilt = Math.sin(t * 14) * 0.07; S.lean = -0.03; S.bob = Math.sin(t * 14) * 3; }
   if (o.keys) { const k = eback(seg(t, L.k3.start + 0.2, L.k3.start + 0.5));
     const tT = wordT('k3', 12), up = eback(seg(t, tT - 0.25, tT + 0.05), 1.5);
     const grab = t > L.k3.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k3.start - 0.6) * 8)) : 0;
@@ -1310,6 +1316,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
   if (o.fifty) { emojiPop(c, t, wordT('k2', 2), '⚖️', 850, 470, 150, -0.1);
     if (t > wordT('k2', 3) - 0.3) moneyPot(c, 790, deskTop + 6, t, wordT('k2', 3), wordT('k2', 4), wordT('k2', 11)); }
+  if (o.mimic) emojiPop(c, t, wordT('kx', 1), '😝', 850, 470, 150, 0.12);
   if (o.keys) { if (t < wordT('k3', 9)) porschePop(c, t, wordT('k3', 1), 815, 500); if (t < wordT('k3', 9)) {} else emojiPop(c, t, wordT('k3', 12) + 0.1, '🚆', 850, 470, 150, 0.1); }
   if (o.keys && t > wordT('k3', 12) - 0.3) ticket(c, S, t, wordT('k3', 12));
   if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 850, 470, 150, 0.12);

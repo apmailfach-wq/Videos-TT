@@ -195,6 +195,31 @@
     }
    ]
   },
+  "kx": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/xdMaL8BUkjJ0JY2zZ8JD/tOvsCCQ6JxIO0bhz9Aq6/content.mp3?Expires=1796493600&KeyName=assets-cdn-key-1&Signature=E1au-4MojHHGu3ft59NIYQ1sz-s=",
+   "words": [
+    {
+     "text": "So",
+     "start": 0.249,
+     "end": 0.409
+    },
+    {
+     "text": "läuft",
+     "start": 0.569,
+     "end": 0.889
+    },
+    {
+     "text": "das",
+     "start": 1.049,
+     "end": 1.209
+    },
+    {
+     "text": "nicht!",
+     "start": 1.289,
+     "end": 2.009
+    }
+   ]
+  },
   "k3": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/xIXQid1Gl4wip1WO76Aj/JSutE6zB29QoQ3SmZz3m/content.mp3?Expires=1796479200&KeyName=assets-cdn-key-1&Signature=n0CCcL5lBGOyuNSkOP4-ik3lGpU=",
    "words": [
