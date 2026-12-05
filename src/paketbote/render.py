@@ -93,6 +93,15 @@ FROZEN = 41.45       # Bote leaves, Kevin frozen
 BLACK = 43.05
 END = 46.00
 
+# Hold the readable inserts longer (card, opening hours, SMS, forehead card): shift everything after them.
+_ORDER = ['K1', 'STAIR', 'BOTE_STOP', 'SLURP', 'BELL_A', 'BELL_B', 'STICK', 'NOTE_CU', 'NOTE_CU_END', 'PHOTO', 'B1',
+          'SHADES', 'LEAVE', 'OPEN', 'GRAB', 'LOOKCAM', 'K2', 'RUN', 'SHOP', 'K3', 'M1', 'GULP', 'SKEL_SHOT', 'SIGN',
+          'WATCH', 'ROLL', 'LOCK', 'KEY', 'FLIP', 'K4', 'BUZZ', 'PHONE', 'PHONE_END', 'K5', 'HOME2', 'DING', 'JUMP',
+          'OPEN2', 'CARD_OUT', 'SLAP', 'FACE_CU', 'FACE_CU_END', 'FROZEN', 'BLACK', 'END']
+for _from, _d in (('NOTE_CU_END', 1.1), ('WATCH', 0.9), ('PHONE_END', 0.75), ('FACE_CU_END', 0.95)):
+    for _n in _ORDER[_ORDER.index(_from):]:
+        globals()[_n] += _d
+
 VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('b1', 'bote', 'b1_b.mp3', B1), ('k2', 'kevin', 'k2_a.mp3', K2),
           ('k3', 'kevin', 'k3_a.mp3', K3), ('m1', 'mann', 'm1_a.mp3', M1), ('k4', 'kevin', 'k4_a.mp3', K4),
           ('k5', 'kevin', 'k5_b.mp3', K5)]
@@ -265,9 +274,9 @@ def card_in_hand(ctx):
 
 
 def phone_prop(ctx):
-    rrect(ctx, -26, -10, 52, 96, 10)
+    rrect(ctx, -26, -52, 52, 96, 10)
     fs(ctx, C('#202329'), 4)
-    rrect(ctx, -20, -4, 40, 80, 6)
+    rrect(ctx, -20, -46, 40, 80, 6)
     src(ctx, C('#6fc3ff'))
     ctx.fill()
 
@@ -276,7 +285,7 @@ def phone_flash(k):
     def f(ctx):
         phone_prop(ctx)
         if k > 0:
-            ell(ctx, 0, 40, 70 * k, 70 * k)
+            ell(ctx, 0, -2, 70 * k, 70 * k)
             src(ctx, (1, 1, 0.9, 0.85 * k))
             ctx.fill()
     return f
@@ -297,9 +306,18 @@ def parcel(ctx, label=None, s=1.0):
     ctx.restore()
 
 
-@upright
-def thermos_cup(ctx):
-    coffee(ctx, 0.62, steam=0.6)
+def cup_in_hand(steam):
+    """Coffee cup gripped around its middle (the fist sits on the cup, not under it)."""
+    @upright
+    def f(ctx):
+        ctx.save()
+        ctx.translate(0, 16)
+        coffee(ctx, 0.62, steam=steam)
+        ctx.restore()
+    return f
+
+
+thermos_cup = cup_in_hand(0.6)
 
 
 # ------------------------------------------------------------------ helpers
@@ -503,13 +521,13 @@ def flur(ctx, t, open_k=0.0, beyond=None, ready=False):
         ctx.close_path()
         fs(ctx, C(col), 5)
     # framed picture + clock
-    rrect(ctx, -600, -930, 240, 170, 6)
+    rrect(ctx, -385, -930, 240, 170, 6)
     fs(ctx, C('#7a5236'), 6)
-    rrect(ctx, -582, -912, 204, 134, 4)
+    rrect(ctx, -367, -912, 204, 134, 4)
     fs(ctx, C('#fff8e6'), 3)
-    text(ctx, 'Home', -480, -860, 34, C('#e2392f'))
-    text(ctx, 'sweet home', -480, -815, 30, C('#2c4a40'))
-    wall_clock(ctx, -170, -880, 56, 9.0 + (t if not ready else t + 3600 * 3) / 3600.0, sec=t)
+    text(ctx, 'Home', -265, -860, 34, C('#e2392f'))
+    text(ctx, 'sweet home', -265, -815, 30, C('#2c4a40'))
+    wall_clock(ctx, -30, -880, 56, 9.0 + (t if not ready else t + 3600 * 3) / 3600.0, sec=t)
     # light switch + parcel-tracking calendar marker
     rrect(ctx, DOOR_X + DOOR_W + 50, -560, 46, 70, 6)
     fs(ctx, C('#ffffff'), 3)
@@ -896,7 +914,7 @@ def shot_flur(F, t):
     slosh = math.sin(t * 30) * math.exp(-max(0, t - 0.45) * 6) * (t > 0.45)
     sip = ss(4.30, 4.45, t) * (1 - ss(4.75, 4.9, t)) if t < STAIR else 0
     kw = dict(expr='smug' if t > 0.7 else 'grin', look=(0.8, 0.0), lean=-6 - 4 * slosh,
-              arm_f=(lerp(45, 70, sip), lerp(85, 150, sip)), hold_f=upright(lambda c: coffee(c, 0.62, steam=t)),
+              arm_f=(lerp(45, 70, sip), lerp(85, 150, sip)), hold_f=cup_in_hand(t),
               arm_b=(20, 80), hold_b=upright(phone_prop), head_tilt=4 * slosh)
     if K1 + 1.85 < t < K1 + 3.8:      # "Ich sitze direkt an der Tür!" – pats the door frame
         kw['arm_b'] = (lerp(20, 95, ss(K1 + 1.85, K1 + 2.1, t)), 20)
@@ -932,7 +950,7 @@ def shot_treppe(F, t):
     elif stick > 0:
         kw.update(arm_f=(lerp(10, 88, stick), lerp(18, 6, stick)), hand_f='open', look=(0.9, -0.1))
     elif photo > 0:
-        kw.update(arm_f=(lerp(10, 115, photo), lerp(18, 70, photo)), hold_f=phone_flash(flash), look=(0.9, -0.2))
+        kw.update(arm_f=(lerp(10, 88, photo), lerp(18, 2, photo)), hold_f=upright(phone_flash(flash)), look=(0.9, -0.1))
     else:
         kw.update(arm_f=(sw, 18))
     shades = ss(SHADES, SHADES + 0.25, t)
@@ -980,7 +998,7 @@ def shot_open(F, t):
     face = -1 if (looking and math.sin((t - OPEN) * 7) > 0) else 1
     reading = ss(GRAB + 0.1, GRAB + 0.3, t)
     kw = dict(expr='grin', look=(0.8, -0.1), face=face, walk=x / 30 if lt < 0.5 else None,
-              arm_b=(20, 85), hold_b=upright(lambda c: coffee(c, 0.62, steam=t)), arm_f=(10, 18))
+              arm_b=(20, 85), hold_b=cup_in_hand(t), arm_f=(10, 18))
     if t > GRAB - 0.25:
         kw.update(face=1, expr='neutral', look=(0.9, -0.2),
                   arm_f=(lerp(70, 55, reading), lerp(10, 100, reading)), hand_f=None if grabbed else 'open')
@@ -992,7 +1010,7 @@ def shot_open(F, t):
         sp = mouth('kevin', t)
         kw.update(expr='shout', turn=-0.5, look=(0, 0), sweat=0.6, hold_f=None, hand_f='point',
                   arm_b=(lerp(20, 140, shout), lerp(85, 120, shout)), arm_f=(lerp(55, 96, shout), lerp(100, 88, shout)),
-                  hold_b=upright(lambda c: coffee(c, 0.62, steam=t)), squash=1 + 0.03 * sp,
+                  hold_b=cup_in_hand(t), squash=1 + 0.03 * sp,
                   brow_extra=10, head_tilt=3 * math.sin(t * 40) * shout)
     F.hero(cam, lambda c: kevin(c, t, x, **kw), ga=0.0)
 
@@ -1095,7 +1113,7 @@ def watch_insert(F, t):
     ctx.save()
     ctx.translate(cx, cy)
     ctx.rotate(-0.12)
-    ctx.scale(1.3, 1.3)
+    ctx.scale(0.95, 0.95)
     # sleeve + wrist + hand
     rrect(ctx, -700, -95, 520, 190, 60)
     fs(ctx, KEVIN['top'], 8)
@@ -1147,7 +1165,7 @@ def watch_insert(F, t):
     label = '12:01' if rolled else f'12:00:{sec:02d}'
     k = back_out(clamp((t - ROLL) / 0.2)) if rolled else 1.0
     ctx.save()
-    ctx.translate(W / 2, 1230)
+    ctx.translate(W / 2, 1110)
     ctx.scale(k, k)
     rrect(ctx, -230, -78, 460, 112, 30)
     src(ctx, (0, 0, 0, 0.6))
@@ -1405,7 +1423,7 @@ def shot_black(F, t):
     lt = t - BLACK - 0.25
     if lt < 0:
         return
-    k = back_out(clamp(lt / 0.3), 2.2)
+    k = max(0.01, back_out(clamp(lt / 0.3), 2.2))
     ctx.save()
     ctx.translate(W / 2, 800)
     ctx.scale(k, k)
