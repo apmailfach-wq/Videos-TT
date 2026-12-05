@@ -1142,8 +1142,8 @@ function mitFace(t, o) {
 
 // ---------------------------------------------------------------- close-up scenes
 function chefState(t, o, type) {
-  let s = 2.05, ny = 1110, deskTop = 1370;
-  if (type === 'chefMCU') { s = 1.55; ny = 1170; deskTop = 1430; }
+  let s = 2.05, ny = 1160, deskTop = 1420;
+  if (type === 'chefMCU') { s = 1.55; ny = 1200; deskTop = 1460; }
   const F = chefFace(t, o);
   lipsync(F, 'chef', t, o.slam || o.who ? 1.1 : 1);
   if (F.mouth.o) F.mouth.o = Math.max(F.mouth.o, 0);
@@ -1185,19 +1185,19 @@ function chefSceneCU(c, t, o, type) {
   const { S, s, deskTop } = chefState(t, o, type);
   S.arms = smoothArms(tt => chefState(tt, o, type).S.arms, t);
   drawPerson(c, 'chef', S);
-  if (o.team) emojiPop(c, t, wordT('c1', 6), '🤝', 900, 430, 150, 0.15);
-  if (o.confused) emojiPop(c, t, wordT('c2', 0) + 0.05, '😳', 900, 430, 150, 0.15);
-  if (o.files) emojiPop(c, t, wordT('c5', 1), '😏', 900, 430, 140, -0.1);
-  if (o.who) emojiPop(c, t, wordT('c6', 4), '🤨', 900, 430, 150, 0.15);
-  if (o.flattered) emojiPop(c, t, T.c7 + 0.35, '🥹', 900, 430, 150, -0.1);
+  if (o.team) emojiPop(c, t, wordT('c1', 6), '🤝', 850, 470, 150, 0.15);
+  if (o.confused) emojiPop(c, t, wordT('c2', 0) + 0.05, '😳', 850, 470, 150, 0.15);
+  if (o.files) emojiPop(c, t, wordT('c5', 1), '😏', 850, 470, 140, -0.1);
+  if (o.who) emojiPop(c, t, wordT('c6', 4), '🤨', 850, 470, 150, 0.15);
+  if (o.flattered) emojiPop(c, t, T.c7 + 0.35, '🥹', 850, 470, 150, -0.1);
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
-  if (o.files) fileStack(c, 830, deskTop + 30, t, wordT('c5', 7));
+  if (o.files) fileStack(c, 770, deskTop + 30, t, wordT('c5', 7));
   if (o.flattered) confetti(c, t, wordT('k6', 1));
 }
 
 function mitState(t, o, type) {
-  let s = 2.05, ny = 1110;
+  let s = 2.05, ny = 1190;
   if (type === 'mitECU') { s = 2.6; ny = 1230; }
   const F = mitFace(t, o);
   lipsync(F, 'mit', t, 0.9);
@@ -1236,12 +1236,12 @@ function mitSceneCU(c, t, o, type) {
   const { S } = mitState(t, o, type);
   S.arms = smoothArms(tt => mitState(tt, o, type).S.arms, t);
   drawPerson(c, 'mit', S);
-  if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 900, 430, 150, 0.15);
-  if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 900, 430, 150, -0.1);
-  if (o.keys) emojiPop(c, t, wordT('k3', 1), '🏎️', 900, 430, 150, -0.1);
-  if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 900, 430, 150, 0.12);
-  if (o.calm2) emojiPop(c, t, wordT('k5', 5), '😎', 900, 430, 150, 0.12);
-  if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 900, 430, 160, -0.15); confetti(c, t, wordT('k6', 1)); }
+  if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
+  if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 850, 470, 150, -0.1);
+  if (o.keys) emojiPop(c, t, wordT('k3', 1), '🏎️', 850, 470, 150, -0.1);
+  if (o.lounge) emojiPop(c, t, wordT('k4', 5), '🛋️', 850, 470, 150, 0.12);
+  if (o.calm2) emojiPop(c, t, wordT('k5', 5), '😎', 850, 470, 150, 0.12);
+  if (o.congrats) { emojiPop(c, t, wordT('k6', 1), '🎉', 850, 470, 160, -0.15); confetti(c, t, wordT('k6', 1)); }
 }
 
 function chefPhone(c, t) {
@@ -1314,59 +1314,75 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
+const PUNCH = new Set(['TEAM!', 'GEHALT.', 'FIFTY-FIFTY.', 'NICHT!', 'PORSCHE', 'KEVIN!', 'PAUSENRAUM.', 'ARBEIT!', 'TEAMLEITER.', 'TEAMLEITER?!', 'BEFÖRDERUNG!', '...DANKE?']);
 function captions(c, t) {
-  if (t >= T.freeze) return;
+  if (t < 0 || t >= TL.loop) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
   if (!line) return;
-  const toks = line.text.split(' ');
-  const ws = line.words;
-  // chunk into groups of <= 3 words / 16 chars
+  const toks = line.text.split(' '), ws = line.words;
   const chunks = []; let cur = [];
-  toks.forEach((tk, i) => {
-    cur.push(i);
+  toks.forEach((tk, i) => { cur.push(i);
     const len = cur.map(j => toks[j]).join(' ').length;
-    const endPunct = /[.,!?]$/.test(tk);
-    if (cur.length >= 3 || len >= 15 || endPunct) { chunks.push(cur); cur = []; }
-  });
+    if (cur.length >= 3 || len >= 15 || /[.,!?:]$/.test(tk)) { chunks.push(cur); cur = []; } });
   if (cur.length) chunks.push(cur);
   let ch = chunks[0];
   for (const k of chunks) if (ws[k[0]] && t >= ws[k[0]].start - 0.06) ch = k;
-  const col = line.speaker === 'chef' ? '#FFD43B' : '#5EF0C8';
+  const spk = line.speaker === 'chef' ? '#FF8A5B' : '#5EF0C8';
   const words = ch.map(j => toks[j].toUpperCase());
-  let fs = 84; const font = s => `900 ${s}px Inter`;
-  while (!fitText(c, words.join(' '), font(fs), 840) && fs > 50) fs -= 4;
-  c.font = font(fs); c.textBaseline = 'middle'; c.textAlign = 'left';
-  const sp = c.measureText(' ').width * 2.3;
-  const widths = words.map(w => c.measureText(w).width);
-  const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  let x = 540 - total / 2; const y = 1475;
-  // speaker tag
-  c.font = '800 34px Inter';
-  const tag = line.speaker === 'chef' ? 'CHEF' : 'MITARBEITER';
-  const tw = c.measureText(tag).width + 34;
-  c.fillStyle = col; rr(c, 540 - tw / 2, y - fs / 2 - 62, tw, 48, 24); c.fill();
-  c.fillStyle = '#111'; c.textAlign = 'center'; c.fillText(tag, 540, y - fs / 2 - 37);
-  c.textAlign = 'left';
+  const font = (sz) => `700 ${sz}px DejaVuB`;
+  let fs = 62; const sizes = () => words.map(w => PUNCH.has(w) ? fs * 1.22 : fs);
+  const meas = () => { const sz = sizes(); return words.map((w, i) => { c.font = font(sz[i]); return c.measureText(w).width; }); };
+  let widths = meas(); const gap = () => fs * 0.32;
+  while (widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1) > 800 && fs > 40) { fs -= 3; widths = meas(); }
+  const sz = sizes(), total = widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1);
+  const y = 1386, bh = Math.max(...sz) * 1.35;
+  // dark box + speaker tag
+  c.fillStyle = 'rgba(10,10,14,0.62)'; rr(c, 540 - total / 2 - 30, y - bh / 2 - 4, total + 60, bh + 8, 22); c.fill();
+  c.font = '800 32px Inter'; const tag = line.speaker === 'chef' ? 'CHEF' : 'KEVIN', tw = c.measureText(tag).width + 30;
+  c.fillStyle = spk; rr(c, 540 - tw / 2, y - bh / 2 - 48, tw, 42, 21); c.fill();
+  c.fillStyle = '#111'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, 540, y - bh / 2 - 26);
+  let x = 540 - total / 2;
   words.forEach((w, i) => {
     const wi = ch[i], wd = ws[wi];
-    const active = wd && t >= wd.start - 0.04 && t <= (ws[wi + 1] ? ws[wi + 1].start : line.end + 0.3);
-    const pop = wd ? eback(seg(t, wd.start - 0.04, wd.start + 0.08), 2.5) : 1;
-    const sc = active ? lerp(0.9, 1.04, pop) : 1;
-    c.save(); c.translate(x + widths[i] / 2, y); c.scale(sc, sc);
-    c.font = font(fs); c.textAlign = 'center';
-    c.lineJoin = 'round'; c.lineWidth = fs * 0.2; c.strokeStyle = '#0d0d0d'; c.strokeText(w, 0, 4);
-    c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillText(w, 0, 10);
-    c.fillStyle = active ? col : '#FFFFFF'; c.fillText(w, 0, 4);
-    c.restore();
-    x += widths[i] + sp;
+    const shown = !wd || t >= wd.start - 0.05;
+    const active = wd && shown && t <= (ws[wi + 1] ? ws[wi + 1].start : line.end + 0.3);
+    const pop = wd ? eback(seg(t, wd.start - 0.05, wd.start + 0.09), 2.5) : 1;
+    if (shown) {
+      c.save(); c.translate(x + widths[i] / 2, y); c.scale(pop, pop);
+      c.font = font(sz[i]); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineJoin = 'round'; c.lineWidth = sz[i] * 0.16; c.strokeStyle = '#0d0d0d'; c.strokeText(w, 0, 2);
+      c.fillStyle = (active || PUNCH.has(w)) ? '#FFE14D' : '#FFFFFF'; c.fillText(w, 0, 2);
+      c.restore();
+    }
+    x += widths[i] + gap();
   });
+}
+
+function ctaOverlay(c, t) {
+  const t0 = L.c7.end + 0.1, d = t - t0;
+  if (d < 0 || t >= TL.loop) return;
+  const k = eback(seg(d, 0, 0.25), 2);
+  c.save(); c.translate(540, 1120); c.scale(k, k);
+  c.font = '900 50px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const txt = '💬 MARKIER DEINEN CHEF', tw = c.measureText(txt).width + 80;
+  c.fillStyle = 'rgba(12,12,16,0.92)'; rr(c, -tw / 2, -50, tw, 100, 50); c.fill();
+  c.fillStyle = '#fff'; c.fillText(txt, 0, 2); c.restore();
+  const k2 = eback(seg(d, 0.35, 0.6), 2.2), tap = d > 0.8 ? Math.max(0, Math.sin((d - 0.8) * 7)) : 0;
+  c.save(); c.translate(540, 1255); c.scale(k2 * (1 - 0.06 * tap), k2 * (1 - 0.06 * tap));
+  c.font = '900 50px Inter'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  const ft = 'FOLGEN', bw = c.measureText(ft).width + 190;
+  c.fillStyle = '#FE2C55'; rr(c, -bw / 2, -52, bw, 104, 52); c.fill();
+  c.fillStyle = '#fff'; ell(c, -bw / 2 + 62, 0, 38, 38); c.fill();
+  c.strokeStyle = '#FE2C55'; c.lineWidth = 12; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-bw / 2 + 42, 0); c.lineTo(-bw / 2 + 82, 0); c.moveTo(-bw / 2 + 62, -20); c.lineTo(-bw / 2 + 62, 20); c.stroke();
+  c.fillStyle = '#fff'; c.fillText(ft, -bw / 2 + 124, 3); c.restore();
 }
 
 function titleCard(c, t) {
   if (t > T.freeze) return;
   const k = eio(seg(t, 1.9, 2.3));
   const pop = eback(seg(t, 0.0, 0.3), 2);
-  const y = lerp(320, 225, k), fs = lerp(84, 44, k);
+  const y = lerp(410, 318, k), fs = lerp(62, 40, k);
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
   const ls = ['POV: DU NIMMST', 'DEINEN CHEF', 'BEIM WORT'], cols = ['#fff', '#FFE14D', '#FFE14D'];
@@ -1480,10 +1496,12 @@ function camFor(t, sh) {
 }
 
 function renderFrame(fi) {
-  const t = fi / FPS;
-  const frozen = t >= T.freeze;
-  const tt = frozen ? T.freeze - 0.0001 : t;
-  const sh = SHOTS.find(s => tt >= s[0] && tt < s[1]) || SHOTS[SHOTS.length - 1];
+  const t0 = fi / FPS;
+  const looping = t0 >= TL.loop;
+  const t = looping ? t0 - END : t0;
+  const frozen = false;
+  const tt = t;
+  const sh = looping ? SHOTS[0] : (SHOTS.find(s => tt >= s[0] && tt < s[1]) || SHOTS[SHOTS.length - 1]);
   ctx.save();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   let [cx, cy, z] = camFor(tt, sh);
@@ -1498,8 +1516,8 @@ function renderFrame(fi) {
     ctx.restore();
   }
   titleCard(ctx, t);
-  captions(ctx, t);
-  if (frozen) freezeText(ctx, t);
+  captions(ctx, t0);
+  if (!looping) ctaOverlay(ctx, t0);
   grain(ctx, t);
   ctx.restore();
 }
@@ -1521,7 +1539,7 @@ function renderSheet() {
 }
 
 async function init() {
-  await document.fonts.load('900 80px Unbounded'); await document.fonts.load('900 80px Inter'); await document.fonts.load('800 30px Inter');
+  await document.fonts.load('900 80px Unbounded'); await document.fonts.load('900 80px Inter'); await document.fonts.load('800 30px Inter'); await document.fonts.load('700 62px DejaVuB');
   BG.chef = buildChefBG(); BG.mit = buildMitBG(); BG.wide = buildWideBG();
   return true;
 }

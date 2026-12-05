@@ -15,4 +15,4 @@ LINES = [
     ("k6", "mit",  "Du. Glückwunsch zur Beförderung!",             "", "", 0.0, 0.30),
     ("c7", "chef", "...Danke?",                                    "", "", 1.0, 0.90),
 ]
-TAIL = 3.15   # Freeze + Text + CTA (Kommentar, Folgen)
+TAIL = 2.0    # CTA + Rückkehr zum Anfang (Loop)

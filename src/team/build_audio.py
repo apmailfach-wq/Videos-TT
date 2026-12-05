@@ -203,7 +203,8 @@ def door_close():
 
 
 L = {l["id"]: l for l in lines}
-FREEZE = round((L["c7"]["end"] + 0.85) * FPS) / FPS
+FREEZE = TOTAL + 5.0          # kein Freeze mehr: Video endet als Loop
+LOOP = round((TOTAL - 0.6) * FPS) / FPS
 RING = 0.0
 
 
@@ -253,8 +254,37 @@ place(sfx, paper(), W("c5", 7), -10)
 place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
 place(sfx, popper(), W("k6", 1) + 0.05, -8)                             # party popper
 sting([523.3, 659.3, 784.0], 0.9, W("k6", 1) + 0.08, -16)               # little fanfare
-place(sfx, record_scratch(), FREEZE - 0.02, -10)
-place(sfx, boom(), FREEZE + 0.1, -6)
+place(sfx, whoosh(0.2), L["c7"]["end"] + 0.08, -18)                    # CTA pops in
+place(sfx, whoosh(0.3), LOOP - 0.12, -15)                               # snap back -> loop
+
+
+def muzak(T_, bpm=104):
+    """Kleine synthetische Büro-Muzak: Akkorde + Bass + leises Hi-Hat, nahtlos loopbar."""
+    t_ = np.arange(int(T_ * SR)) / SR
+    beat_ = 60 / bpm
+    prog = [(261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7)]
+    out = np.zeros_like(t_)
+    bar = beat_ * 4
+    for i in range(int(T_ / bar) + 1):
+        ch = prog[i % 4]; a = i * bar
+        m = (t_ >= a) & (t_ < a + bar); tl = t_[m] - a
+        env_ = np.minimum(tl / 0.03, 1) * (0.55 + 0.45 * np.exp(-tl * 2.5))
+        pad = sum(np.sin(2 * np.pi * f * tl) + 0.25 * np.sin(4 * np.pi * f * tl) for f in ch) / 3
+        for k in range(4):   # pluck on every beat
+            tb = tl - k * beat_; pm = tb >= 0
+            pad[pm] += 0.6 * np.sin(2 * np.pi * ch[k % 3] * 2 * tb[pm]) * np.exp(-tb[pm] * 9)
+        bass = np.sin(2 * np.pi * ch[0] / 2 * tl) * (0.7 + 0.3 * np.cos(2 * np.pi * tl / beat_))
+        out[m] = (pad * 0.5 + bass * 0.5) * env_
+    hh = noise(T_)[:len(t_)] * np.exp(-((t_ + beat_ / 2) % beat_) * 60) * 0.12
+    return (out * 0.3 + hh).astype(np.float32)
+
+
+mus = muzak(TOTAL)[:N]
+vo = np.abs(voice["chef"] + voice["mit"])
+duck = np.convolve(vo, np.ones(4800) / 4800, "same")
+duck = 1 - 0.55 * np.clip(duck / 0.05, 0, 1)
+fade = np.minimum(np.arange(N) / (0.25 * SR), 1)
+place(sfx, (mus * duck * fade).astype(np.float32), 0.0, -17)
 
 # duck ambience/sfx a bit under dialogue? keep simple: voices on top
 mix = voice["chef"] + voice["mit"] + sfx
@@ -265,6 +295,6 @@ pcm = (mix * 32767).astype(np.int16)
 with wave.open(str(B / "mix.wav"), "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 
-(B / "timeline.json").write_text(json.dumps(dict(fps=FPS, total=TOTAL, lines=lines, env=env, freeze=FREEZE, ring=RING),
+(B / "timeline.json").write_text(json.dumps(dict(fps=FPS, total=TOTAL, lines=lines, env=env, freeze=FREEZE, ring=RING, loop=LOOP),
                                             ensure_ascii=False))
 print("TOTAL", TOTAL, "freeze", FREEZE, "ring", round(RING, 2))
