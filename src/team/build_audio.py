@@ -1,6 +1,7 @@
 """Legt die Dialogzeilen auf eine exakt 20 s lange Timeline, kürzt zu lange Sprechpausen,
 mischt Büro-Atmo + Soundeffekte und schreibt Lippen-Synchron-Hüllkurven (pro Frame) -> timeline.json"""
 import json, subprocess, wave
+from voicematch import match, ltas
 from pathlib import Path
 import numpy as np
 from script import LINES, TAIL
@@ -70,7 +71,7 @@ meta = {l["id"]: l for l in json.loads((B / "lines.json").read_text())}
 voice = {"chef": np.zeros(N, np.float32), "mit": np.zeros(N, np.float32)}
 lines, t = [], 0.0
 for lid, spk, text, rate, pitch, gain, gap in LINES:
-    y, keep = trim(load(meta[lid]["wav"]), spk)
+    y, keep = trim(match(load(meta[lid]["wav"]), SR, spk), spk)   # Klang = Familie-Video
     act = y[np.abs(y) > 0.02]
     y *= 0.11 / (np.sqrt(np.mean(act ** 2)) + 1e-9)        # loudness-normalise every take
     y *= 10 ** (meta[lid]["gain"] / 20)
