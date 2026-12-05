@@ -29,23 +29,23 @@ und gehorcht. Kevins Pausen vor „Papa“ und vor der Pointe sind wichtig.
 
 ---
 
-# Entwurf Folge 2 „Homeoffice“ – Vergleich alt/neu (Zeiten neu = Schätzung)
+# Entwurf Folge 2 „Urlaub“ – Vergleich alt/neu (Zeiten neu = Schätzung)
 
 | # | Zeit alt | ALT | Zeit neu | NEU | Bild/Effekt neu |
 |---|---|---|---|---|---|
-| 1 | 0,1–2,6 | K: „Chef, ich hätte gern mehr Gehalt.“ | 0,1–2,9 | K: „Chef, ich hätte gern Homeoffice.“ | 🏠 |
+| 1 | 0,1–2,6 | K: „Chef, ich hätte gern mehr Gehalt.“ | 0,1–2,9 | K: „Chef, bitte… nur einen Tag Urlaub.“ | Hände gefaltet 🙏 |
 | 2 | 2,9–6,3 | C: „Ach, Kevin. Wir sind hier doch eine Familie.“ | 3,2–6,6 | gleich | ❤️ |
 | 3 | 7,0–8,8 | K: „Okay… Papa.“ | 7,3–9,1 | gleich | 🥺 |
 | 4 | 9,0–9,8 | C: „Wie bitte?“ | 9,3–10,1 | gleich | ❓ |
-| 5 | 10,0–12,6 | K: „Papa, ich brauch mehr Taschengeld.“ | 10,3–12,6 | K: „Papa, ist schon Feierabend?“ | Wanduhr: 9:04 🕘 |
-| 6 | 12,7–14,7 | C: „So war das nicht gemeint!“ | 12,7–14,7 | gleich | |
-| 7 | 14,9–17,1 | K: „Und am Wochenende krieg ich das Auto.“ | 14,9–17,1 | K: „Und mein Handyvertrag läuft ab jetzt auf dich.“ | 📱 Vertrag schiebt er rüber |
+| 5 | 10,0–12,6 | K: „Papa, ich brauch mehr Taschengeld.“ | 10,3–13,3 | K: „Papa, Malle! Zwei Wochen. Du zahlst.“ | Sonnenbrille auf 😎🌴 |
+| 6 | 12,7–14,7 | C: „So war das nicht gemeint!“ | 13,4–15,4 | gleich | |
+| 7 | 14,9–17,1 | K: „Und am Wochenende krieg ich das Auto.“ | 15,5–17,1 | K: „Und im Porsche sitz ich vorne!“ | 🏎️ |
 | 8 | 17,2–17,9 | C: „Kevin!“ | 17,2–17,9 | gleich | 💢 |
-| 9 | 18,0–20,6 | K: „Und wenn du stirbst, erb ich die Firma.“ | 18,0–21,4 | K: „Und wenn du alt bist, kommst du ins billigste Heim.“ | 👴 Prospekt „Heim Sparfuchs“ |
-| 10 | 20,7–22,7 | C: „Raus! Sie sind gefeuert!“ | 21,5–23,5 | gleich | Totale |
-| 11 | 23,2–26,1 | K: „Papa. Man kann seine Familie nicht feuern.“ | 24,0–26,9 | gleich | |
-| 12 | 26,9–28,6 | K: „Ich sag's Mama.“ | 27,7–29,4 | gleich | Tür |
-| 13 | 28,7–30,1 | C: „Wer ist denn Mama?!“ | 29,5–30,9 | gleich | ❓ |
-| 14 | 30,4–31,7 | K: „Die Gewerkschaft.“ | 31,2–34,8 | K: „Das Finanzamt. Die kriegt eh schon die Hälfte.“ | Pointe |
-| 15 | 33,5–34,8 | C: „…Ja, Mama?“ | 36,6–39,9 | Telefon zeigt „FINANZAMT“ → C: „Kevin, mein Sohn! Homeoffice? Natürlich!“ | Schweiß, Chef strahlt gequält |
-| CTA | 35,6–37,9 | Markier deinen Chef + FOLGEN | 40,0–43,1 | gleich | |
+| 9 | 18,0–20,6 | K: „Und wenn du stirbst, erb ich die Firma.“ | 18,1–21,4 | K: „Und wenn du alt bist, kommst du ins billigste Heim.“ | Prospekt „Heim Sparfuchs“ 👴 |
+| 10 | 20,7–22,7 | C: „Raus! Sie sind gefeuert!“ | 21,6–23,6 | gleich | Totale |
+| 11 | 23,2–26,1 | K: „Papa. Man kann seine Familie nicht feuern.“ | 24,0–27,0 | gleich | |
+| 12 | 26,9–28,6 | K: „Ich sag's Mama.“ | 27,8–29,4 | gleich | Tür |
+| 13 | 28,7–30,1 | C: „Wer ist denn Mama?!“ | 29,6–31,0 | gleich | ❓ |
+| 14 | 30,4–31,7 | K: „Die Gewerkschaft.“ | 31,3–34,9 | K: „Das Finanzamt. Die kriegt eh schon die Hälfte.“ | |
+| 15 | 33,5–34,8 | C: „…Ja, Mama?“ | 36,6–39,4 | Telefon „FINANZAMT“ → C: „Kevin, mein Sohn! Drei Wochen Malle?“ | Schweiß, gequältes Lächeln |
+| CTA | 35,6–37,9 | Markier deinen Chef + FOLGEN | 39,4–42,5 | gleich | |
