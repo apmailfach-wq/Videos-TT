@@ -392,8 +392,9 @@ function drawArmCU(c, who, ch, side, A) {
     hose(el, wr, 58, 58, ch.shirtShade, 0.83, 0.93);                           // shirt cuff
   }
 }
-function smoothArms(fn, t) {
-  const cur = fn(t); if (!cur) return cur;
+function smoothArms(fn0, t) {
+  const fn = tt => { const A = Object.assign({}, fn0(tt) || {}); if (!A.l) A.l = restArm(-1); if (!A.r) A.r = restArm(1); return A; };
+  const cur = fn(t);
   const N = 14, dt = 1 / 60, tau = 0.075;
   const avg = (tt) => {
     const out = {};
@@ -401,7 +402,7 @@ function smoothArms(fn, t) {
       if (!cur[key]) continue;
       let sx = 0, sy = 0, sr = 0, sc = 0, sw = 0;
       for (let i = 0; i < N; i++) {
-        const A = (fn(tt - i * dt) || {})[key] || { h: [ (key === 'l' ? -1 : 1) * 215, 600 ], rot: 0, curl: 0 };
+        const A = fn(tt - i * dt)[key];
         const w = Math.exp(-i * dt / tau);
         sx += A.h[0] * w; sy += A.h[1] * w; sr += (A.rot || 0) * w; sc += (A.curl || 0) * w; sw += w;
       }
@@ -422,8 +423,10 @@ function smoothArms(fn, t) {
   }
   return cur;
 }
+const REST = side => [side * 178, 168];
+function restArm(side) { return { cu: true, h: REST(side), kind: 'open', rot: side * 0.12, el: [side * 215, 300] }; }
 function cuArm(side, k, hand, kind, lift = 0, extra = {}) {
-  const rest = [side * 215, 600];
+  const rest = REST(side);
   return Object.assign({ cu: true, h: [lerp(rest[0], hand[0], k), lerp(rest[1], hand[1], k) - lift], kind }, extra);
 }
 
@@ -957,6 +960,22 @@ function chefDeskCU(c, topY, s) {
 
 }
 
+function mitDeskCU(c, topY, s) {
+  // Kevin's desk: lighter wood, monitor back, coffee mug, sticky notes
+  let g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#8A6A4C'); g.addColorStop(1, '#5E4630');
+  c.fillStyle = g; c.fillRect(-50, topY, W + 100, H);
+  c.fillStyle = '#9C7A59'; c.fillRect(-50, topY, W + 100, 14 * s);
+  c.fillStyle = '#2B2F36'; rr(c, 735, topY - 210 * s * 0.5, 215, 200 * s * 0.5, 10); c.fill();
+  c.fillStyle = '#3A3F47'; c.fillRect(822, topY - 14, 40, 14);
+  c.fillStyle = '#FFE066'; c.save(); c.translate(770, topY - 150 * s * 0.5); c.rotate(-0.08); c.fillRect(0, 0, 44, 40); c.restore();
+  c.fillStyle = '#74C0FC'; c.save(); c.translate(880, topY - 160 * s * 0.5); c.rotate(0.1); c.fillRect(0, 0, 40, 38); c.restore();
+  const mx = 175, my = topY - 6;
+  c.fillStyle = '#E8590C'; rr(c, mx - 34, my - 82, 68, 82, 9); c.fill();
+  c.strokeStyle = '#E8590C'; c.lineWidth = 9; c.beginPath(); c.arc(mx + 38, my - 42, 17, -1.3, 1.3); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 4; c.lineCap = 'round';
+  for (const dx of [-10, 6]) { c.beginPath(); c.moveTo(mx + dx, my - 92); c.quadraticCurveTo(mx + dx + 10, my - 108, mx + dx, my - 124); c.stroke(); }
+}
+
 function wideDesk(c) {
   // desk in the wide shot (chef sits behind it, left)
   c.fillStyle = '#4A3020'; c.fillRect(30, 1170, 500, 300);
@@ -1142,8 +1161,7 @@ function mitFace(t, o) {
 
 // ---------------------------------------------------------------- close-up scenes
 function chefState(t, o, type) {
-  let s = 2.05, ny = 1160, deskTop = 1420;
-  if (type === 'chefMCU') { s = 1.55; ny = 1200; deskTop = 1460; }
+  const s = 1.3, ny = 1070, deskTop = ny + 182 * s;
   const F = chefFace(t, o);
   lipsync(F, 'chef', t, o.slam || o.who ? 1.1 : 1);
   if (F.mouth.o) F.mouth.o = Math.max(F.mouth.o, 0);
@@ -1197,8 +1215,7 @@ function chefSceneCU(c, t, o, type) {
 }
 
 function mitState(t, o, type) {
-  let s = 2.05, ny = 1190;
-  if (type === 'mitECU') { s = 2.6; ny = 1230; }
+  const s = 1.3, ny = 1070;
   const F = mitFace(t, o);
   lipsync(F, 'mit', t, 0.9);
   const B = beat('mit', t);
@@ -1229,13 +1246,14 @@ function mitState(t, o, type) {
     if (t < tw - 0.1) S.arms = { l: cuArm(-1, kp, [-170, 130], 'point', 0, { rot: -0.3, flip: 1 }) };
     else S.arms = { l: cuArm(-1, kc, [-gap, 150], 'open', 0, { rot: 0.12, el: [-180, 310] }), r: cuArm(1, kc, [gap, 145], 'open', 0, { rot: -0.12, el: [180, 310] }) };
     S.bob = -6 * kc * Math.abs(Math.sin((t - tw) * 11)); }
-  return { S };
+  return { S, s, deskTop: ny + 182 * s };
 }
 function mitSceneCU(c, t, o, type) {
   c.drawImage(BG.mit, 0, 0);
-  const { S } = mitState(t, o, type);
+  const { S, s, deskTop } = mitState(t, o, type);
   S.arms = smoothArms(tt => mitState(tt, o, type).S.arms, t);
   drawPerson(c, 'mit', S);
+  mitDeskCU(c, deskTop, s);
   if (o.share) emojiPop(c, t, wordT('k1', 7), '💰', 850, 470, 150, 0.15);
   if (o.fifty) emojiPop(c, t, wordT('k2', 3), '⚖️', 850, 470, 150, -0.1);
   if (o.keys) emojiPop(c, t, wordT('k3', 1), '🏎️', 850, 470, 150, -0.1);
@@ -1337,7 +1355,8 @@ function captions(c, t) {
   const sz = sizes(), total = widths.reduce((a, b) => a + b, 0) + gap() * (words.length - 1);
   const y = 1386, bh = Math.max(...sz) * 1.35;
   // dark box + speaker tag
-  c.fillStyle = 'rgba(10,10,14,0.62)'; rr(c, 540 - total / 2 - 30, y - bh / 2 - 4, total + 60, bh + 8, 22); c.fill();
+  let shownW = 0; words.forEach((w, i) => { const wd = ws[ch[i]]; if (!wd || t >= wd.start - 0.05) shownW = widths.slice(0, i + 1).reduce((a, b) => a + b, 0) + gap() * i; });
+  c.fillStyle = 'rgba(10,10,14,0.62)'; rr(c, 540 - total / 2 - 30, y - bh / 2 - 4, Math.max(shownW, widths[0]) + 60, bh + 8, 22); c.fill();
   c.font = '800 32px Inter'; const tag = line.speaker === 'chef' ? 'CHEF' : 'KEVIN', tw = c.measureText(tag).width + 30;
   c.fillStyle = spk; rr(c, 540 - tw / 2, y - bh / 2 - 48, tw, 42, 21); c.fill();
   c.fillStyle = '#111'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tag, 540, y - bh / 2 - 26);
@@ -1472,13 +1491,13 @@ function camFor(t, sh) {
   const d = t - a;
   let z = 1, cx = W / 2, cy = H / 2;
   const [hx, hy] = handheld(t, 5); cx += hx; cy += hy;
-  if (o.team) { z = lerp(1.22, 1.03, eo(seg(d, 0, 0.35))) + d * 0.02; }
-  else if (o.who) { z = lerp(1.0, 1.2, eo(seg(d, 0, 0.15))); cy -= 70; }
-  else if (o.flattered) { z = 1.04 + eio(seg(d, 0, 2.5)) * 0.16; cy -= 80 * eio(seg(d, 0, 2.5)); }
-  else if (o.lounge) { z = lerp(1.03, 1.12, eo(seg(t, wordT('k4', 5) - 0.1, wordT('k4', 5) + 0.15))); cy -= 30; }
+  if (o.team) { z = 1.03 + Math.max(d, 0) * 0.01; }
+  else if (o.who) { z = lerp(1.03, 1.14, eo(seg(d, 0, 0.25))); cy -= 40; }
+  else if (o.flattered) { z = 1.04 + eio(seg(d, 0, 2.5)) * 0.06; cy -= 30 * eio(seg(d, 0, 2.5)); }
+  else if (o.lounge) { z = 1.03; }
   else if (o.family) { z = 1.0 + d * 0.025; }
   else if (o.papa) { z = 1.02 + eio(seg(d, 0, 1.6)) * 0.22; cy -= 90 * eio(seg(d, 0, 1.6)); }   // slow awkward push-in
-  else if (o.confused) { z = lerp(1.0, 1.18, eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.12))); cy -= 70; }
+  else if (o.confused) { z = lerp(1.03, 1.12, eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.12))); cy -= 40; }
   else if (o.mama) { z = lerp(1.0, 1.2, eo(seg(d, 0, 0.15))); cy -= 70; }
   else if (type === 'chefMCU') { z = 1.0 + d * 0.025; }
   else if (type === 'mitCU') { z = 1.02 + d * 0.02; cy -= 20; }
