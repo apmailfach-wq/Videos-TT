@@ -41,7 +41,7 @@ const b64 = s => Buffer.from(s.split(',')[1], 'base64');
     const a = w * per, b = Math.min(TOTAL, a + per);
     const file = path.join(B, `seg${w}.mp4`); segs[w] = file;
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', '30', file], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let f = a; f < b; f++) {
       await p.evaluate(fi => window.renderFrame(fi), f);
       const buf = b64(await p.evaluate(() => window.grab(0.95)));
