@@ -1,0 +1,339 @@
+{
+ "flow": "IRNMZrZSZEv9oK2LxJTs",
+ "voices": {
+  "chef": "Willy Lübke",
+  "mit": "Ben"
+ },
+ "lines": {
+  "c1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/z9BI5XmCdlsPErTcLKnX/gphpvG486tXeqBC16Rjk/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=-kgGDMRe_0ggy4HBQppRaLxcxLU=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.08,
+     "end": 0.72
+    },
+    {
+     "text": "Frohe",
+     "start": 0.88,
+     "end": 1.28
+    },
+    {
+     "text": "Weihnachten.",
+     "start": 1.36,
+     "end": 2.12
+    },
+    {
+     "text": "Hier:",
+     "start": 2.24,
+     "end": 2.64
+    },
+    {
+     "text": "dein",
+     "start": 2.8,
+     "end": 3.04
+    },
+    {
+     "text": "Weihnachtsgeld!",
+     "start": 3.12,
+     "end": 4.24
+    }
+   ]
+  },
+  "c2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/DzBrx1OFLPeu91bvxlpv/pXDm6XGp2hNewR2uF0nT/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=KFmBhe5gIckff3_CIzcwtValJLU=",
+   "words": [
+    {
+     "text": "Gold,",
+     "start": 0.16,
+     "end": 0.6
+    },
+    {
+     "text": "Kevin!",
+     "start": 0.64,
+     "end": 1.24
+    },
+    {
+     "text": "Echtes...",
+     "start": 1.44,
+     "end": 2.2
+    },
+    {
+     "text": "Vollmilch-Gold!",
+     "start": 2.4,
+     "end": 3.76
+    }
+   ]
+  },
+  "k1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/xAjMKmSRS5k8umXPDcV6/dz9Xq0oG5Tcu3YwmMnfb/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=FORKaHak_Oapua-93PQyRobWWP4=",
+   "words": [
+    {
+     "text": "Hm.",
+     "start": 0.88,
+     "end": 1.4
+    },
+    {
+     "text": "Zartbitter.",
+     "start": 1.68,
+     "end": 2.6
+    },
+    {
+     "text": "Wie",
+     "start": 2.88,
+     "end": 3.04
+    },
+    {
+     "text": "meine",
+     "start": 3.08,
+     "end": 3.28
+    },
+    {
+     "text": "Laune.",
+     "start": 3.36,
+     "end": 4.0
+    }
+   ]
+  },
+  "k2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/dqL2b2Te0Ke7FTIVJR5o/eC2HOjqX3jH9F3qiLA3j/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=V57qkvRWhoaQrAGctJQdmA6aruo=",
+   "words": [
+    {
+     "text": "Danke,",
+     "start": 0.08,
+     "end": 0.36
+    },
+    {
+     "text": "Chef.",
+     "start": 0.4,
+     "end": 0.92
+    },
+    {
+     "text": "Ich",
+     "start": 1.12,
+     "end": 1.28
+    },
+    {
+     "text": "hab",
+     "start": 1.36,
+     "end": 1.52
+    },
+    {
+     "text": "auch",
+     "start": 1.56,
+     "end": 1.68
+    },
+    {
+     "text": "was",
+     "start": 1.76,
+     "end": 1.84
+    },
+    {
+     "text": "für",
+     "start": 1.92,
+     "end": 2.0
+    },
+    {
+     "text": "dich.",
+     "start": 2.04,
+     "end": 2.64
+    }
+   ]
+  },
+  "c3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/YxdNwcIQ8TD2XnCw8HYY/0u2zFW3RYNLe7nZmlo2H/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=nWp7ElkgtXKByUGowPLgqCG1j0E=",
+   "words": [
+    {
+     "text": "Für",
+     "start": 0.352,
+     "end": 0.4
+    },
+    {
+     "text": "mich?",
+     "start": 0.48,
+     "end": 1.12
+    },
+    {
+     "text": "Oh,",
+     "start": 1.36,
+     "end": 1.8
+    },
+    {
+     "text": "Kevin!",
+     "start": 1.92,
+     "end": 2.88
+    }
+   ]
+  },
+  "c4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/GaqdmYenIfWY36NIeaWG/ezoBLf5yzki2epLeiR3B/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=PesiQPk_Mn65iHkCLlwO204tWd8=",
+   "words": [
+    {
+     "text": "Die",
+     "start": 0.16,
+     "end": 0.24
+    },
+    {
+     "text": "ist",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "ja",
+     "start": 0.6,
+     "end": 0.72
+    },
+    {
+     "text": "leer!",
+     "start": 0.8,
+     "end": 1.52
+    }
+   ]
+  },
+  "k3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/TTYc8ADa10xOQLPuY6cB/NcNmjtymcx48btxMtH9b/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=UR723mO7z7Im2P7_8JB_ye1TtW4=",
+   "words": [
+    {
+     "text": "Nee.",
+     "start": 0.16,
+     "end": 0.68
+    },
+    {
+     "text": "Da",
+     "start": 0.96,
+     "end": 1.04
+    },
+    {
+     "text": "ist",
+     "start": 1.12,
+     "end": 1.28
+    },
+    {
+     "text": "meine",
+     "start": 1.32,
+     "end": 1.52
+    },
+    {
+     "text": "Motivation",
+     "start": 1.6,
+     "end": 2.16
+    },
+    {
+     "text": "drin.",
+     "start": 2.24,
+     "end": 2.8
+    }
+   ]
+  },
+  "k4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ACXF1ZviXEuiowiJdFIw/7ISfRefxTvw4waPxZVFy/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=-eox9rBXYngjBPXiZda7fv51eEE=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.21,
+     "end": 0.24
+    },
+    {
+     "text": "hier:",
+     "start": 0.32,
+     "end": 0.72
+    },
+    {
+     "text": "mein",
+     "start": 0.96,
+     "end": 1.12
+    },
+    {
+     "text": "Dienstplan",
+     "start": 1.2,
+     "end": 1.76
+    },
+    {
+     "text": "für",
+     "start": 1.84,
+     "end": 1.92
+    },
+    {
+     "text": "Dezember.",
+     "start": 2.0,
+     "end": 2.8
+    }
+   ]
+  },
+  "c6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/BBgRH17dLGJE1l8lprPW/I9OMTmtREfDO1GRJ2gIx/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=GtdGHwlb7EKGCFCKKwxddfyO5U4=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.08,
+     "end": 0.32
+    },
+    {
+     "text": "wann",
+     "start": 0.4,
+     "end": 0.64
+    },
+    {
+     "text": "arbeitest",
+     "start": 0.8,
+     "end": 1.36
+    },
+    {
+     "text": "du?!",
+     "start": 1.48,
+     "end": 2.0
+    }
+   ]
+  },
+  "k5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/4HiRACOPZpeBpvhairf7/oU2ZafbXlTlw1yrnNsHO/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=vy61u_1ec9Z4zC1Bzfj2yvjygkc=",
+   "words": [
+    {
+     "text": "Hinter",
+     "start": 0.08,
+     "end": 0.4
+    },
+    {
+     "text": "Türchen",
+     "start": 0.52,
+     "end": 0.88
+    },
+    {
+     "text": "25.",
+     "start": 1.04,
+     "end": 2.32
+    }
+   ]
+  },
+  "k6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ys1dpwCm6yGPItHoCfdw/YwfYZIsvNapInHu564B8/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=WPOom2ptrU3D2sfL4vk9lkkk-dc=",
+   "words": [
+    {
+     "text": "Frohe",
+     "start": 0.32,
+     "end": 0.72
+    },
+    {
+     "text": "Weihnachten,",
+     "start": 0.8,
+     "end": 1.68
+    },
+    {
+     "text": "Papa.",
+     "start": 1.72,
+     "end": 2.48
+    }
+   ]
+  },
+  "c5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/WVp92JTHr1CsQCh120in/KGJBdwEKlSUXUoFIBCLW/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=Ztddr49S-l__nICLvG5VWzLcHms=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.16,
+     "end": 1.04
+    }
+   ]
+  }
+ }
+}
