@@ -1065,6 +1065,27 @@ function porschePop(c, t, t0, x, y) { // classic 911 side view (no logo)
     c.strokeStyle = '#7A828C'; c.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + d * 20; c.beginPath(); c.moveTo(wx, -14); c.lineTo(wx + Math.cos(a) * 12, -14 + Math.sin(a) * 12); c.stroke(); } }
   c.restore();
 }
+function malleFoto(c, t, t0, tStamp) { // Urlaubsfoto vom Chef + Stempel GESCHÄFTSREISE
+  const k = eback(seg(t, t0 - 0.2, t0 + 0.1), 1.8); if (k <= 0) return;
+  c.save(); c.translate(735, 1010); c.rotate(0.07 + Math.sin(t * 3) * 0.015); c.scale(k * 1.2, k * 1.2);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; rr(c, -128, -150, 270, 320, 8); c.fill();
+  c.fillStyle = '#FFFEF8'; rr(c, -140, -165, 270, 320, 8); c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+  c.save(); c.beginPath(); c.rect(-122, -147, 234, 230); c.clip();
+  let g = c.createLinearGradient(0, -147, 0, 83); g.addColorStop(0, '#7CC8F8'); g.addColorStop(0.55, '#BDE6FF'); g.addColorStop(0.56, '#1C9AD6'); g.addColorStop(0.75, '#2FB3E8'); g.addColorStop(0.76, '#F4D58D'); g.addColorStop(1, '#E9C46A');
+  c.fillStyle = g; c.fillRect(-122, -147, 234, 230);
+  c.fillStyle = '#FFE066'; ell(c, 75, -115, 22, 22); c.fill();
+  const F = baseFace('chef'); F.shades = 1; F.mouth.smile = 0.9; F.red = 0.35; F.lid = 0.2;
+  drawPersonRaw(c, 'chef', Object.assign(F, { x: -15, y: 20, s: 0.27, t, arms: { l: { h: [-150, 380], kind: 'relaxed', bend: -1 }, r: { h: [150, 120], kind: 'open', bend: 1 } } }));
+  c.font = '64px "Noto Color Emoji"'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText('👒', -12, -102); c.fillText('🍹', 70, -10); c.font = '80px "Noto Color Emoji"'; c.fillText('🌴', -88, -40);
+  c.restore();
+  c.fillStyle = '#333'; c.font = '700 26px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Malle 2026 ☀️', -5, 118);
+  const ks = eback(seg(t, tStamp - 0.08, tStamp + 0.08), 2.5);
+  if (ks > 0) { c.save(); c.translate(-5, -30); c.rotate(-0.25); c.scale(1.6 - 0.6 * ks, 1.6 - 0.6 * ks); c.globalAlpha = Math.min(1, ks);
+    c.strokeStyle = '#E03131'; c.lineWidth = 7; rr(c, -150, -34, 300, 68, 10); c.stroke();
+    c.fillStyle = '#E03131'; c.font = '700 29px DejaVuB'; c.fillText('GESCHÄFTSREISE', 0, 3); c.restore(); }
+  c.restore();
+}
 function creditCard(c, S, t, t0) { // goldene Kreditkarte des Chefs
   const h = S.arms.r.h, x = S.x + h[0] * S.s - 15, y = S.y + h[1] * S.s - 95;
   const k = eback(seg(t, t0 - 0.25, t0 + 0.05), 1.8); if (k <= 0) return;
@@ -1239,12 +1260,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.mimic) emojiPop(c, t, wordT('kx', 1), '🎭', 850, 470, 150, 0.12);
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 470, 150, -0.1);
     c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore(); }
-  if (o.hr) { c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k8', 8), 0, 0); c.restore();
-    const tw = wordT('k8', 10), k = eback(seg(t, tw - 0.1, tw + 0.15), 2.2);
-    if (k > 0) { c.save(); c.translate(770, 1000); c.rotate(-0.08); c.scale(k, k);
-      c.fillStyle = INK; rr(c, -150, -38, 300, 76, 12); c.fill(); c.fillStyle = '#E03131'; rr(c, -145, -33, 290, 66, 9); c.fill();
-      c.fillStyle = '#fff'; c.font = '700 36px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FIRMENWAGEN', 0, 2); c.restore(); }
-    emojiPop(c, t, wordT('k8', 10), '🚨', 850, 470, 150, 0.1); }
+  if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 470, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 470, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
 
@@ -1321,7 +1337,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'FIRMENWAGEN', 'URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MALLE-URLAUB', 'GESCHÄFTSREISE', 'URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
