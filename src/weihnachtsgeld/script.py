@@ -14,6 +14,8 @@ LINES = [
     ("k4", "mit",  "Und hier: mein Dienstplan für Dezember.",     "", "", 0.0, 0.3),
     ("c6", "chef", "Und wann arbeitest du?!",                     "", "", 3.0, 1.6),
     ("k5", "mit",  "Hinter Türchen 25.",                          "", "", 0.0, 0.2),
-    ("k6", "mit",  "Frohe Weihnachten, Papa.",                    "", "", 0.0, 1.4),
+    ("c7", "chef", "Es gibt kein Türchen 25!",                    "", "", 2.0, 1.0),
+    ("k7", "mit",  "Eben.",                                       "", "", 0.0, 0.2),
+    ("c8", "chef", "Kevin! Frohe Weihnachten.",                   "", "", 1.5, 1.7),
 ]
 TAIL = 3.15   # Freeze + Text + CTA (Kommentar, Folgen)

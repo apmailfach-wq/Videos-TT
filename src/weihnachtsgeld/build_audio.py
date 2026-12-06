@@ -208,7 +208,7 @@ def wordT(i, k):
     w = L[i]["words"]; return w[min(k, len(w) - 1)]["start"]
 
 
-FREEZE = round((L["k6"]["end"] + 1.25) * FPS) / FPS
+FREEZE = round((L["c8"]["end"] + 1.45) * FPS) / FPS
 RING = 0.0
 
 
@@ -268,8 +268,15 @@ for k in range(6):                                                      # Türch
 sting([98, 92.5], 1.0, L["k5"]["end"] - 0.05, -9)                       # dun!
 for k in range(3):
     place(sfx, cricket(), L["k5"]["end"] + 0.3 + k * 0.3, -19)
-place(sfx, bite(), L["k6"]["start"] - 0.15, -8)
-place(sfx, thud(60, 0.4), L["k6"]["end"] + 0.35, -6)                    # Kopf auf den Tisch
+place(sfx, thud(85, 0.3), L["c7"]["end"] - 0.3, -8)                     # Chef haut auf den Kalender
+place(sfx, whoosh(0.3), L["c8"]["start"] - 0.95, -14)                   # Türchen 24 auf
+place(sfx, thud(900, 0.05), L["c8"]["start"] - 0.9, -10)
+sting([65.4, 61.7], 1.5, L["c8"]["start"] - 0.85, -5)                   # KÜNDIGUNG – dun dun!
+place(sfx, boom(), L["c8"]["start"] - 0.85, -10)
+place(sfx, thud(500, 0.07), L["c8"]["end"] + 0.55, -12)                  # Taler fällt auf den Tisch
+place(sfx, thud(650, 0.05), L["c8"]["end"] + 0.68, -16)
+for k in range(2):
+    place(sfx, cricket(), L["c8"]["end"] + 0.8 + k * 0.3, -19)
 place(sfx, record_scratch(), FREEZE - 0.02, -10)
 place(sfx, boom(), FREEZE + 0.1, -6)
 

@@ -372,48 +372,9 @@
      "text": "Eben.",
      "start": 0.16,
      "end": 0.76
-    },
-    {
-     "text": "Ich",
-     "start": 1.12,
-     "end": 1.28
-    },
-    {
-     "text": "arbeite",
-     "start": 1.36,
-     "end": 1.68
-    },
-    {
-     "text": "wie",
-     "start": 1.76,
-     "end": 1.84
-    },
-    {
-     "text": "der",
-     "start": 1.92,
-     "end": 2.0
-    },
-    {
-     "text": "Weihnachtsmann.",
-     "start": 2.08,
-     "end": 3.12
-    },
-    {
-     "text": "Einmal",
-     "start": 3.2,
-     "end": 3.52
-    },
-    {
-     "text": "im",
-     "start": 3.6,
-     "end": 3.68
-    },
-    {
-     "text": "Jahr.",
-     "start": 3.76,
-     "end": 4.32
     }
-   ]
+   ],
+   "cut": 0.95
   },
   "k8": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/2wQ7arlBAhlucx3k4GaI/PllLYxlxxJmxDeHr4e2u/content.mp3?Expires=1796598000&KeyName=assets-cdn-key-1&Signature=td4Lxtl_IOKpqigsuv2upUATtnA=",
@@ -444,6 +405,27 @@
      "end": 2.72
     }
    ]
+  },
+  "c8": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/z9BI5XmCdlsPErTcLKnX/gphpvG486tXeqBC16Rjk/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=-kgGDMRe_0ggy4HBQppRaLxcxLU=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.08,
+     "end": 0.72
+    },
+    {
+     "text": "Frohe",
+     "start": 0.88,
+     "end": 1.28
+    },
+    {
+     "text": "Weihnachten.",
+     "start": 1.36,
+     "end": 2.12
+    }
+   ],
+   "cut": 2.3
   }
  }
 }

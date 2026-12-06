@@ -1008,7 +1008,7 @@ const FR = TL.freeze, END = TL.total;
 const T = {
   stare: L.c1.end + 0.15, c2: L.c2.start - 0.06, k1: L.k1.start - 0.06, c3: L.c3.start - 0.06, k3: L.k3.start - 0.06,
   c5: L.c5.start - 0.1, k4: L.k4.start - 0.08, open: L.k4.end + 0.15, k5: L.k5.start - 0.06, search: L.k5.end + 0.15,
-  k6: L.k6.start - 0.25, slam2: L.k6.end + 0.18, freeze: FR,
+  k7: L.k7.start - 0.08, turn: L.k7.end + 0.3, door: L.c8.start - 0.9, shock: L.c8.end + 0.12, freeze: FR,
 };
 const SHOTS = [
   [0, T.stare, 'chefMCU', { give: true }],
@@ -1021,9 +1021,10 @@ const SHOTS = [
   [T.k4, T.open, 'mitCU', { calShow: true }],
   [T.open, T.k5, 'chefCU', { cal: true }],
   [T.k5, T.search, 'mitCU', { motiv: true, k25: true }],
-  [T.search, T.k6, 'chefCU', { cal: true, search: true }],
-  [T.k6, T.slam2, 'mitCU', { bite: true, papa2: true }],
-  [T.slam2, END + 0.01, 'chefCU', { headdown: true }],
+  [T.search, T.k7, 'chefCU', { cal: true, search: true }],
+  [T.k7, T.turn, 'mitCU', { eben: true }],
+  [T.turn, T.shock, 'chefCU', { cal: true, evil: true }],
+  [T.shock, END + 0.01, 'mitCU', { shock: true }],
 ];
 
 function shake(t, t0, amp, dur = 0.35) {
@@ -1221,7 +1222,7 @@ function giftBox(c, t, x, y, s, tRip, tOpen, tIn = -1) { // große Geschenkbox; 
     c.fillStyle = '#5E564A'; ell(c, 0, 0, 7, 18); c.fill(); c.stroke(); c.restore(); }
   c.restore();
 }
-function adventCal(c, t, x, y, w, h, tOpen, search) { // Adventskalender = Kevins Dienstplan; y = Mitte
+function adventCal(c, t, x, y, w, h, tOpen, search, tK = 0) { // Adventskalender = Kevins Dienstplan; y = Mitte
   c.save(); c.translate(x, y);
   c.fillStyle = INK; rr(c, -w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 14); c.fill();
   const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, '#1B3B6F'); g.addColorStop(1, '#2C5AA0'); c.fillStyle = g; rr(c, -w / 2, -h / 2, w, h, 10); c.fill();
@@ -1230,9 +1231,10 @@ function adventCal(c, t, x, y, w, h, tOpen, search) { // Adventskalender = Kevin
   const order = [6, 13, 1, 20, 9, 17], labels = ['KRANK', 'HOME-OFFICE', 'GLÜHWEIN', 'KRANK', 'URLAUB', 'BRÜCKEN-TAG'];
   const nums = [7, 3, 15, 11, 22, 1, 18, 5, 24, 9, 13, 20, 2, 16, 8, 23, 12, 4, 19, 6, 14, 21, 10, 17];
   for (let i = 0; i < 24; i++) { const cx = -w / 2 + (i % cols) * dw, cy = -h / 2 + Math.floor(i / cols) * dh;
-    const oi = order.indexOf(i), op = oi < 0 ? 0 : eo(seg(t, tOpen + oi * 0.24, tOpen + oi * 0.24 + 0.15));
+    const isK = tK && nums[i] === 24, oi = order.indexOf(i), op = isK ? eo(seg(t, tK, tK + 0.2)) : oi < 0 ? 0 : eo(seg(t, tOpen + oi * 0.24, tOpen + oi * 0.24 + 0.15));
     c.fillStyle = '#FFF4E0'; c.fillRect(cx + 5, cy + 5, dw - 10, dh - 10);
-    if (oi >= 0 && op > 0) { c.fillStyle = '#C92A2A'; c.font = `900 ${Math.min(dw * 0.16, 22)}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (isK && op > 0) { c.fillStyle = '#111'; c.fillRect(cx + 5, cy + 5, dw - 10, dh - 10); c.fillStyle = '#FFFFFF'; c.font = '900 15px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KÜNDI-', cx + dw / 2, cy + dh / 2 - 9); c.fillText('GUNG', cx + dw / 2, cy + dh / 2 + 9); }
+    else if (oi >= 0 && op > 0) { c.fillStyle = '#C92A2A'; c.font = `900 ${Math.min(dw * 0.16, 22)}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle';
       const L2 = labels[oi].split('-'); L2.forEach((p, j) => c.fillText(p + (j < L2.length - 1 ? '-' : ''), cx + dw / 2, cy + dh / 2 + (j - (L2.length - 1) / 2) * dw * 0.17)); }
     c.save(); c.translate(cx + 5, cy + 5); c.scale(1 - op * 0.85, 1);                         // Türchen klappt auf
     c.fillStyle = ['#C92A2A', '#2F7D44', '#D8A13A'][i % 3]; c.fillRect(0, 0, dw - 10, dh - 10); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2; c.strokeRect(0, 0, dw - 10, dh - 10);
@@ -1242,7 +1244,11 @@ function adventCal(c, t, x, y, w, h, tOpen, search) { // Adventskalender = Kevin
   }
   if (w > 480 && !search) { let last = -1; order.forEach((_, oi) => { if (t >= tOpen + oi * 0.24) last = oi; });
     const d = t - tOpen - last * 0.24;
-    if (last >= 0 && t < tOpen + order.length * 0.24 + 0.5) { const k = eback(clamp(d / 0.12), 1.8);
+    if (tK && t >= tK + 0.1) { const k = eback(clamp((t - tK - 0.1) / 0.15), 1.8), sh = t < tK + 0.5 ? Math.sin(t * 70) * 6 : 0;
+      c.save(); c.translate(sh, 480 - y); c.rotate(-0.04); c.scale(k, k); c.font = '900 92px Inter'; const tw = c.measureText('KÜNDIGUNG').width + 60;
+      c.fillStyle = '#111'; rr(c, -tw / 2, -62, tw, 124, 20); c.fill(); c.lineWidth = 8; c.strokeStyle = '#C92A2A'; c.stroke();
+      c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('KÜNDIGUNG', 0, 5); c.restore(); }
+    else if (last >= 0 && t < tOpen + order.length * 0.24 + 0.5) { const k = eback(clamp(d / 0.12), 1.8);
       c.save(); c.translate(0, 480 - y); c.rotate(last % 2 ? 0.05 : -0.05); c.scale(k, k);
       const tx = labels[last].replace('-', ''); c.font = '900 76px Inter'; const tw = c.measureText(tx).width + 50;
       c.fillStyle = '#FFFFFF'; rr(c, -tw / 2, -50, tw, 100, 18); c.fill(); c.lineWidth = 7; c.strokeStyle = INK; c.stroke();
@@ -1319,6 +1325,8 @@ function chefFace(t, o) {
     F.brow = lerp(-0.5, -0.9, open); F.raise = lerp(10, 20, open); F.lid = lerp(0.1, 0, open); F.eyeOpen = lerp(1.1, 1.35, open); F.sparkle = 1 - open; F.pupil = lerp(1.3, 0.75, open);
     F.mouth.smile = lerp(0.8, -0.3, open); F.red = 0; F.px = 0; F.py = lerp(0, 0.8, open); }
   if (o.cal) { F.brow = 0.6; F.red = 0.55; F.eyeOpen = 1.2; F.lid = 0.05; F.py = 0.5; F.px = 0; }
+  if (o.evil) { const k = eio(seg(t, T.turn, T.turn + 0.5)); F.red = lerp(0.55, 0, k); F.brow = lerp(0.6, 0.45, k); F.eyeOpen = lerp(1.2, 0.95, k); F.lid = lerp(0.05, 0.45, k);
+    F.mouth.smile = lerp(0, 0.9, k); F.mouth.wide = lerp(1, 1.2, k); F.px = lerp(0, 0.5, eio(seg(t, T.door - 0.4, T.door))) * (1 - eio(seg(t, T.door + 0.4, T.door + 0.7))); F.py = 0.2; }
   if (o.search) { F.brow = -0.8; F.raise = 16; F.red = 0.35; F.eyeOpen = 1.35; F.pupil = 0.7; F.px = Math.sin(t * 9) * 0.9; F.py = 0.6; F.mouth.tall = 50; F.mouth.wide = 0.8; }
   if (o.headdown) { F.red = 0.4; F.lid = 0.9; F.brow = 0.3; }
   if (o.mama) { F.browL = 0.9; F.browR = 0.2; F.raiseR = 10; F.red = 0.75; F.eyeOpen = 1.2; F.lid = 0.05; F.mouth.tall = 56; F.mouth.wide = 1.15; }
@@ -1343,6 +1351,9 @@ function mitFace(t, o) {
   if (o.mimic) { // äfft den Chef nach: Augen verdreht, Brauen hoch, Schnute
     F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
+  if (o.eben) { F.lid = 0.45; F.brow = 0.05; F.raiseR = 12; F.mouth.smile = 0.5; F.mouth.smirk = 0.6; F.px = -0.5; }
+  if (o.shock) { const k = eback(seg(t, T.shock, T.shock + 0.25), 1.3); F.lid = lerp(0.4, 0, k); F.eyeOpen = lerp(1, 1.45, k); F.pupil = lerp(1, 0.6, k); F.brow = -0.9 * k; F.raise = 22 * k;
+    F.mouth.open = 0.75 * k; F.mouth.tall = 64; F.mouth.wide = 0.8; F.mouth.smile = -0.3; F.mouth.smirk = 0; F.px = 0; F.py = 0; F.sparkle = 0; }
   if (o.stare) { F.lid = 0.5; F.brow = 0.05; F.mouth.smile = -0.05; F.mouth.smirk = 0; F.px = 0; F.py = 0.7; }
   if (o.bite) { F.lid = 0.45; F.brow = 0.1; F.mouth.smile = 0.05; F.mouth.smirk = 0.15; F.px = -0.5;
     const tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35;
@@ -1414,8 +1425,9 @@ function chefSceneCU(c, t, o, type) {
   if (o.brag) { emojiPop(c, t, wordT('c2', 3), '🥇', 850, 560, 150, 0.12); coin(c, 540, deskTop - 8, 46, t, false, wordT('c2', 3)); }
   chefDeskCU(c, deskTop, s);
   if (o.box) { giftBox(c, t, 540, deskTop + 30, 1.25, L.c3.end + 0.05, L.c4.start - 0.35); emojiPop(c, t, wordT('c3', 3), '🥹', 850, 560, 140, 0.1); }
-  if (o.cal || o.search) adventCal(c, t, 540, deskTop - 125, 560, 340, T.open + 0.15, o.search);
-  if (o.cal && !o.search) emojiPop(c, t, L.c6.start, '😤', 850, 560, 140, 0.1);
+  if (o.cal || o.search) adventCal(c, t, 540, deskTop - 125, 560, 340, T.open + 0.15, o.search, o.evil ? T.door : 0);
+  if (o.cal && !o.search && !o.evil) emojiPop(c, t, L.c6.start, '😤', 850, 560, 140, 0.1);
+  if (o.evil) emojiPop(c, t, L.c8.start + 0.2, '😈', 870, 660, 140, 0.1);
   if (o.search) { emojiPop(c, t, T.search + 0.2, '❓', 850, 560, 150, 0.15); emojiPop(c, t, T.search + 0.6, '❓', 230, 600, 120, -0.15); }
   if (o.headdown) emojiPop(c, t, L.k6.end + 0.37, '😵', 850, 560, 150, 0.1);
   if (!o.box && !o.cal && !o.search) deskPhone(c, 330, deskTop + 40, 0.9, false, t);
@@ -1461,6 +1473,8 @@ function mitState(t, o, type) {
     let hx = lerp(170, 30, up), hy = lerp(130, -52, up); hx = lerp(hx, 175, show); hy = lerp(hy, -10, show); hx = lerp(hx, 170, down); hy = lerp(hy, 130, down);
     S.arms = { r: cuArm(1, 1, [hx, hy], 'fist', 0, { rot: lerp(-0.1, -0.6, up * (1 - show)) }) };
     S.tilt = -0.04 * up * (1 - show) + (t > tb && t < tb + 0.15 ? Math.sin((t - tb) * 60) * 0.02 : 0); }
+  if (o.eben) S.arms = { r: cuArm(1, 1, [175, -10], 'fist', 0, { rot: -0.1 }) };
+  if (o.shock) { S.arms = { r: cuArm(1, 1, [175, 5], 'open', 0, { rot: -0.1 }) }; S.lean = 0.05 * eback(seg(t, T.shock, T.shock + 0.3), 1.5); }
   if (o.calShow) { const k = eback(seg(t, T.k4 + 0.1, T.k4 + 0.45), 1.3);
     S.arms = { l: cuArm(-1, k, [-150, 15], 'fist', 0, { rot: 0.15 }), r: cuArm(1, k, [150, 15], 'fist', 0, { rot: -0.15 }) }; }
   if (o.xmas) { S.tilt = -0.06 + 0.03 * Math.sin(t * 3); S.bob = Math.sin(t * 6) * 3; }
@@ -1485,6 +1499,9 @@ function mitSceneCU(c, t, o, type) {
     if (!o.papa2) { emojiPop(c, t, wordT('k1', 1), '🍫', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k1', 4), '😒', 210, 600, 130, -0.1);
       giftBox(c, t, 250, deskTop + 18, 0.8, 1e9, 1e9, wordT('k2', 2) - 0.2); emojiPop(c, t, wordT('k2', 6), '😇', 850, 560, 140, 0.1); }
     else emojiPop(c, t, wordT('k6', 2), '😏', 850, 560, 140, 0.1); }
+  if (o.eben) { heldCoin(c, S, S.arms.r, 1, CHAR.mit, 72, t, 1, -1); emojiPop(c, t, L.k7.start + 0.1, '😏', 850, 560, 140, 0.1); }
+  if (o.shock) { const d = Math.max(0, t - T.shock - 0.35), x0 = S.x + 175 * S.s + 95, y0 = S.y - 10 * S.s - 95;
+    coin(c, x0 + d * 60, Math.min(y0 + 1400 * d * d, deskTop - 40), 72, t, 1, -1); emojiPop(c, t, T.shock + 0.15, '😳', 210, 600, 150, -0.1); }
   if (o.motiv && !o.k25) emojiPop(c, t, wordT('k3', 4), '🪫', 850, 560, 150, 0.1);
   if (o.k25) emojiPop(c, t, wordT('k5', 2), '😌', 850, 560, 140, 0.1);
   if (o.calShow) { const h = S.arms.l.h, h2 = S.arms.r.h; const k = eback(seg(t, T.k4 + 0.15, T.k4 + 0.5), 1.4);
@@ -1583,7 +1600,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['WEIHNACHTSGELD!', 'VOLLMILCH-GOLD!', 'ZARTBITTER.', 'LAUNE.', 'DICH.', 'LEER!', 'MOTIVATION', 'KEVIN!', 'DIENSTPLAN', 'DU?!', '25.', 'PAPA.']);
+const PUNCH = new Set(['WEIHNACHTSGELD!', 'VOLLMILCH-GOLD!', 'ZARTBITTER.', 'LAUNE.', 'DICH.', 'LEER!', 'MOTIVATION', 'KEVIN!', 'DIENSTPLAN', 'DU?!', '25.', '25!', 'EBEN.']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
@@ -1669,7 +1686,7 @@ function grain(c, t) {
 function freezeText(c, t) {
   const d = t - T.freeze;
   c.fillStyle = `rgba(255,255,255,${0.85 * (1 - eo(seg(d, 0, 0.22)))})`; c.fillRect(0, 0, W, H);
-  const lines = ['WAS GAB’S BEI', 'DIR ALS WEIH-', 'NACHTSGELD?'];
+  const lines = ['TEAM CHEF', 'ODER', 'TEAM KEVIN?'];
   const cols = ['#FFFFFF', '#FFE14D', '#FFE14D'];
   const pop = eback(seg(d, 0.1, 0.32), 2.6);
   c.save(); c.translate(540, 480); c.rotate(-0.045); c.scale(pop, pop);
