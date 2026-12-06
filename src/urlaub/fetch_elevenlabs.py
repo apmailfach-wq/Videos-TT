@@ -19,7 +19,7 @@ for lid, spk, text, *_ in LINES:
         with urllib.request.urlopen(man[lid]["url"], context=ctx) as r:
             mp3.write_bytes(r.read())
     f = TEMPO[spk]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3)] + (["-t", str(man[lid]["cut"])] if "cut" in man[lid] else []) + ["-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
     words = [dict(w, start=w["start"] / f, end=w["end"] / f) for w in man[lid]["words"]]
     res.append(dict(id=lid, speaker=spk, text=text, wav=str(wav), words=words, gain=0.0))
     print("ok", lid)

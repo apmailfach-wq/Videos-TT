@@ -227,28 +227,9 @@
      "text": "Porsche.",
      "start": 2.6,
      "end": 3.36
-    },
-    {
-     "text": "Um",
-     "start": 3.44,
-     "end": 3.52
-    },
-    {
-     "text": "vier",
-     "start": 3.6,
-     "end": 3.68
-    },
-    {
-     "text": "Uhr",
-     "start": 3.76,
-     "end": 3.92
-    },
-    {
-     "text": "morgens.",
-     "start": 3.96,
-     "end": 4.64
     }
-   ]
+   ],
+   "cut": 3.28
   },
   "c4": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/WVp92JTHr1CsQCh120in/KGJBdwEKlSUXUoFIBCLW/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=Ztddr49S-l__nICLvG5VWzLcHms=",

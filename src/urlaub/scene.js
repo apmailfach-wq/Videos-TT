@@ -1238,8 +1238,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 470, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.mimic) emojiPop(c, t, wordT('kx', 1), '🎭', 850, 470, 150, 0.12);
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 470, 150, -0.1);
-    c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore();
-    emojiPop(c, t, wordT('k4', 10), '⏰', 230, 520, 140, 0.1); }
+    c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore(); }
   if (o.hr) { c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k8', 8), 0, 0); c.restore();
     const tw = wordT('k8', 10), k = eback(seg(t, tw - 0.1, tw + 0.15), 2.2);
     if (k > 0) { c.save(); c.translate(770, 1000); c.rotate(-0.08); c.scale(k, k);
@@ -1322,7 +1321,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MORGENS.', 'FIRMENWAGEN', 'URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'FIRMENWAGEN', 'URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
