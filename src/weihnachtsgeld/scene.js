@@ -1654,9 +1654,10 @@ function titleCard(c, t) {
   const y = lerp(320, 225, k), fs = lerp(84, 44, k);   // exakt wie im Familie-Video (Nutzerwunsch)
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const ls = ['POV: DU NIMMST', 'DEINEN CHEF', 'BEIM WORT'], cols = ['#fff', '#FFE14D', '#FFE14D'];
+  const ls = ['ZAHLT DEIN CHEF', 'AUCH WEIH-', 'NACHTSGELD?'], cols = ['#fff', '#FFE14D', '#FFE14D'];
   const lh = fs * 1.18, hh = lh * ls.length;
   const w = Math.max(...ls.map(l => c.measureText(l).width)) + fs * 0.9;
+  if (w > 860) { const sc = 860 / w; c.scale(sc, sc); }                  // TikTok-Safe-Zone
   c.fillStyle = '#E0312B'; rr(c, -w / 2, -hh / 2 - fs * 0.25, w, hh + fs * 0.5, fs * 0.3); c.fill();
   ls.forEach((l, i) => { c.fillStyle = cols[i]; c.fillText(l, 0, -hh / 2 + lh * (i + 0.5) + 2); });
   c.restore();
