@@ -204,7 +204,7 @@ def door_close():
 
 
 L = {l["id"]: l for l in lines}
-FREEZE = round((L["c7"]["end"] + 0.85) * FPS) / FPS
+FREEZE = round((L["k9"]["end"] + 1.15) * FPS) / FPS   # Kevin "Vier." -> Chef läuft rot an -> Freeze
 RING = L["k8"]["end"] + 0.25
 
 

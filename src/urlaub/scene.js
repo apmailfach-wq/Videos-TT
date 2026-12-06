@@ -1006,7 +1006,7 @@ const FR = TL.freeze, END = TL.total;
 const T = {
   c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06,
   k4: L.k4.start - 0.08, c4: L.c4.start - 0.1, k5: L.k5.start - 0.08, c5: L.c5.start - 0.22, k6: L.k6.start - 0.1,
-  walk: L.k6.end + 0.12, c6: L.c6.start - 0.08, k8: L.k8.start - 0.06, phone: L.k8.end + 0.12, freeze: FR,
+  walk: L.k6.end + 0.12, c6: L.c6.start - 0.08, k8: L.k8.start - 0.06, phone: L.k8.end + 0.12, k9: L.k9.start - 0.12, rage: L.k9.end + 0.2, freeze: FR,
 };
 const SHOTS = [
   [0, T.c1, 'mitCU', { ask: true }],
@@ -1023,7 +1023,9 @@ const SHOTS = [
   [T.walk, T.c6, 'wide', { door: true }],
   [T.c6, T.k8, 'chefCU', { mama: true }],
   [T.k8, T.phone, 'mitECU', { hr: true }],
-  [T.phone, END + 0.01, 'chefPhone', {}],
+  [T.phone, T.k9, 'chefPhone', {}],
+  [T.k9, T.rage, 'mitECU', { vier: true }],
+  [T.rage, END + 0.01, 'chefPhone', { rage: true }],
 ];
 
 function shake(t, t0, amp, dur = 0.35) {
@@ -1187,7 +1189,7 @@ function mitFace(t, o) {
   if (o.mimic) { // äfft den Chef nach: Augen verdreht, Brauen hoch, Schnute
     F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
-  if (o.hr) { F.raiseR = 15; F.browR = -0.3; F.browL = 0.3; F.lid = 0.35; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.px = -0.8; }
+  if (o.hr || o.vier) { F.raiseR = 15; F.browR = -0.3; F.browL = 0.3; F.lid = 0.35; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.px = -0.8; }
   F.lid = Math.max(F.lid, blink(t, 5) * (F.sparkle ? 0.5 : 1));
   return F;
 }
@@ -1269,7 +1271,7 @@ function mitState(t, o, type) {
   if (o.calm) { S.tilt = -0.07;
     const k = eo(seg(t, L.k6.start + 0.2, L.k6.start + 0.6));
     S.arms = { r: cuArm(1, k, [155, 195], 'open', B * 14, { rot: -0.15 + Math.sin(t * 3) * 0.08 }) }; }
-  if (o.hr) { S.tilt = -0.08 + 0.015 * Math.sin(t * 2); }
+  if (o.hr || o.vier) { S.tilt = -0.08 + 0.015 * Math.sin(t * 2); }
   return { S, s, deskTop: ny + 182 * s };
 }
 function mitSceneCU(c, t, o, type) {
@@ -1280,15 +1282,16 @@ function mitSceneCU(c, t, o, type) {
   drawPerson(c, 'mit', S);
   mitDeskCU(c, deskTop, s);
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 560, 130, 0.15);
-  if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 850, 560, 140, 0.1); malleFoto(c, t, wordT('k1', 12), 1e9, 278, 990, -0.08, 0.95); }
+  if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 870, 680, 140, 0.1); malleFoto(c, t, wordT('k1', 12), 1e9, 278, 990, -0.08, 0.95); }
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 230, 560, 150, -0.1);
     c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
+  if (o.vier) emojiPop(c, t, L.k9.start, '😏', 850, 560, 140, 0.1);
   if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 11)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
 
-function chefPhone(c, t) {
+function chefPhone(c, t, o = {}) {
   c.drawImage(BG.chef, 0, 0);
   const F = chefFace(t, {});
   const d = t - T.phone;
@@ -1303,6 +1306,11 @@ function chefPhone(c, t) {
     F.brow = -0.5; F.raise = 22; F.eyeOpen = 1.3; F.pale = 0.6; F.red = 0.25;
     lipsync(F, 'chef', t, 0.85);
   }
+  if (o.rage) { // "Vier." -> Chef läuft knallrot an
+    const k = eo(seg(t, T.rage, T.rage + 0.3));
+    F.pale = 0; F.red = k; F.brow = lerp(-0.5, 1.2, k); F.raise = lerp(22, 0, k); F.lid = 0.1; F.eyeOpen = 1.25; F.px = 0; F.py = 0;
+    F.mouth = { open: 0.35 * k, smile: -0.6, smirk: 0, wide: 1.25, tall: 58 };
+  }
   const S = Object.assign(F, { t, x: 540, y: 1070, s: 1.3, arms: smoothArms(() => ({}), t), tilt: lerp(lerp(0, 0.08, look), -0.1, meek), lean: 0,
     bob: -12 * eo(seg(d, 0, 0.2)) + 16 * meek + Math.sin(t * 40) * 2 * meek, beat: beat('chef', t) * 0.4 });
   drawPerson(c, 'chef', S);
@@ -1310,7 +1318,8 @@ function chefPhone(c, t) {
   for (const [dx, dy, t0] of [[-185, -300, 0.4], [150, -250, 1.4], [-140, -220, 2.3], [190, -320, 3.0]]) if (t >= pick) sweat(c, 540 + dx * 0.7, 1070 + dy * 0.7, 0.95, seg(t - pick, t0 % 2.2, t0 % 2.2 + 1.1));
   chefDeskCU(c, 1070 + 182 * 1.3, 1.3);
   deskPhone(c, 300, 1070 + 182 * 1.3 + 20, 1.1, t >= TL.ring && t < pick, t, t >= pick);
-  if (t >= L.c7.start) emojiPop(c, t, wordT('c7', 2), '😅', 850, 560, 140, 0.15);
+  if (t >= L.c7.start && !o.rage) emojiPop(c, t, wordT('c7', 2), '😅', 850, 560, 140, 0.15);
+  if (o.rage) emojiPop(c, t, T.rage + 0.1, '💢', 850, 560, 150);
 }
 
 // ---------------------------------------------------------------- wide scene
@@ -1361,7 +1370,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MALLE-URLAUB', 'MALLE-URLAUBE', 'FIRMENKONTO', 'MALLE.', 'STÄNDIG', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MALLE-URLAUB', 'MALLE-URLAUBE', 'FIRMENKONTO', 'MALLE.', 'STÄNDIG', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?', 'VIER.']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
@@ -1494,7 +1503,7 @@ function renderShot(c, t, sh) {
   if (type === 'chefCU' || type === 'chefMCU') chefSceneCU(c, t, o, type);
   else if (type === 'mitCU' || type === 'mitECU') mitSceneCU(c, t, o, type);
   else if (type === 'wide') wideScene(c, t, o);
-  else if (type === 'chefPhone') chefPhone(c, t);
+  else if (type === 'chefPhone') chefPhone(c, t, o);
 }
 
 function camFor(t, sh) {
@@ -1515,6 +1524,7 @@ function camFor(t, sh) {
   if (o.slam) { const [sx, sy] = shake(t, L.c4.start + 0.02, 24, 0.4); cx += sx; cy += sy; }
   if (o.fired) { const [sx, sy] = shake(t, L.c5.start, 8, 0.4); cx += sx; cy += sy; }
   if (type === 'chefPhone') { const [sx, sy] = shake(t, TL.ring, 6, 0.3); cx += sx; cy += sy; }
+  if (o.rage) { const [sx, sy] = shake(t, T.rage + 0.1, 14, 0.4); cx += sx; cy += sy; }
   z = Math.max(z, 1.035);
   const hw = W / (2 * z), hh = H / (2 * z);
   cx = clamp(cx, hw, W - hw); cy = clamp(cy, hh, H - hh);

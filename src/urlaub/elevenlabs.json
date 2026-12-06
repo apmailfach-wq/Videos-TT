@@ -591,6 +591,17 @@
      "end": 2.573
     }
    ]
+  },
+  "k9": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/XrzbfRkZXHB1eZ3PS9IU/ULJ0TyQsVNJicbMiILZk/content.mp3?Expires=1796562000&KeyName=assets-cdn-key-1&Signature=JD2QNg4ZjjW5MBqWdhR2SQUfzjU=",
+   "skip": 0.3,
+   "words": [
+    {
+     "text": "Vier.",
+     "start": 0.393,
+     "end": 0.96
+    }
+   ]
   }
  }
 }
