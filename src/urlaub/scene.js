@@ -1089,7 +1089,7 @@ function porschePop(c, t, t0, x, y, lines = true) { // classic 911 side view (no
     c.strokeStyle = '#7A828C'; c.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + d * 20; c.beginPath(); c.moveTo(wx, -14); c.lineTo(wx + Math.cos(a) * 12, -14 + Math.sin(a) * 12); c.stroke(); } }
   c.restore();
 }
-function malleFoto(c, t, t0, tStamp, px = 735, py = 1010, rot = 0.07, sc = 1.2) { // Urlaubsfoto vom Chef + Stempel GESCHÄFTSREISE
+function malleFoto(c, t, t0, tStamp, px = 735, py = 1010, rot = 0.07, sc = 1.2) { // Urlaubsfoto vom Chef + Stempel FIRMENKONTO
   const k = eback(seg(t, t0 - 0.2, t0 + 0.1), 1.8); if (k <= 0) return;
   c.save(); c.translate(px, py); c.rotate(rot + Math.sin(t * 3) * 0.015); c.scale(k * sc, k * sc);
   c.fillStyle = 'rgba(0,0,0,0.25)'; rr(c, -128, -150, 270, 320, 8); c.fill();
@@ -1107,7 +1107,7 @@ function malleFoto(c, t, t0, tStamp, px = 735, py = 1010, rot = 0.07, sc = 1.2) 
   const ks = eback(seg(t, tStamp - 0.08, tStamp + 0.08), 2.5);
   if (ks > 0) { c.save(); c.translate(-5, -30); c.rotate(-0.25); c.scale(1.6 - 0.6 * ks, 1.6 - 0.6 * ks); c.globalAlpha = Math.min(1, ks);
     c.strokeStyle = '#E03131'; c.lineWidth = 7; rr(c, -150, -34, 300, 68, 10); c.stroke();
-    c.fillStyle = '#E03131'; c.font = '700 29px DejaVuB'; c.fillText('GESCHÄFTSREISE', 0, 3); c.restore(); }
+    c.fillStyle = '#E03131'; c.font = '700 29px DejaVuB'; c.fillText('FIRMENKONTO', 0, 3); c.restore(); }
   c.restore();
 }
 function creditCard(c, S, t, t0) { // goldene Kreditkarte des Chefs
@@ -1284,7 +1284,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 230, 560, 150, -0.1);
     c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
-  if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
+  if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 11)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
 
@@ -1361,7 +1361,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MALLE-URLAUB', 'GESCHÄFTSREISE', 'MALLE.', 'STÄNDIG', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MALLE-URLAUB', 'MALLE-URLAUBE', 'FIRMENKONTO', 'MALLE.', 'STÄNDIG', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);

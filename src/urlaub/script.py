@@ -16,7 +16,7 @@ LINES = [
     ("k6", "mit",  "Papa. Man kann seine Familie nicht feuern.",  "-2%",  "-4Hz",  0.0, 0.30),
     ("k7", "mit",  "Ich sag's Mama.",                             "+0%",  "+6Hz",  0.0, 0.50),
     ("c6", "chef", "Wer ist denn Mama?!",                         "+8%",  "+14Hz", 3.0, 0.15),
-    ("k8", "mit",  "Das Finanzamt. Die weiß noch nicht, dass dein Malle-Urlaub eine Geschäftsreise war.", "-6%",  "-2Hz",  0.0, 0.30),
+    ("k8", "mit",  "Das Finanzamt. Die weiß noch nicht, dass deine Malle-Urlaube immer übers Firmenkonto gehen.", "-6%",  "-2Hz",  0.0, 0.30),
     ("c7", "chef", "Kevin, mein Sohn! Drei Wochen Malle?",        "+0%",  "+0Hz",  1.0, 1.35),
 ]
 TAIL = 3.15   # Freeze + Text + CTA (Kommentar, Folgen)

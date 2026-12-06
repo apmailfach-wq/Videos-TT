@@ -458,67 +458,72 @@
    ]
   },
   "k8": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Hptg5ggwpTqABIAEx2cA/ZvZFZS7vyNhxoWP0WeTV/content.mp3?Expires=1796526000&KeyName=assets-cdn-key-1&Signature=CwoA8E4z_UDQjDSJqpLX1tI3QsM=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ozs3M3ez5a7nLaTAFQs0/ZztC5HdVWpxRFnC2CxhD/content.mp3?Expires=1796558400&KeyName=assets-cdn-key-1&Signature=V8dUJbAjqnzupVOLg4Th8N4iv8k=",
    "words": [
     {
      "text": "Das",
-     "start": 0.231,
-     "end": 0.24
+     "start": 0.082,
+     "end": 0.322
     },
     {
      "text": "Finanzamt.",
-     "start": 0.32,
-     "end": 1.52
+     "start": 0.482,
+     "end": 1.642
     },
     {
      "text": "Die",
-     "start": 1.84,
-     "end": 2.0
+     "start": 1.922,
+     "end": 2.082
     },
     {
      "text": "weiß",
-     "start": 2.08,
-     "end": 2.32
+     "start": 2.162,
+     "end": 2.322
     },
     {
      "text": "noch",
-     "start": 2.44,
-     "end": 2.56
+     "start": 2.402,
+     "end": 2.562
     },
     {
      "text": "nicht,",
-     "start": 2.64,
-     "end": 2.827
+     "start": 2.642,
+     "end": 2.842
     },
     {
      "text": "dass",
-     "start": 2.853,
-     "end": 2.96
+     "start": 2.882,
+     "end": 2.962
     },
     {
-     "text": "dein",
-     "start": 3.04,
-     "end": 3.2
+     "text": "deine",
+     "start": 3.002,
+     "end": 3.282
     },
     {
-     "text": "Malle-Urlaub",
-     "start": 3.28,
-     "end": 3.92
+     "text": "Malle-Urlaube",
+     "start": 3.322,
+     "end": 4.162
     },
     {
-     "text": "eine",
-     "start": 4.0,
-     "end": 4.16
+     "text": "immer",
+     "start": 4.322,
+     "end": 4.642
     },
     {
-     "text": "Geschäftsreise",
-     "start": 4.2,
-     "end": 5.12
+     "text": "übers",
+     "start": 4.682,
+     "end": 4.962
     },
     {
-     "text": "war.",
-     "start": 5.24,
-     "end": 5.68
+     "text": "Firmenkonto",
+     "start": 5.042,
+     "end": 5.682
+    },
+    {
+     "text": "gehen.",
+     "start": 5.762,
+     "end": 6.242
     }
    ]
   },
