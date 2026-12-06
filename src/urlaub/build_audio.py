@@ -233,7 +233,6 @@ place(sfx, whoosh(0.28), 0.0, -14)
 for k in range(2):                                                      # awkward silence
     place(sfx, cricket(), L["c1"]["end"] + 0.12 + k * 0.32, -20)
 place(sfx, whoosh(0.22), L["c2"]["start"] - 0.12, -16)
-place(sfx, whoosh(0.18), L["kx"]["start"] - 0.1, -18)                   # cut to Kevin mimicking
 place(sfx, thud(85, 0.4), L["c4"]["start"] + 0.02, -5)                  # fist on desk
 place(sfx, chair_scrape(), L["c5"]["start"] - 0.15, -10)
 place(sfx, thud(60, 0.3), L["c5"]["start"] - 0.04, -10)
