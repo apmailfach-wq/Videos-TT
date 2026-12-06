@@ -1282,8 +1282,8 @@ function mitSceneCU(c, t, o, type) {
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 560, 130, 0.15);
   if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 850, 560, 140, 0.1); malleFoto(c, t, wordT('k1', 9), 1e9, 278, 990, -0.08, 0.95); }
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
-  if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 560, 150, -0.1);
-    c.save(); c.translate(290, 905); c.scale(0.85, 0.85); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
+  if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 230, 560, 150, -0.1);
+    c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
   if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
