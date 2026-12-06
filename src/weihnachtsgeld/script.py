@@ -4,7 +4,7 @@ VOICES = {"chef": "de-DE-ConradNeural", "mit": "de-DE-FlorianMultilingualNeural"
 # (id, Figur, Text, rate, pitch, gain_db, Pause davor in s)
 LINES = [
     ("c1", "chef", "Kevin! Frohe Weihnachten. Hier: dein Weihnachtsgeld!", "", "", 1.5, 0.15),
-    ("c2", "chef", "Gold, Kevin! Echtes... Vollmilch-Gold!",       "", "", 1.5, 1.5),
+    ("c2", "chef", "Gold, Kevin! Echtes... Schoko-Gold!",          "", "", 1.5, 1.5),
     ("k1", "mit",  "Hm. Zartbitter. Wie meine Laune.",            "", "", 0.0, 0.25),
     ("k2", "mit",  "Danke, Chef. Ich hab auch was für dich.",     "", "", 0.0, 0.3),
     ("c3", "chef", "Für mich? Oh, Kevin!",                        "", "", 1.5, 0.2),

@@ -1600,7 +1600,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['WEIHNACHTSGELD!', 'VOLLMILCH-GOLD!', 'ZARTBITTER.', 'LAUNE.', 'DICH.', 'LEER!', 'MOTIVATION', 'KEVIN!', 'DIENSTPLAN', 'DU?!', '25.', '25!', 'EBEN.']);
+const PUNCH = new Set(['WEIHNACHTSGELD!', 'SCHOKO-GOLD!', 'ZARTBITTER.', 'LAUNE.', 'DICH.', 'LEER!', 'MOTIVATION', 'KEVIN!', 'DIENSTPLAN', 'DU?!', '25.', '25!', 'EBEN.']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
