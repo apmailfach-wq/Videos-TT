@@ -36,7 +36,7 @@ function speaking(spk, t) { return TL.lines.some(l => l.speaker === spk && t >= 
 // ------------------------------------------------------------------ palette
 const P = {
   chefSkin: '#E8B590', chefShade: '#D09572', chefHair: '#2A2420', chefGrey: '#6E6863',
-  shirtW: '#F6F6F3', shirtWShade: '#D9DCE1', tie: '#1D2742', tieShade: '#141B30', chefPants: '#2A2B33',
+  shirtW: '#F6F6F3', shirtWShade: '#D9DCE1', tie: '#1D2742', tieShade: '#141B30', chefPants: '#17181C',
   empSkin: '#DDA67F', empShade: '#C48862', empHair: '#6A4227', empHairHi: '#86593A',
   shirtB: '#8DB2D8', shirtBShade: '#7097C0', empPants: '#343F58', empShoe: '#4A3223', jacket: '#4E5B3C', jacketShade: '#3C4730',
   lip: '#9C4F45', mouth: '#3B1716', teeth: '#FBF8F2', tongue: '#C8605A',
@@ -358,8 +358,9 @@ function drawArmCU(c, who, ch, side, A) {
     hose(el, wr, 58, 58, ch.shirtShade, 0.83, 0.93);                           // shirt cuff
   }
 }
-function smoothArms(fn, t) {
-  const cur = fn(t); if (!cur) return cur;
+function smoothArms(fn0, t) {
+  const fn = tt => { const A = Object.assign({}, fn0(tt) || {}); if (!A.l) A.l = restArm(-1); if (!A.r) A.r = restArm(1); return A; };
+  const cur = fn(t);
   const N = 14, dt = 1 / 60, tau = 0.075;
   const avg = (tt) => {
     const out = {};
@@ -367,7 +368,7 @@ function smoothArms(fn, t) {
       if (!cur[key]) continue;
       let sx = 0, sy = 0, sr = 0, sc = 0, sw = 0;
       for (let i = 0; i < N; i++) {
-        const A = (fn(tt - i * dt) || {})[key] || { h: [ (key === 'l' ? -1 : 1) * 215, 600 ], rot: 0, curl: 0 };
+        const A = fn(tt - i * dt)[key];
         const w = Math.exp(-i * dt / tau);
         sx += A.h[0] * w; sy += A.h[1] * w; sr += (A.rot || 0) * w; sc += (A.curl || 0) * w; sw += w;
       }
@@ -388,8 +389,10 @@ function smoothArms(fn, t) {
   }
   return cur;
 }
+const REST = side => [side * 178, 168];
+function restArm(side) { return { cu: true, h: REST(side), kind: 'open', rot: side * 0.12, el: [side * 215, 300] }; }
 function cuArm(side, k, hand, kind, lift = 0, extra = {}) {
-  const rest = [side * 215, 600];
+  const rest = REST(side);
   return Object.assign({ cu: true, h: [lerp(rest[0], hand[0], k), lerp(rest[1], hand[1], k) - lift], kind }, extra);
 }
 
@@ -462,10 +465,10 @@ function drawLegs(c, ch, G) {
     const amp = G.amp ?? 0;
     const a1 = Math.sin(ph) * 0.42 * amp;
     const knee = Math.max(0, -Math.cos(ph)) * 0.75 * amp;
-    const hx = s * 50, kx = hx + Math.sin(a1) * th * (G.dir || 1), ky = hipY + Math.cos(a1) * th;
+    const big = ch === CHAR.chef, hx = s * (big ? 66 : 50), kx = hx + Math.sin(a1) * th * (G.dir || 1), ky = hipY + Math.cos(a1) * th;
     const a2 = a1 - knee;
     const fx = kx + Math.sin(a2) * sh * (G.dir || 1), fy = ky + Math.cos(a2) * sh;
-    limb(c, [[hx, hipY], [kx, ky], [fx, fy]], 70, ch.pants);
+    limb(c, [[hx, hipY], [kx, ky], [fx, fy]], big ? 86 : 70, ch.pants);
     rr(c, fx - 34 + (G.dir || 1) * 16, fy + 2, 72, 30, 14); fs(c, ch.shoe);
   }
 }
@@ -1241,8 +1244,9 @@ function wideScene(c, t, o) {
   }
   lipsync(CF, 'chef', t, 1.1);
   const [sx, sy] = o.fired ? shake(t, L.c5.start, 14, 0.45) : [0, 0];
-  chair(c, 255, 1090, 0.8);
-  drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, lean: o.fired ? 0.04 : 0, t, beat: beat('chef', t) }));
+  const standK = clamp((seatedY - chefY) / (seatedY - standY));   // Stuhl rollt weg, wenn er aufsteht
+  chair(c, lerp(255, -10, standK), 1090, 0.8);
+  drawPerson(c, 'chef', Object.assign(CF, { x: 255 + sx, y: chefY + sy, s: 0.8, arms: cArms, legs: { amp: 0 }, lean: o.fired ? 0.04 : 0, t, beat: beat('chef', t) }));
   if (o.fired) emojiPop(c, t, L.c5.start, '💢', 420, 660, 120);
   wideDesk(c);
   coatRack(c, 790, 1478, 1.0);
