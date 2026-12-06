@@ -226,57 +226,67 @@
    ]
   },
   "k5": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/woL6sD8A9ju7i102uZ9m/vP20m6NqIcBdfNprmXEo/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=X3mK01bDIbJ2HhNeBJ8MTv4ABuQ=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ArZedH0yPFqLkNGERpYp/QSnHV7AvKLlfmO8uBdIi/content.mp3?Expires=1796526000&KeyName=assets-cdn-key-1&Signature=q6rrBAOoDCrnlcs3YGcFWzsK9jo=",
    "words": [
     {
      "text": "Und",
-     "start": 0.081,
-     "end": 0.161
+     "start": 0.08,
+     "end": 0.24
     },
     {
-     "text": "wenn",
-     "start": 0.188,
-     "end": 0.241
+     "text": "deine",
+     "start": 0.28,
+     "end": 0.48
     },
     {
-     "text": "du",
-     "start": 0.321,
-     "end": 0.481
+     "text": "Kreditkarte",
+     "start": 0.56,
+     "end": 1.28
     },
     {
-     "text": "alt",
-     "start": 0.561,
-     "end": 0.721
+     "text": "nehm",
+     "start": 1.32,
+     "end": 1.44
     },
     {
-     "text": "bist,",
-     "start": 0.801,
-     "end": 1.281
+     "text": "ich",
+     "start": 1.52,
+     "end": 1.6
     },
     {
-     "text": "kommst",
-     "start": 1.441,
-     "end": 1.681
+     "text": "mit.",
+     "start": 1.72,
+     "end": 2.04
     },
     {
-     "text": "du",
-     "start": 1.721,
-     "end": 1.761
+     "text": "Für",
+     "start": 2.24,
+     "end": 2.32
     },
     {
-     "text": "ins",
-     "start": 1.881,
-     "end": 2.001
+     "text": "Notfälle.",
+     "start": 2.4,
+     "end": 3.16
     },
     {
-     "text": "billigste",
-     "start": 2.081,
-     "end": 2.561
+     "text": "Malle",
+     "start": 3.44,
+     "end": 3.76
     },
     {
-     "text": "Heim.",
-     "start": 2.641,
-     "end": 3.201
+     "text": "ist",
+     "start": 3.84,
+     "end": 4.0
+    },
+    {
+     "text": "ein",
+     "start": 4.08,
+     "end": 4.16
+    },
+    {
+     "text": "Notfall.",
+     "start": 4.28,
+     "end": 4.88
     }
    ]
   },

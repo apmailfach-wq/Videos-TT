@@ -11,7 +11,7 @@ LINES = [
     ("c3", "chef", "So war das nicht gemeint!",                   "+14%", "+4Hz",  2.5, 0.12),
     ("k4", "mit",  "Und im Porsche sitz ich vorne!",              "+10%", "+14Hz", 0.5, 0.15),
     ("c4", "chef", "Kevin!",                                      "+0%",  "+10Hz", 4.0, 0.10),
-    ("k5", "mit",  "Und wenn du alt bist, kommst du ins billigste Heim.", "+10%", "+20Hz", 0.5, 0.15),
+    ("k5", "mit",  "Und deine Kreditkarte nehm ich mit. Für Notfälle. Malle ist ein Notfall.", "+10%", "+20Hz", 0.5, 0.15),
     ("c5", "chef", "Raus! Sie sind gefeuert!",                    "+10%", "+16Hz", 4.5, 0.15),
     ("k6", "mit",  "Papa. Man kann seine Familie nicht feuern.",  "-2%",  "-4Hz",  0.0, 0.45),
     ("k7", "mit",  "Ich sag's Mama.",                             "+0%",  "+6Hz",  0.0, 0.80),

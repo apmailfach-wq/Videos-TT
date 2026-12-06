@@ -1064,6 +1064,20 @@ function porschePop(c, t, t0, x, y) { // classic 911 side view (no logo)
     c.strokeStyle = '#7A828C'; c.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + d * 20; c.beginPath(); c.moveTo(wx, -14); c.lineTo(wx + Math.cos(a) * 12, -14 + Math.sin(a) * 12); c.stroke(); } }
   c.restore();
 }
+function creditCard(c, S, t, t0) { // goldene Kreditkarte des Chefs
+  const h = S.arms.r.h, x = S.x + h[0] * S.s - 15, y = S.y + h[1] * S.s - 95;
+  const k = eback(seg(t, t0 - 0.25, t0 + 0.05), 1.8); if (k <= 0) return;
+  c.save(); c.translate(x, y); c.rotate(-0.12 + Math.sin(t * 5) * 0.03); c.scale(k, k);
+  c.fillStyle = INK; rr(c, -135, -86, 270, 172, 18); c.fill();
+  const g = c.createLinearGradient(-130, -80, 130, 80); g.addColorStop(0, '#FFE58A'); g.addColorStop(0.5, '#E8B931'); g.addColorStop(1, '#B8860B');
+  c.fillStyle = g; rr(c, -129, -80, 258, 160, 14); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.moveTo(-129, -20); c.lineTo(60, -80); c.lineTo(110, -80); c.lineTo(-129, 10); c.fill();
+  c.fillStyle = '#D9D2B6'; rr(c, -100, -38, 46, 36, 6); c.fill(); c.strokeStyle = '#9C8A55'; c.lineWidth = 2; c.strokeRect(-92, -30, 30, 20);
+  c.fillStyle = '#3B2C05'; c.font = '700 17px DejaVuB'; c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText('4711 0815 2026 0001', -105, 28); c.font = '700 18px DejaVuB'; c.fillText('HR. CHEF', -105, 58);
+  c.fillStyle = '#3B2C05'; c.font = '900 22px Inter'; c.textAlign = 'right'; c.fillText('GOLD', 112, -54);
+  c.restore();
+}
 function brochure(c, S, t, t0) { // Prospekt: Seniorenheim Sparfuchs
   const x = 735, y = 1000;
   const k = 1.0 * eback(seg(t, t0 - 0.25, t0 + 0.05), 1.8);
@@ -1120,9 +1134,10 @@ function mitFace(t, o) {
   }
   if (o.puppy) { F.pupil = 1.55; F.sparkle = 1; F.lid = 0.05; F.eyeOpen = 1.15; F.brow = -0.6; F.raise = 8; F.mouth.smile = 0.35; F.mouth.smirk = 0; F.px = -0.4; }
   if (o.gimme) F.shades = eback(seg(t, wordT('k3', 1) - 0.15, wordT('k3', 1) + 0.15), 1.4);
-  if (o.whiny) { const cold = eo(seg(t, wordT('k5', 5) - 0.1, wordT('k5', 5) + 0.15));   // erst zuckersüß, dann eiskalt
-    F.pupil = lerp(1.5, 1, cold); F.sparkle = 1 - cold; F.brow = lerp(-0.5, 0.2, cold); F.raise = lerp(8, 0, cold); F.lid = lerp(0.05, 0.5, cold);
-    F.mouth.smile = lerp(0.7, 0.05, cold); F.mouth.smirk = lerp(0, 0.45, cold); F.px = lerp(-0.4, -0.8, cold); }
+  if (o.whiny) { // frech, dann Zwinkern bei "Notfall"
+    F.brow = 0.1; F.raiseR = 12; F.lid = 0.3; F.mouth.smile = 0.7; F.mouth.smirk = 0.55; F.px = -0.6;
+    const w = wordT('k5', 11), wink = eo(seg(t, w - 0.05, w + 0.1)) * (1 - eo(seg(t, w + 0.55, w + 0.7)));
+    F.lidR = wink; F.raiseL = 10 * wink; F.mouth.smirk = lerp(0.55, 0.9, wink); }
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
   if (o.hr) { F.raiseR = 15; F.browR = -0.3; F.browL = 0.3; F.lid = 0.35; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.px = -0.8; }
   F.lid = Math.max(F.lid, blink(t, 5) * (F.sparkle ? 0.5 : 1));
@@ -1196,11 +1211,9 @@ function mitState(t, o, type) {
     S.arms = { r: cuArm(1, k, [160, 165], 'open', B * 20 - grab * 8, { rot: 0.15, curl: grab * 0.9 }) };
   }
   if (o.whiny) { // rubs his hands greedily, then presents "the company"
-    const k = eo(seg(t, L.k5.start + 0.05, L.k5.start + 0.35)), fw = wordT('k5', 7);
-    const sp = eback(seg(t, fw - 0.12, fw + 0.18), 1.3), rub = Math.sin(t * 6) * 4 * (1 - sp);
-    S.arms = { l: cuArm(-1, k, [-20 + rub, 140], 'open', B * 8, { rot: 0.1, el: [-180, 310] }),
-               r: cuArm(1, k, [lerp(20 + rub, 200, sp), lerp(136, 95, sp)], 'open', B * 8, { rot: lerp(-0.1, 0.3, sp), el: [lerp(180, 215, sp), 310] }) };
-    S.tilt = lerp(0.06, -0.04, sp);
+    const fw = wordT('k5', 2), sp = eback(seg(t, fw - 0.25, fw + 0.05), 1.3), wv = Math.sin(t * 5) * 6 * sp;   // hält die Karte hoch
+    S.arms = { r: cuArm(1, sp, [190 + wv, 60], 'fist', B * 8, { rot: 0.25 }) };
+    S.tilt = lerp(0, -0.05, sp);
   }
   if (o.calm) { S.tilt = -0.07;
     const k = eo(seg(t, L.k6.start + 0.2, L.k6.start + 0.6));
@@ -1218,7 +1231,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.ask) emojiPop(c, t, wordT('k1', 1), '🙏', 850, 470, 140, 0.1);
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 470, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 2), 0, 0); c.restore(); }
-  if (o.whiny) { brochure(c, S, t, wordT('k5', 7)); emojiPop(c, t, wordT('k5', 9), '👴', 850, 470, 150, -0.12); }
+  if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 470, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
   if (o.hr) emojiPop(c, t, wordT('k8', 7), '💶', 850, 470, 150, 0.12);
 }
 
@@ -1295,7 +1308,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'HEIM.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
