@@ -19,8 +19,9 @@ for lid, spk, text, *_ in LINES:
         with urllib.request.urlopen(man[lid]["url"], context=ctx) as r:
             mp3.write_bytes(r.read())
     f = TEMPO[spk]
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3)] + (["-t", str(man[lid]["cut"])] if "cut" in man[lid] else []) + ["-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
-    words = [dict(w, start=w["start"] / f, end=w["end"] / f) for w in man[lid]["words"]]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + (["-ss", str(man[lid]["skip"])] if "skip" in man[lid] else []) + ["-i", str(mp3)] + (["-t", str(man[lid]["cut"])] if "cut" in man[lid] else []) + ["-af", f"atempo={f:.4f}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
+    sk = man[lid].get("skip", 0)   # optional: Vorlauf (Atmer/Tag-Geräusch) abschneiden
+    words = [dict(w, start=max(0, w["start"] - sk) / f, end=max(0, w["end"] - sk) / f) for w in man[lid]["words"]]
     res.append(dict(id=lid, speaker=spk, text=text, wav=str(wav), words=words, gain=0.0))
     print("ok", lid)
 (OUT / "lines.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))

@@ -6,69 +6,80 @@
  },
  "lines": {
   "k1": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/bOkQWTW8X7HrdU3Nuj4T/7C7G2TN6HcdmG0o1PiUW/content.mp3?Expires=1796554800&KeyName=assets-cdn-key-1&Signature=1b1nI1udv5-WkqxzSsxOTx6bVOQ=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/5XuCtpOKAjZfugbxffr0/TcXfYjHy7v2bneVe56Oe/content.mp3?Expires=1796558400&KeyName=assets-cdn-key-1&Signature=jf6XheHMTUZ4SqU4aYQ6lRMDfL8=",
    "words": [
     {
      "text": "Chef,",
-     "start": 0.24,
-     "end": 0.76
-    },
-    {
-     "text": "bitte...",
-     "start": 0.88,
+     "start": 1.04,
      "end": 1.56
     },
     {
+     "text": "bitte...",
+     "start": 1.68,
+     "end": 2.32
+    },
+    {
      "text": "ich",
-     "start": 1.76,
-     "end": 1.92
+     "start": 2.48,
+     "end": 2.56
     },
     {
      "text": "will",
-     "start": 2.0,
-     "end": 2.08
+     "start": 2.64,
+     "end": 2.72
     },
     {
      "text": "auch",
-     "start": 2.133,
-     "end": 2.24
-    },
-    {
-     "text": "wenigstens",
-     "start": 2.32,
+     "start": 2.773,
      "end": 2.88
     },
     {
-     "text": "einmal",
+     "text": "wenigstens",
      "start": 2.96,
-     "end": 3.36
+     "end": 3.44
+    },
+    {
+     "text": "einmal",
+     "start": 3.52,
+     "end": 3.92
     },
     {
      "text": "nach",
-     "start": 3.44,
-     "end": 3.6
+     "start": 3.973,
+     "end": 4.08
     },
     {
      "text": "Malle.",
-     "start": 3.68,
-     "end": 4.16
+     "start": 4.16,
+     "end": 4.76
     },
     {
-     "text": "So",
-     "start": 4.32,
-     "end": 4.4
+     "text": "Du",
+     "start": 4.8,
+     "end": 4.88
     },
     {
-     "text": "wie",
-     "start": 4.48,
-     "end": 4.56
+     "text": "bist",
+     "start": 4.933,
+     "end": 5.04
     },
     {
-     "text": "du.",
-     "start": 4.72,
-     "end": 5.12
+     "text": "doch",
+     "start": 5.12,
+     "end": 5.2
+    },
+    {
+     "text": "ständig",
+     "start": 5.28,
+     "end": 5.68
+    },
+    {
+     "text": "da.",
+     "start": 5.8,
+     "end": 6.24
     }
-   ]
+   ],
+   "skip": 0.9
   },
   "c1": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/5hhTD0uuWCkblDC7cT4w/GZBNCu89YNU9gHemmlMJ/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=rDJsurCHmpm0r8wgF53_2s4I8nU=",

@@ -3,7 +3,7 @@ VOICES = {"chef": "de-DE-ConradNeural", "mit": "de-DE-FlorianMultilingualNeural"
 
 # (id, Figur, Text, rate, pitch, gain_db, Pause davor in s)
 LINES = [
-    ("k1", "mit",  "Chef, bitte... ich will auch wenigstens einmal nach Malle. So wie du.", "+8%",  "+0Hz",  0.0, 0.15),
+    ("k1", "mit",  "Chef, bitte... ich will auch wenigstens einmal nach Malle. Du bist doch ständig da.", "+8%",  "+0Hz",  0.0, 0.15),
     ("c1", "chef", "Ach, Kevin. Wir sind hier doch eine Familie.", "-4%",  "-6Hz",  1.5, 0.25),
     ("k2", "mit",  "Okay, Papa.",                                 "-12%", "+4Hz",  0.0, 0.75),
     ("c2", "chef", "Wie bitte?",                                  "+0%",  "+8Hz",  2.0, 0.20),
