@@ -1,0 +1,359 @@
+{
+ "flow": "IRNMZrZSZEv9oK2LxJTs",
+ "voices": {
+  "chef": "Willy Lübke",
+  "mit": "Ben"
+ },
+ "lines": {
+  "k1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Dy4B5UjWFEYQ7M7QYbZY/od26ttI0tYXWj7Hif1ct/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=eTN_VlmspN2Hy2iXPJTkLE8HO5I=",
+   "words": [
+    {
+     "text": "Chef,",
+     "start": 0.24,
+     "end": 0.84
+    },
+    {
+     "text": "gibt's",
+     "start": 1.04,
+     "end": 1.36
+    },
+    {
+     "text": "dieses",
+     "start": 1.4,
+     "end": 1.68
+    },
+    {
+     "text": "Jahr",
+     "start": 1.76,
+     "end": 1.92
+    },
+    {
+     "text": "Weihnachtsgeld?",
+     "start": 1.96,
+     "end": 2.96
+    }
+   ]
+  },
+  "c2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/IuLd11tSzsDu5DRZU8ni/3pUbEtW0F7YIgWOEm92s/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=3Ynoc9f6pfU30IR07uvja25-BOM=",
+   "words": [
+    {
+     "text": "Nicht",
+     "start": 1.04,
+     "end": 1.36
+    },
+    {
+     "text": "schon",
+     "start": 1.44,
+     "end": 1.68
+    },
+    {
+     "text": "wieder.",
+     "start": 1.84,
+     "end": 2.72
+    }
+   ]
+  },
+  "k3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/PJititqn6PenDk6A4Cpp/rk8eFbaqwD3L6sqeXxIj/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=7qp629oKFPilN83kswa7k7wXF8g=",
+   "words": [
+    {
+     "text": "Papa,",
+     "start": 0.08,
+     "end": 0.6
+    },
+    {
+     "text": "hier",
+     "start": 0.72,
+     "end": 0.8
+    },
+    {
+     "text": "ist",
+     "start": 0.88,
+     "end": 0.96
+    },
+    {
+     "text": "mein",
+     "start": 1.0,
+     "end": 1.12
+    },
+    {
+     "text": "Wunschzettel!",
+     "start": 1.2,
+     "end": 2.08
+    }
+   ]
+  },
+  "c3": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/TNnvLhlgmHAPKpZ6IVWH/vZ8I9rFzokSuOuQzRvSH/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=0DHHFixP2GobrlHX_UfpuRBPfIw=",
+   "words": [
+    {
+     "text": "Was",
+     "start": 0.16,
+     "end": 0.32
+    },
+    {
+     "text": "steht",
+     "start": 0.4,
+     "end": 0.64
+    },
+    {
+     "text": "da",
+     "start": 0.72,
+     "end": 0.8
+    },
+    {
+     "text": "drauf?!",
+     "start": 0.92,
+     "end": 1.68
+    }
+   ]
+  },
+  "k4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/aw0OQOgC3qXFkYHsHczH/ROFPMYxU0kcMfUwnO7GF/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=RIhwb9Gq5RXHztMS-gmxci0dwVo=",
+   "words": [
+    {
+     "text": "PlayStation.",
+     "start": 0.306,
+     "end": 0.96
+    },
+    {
+     "text": "iPhone.",
+     "start": 1.12,
+     "end": 1.84
+    },
+    {
+     "text": "Dein",
+     "start": 2.0,
+     "end": 2.24
+    },
+    {
+     "text": "Porsche.",
+     "start": 2.32,
+     "end": 3.2
+    }
+   ]
+  },
+  "k5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/YkETt99kSpiEsG6SLraN/TDidnmRwhyW2t7BQkXy5/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=bMYK6c5PQG5dkAG1o873Swn94PU=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.225,
+     "end": 0.24
+    },
+    {
+     "text": "Heiligabend",
+     "start": 0.32,
+     "end": 1.12
+    },
+    {
+     "text": "feier",
+     "start": 1.2,
+     "end": 1.44
+    },
+    {
+     "text": "ich",
+     "start": 1.52,
+     "end": 1.6
+    },
+    {
+     "text": "bei",
+     "start": 1.68,
+     "end": 1.76
+    },
+    {
+     "text": "dir.",
+     "start": 1.84,
+     "end": 2.4
+    }
+   ]
+  },
+  "c5": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/X7WhKFnwCQinnbsLhrmf/XQy12jIYbe1C43ZUXqFd/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=G3SUn2IjaGIPinyacZij0XlrOx0=",
+   "words": [
+    {
+     "text": "Auf",
+     "start": 0.364,
+     "end": 0.4
+    },
+    {
+     "text": "keinen",
+     "start": 0.48,
+     "end": 0.96
+    },
+    {
+     "text": "Fall!",
+     "start": 1.12,
+     "end": 1.84
+    }
+   ]
+  },
+  "c6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NrFx60hvfsbjjvDLFyJ5/6YVEmx8LZNm3D7p8upzA/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=1bL9mb1PId6CGS6x7atxp6Bx0Ic=",
+   "words": [
+    {
+     "text": "Bitte",
+     "start": 0.08,
+     "end": 0.32
+    },
+    {
+     "text": "nicht",
+     "start": 0.48,
+     "end": 0.72
+    },
+    {
+     "text": "das",
+     "start": 0.8,
+     "end": 0.88
+    },
+    {
+     "text": "Finanzamt!",
+     "start": 0.96,
+     "end": 2.0
+    }
+   ]
+  },
+  "k7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/1qKgj6vLNn6KqG8gaZc4/iE5svfRBmgbxWXfmt6R6/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=JlwXqKZWIxU3TF1xn-ue-NDdgt0=",
+   "words": [
+    {
+     "text": "Zu",
+     "start": 0.144,
+     "end": 0.24
+    },
+    {
+     "text": "spät.",
+     "start": 0.32,
+     "end": 1.04
+    },
+    {
+     "text": "Die",
+     "start": 1.28,
+     "end": 1.44
+    },
+    {
+     "text": "kommt",
+     "start": 1.52,
+     "end": 1.76
+    },
+    {
+     "text": "auch.",
+     "start": 1.84,
+     "end": 2.4
+    }
+   ]
+  },
+  "c7": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/qo1E16mwUNFGrny8UObn/HTHHJhGxeMIKQJNIlWwE/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=7pib2aKCBHM3BwZ2MzEWX0sSLf0=",
+   "words": [
+    {
+     "text": "...Frohe",
+     "start": 0.32,
+     "end": 0.64
+    },
+    {
+     "text": "Weihnachten,",
+     "start": 0.72,
+     "end": 1.32
+    },
+    {
+     "text": "Mama.",
+     "start": 1.36,
+     "end": 2.08
+    }
+   ]
+  },
+  "c1": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/5hhTD0uuWCkblDC7cT4w/GZBNCu89YNU9gHemmlMJ/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=rDJsurCHmpm0r8wgF53_2s4I8nU=",
+   "words": [
+    {
+     "text": "Ach,",
+     "start": 0.16,
+     "end": 0.56
+    },
+    {
+     "text": "Kevin.",
+     "start": 0.64,
+     "end": 1.44
+    },
+    {
+     "text": "Wir",
+     "start": 1.68,
+     "end": 1.76
+    },
+    {
+     "text": "sind",
+     "start": 1.84,
+     "end": 2.0
+    },
+    {
+     "text": "hier",
+     "start": 2.053,
+     "end": 2.16
+    },
+    {
+     "text": "doch",
+     "start": 2.24,
+     "end": 2.32
+    },
+    {
+     "text": "eine",
+     "start": 2.36,
+     "end": 2.56
+    },
+    {
+     "text": "Familie.",
+     "start": 2.64,
+     "end": 3.68
+    }
+   ]
+  },
+  "k2": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/QzokHWiMtiokInsXUUYk/OOzJciMcSfeRAJAhuACl/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=bNyeU_kYaFyl5yHmqYVTbgDMyh8=",
+   "words": [
+    {
+     "text": "Okay,",
+     "start": 0.4,
+     "end": 1.28
+    },
+    {
+     "text": "Papa.",
+     "start": 1.52,
+     "end": 2.32
+    }
+   ]
+  },
+  "c4": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/WVp92JTHr1CsQCh120in/KGJBdwEKlSUXUoFIBCLW/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=Ztddr49S-l__nICLvG5VWzLcHms=",
+   "words": [
+    {
+     "text": "Kevin!",
+     "start": 0.16,
+     "end": 1.04
+    }
+   ]
+  },
+  "k6": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/oBSD1quTMWNWpGG83BTO/RdLvtdX0IqQfEQYK28UP/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=snJZPQBcaHbjF2U7Z_QT3zjh-kA=",
+   "words": [
+    {
+     "text": "Ich",
+     "start": 0.32,
+     "end": 0.48
+    },
+    {
+     "text": "sag's",
+     "start": 0.56,
+     "end": 0.96
+    },
+    {
+     "text": "Mama.",
+     "start": 1.04,
+     "end": 2.0
+    }
+   ]
+  }
+ }
+}
