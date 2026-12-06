@@ -1148,23 +1148,40 @@ function wishList(c, S, t, list) { // Wunschzettel: Kevin hält ihn oben, er rol
     c.fillStyle = '#1E3A8A'; c.fillText(`${i + 1}. ${it}`, x0 + 18, y + 2); });
   c.restore();
 }
-function coin(c, x, y, r, t, bitten, tSpark = -1) { // Schoko-Goldtaler (Folie, €-Prägung); bitten: Bissspur
-  c.save(); c.translate(x, y);
+const BITES = [[-0.95, -0.2], [0.75, 0.75]];
+function coin(c, x, y, r, t, bitten, tSpark = -1) { // Schoko-Goldtaler (Folie, €-Prägung); bitten: 0/1/2 Bisse (Schoko-Kante sichtbar)
   const spin = tSpark > 0 ? Math.cos(clamp(seg(t, tSpark, tSpark + 0.6)) * Math.PI * 4) : 1, sx = 0.25 + 0.75 * Math.abs(spin);
-  c.scale(sx, 1);
-  if (bitten) { c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); for (let i = 0; i < 4; i++) c.arc(r * 0.95, -r * 0.45 + i * r * 0.3, r * 0.22, 0, Math.PI * 2, true); if (bitten === 2) c.arc(-r * 0.9, r * 0.5, r * 0.5, 0, Math.PI * 2, true); c.clip('evenodd'); }
-  const g = c.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#FFF1A8'); g.addColorStop(0.45, '#F2C230'); g.addColorStop(1, '#A97C0E');
-  c.fillStyle = INK; ell(c, 0, 0, r + 4, r + 4); c.fill(); c.fillStyle = g; ell(c, 0, 0, r, r); c.fill();
-  c.strokeStyle = 'rgba(120,80,0,0.6)'; c.lineWidth = r * 0.06; ell(c, 0, 0, r * 0.78, r * 0.78); c.stroke();
-  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84); c.lineTo(Math.cos(a) * r * 0.97, Math.sin(a) * r * 0.97); c.stroke(); }
-  c.fillStyle = '#8A6206'; c.font = `900 ${r * 0.9}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('€', 0, r * 0.05);
-  c.fillStyle = 'rgba(255,255,255,0.5)'; ell(c, -r * 0.35, -r * 0.4, r * 0.25, r * 0.12, -0.6); c.fill();
-  c.restore();
-  if (bitten) { c.save(); c.translate(x, y); c.scale(sx, 1); c.fillStyle = '#5A3418'; for (let i = 0; i < 4; i++) { ell(c, r * 0.95 - r * 0.2, -r * 0.45 + i * r * 0.3, r * 0.05, r * 0.12); c.fill(); } c.restore(); }
+  const P = Math.ceil(r + 12), cv2 = mkCanvas(2 * P, 2 * P), g2 = cv2.getContext('2d'); g2.translate(P, P);
+  const g = g2.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#FFF1A8'); g.addColorStop(0.45, '#F2C230'); g.addColorStop(1, '#A97C0E');
+  g2.fillStyle = INK; ell(g2, 0, 0, r + 4, r + 4); g2.fill(); g2.fillStyle = g; ell(g2, 0, 0, r, r); g2.fill();
+  g2.strokeStyle = 'rgba(120,80,0,0.6)'; g2.lineWidth = r * 0.06; ell(g2, 0, 0, r * 0.78, r * 0.78); g2.stroke();
+  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; g2.beginPath(); g2.moveTo(Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84); g2.lineTo(Math.cos(a) * r * 0.97, Math.sin(a) * r * 0.97); g2.stroke(); }
+  g2.fillStyle = '#8A6206'; g2.font = `900 ${r * 0.9}px Inter`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('€', 0, r * 0.05);
+  g2.fillStyle = 'rgba(255,255,255,0.5)'; ell(g2, -r * 0.35, -r * 0.4, r * 0.25, r * 0.12, -0.6); g2.fill();
+  const holes = (k) => { const out = []; for (let b = 0; b < k; b++) { const [bx, by] = BITES[b], cx = bx * r, cy = by * r, a0 = Math.atan2(-cy, -cx);
+    out.push([cx, cy, r * 0.55]); for (let i = -2; i <= 2; i++) { const a = a0 + i * 0.42; out.push([cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.13]); } } return out; };
+  if (bitten) { const H = holes(bitten);
+    g2.globalCompositeOperation = 'source-atop'; g2.fillStyle = '#4A2A12';               // Schokokante unter der Folie
+    for (const [hx, hy, hr] of H) { ell(g2, hx, hy, hr + r * 0.11, hr + r * 0.11); g2.fill(); }
+    g2.globalCompositeOperation = 'destination-out';
+    for (const [hx, hy, hr] of H) { ell(g2, hx, hy, hr, hr); g2.fill(); }
+    g2.globalCompositeOperation = 'source-over'; }
+  c.save(); c.translate(x, y); c.scale(sx, 1); c.drawImage(cv2, -P, -P); c.restore();
   if (tSpark > 0) { const d = t - tSpark; if (d > 0 && d < 1.6) { c.save(); c.fillStyle = '#FFFFFF'; c.globalAlpha = 1 - d / 1.6;
     for (let i = 0; i < 6; i++) { const a = i * 1.05 + d * 2, rr_ = r * (1.3 + 0.5 * Math.sin(d * 6 + i)); const px = x + Math.cos(a) * rr_, py = y + Math.sin(a) * rr_, sz = 10 + 8 * Math.sin(d * 9 + i);
       c.beginPath(); c.moveTo(px, py - sz); c.lineTo(px + sz * 0.3, py - sz * 0.3); c.lineTo(px + sz, py); c.lineTo(px + sz * 0.3, py + sz * 0.3); c.lineTo(px, py + sz); c.lineTo(px - sz * 0.3, py + sz * 0.3); c.lineTo(px - sz, py); c.lineTo(px - sz * 0.3, py - sz * 0.3); c.closePath(); c.fill(); }
     c.restore(); } }
+}
+function crunch(c, t, t0, x, y) { // CRUNCH!-Schriftzug + Schokokrümel
+  const d = t - t0; if (d < 0 || d > 1.0) return;
+  c.save(); c.fillStyle = '#4A2A12';
+  for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1, a = (side > 0 ? 0 : Math.PI) - side * (0.2 + hash(i + 11) * 0.9), v = 700 + hash(i + 40) * 500;
+    if (d > 0.5) continue; const px = x + Math.cos(a) * v * d, py = y + Math.sin(a) * v * d + 1600 * d * d; c.globalAlpha = 1 - d * 2; ell(c, px, py, 7 + hash(i) * 6, 6 + hash(i + 5) * 5); c.fill(); }
+  c.restore();
+  const k = eback(clamp(d / 0.12), 2), a = 1 - clamp((d - 0.6) / 0.4);
+  c.save(); c.globalAlpha = a; c.translate(x + 230, y - 330); c.rotate(-0.15); c.scale(k, k);
+  c.font = '900 92px Unbounded'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  c.lineWidth = 18; c.strokeStyle = INK; c.strokeText('KNACK!', 0, 0); c.fillStyle = '#FFD43B'; c.fillText('KNACK!', 0, 0); c.restore();
 }
 function giftBox(c, t, x, y, s, tRip, tOpen, tIn = -1) { // große Geschenkbox; y = Unterkante. Papier reißt, Deckel fliegt, Motte
   const kin = tIn < 0 ? 1 : eback(seg(t, tIn, tIn + 0.25), 1.6); if (kin <= 0) return;
@@ -1315,7 +1332,10 @@ function mitFace(t, o) {
     F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
   if (o.stare) { F.lid = 0.5; F.brow = 0.05; F.mouth.smile = -0.05; F.mouth.smirk = 0; F.px = 0; F.py = 0.7; }
-  if (o.bite) { F.lid = 0.45; F.brow = 0.1; F.mouth.smile = 0.05; F.mouth.smirk = 0.15; F.px = -0.5; }
+  if (o.bite) { F.lid = 0.45; F.brow = 0.1; F.mouth.smile = 0.05; F.mouth.smirk = 0.15; F.px = -0.5;
+    const tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35;
+    if (t > tb - 0.32 && t < tb) { const k = eo(seg(t, tb - 0.32, tb - 0.1)); F.mouth.open = k; F.mouth.tall = 40 + 30 * k; F.mouth.wide = 1 + 0.2 * k; F.lid = 0.2; F.eyeOpen = 1.1; }
+    if (t >= tb && t < tb + 0.7 && !speaking('mit', t)) F.mouth.open = 0.35 * Math.abs(Math.sin((t - tb) * 14)); }
   if (o.papa2) { F.mouth.smile = 0.6; F.mouth.smirk = 0.5; F.raiseR = 10; F.lid = 0.35; }
   if (o.motiv) { F.lid = 0.4; F.brow = -0.1; F.mouth.smile = 0.35; F.mouth.smirk = 0.35; F.px = -0.6; }
   if (o.calShow) { F.lid = 0.15; F.brow = -0.3; F.raise = 6; F.mouth.smile = 0.75; F.sparkle = 0.5; F.px = -0.4; }
@@ -1424,9 +1444,11 @@ function mitState(t, o, type) {
   if (o.wish) { const k = eback(seg(t, T.k3 + 0.1, T.k3 + 0.45), 1.3), wv = Math.sin(t * 4) * 4;   // hält den Wunschzettel oben an beiden Ecken
     S.arms = { l: cuArm(-1, k, [-150, 15 + wv], 'fist', 0, { rot: 0.15 }), r: cuArm(1, k, [150, 15 - wv], 'fist', 0, { rot: -0.15 }) }; }
   if (o.stare) { S.tilt = 0; S.lean = 0.03; }
-  if (o.bite) { const tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35;
-    const up = eio(seg(t, tb - 0.45, tb - 0.05)) * (1 - eio(seg(t, tb + 0.5, tb + 0.95)));
-    S.arms = { r: cuArm(1, 1, [lerp(170, 45, up), lerp(130, -55, up)], 'fist', 0, { rot: lerp(-0.1, -0.6, up) }) }; S.tilt = -0.03 * up; }
+  if (o.bite) { const tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35, tEnd = o.papa2 ? L.k6.end : wordT('k2', 0) - 0.25;
+    const up = eio(seg(t, tb - 0.42, tb - 0.08)), show = eio(seg(t, tb + 0.12, tb + 0.4)), down = eio(seg(t, tEnd, tEnd + 0.35));
+    let hx = lerp(170, 30, up), hy = lerp(130, -52, up); hx = lerp(hx, 175, show); hy = lerp(hy, -10, show); hx = lerp(hx, 170, down); hy = lerp(hy, 130, down);
+    S.arms = { r: cuArm(1, 1, [hx, hy], 'fist', 0, { rot: lerp(-0.1, -0.6, up * (1 - show)) }) };
+    S.tilt = -0.04 * up * (1 - show) + (t > tb && t < tb + 0.15 ? Math.sin((t - tb) * 60) * 0.02 : 0); }
   if (o.calShow) { const k = eback(seg(t, T.k4 + 0.1, T.k4 + 0.45), 1.3);
     S.arms = { l: cuArm(-1, k, [-150, 15], 'fist', 0, { rot: 0.15 }), r: cuArm(1, k, [150, 15], 'fist', 0, { rot: -0.15 }) }; }
   if (o.xmas) { S.tilt = -0.06 + 0.03 * Math.sin(t * 3); S.bob = Math.sin(t * 6) * 3; }
@@ -1445,7 +1467,9 @@ function mitSceneCU(c, t, o, type) {
   if (o.wish) wishList(c, S, t, o.list);
   if (o.stare) { coin(c, 540, deskTop - 10, 58, t, false, T.stare); emojiPop(c, t, T.stare + 0.25, '🦗', 210, 620, 120, -0.1); emojiPop(c, t, T.stare + 0.8, '😐', 850, 560, 140, 0.1); }
   if (o.bite) { const h = S.arms.r.h, tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35;
-    coin(c, S.x + h[0] * S.s - 8, S.y + h[1] * S.s - 62, 44, t, o.papa2 ? 2 : t > tb, -1);
+    const show = eio(seg(t, tb + 0.12, tb + 0.4)) * (1 - eio(seg(t, o.papa2 ? L.k6.end : wordT('k2', 0) - 0.25, (o.papa2 ? L.k6.end : wordT('k2', 0) - 0.25) + 0.35)));
+    coin(c, S.x + h[0] * S.s - 8 - 10 * show, S.y + h[1] * S.s - 62 - 30 * show, 46 + 26 * show, t, o.papa2 ? (t > tb ? 2 : 1) : (t > tb ? 1 : 0), -1);
+    crunch(c, t, tb, S.x + 30, S.y - 115);
     if (!o.papa2) { emojiPop(c, t, wordT('k1', 1), '🍫', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k1', 4), '😒', 210, 600, 130, -0.1);
       giftBox(c, t, 250, deskTop + 18, 0.8, 1e9, 1e9, wordT('k2', 2) - 0.2); emojiPop(c, t, wordT('k2', 6), '😇', 850, 560, 140, 0.1); }
     else emojiPop(c, t, wordT('k6', 2), '😏', 850, 560, 140, 0.1); }
