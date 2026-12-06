@@ -979,7 +979,7 @@ function coatRack(c, x, floorY, s) {
 // ================================================================== SHOTS
 const FR = TL.freeze, END = TL.total;
 const T = {
-  c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06,
+  c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06, kx: L.kx.start - 0.06,
   k4: L.k4.start - 0.08, c4: L.c4.start - 0.1, k5: L.k5.start - 0.08, c5: L.c5.start - 0.22, k6: L.k6.start - 0.1,
   walk: L.k6.end + 0.12, c6: L.c6.start - 0.08, k8: L.k8.start - 0.06, phone: L.k8.end + 0.12, freeze: FR,
 };
@@ -989,7 +989,8 @@ const SHOTS = [
   [T.beat, T.c2, 'mitCU', { papa: true }],
   [T.c2, T.k3, 'chefCU', { confused: true }],
   [T.k3, T.c3, 'mitCU', { puppy: true, gimme: true }],
-  [T.c3, T.k4, 'chefMCU', { stop: true }],
+  [T.c3, T.kx, 'chefMCU', { stop: true }],
+  [T.kx, T.k4, 'mitCU', { mimic: true }],
   [T.k4, T.c4, 'mitCU', { puppy: true, keys: true }],
   [T.c4, T.k5, 'chefMCU', { slam: true }],
   [T.k5, T.c5, 'mitCU', { whiny: true }],
@@ -1138,6 +1139,8 @@ function mitFace(t, o) {
     F.brow = 0.1; F.raiseR = 12; F.lid = 0.3; F.mouth.smile = 0.7; F.mouth.smirk = 0.55; F.px = -0.6;
     const w = wordT('k5', 11), wink = eo(seg(t, w - 0.05, w + 0.1)) * (1 - eo(seg(t, w + 0.55, w + 0.7)));
     F.lidR = wink; F.raiseL = 10 * wink; F.mouth.smirk = lerp(0.55, 0.9, wink); }
+  if (o.mimic) { // äfft den Chef nach: Augen verdreht, Brauen hoch, Schnute
+    F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
   if (o.calm) { F.lid = 0.35; F.brow = -0.15; F.raise = 3; F.mouth.smile = 0.3; F.px = -0.5; }
   if (o.hr) { F.raiseR = 15; F.browR = -0.3; F.browL = 0.3; F.lid = 0.35; F.mouth.smile = 0.8; F.mouth.smirk = 0.6; F.px = -0.8; }
   F.lid = Math.max(F.lid, blink(t, 5) * (F.sparkle ? 0.5 : 1));
@@ -1205,6 +1208,9 @@ function mitState(t, o, type) {
   if (o.gimme) { const k = eback(seg(t, L.k3.start + 0.25, L.k3.start + 0.55), 1.4);
     const beck = (0.5 - 0.5 * Math.cos(t * 7)) * 0.8 * k;
     S.arms = { r: cuArm(1, k, [160, 180], 'open', B * 22, { rot: 0.2, curl: beck }), l: cuArm(-1, k, [-160, 190], 'open', B * 18, { rot: -0.2, curl: beck }) }; }
+  if (o.mimic) { const k = eback(seg(t, T.kx, T.kx + 0.2), 1.5), w = Math.sin(t * 9) * 7;   // dieselbe Stopp-Geste wie der Chef
+    S.arms = { l: cuArm(-1, k, [-205 + w, 90], 'open', 0, { rot: 0.1 }), r: cuArm(1, k, [205 + w, 90], 'open', 0, { rot: -0.1 }) };
+    S.tilt = Math.sin(t * 14) * 0.07; S.lean = -0.03; S.bob = Math.sin(t * 14) * 3; }
   if (o.keys) { // "Schlüssel her" – grabbing hand
     const k = eback(seg(t, L.k4.start + 0.2, L.k4.start + 0.5));
     const grab = t > L.k4.start + 0.6 ? (0.5 - 0.5 * Math.cos((t - L.k4.start - 0.6) * 8)) : 0;
@@ -1230,9 +1236,17 @@ function mitSceneCU(c, t, o, type) {
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 470, 130, 0.15);
   if (o.ask) emojiPop(c, t, wordT('k1', 1), '🙏', 850, 470, 140, 0.1);
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 470, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
-  if (o.keys) { c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 2), 0, 0); c.restore(); }
+  if (o.mimic) emojiPop(c, t, wordT('kx', 1), '🎭', 850, 470, 150, 0.12);
+  if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 470, 150, -0.1);
+    c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore();
+    emojiPop(c, t, wordT('k4', 10), '⏰', 230, 520, 140, 0.1); }
+  if (o.hr) { c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k8', 8), 0, 0); c.restore();
+    const tw = wordT('k8', 10), k = eback(seg(t, tw - 0.1, tw + 0.15), 2.2);
+    if (k > 0) { c.save(); c.translate(770, 1000); c.rotate(-0.08); c.scale(k, k);
+      c.fillStyle = INK; rr(c, -150, -38, 300, 76, 12); c.fill(); c.fillStyle = '#E03131'; rr(c, -145, -33, 290, 66, 9); c.fill();
+      c.fillStyle = '#fff'; c.font = '700 36px DejaVuB'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FIRMENWAGEN', 0, 2); c.restore(); }
+    emojiPop(c, t, wordT('k8', 10), '🚨', 850, 470, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 470, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
-  if (o.hr) emojiPop(c, t, wordT('k8', 7), '💶', 850, 470, 150, 0.12);
 }
 
 function chefPhone(c, t) {
@@ -1308,7 +1322,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
+const PUNCH = new Set(['FLUGHAFEN', 'PORSCHE.', 'MORGENS.', 'FIRMENWAGEN', 'URLAUB.', 'PAPA.', 'MALLE!', 'ZAHLST.', 'PORSCHE', 'KEVIN!', 'KREDITKARTE', 'NOTFALL.', 'GEFEUERT!', 'FEUERN.', 'MAMA.', 'MAMA?!', 'FINANZAMT.', 'HÄLFTE.', 'SOHN!', 'MALLE?']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
