@@ -36,7 +36,7 @@ function speaking(spk, t) { return TL.lines.some(l => l.speaker === spk && t >= 
 // ------------------------------------------------------------------ palette
 const P = {
   chefSkin: '#E8B590', chefShade: '#D09572', chefHair: '#2A2420', chefGrey: '#6E6863',
-  shirtW: '#F6F6F3', shirtWShade: '#D9DCE1', tie: '#1D2742', tieShade: '#141B30', chefPants: '#17181C',
+  shirtW: '#F6F6F3', shirtWShade: '#D9DCE1', tie: '#1D2742', tieShade: '#141B30', chefPants: '#2A2B33',
   empSkin: '#DDA67F', empShade: '#C48862', empHair: '#6A4227', empHairHi: '#86593A',
   shirtB: '#8DB2D8', shirtBShade: '#7097C0', empPants: '#343F58', empShoe: '#4A3223', jacket: '#4E5B3C', jacketShade: '#3C4730',
   lip: '#9C4F45', mouth: '#3B1716', teeth: '#FBF8F2', tongue: '#C8605A',
@@ -458,6 +458,16 @@ function gArm(side, k, hand, kind, B = 0, flip) {
   return { h: [hx, hy], el, kind, flip: flip ?? side };
 }
 function drawLegs(c, ch, G) {
+  if (ch === CHAR.chef && !(G.amp > 0)) { // Chef steht: weite Anzughose wie vorher, nur mit Spalt zwischen den Beinen
+    const wa = ch.waist * 1.08;
+    c.beginPath(); c.moveTo(-wa, 425); c.lineTo(wa, 425); c.lineTo(wa - 6, 905); c.lineTo(30, 905); c.lineTo(6, 505);
+    c.lineTo(-6, 505); c.lineTo(-30, 905); c.lineTo(-wa + 6, 905); c.closePath();
+    c.fillStyle = ch.pants; c.fill(); c.lineWidth = 5; c.strokeStyle = INK; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.07)'; c.lineWidth = 4;                       // Bügelfalten
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * wa * 0.5, 470); c.lineTo(sd * wa * 0.5, 895); c.stroke(); }
+    for (const sd of [-1, 1]) { rr(c, sd > 0 ? 20 : -wa - 4, 900, wa - 16, 34, 14); fs(c, ch.shoe); }
+    return;
+  }
   // hips at y=430; G.walk = phase (radians) or null, G.amp
   const hipY = 430, th = 240, sh = 235;
   for (const s of [-1, 1]) {
@@ -465,7 +475,7 @@ function drawLegs(c, ch, G) {
     const amp = G.amp ?? 0;
     const a1 = Math.sin(ph) * 0.42 * amp;
     const knee = Math.max(0, -Math.cos(ph)) * 0.75 * amp;
-    const big = ch === CHAR.chef, hx = s * (big ? 66 : 50), kx = hx + Math.sin(a1) * th * (G.dir || 1), ky = hipY + Math.cos(a1) * th;
+    const big = false, hx = s * 50, kx = hx + Math.sin(a1) * th * (G.dir || 1), ky = hipY + Math.cos(a1) * th;
     const a2 = a1 - knee;
     const fx = kx + Math.sin(a2) * sh * (G.dir || 1), fy = ky + Math.cos(a2) * sh;
     limb(c, [[hx, hipY], [kx, ky], [fx, fy]], big ? 86 : 70, ch.pants);
