@@ -205,7 +205,7 @@ def door_close():
 
 L = {l["id"]: l for l in lines}
 FREEZE = round((L["c7"]["end"] + 0.85) * FPS) / FPS
-RING = L["k7"]["end"] + 0.25
+RING = L["c6"]["end"] + 0.25
 
 
 def cricket():
@@ -239,7 +239,7 @@ place(sfx, thud(60, 0.3), L["c5"]["start"] - 0.04, -10)
 for k in range(4):                                                      # walks to the door
     place(sfx, step(), L["c5"]["end"] + 0.12 + k * 0.24, -22)
 place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
-sting([98, 92.5], 1.0, L["k7"]["end"] - 0.05, -9)                       # dun!
+sting([98, 92.5], 1.0, L["k6"]["end"] - 0.05, -9)                       # dun!
 for k in range(2):
     place(sfx, ring(0.3), RING + k * 0.38, -9)                         # HR is calling
 place(sfx, thud(900, 0.05), L["c7"]["start"] - 0.35, -14)                # speakerphone button

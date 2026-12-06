@@ -13,9 +13,8 @@ LINES = [
     ("c4", "chef", "Kevin!",                                      "", "", 4.0, 0.10),
     ("k5", "mit",  "Und Heiligabend feier ich bei dir.",          "", "", 0.5, 0.15),
     ("c5", "chef", "Auf keinen Fall!",                            "", "", 4.5, 0.12),
-    ("k6", "mit",  "Ich sag's Mama.",                             "", "", 0.0, 0.6),
+    ("k6", "mit",  "Ich hab Mama auch schon eingeladen...",       "", "", 0.0, 0.6),
     ("c6", "chef", "Bitte nicht das Finanzamt!",                  "", "", 3.0, 0.12),
-    ("k7", "mit",  "Ich hab Mama auch schon eingeladen...",       "", "", 0.0, 0.25),
     ("c7", "chef", "...Frohe Weihnachten, Mama.",                 "", "", 1.0, 1.2),
 ]
 TAIL = 3.15   # Freeze + Text + CTA (Kommentar, Folgen)

@@ -1008,7 +1008,7 @@ const FR = TL.freeze, END = TL.total;
 const T = {
   c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06,
   k4: L.k4.start - 0.08, c4: L.c4.start - 0.1, k5: L.k5.start - 0.08, c5: L.c5.start - 0.22,
-  walk: L.c5.end + 0.12, c6: L.c6.start - 0.08, k7: L.k7.start - 0.06, phone: L.k7.end + 0.12, freeze: FR,
+  walk: L.c5.end + 0.12, c6: L.c6.start - 0.08, phone: L.c6.end + 0.12, freeze: FR,
 };
 const SHOTS = [
   [0, T.c1, 'mitCU', { ask: true }],
@@ -1022,8 +1022,7 @@ const SHOTS = [
   [T.k5, T.c5, 'mitCU', { xmas: true }],
   [T.c5, T.walk, 'wide', { fired: true }],
   [T.walk, T.c6, 'wide', { door: true }],
-  [T.c6, T.k7, 'chefCU', { mama: true }],
-  [T.k7, T.phone, 'mitECU', { smug: true }],
+  [T.c6, T.phone, 'chefCU', { mama: true }],
   [T.phone, END + 0.01, 'chefPhone', {}],
 ];
 
@@ -1403,6 +1402,7 @@ function wideScene(c, t, o) {
   chair(c, lerp(255, -10, standK), 1090, 0.8);
   drawPerson(c, 'chef', Object.assign(CF, { x: 290 + sx, y: chefY + sy, s: 0.8, arms: cArms, legs: { amp: 0 }, lean: o.fired ? 0.04 : 0, t, beat: beat('chef', t) }));
   if (o.fired) emojiPop(c, t, L.c5.start, '💢', 420, 660, 120);
+  if (o.door) { emojiPop(c, t, wordT('k6', 2), '😏', 850, 560, 130, 0.1); emojiPop(c, t, wordT('k6', 5), '💌', 560, 560, 130, -0.12); }
   wideDesk(c);
   coatRack(c, 790, 1478, 1.0);
   drawJacketHanging(c, 835, 828, 0.78, 0.05);

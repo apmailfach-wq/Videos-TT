@@ -215,41 +215,6 @@
     }
    ]
   },
-  "k7": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/8OvaKXX6HPJLAthQjbxb/5G1yji8t4nEVN3C3Dxzb/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=Zp6kfvTxsmC52xEdDC1589qPSN0=",
-   "words": [
-    {
-     "text": "Ich",
-     "start": 0.08,
-     "end": 0.16
-    },
-    {
-     "text": "hab",
-     "start": 0.24,
-     "end": 0.32
-    },
-    {
-     "text": "Mama",
-     "start": 0.4,
-     "end": 0.64
-    },
-    {
-     "text": "auch",
-     "start": 0.72,
-     "end": 0.88
-    },
-    {
-     "text": "schon",
-     "start": 0.92,
-     "end": 1.12
-    },
-    {
-     "text": "eingeladen...",
-     "start": 1.24,
-     "end": 2.0
-    }
-   ]
-  },
   "c7": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/qo1E16mwUNFGrny8UObn/HTHHJhGxeMIKQJNIlWwE/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=7pib2aKCBHM3BwZ2MzEWX0sSLf0=",
    "words": [
@@ -341,21 +306,36 @@
    ]
   },
   "k6": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/oBSD1quTMWNWpGG83BTO/RdLvtdX0IqQfEQYK28UP/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=snJZPQBcaHbjF2U7Z_QT3zjh-kA=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/8OvaKXX6HPJLAthQjbxb/5G1yji8t4nEVN3C3Dxzb/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=Zp6kfvTxsmC52xEdDC1589qPSN0=",
    "words": [
     {
      "text": "Ich",
-     "start": 0.32,
-     "end": 0.48
+     "start": 0.08,
+     "end": 0.16
     },
     {
-     "text": "sag's",
-     "start": 0.56,
-     "end": 0.96
+     "text": "hab",
+     "start": 0.24,
+     "end": 0.32
     },
     {
-     "text": "Mama.",
-     "start": 1.04,
+     "text": "Mama",
+     "start": 0.4,
+     "end": 0.64
+    },
+    {
+     "text": "auch",
+     "start": 0.72,
+     "end": 0.88
+    },
+    {
+     "text": "schon",
+     "start": 0.92,
+     "end": 1.12
+    },
+    {
+     "text": "eingeladen...",
+     "start": 1.24,
      "end": 2.0
     }
    ]
