@@ -1172,6 +1172,18 @@ function coin(c, x, y, r, t, bitten, tSpark = -1) { // Schoko-Goldtaler (Folie, 
       c.beginPath(); c.moveTo(px, py - sz); c.lineTo(px + sz * 0.3, py - sz * 0.3); c.lineTo(px + sz, py); c.lineTo(px + sz * 0.3, py + sz * 0.3); c.lineTo(px, py + sz); c.lineTo(px - sz * 0.3, py + sz * 0.3); c.lineTo(px - sz, py); c.lineTo(px - sz * 0.3, py - sz * 0.3); c.closePath(); c.fill(); }
     c.restore(); } }
 }
+function heldCoin(c, S, A, side, ch, r, t, bitten, tSpark = -1) { // Taler zwischen Daumen und Fingern (Pinzettengriff)
+  const hs = ch === CHAR.mit ? 1.16 : 1.22, [hx, hy] = A.h, el = A.el || [side * 212 + (hx - side * 212) * 0.18, 305];
+  const dir = Math.atan2(hy - el[1], hx - el[0]) + (A.rot || 0), fl = A.flip ?? side, rl = r / S.s / hs;
+  const toHand = () => { c.translate(S.x, S.y); c.scale(S.s, S.s); c.translate(0, 430); c.rotate(S.lean || 0); c.translate(0, -430 + (S.bob || 0));
+    c.translate(hx, hy); c.rotate(dir); c.scale(hs, fl * hs); };
+  c.save(); toHand(); const p = c.getTransform().transformPoint(new DOMPoint(58 + rl * 0.62, -4)); c.restore();
+  coin(c, p.x, p.y, r, t, bitten, tSpark);
+  c.save(); toHand(); c.lineJoin = 'round'; c.lineCap = 'round';           // Daumen vorne über dem Talerrand
+  fingerPath(c, 40, -22, 20, 30, 27, 0.35); c.fillStyle = ch.skin; c.fill(); c.lineWidth = 5.5; c.strokeStyle = INK; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.35)'; ell(c, 60, -14, 7, 5); c.fill(); c.strokeStyle = "rgba(150,80,60,0.5)"; c.lineWidth = 2.5; c.beginPath(); c.arc(62, -13, 8, -1.2, 1.2); c.stroke();
+  c.restore();
+}
 function crunch(c, t, t0, x, y) { // CRUNCH!-Schriftzug + Schokokrümel
   const d = t - t0; if (d < 0 || d > 1.0) return;
   c.save(); c.fillStyle = '#4A2A12';
@@ -1398,7 +1410,7 @@ function chefSceneCU(c, t, o, type) {
   if (o.again) emojiPop(c, t, wordT('c2', 0), '🙄', 850, 560, 140, 0.15);
   if (o.shock) emojiPop(c, t, wordT('c3', 1), '😳', 850, 560, 140, 0.15);
   if (o.mama) emojiPop(c, t, wordT('c6', 3), '😱', 850, 560, 160, 0.2);
-  if (o.give) { const h = S.arms.r.h; coin(c, S.x + h[0] * S.s + 5, S.y + h[1] * S.s - 70, 62, t, false, wordT('c1', 5)); emojiPop(c, t, wordT('c1', 5), '✨', 850, 560, 140, 0.1); }
+  if (o.give) { const h = S.arms.r.h; heldCoin(c, S, S.arms.r, 1, CHAR.chef, 62, t, 0, wordT('c1', 5)); emojiPop(c, t, wordT('c1', 5), '✨', 850, 560, 140, 0.1); }
   if (o.brag) { emojiPop(c, t, wordT('c2', 3), '🥇', 850, 560, 150, 0.12); coin(c, 540, deskTop - 8, 46, t, false, wordT('c2', 3)); }
   chefDeskCU(c, deskTop, s);
   if (o.box) { giftBox(c, t, 540, deskTop + 30, 1.25, L.c3.end + 0.05, L.c4.start - 0.35); emojiPop(c, t, wordT('c3', 3), '🥹', 850, 560, 140, 0.1); }
@@ -1468,7 +1480,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.stare) { coin(c, 540, deskTop - 10, 58, t, false, T.stare); emojiPop(c, t, T.stare + 0.25, '🦗', 210, 620, 120, -0.1); emojiPop(c, t, T.stare + 0.8, '😐', 850, 560, 140, 0.1); }
   if (o.bite) { const h = S.arms.r.h, tb = o.papa2 ? L.k6.start - 0.15 : L.k1.start + 0.35;
     const show = eio(seg(t, tb + 0.12, tb + 0.4)) * (1 - eio(seg(t, o.papa2 ? L.k6.end : wordT('k2', 0) - 0.25, (o.papa2 ? L.k6.end : wordT('k2', 0) - 0.25) + 0.35)));
-    coin(c, S.x + h[0] * S.s - 8 - 10 * show, S.y + h[1] * S.s - 62 - 30 * show, 46 + 26 * show, t, o.papa2 ? (t > tb ? 2 : 1) : (t > tb ? 1 : 0), -1);
+    heldCoin(c, S, S.arms.r, 1, CHAR.mit, 46 + 26 * show, t, o.papa2 ? (t > tb ? 2 : 1) : (t > tb ? 1 : 0), -1);
     crunch(c, t, tb, S.x + 30, S.y - 115);
     if (!o.papa2) { emojiPop(c, t, wordT('k1', 1), '🍫', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k1', 4), '😒', 210, 600, 130, -0.1);
       giftBox(c, t, 250, deskTop + 18, 0.8, 1e9, 1e9, wordT('k2', 2) - 0.2); emojiPop(c, t, wordT('k2', 6), '😇', 850, 560, 140, 0.1); }
