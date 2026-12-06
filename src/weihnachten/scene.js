@@ -1338,7 +1338,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.list) { emojiPop(c, t, wordT('k4', 0), '🎮', 210, 560, 140, -0.12); emojiPop(c, t, wordT('k4', 1), '📱', 870, 700, 130, 0.12);
     c.save(); c.translate(835, 520); c.scale(0.85, 0.85); porschePop(c, t, wordT('k4', 3), 0, 0, false); c.restore(); }
   if (o.xmas) { emojiPop(c, t, wordT('k5', 1), '🎄', 850, 560, 150, 0.1); emojiPop(c, t, wordT('k5', 5), '🏠', 210, 600, 130, -0.1); }
-  if (o.smug) emojiPop(c, t, wordT('k7', 2), '😏', 850, 560, 140, 0.1);
+  if (o.smug) { emojiPop(c, t, wordT('k7', 2), '😏', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k7', 5), '💌', 210, 600, 130, -0.12); }
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 230, 560, 150, -0.1);
     c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
@@ -1426,7 +1426,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['WEIHNACHTSGELD?', 'PAPA.', 'WIEDER.', 'WUNSCHZETTEL!', 'DRAUF?!', 'PLAYSTATION.', 'IPHONE.', 'PORSCHE.', 'KEVIN!', 'HEILIGABEND', 'FALL!', 'MAMA.', 'FINANZAMT!', 'AUCH.', 'WEIHNACHTEN,']);
+const PUNCH = new Set(['WEIHNACHTSGELD?', 'PAPA.', 'WIEDER.', 'WUNSCHZETTEL!', 'DRAUF?!', 'PLAYSTATION.', 'IPHONE.', 'PORSCHE.', 'KEVIN!', 'HEILIGABEND', 'FALL!', 'MAMA.', 'FINANZAMT!', 'EINGELADEN...', 'WEIHNACHTEN,']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);

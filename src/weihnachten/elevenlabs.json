@@ -216,32 +216,37 @@
    ]
   },
   "k7": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/1qKgj6vLNn6KqG8gaZc4/iE5svfRBmgbxWXfmt6R6/content.mp3?Expires=1796590800&KeyName=assets-cdn-key-1&Signature=JlwXqKZWIxU3TF1xn-ue-NDdgt0=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/8OvaKXX6HPJLAthQjbxb/5G1yji8t4nEVN3C3Dxzb/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=Zp6kfvTxsmC52xEdDC1589qPSN0=",
    "words": [
     {
-     "text": "Zu",
-     "start": 0.144,
-     "end": 0.24
+     "text": "Ich",
+     "start": 0.08,
+     "end": 0.16
     },
     {
-     "text": "spät.",
-     "start": 0.32,
-     "end": 1.04
+     "text": "hab",
+     "start": 0.24,
+     "end": 0.32
     },
     {
-     "text": "Die",
-     "start": 1.28,
-     "end": 1.44
+     "text": "Mama",
+     "start": 0.4,
+     "end": 0.64
     },
     {
-     "text": "kommt",
-     "start": 1.52,
-     "end": 1.76
+     "text": "auch",
+     "start": 0.72,
+     "end": 0.88
     },
     {
-     "text": "auch.",
-     "start": 1.84,
-     "end": 2.4
+     "text": "schon",
+     "start": 0.92,
+     "end": 1.12
+    },
+    {
+     "text": "eingeladen...",
+     "start": 1.24,
+     "end": 2.0
     }
    ]
   },
