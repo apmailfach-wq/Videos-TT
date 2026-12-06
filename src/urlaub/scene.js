@@ -854,30 +854,37 @@ function buildChefBG() {
 }
 
 function buildMitBG() {
-  // reverse angle: glass wall + open-plan office (cool tones), door frame
+  // Kevins Büro: Wand mit Pinnwand, Aktenregal, Uhr, Fenster ins Großraumbüro, Pflanze
   const c0 = mkCanvas(W, H), c = c0.getContext('2d');
-  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#DCE5EC'); g.addColorStop(1, '#BFCCD8');
+  let g = c.createLinearGradient(0, 0, 0, 1320); g.addColorStop(0, '#E4E9EE'); g.addColorStop(1, '#CBD3DB');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // ceiling lights
-  c.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) { rr(c, 40 + i * 280, 120, 200, 22, 11); c.fill(); }
-  // office floor beyond glass
-  c.fillStyle = '#A8B6C3'; c.fillRect(0, 1150, W, 800);
-  // desks + monitors + colleagues
-  for (let i = 0; i < 5; i++) {
-    const x = -40 + i * 250, y = 1010 + (i % 2) * 40;
-    c.fillStyle = '#E8EDF1'; c.fillRect(x, y, 220, 26);
-    c.fillStyle = '#39424E'; rr(c, x + 60, y - 120, 120, 80, 6); c.fill();
-    c.fillStyle = '#7DD3FC'; c.globalAlpha = 0.6; rr(c, x + 66, y - 114, 108, 68, 4); c.fill(); c.globalAlpha = 1;
-    if (i % 2 === 0) { c.fillStyle = ['#7C8B99', '#8A7F72', '#6F8497'][i % 3]; ell(c, x + 30, y - 90, 32, 36); c.fill(); rr(c, x - 10, y - 55, 80, 90, 30); c.fill(); }
-  }
-  plant(c, 980, 1140, 1.1);
-  // glass wall mullions
-  c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#5E6B78'; c.fillRect(330, 0, 22, H); c.fillRect(0, 1300, W, 26);
-  // door frame on the right
-  c.fillStyle = '#4E5965'; c.fillRect(760, 260, 30, 1100); c.fillRect(760, 260, 400, 30);
+  c.fillStyle = '#B9C2CB'; c.fillRect(0, 1180, W, 140);                         // Wandsockel
+  c.fillStyle = '#FFFFFF'; for (let i = 0; i < 3; i++) { rr(c, 60 + i * 360, 40, 240, 22, 11); c.fill(); }   // Deckenlampen
+  // Fenster zum Großraumbüro (rechts)
+  c.fillStyle = '#5E6B78'; rr(c, 600, 300, 470, 560, 8); c.fill();
+  g = c.createLinearGradient(0, 312, 0, 848); g.addColorStop(0, '#DDEBF5'); g.addColorStop(1, '#B9CCDB');
+  c.fillStyle = g; c.fillRect(614, 314, 442, 532);
+  for (let i = 0; i < 3; i++) { const x = 630 + i * 150, y = 760;
+    c.fillStyle = '#E8EDF1'; c.fillRect(x, y, 130, 16);
+    c.fillStyle = '#39424E'; rr(c, x + 30, y - 75, 70, 50, 5); c.fill();
+    c.fillStyle = '#7DD3FC'; rr(c, x + 34, y - 71, 62, 42, 3); c.fill();
+    if (i !== 1) { c.fillStyle = ['#7C8B99', '#8A7F72', '#6F8497'][i]; ell(c, x + 8, y - 50, 20, 22); c.fill(); rr(c, x - 16, y - 30, 50, 46, 18); c.fill(); } }
+  c.fillStyle = '#5E6B78'; c.fillRect(828, 300, 14, 560);
+  // Pinnwand (links) mit Zetteln + Kalender
+  c.fillStyle = '#7A5236'; rr(c, 40, 330, 400, 280, 10); c.fill();
+  c.fillStyle = '#C9A27A'; rr(c, 52, 342, 376, 256, 6); c.fill();
+  const notes = [[80, 370, '#FFF3A3', -0.06], [180, 360, '#FFFFFF', 0.04], [300, 375, '#A5D8FF', -0.03], [95, 480, '#B2F2BB', 0.05], [330, 480, '#FFC9C9', -0.05]];
+  for (const [x, y, col, r] of notes) { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = col; c.fillRect(0, 0, 90, 80);
+    c.fillStyle = 'rgba(0,0,0,0.25)'; for (let k = 0; k < 4; k++) c.fillRect(10, 18 + k * 14, 60 - k * 8, 5);
+    c.fillStyle = '#E03131'; ell(c, 45, 6, 6, 6); c.fill(); c.restore(); }
+  c.fillStyle = '#FFFFFF'; rr(c, 200, 470, 110, 110, 4); c.fill(); c.fillStyle = '#E03131'; c.fillRect(200, 470, 110, 26);
+  c.fillStyle = '#333'; for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) c.fillRect(210 + k * 19, 506 + r * 18, 11, 9);
+  // Aktenregal mit Ordnern
+  shelf(c, 40, 980, 440);
+  clock(c, 930, 205, 55, 4, 50);
+  plant(c, 980, 1180, 1.0);
   const out = mkCanvas(W, H), o = out.getContext('2d');
-  o.filter = 'blur(10px)'; o.drawImage(c0, 0, 0); o.filter = 'none';
+  o.filter = 'blur(4px)'; o.drawImage(c0, 0, 0); o.filter = 'none';
   return out;
 }
 
@@ -919,20 +926,37 @@ function shelfMini(c, x, y) {
 }
 
 // ------------------------------------------------------------------ desk / props
+function mitMonitor(c, topY) { // großer Bildschirm auf Kevins Tisch (steht hinter ihm, Bildschirm zur Kamera)
+  const x = 752, w = 218, h = 200, y = topY - 95 - h;
+  c.fillStyle = '#3A3F47'; c.fillRect(x + w / 2 - 18, y + h, 36, 62); rr(c, x + w / 2 - 70, topY - 14, 140, 16, 6); c.fill();
+  c.fillStyle = '#1E2228'; rr(c, x, y, w, h, 14); c.fill();
+  c.save(); rr(c, x + 12, y + 12, w - 24, h - 24, 6); c.clip();
+  let g = c.createLinearGradient(0, y + 12, 0, y + h - 12); g.addColorStop(0, '#5BB8F5'); g.addColorStop(0.5, '#BDE6FF'); g.addColorStop(0.51, '#1C9AD6'); g.addColorStop(0.72, '#36B6E6'); g.addColorStop(0.73, '#F4D58D'); g.addColorStop(1, '#E9C46A');
+  c.fillStyle = g; c.fillRect(x, y, w, h);
+  c.fillStyle = '#FFE066'; ell(c, x + w - 45, y + 48, 18, 18); c.fill();
+  c.font = '62px "Noto Color Emoji"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🌴', x + 52, y + h - 70);
+  c.font = '900 40px Inter'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = '#0B4F8A'; c.strokeText('MALLE', x + w / 2 + 18, y + 66); c.fillStyle = '#fff'; c.fillText('MALLE', x + w / 2 + 18, y + 66);
+  c.fillStyle = '#E03131'; rr(c, x + w - 112, y + h - 58, 92, 34, 8); c.fill();
+  c.fillStyle = '#fff'; c.font = '700 18px DejaVuB'; c.fillText('ab 49 €', x + w - 66, y + h - 40);
+  c.restore();
+  c.fillStyle = '#FFE066'; c.save(); c.translate(x + 6, y + 10); c.rotate(-0.1); c.fillRect(-10, -10, 42, 40); c.restore();
+  c.fillStyle = '#74C0FC'; c.save(); c.translate(x + w - 34, y + h - 32); c.rotate(0.12); c.fillRect(0, 0, 40, 38); c.restore();
+}
 function mitDeskCU(c, topY, s) {
   // Kevin's desk: lighter wood, monitor back, coffee mug, sticky notes
   let g = c.createLinearGradient(0, topY, 0, H); g.addColorStop(0, '#8A6A4C'); g.addColorStop(1, '#5E4630');
   c.fillStyle = g; c.fillRect(-50, topY, W + 100, H);
   c.fillStyle = '#9C7A59'; c.fillRect(-50, topY, W + 100, 14 * s);
-  c.fillStyle = '#2B2F36'; rr(c, 735, topY - 210 * s * 0.5, 215, 200 * s * 0.5, 10); c.fill();
-  c.fillStyle = '#3A3F47'; c.fillRect(822, topY - 14, 40, 14);
-  c.fillStyle = '#FFE066'; c.save(); c.translate(770, topY - 150 * s * 0.5); c.rotate(-0.08); c.fillRect(0, 0, 44, 40); c.restore();
-  c.fillStyle = '#74C0FC'; c.save(); c.translate(880, topY - 160 * s * 0.5); c.rotate(0.1); c.fillRect(0, 0, 40, 38); c.restore();
   const mx = 175, my = topY - 6;
   c.fillStyle = '#E8590C'; rr(c, mx - 34, my - 82, 68, 82, 9); c.fill();
   c.strokeStyle = '#E8590C'; c.lineWidth = 9; c.beginPath(); c.arc(mx + 38, my - 42, 17, -1.3, 1.3); c.stroke();
   c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 4; c.lineCap = 'round';
   for (const dx of [-10, 6]) { c.beginPath(); c.moveTo(mx + dx, my - 92); c.quadraticCurveTo(mx + dx + 10, my - 108, mx + dx, my - 124); c.stroke(); }
+  c.fillStyle = '#2B2F36'; rr(c, 400, topY - 16, 280, 22, 6); c.fill();                       // Tastatur
+  c.fillStyle = '#4A505A'; for (let k = 0; k < 12; k++) c.fillRect(410 + k * 22, topY - 12, 16, 5);
+  c.fillStyle = '#2B2F36'; ell(c, 725, topY - 8, 22, 12); c.fill();                            // Maus
+  const cols = ['#2F4A6D', '#B6453A', '#D8A13A'];                                               // Akten
+  for (let k = 0; k < 3; k++) { c.fillStyle = cols[k]; rr(c, 250 - k * 4, topY - 18 - k * 16, 110, 16, 3); c.fill(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(262 - k * 4, topY - 13 - k * 16, 40, 5); }
 }
 function chefDeskCU(c, topY, s) {
   // foreground desk in chef close-ups
@@ -1251,6 +1275,7 @@ function mitSceneCU(c, t, o, type) {
   c.drawImage(BG.mit, 0, 0);
   const { S, s, deskTop } = mitState(t, o, type);
   S.arms = smoothArms(tt => mitState(tt, o, type).S.arms, t);
+  mitMonitor(c, deskTop);
   drawPerson(c, 'mit', S);
   mitDeskCU(c, deskTop, s);
   if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 560, 130, 0.15);
