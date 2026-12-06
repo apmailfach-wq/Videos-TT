@@ -1059,13 +1059,13 @@ function deskPhone(c, x, y, s, ringing, t, call = false) {
   }
 }
 
-function porschePop(c, t, t0, x, y) { // classic 911 side view (no logo)
+function porschePop(c, t, t0, x, y, lines = true) { // classic 911 side view (no logo)
   const d = t - t0; if (d < 0) return;
   const k = eback(seg(d, 0, 0.25), 2.0), drive = Math.sin(d * 18) * 1.5;
   c.save(); c.translate(x - 30 * eo(seg(d, 0, 0.3)), y + drive); c.scale(k, k); c.rotate(-0.04);
   // speed lines
   c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 6; c.lineCap = 'round';
-  for (const [yy, l] of [[-60, 40], [-38, 55], [-18, 35]]) { c.beginPath(); c.moveTo(138, yy); c.lineTo(138 + l, yy); c.stroke(); }
+  if (lines) for (const [yy, l] of [[-60, 40], [-38, 55], [-18, 35]]) { c.beginPath(); c.moveTo(138, yy); c.lineTo(138 + l, yy); c.stroke(); }
   const body = () => { c.beginPath(); c.moveTo(-126, -16); c.lineTo(-129, -30); c.quadraticCurveTo(-127, -42, -110, -44);
     c.quadraticCurveTo(-94, -60, -74, -47); c.lineTo(-38, -50); c.quadraticCurveTo(-22, -75, 4, -80);
     c.bezierCurveTo(42, -82, 96, -60, 123, -32); c.lineTo(126, -16); c.closePath(); };
@@ -1282,7 +1282,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 850, 560, 140, 0.1); malleFoto(c, t, wordT('k1', 9), 1e9, 278, 990, -0.08, 0.95); }
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 560, 150, -0.1);
-    c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore(); }
+    c.save(); c.translate(290, 905); c.scale(0.85, 0.85); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
   if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
   if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
