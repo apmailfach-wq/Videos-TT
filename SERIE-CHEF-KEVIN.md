@@ -46,7 +46,7 @@ Requisiten, Emojis, PUNCH-Wörter, ctaOverlay-Start), `build_audio.py` (SFX-Bloc
   atempo-Faktor (Tonhöhe bleibt) und skaliert die Wort-Timings mit. Wenn der Nutzer „zu langsam/schnell“
   sagt: nur TARGET_RATE ändern.
 - **Ausnahme Familie-Fortsetzungen (z. B. `src/urlaub`):** Originaltempo des Familie-Videos (atempo 1.0),
-  großer POV-Titel wie im Familie-Video (Start 70 px, danach 52 px, in der Safe Zone), Chef wird bei Ärger deutlich rot.
+  POV-Titel exakt wie im Familie-Video (84 px → 44 px, y 320 → 225), Emojis bei (850, 560), Chef wird bei Ärger deutlich rot.
 - In der Untertitel-Textzeile (`script.py`) keine Regieanweisungen wie `*hust*` und keine „–“.
 
 ## 4. Figuren & Bild

@@ -1204,10 +1204,10 @@ function chefSceneCU(c, t, o, type) {
   const { S, s, deskTop } = chefState(t, o, type);
   S.arms = smoothArms(tt => chefState(tt, o, type).S.arms, t);
   drawPerson(c, 'chef', S);
-  if (o.family) emojiPop(c, t, wordT('c1', 7), '❤️', 850, 470, 130, 0.2);
-  if (o.confused) emojiPop(c, t, wordT('c2', 1), '❓', 850, 470, 150, 0.2);
-  if (o.slam) emojiPop(c, t, L.c4.start, '💢', 850, 470, 150);
-  if (o.mama) emojiPop(c, t, wordT('c6', 3), '❓', 850, 470, 160, 0.2);
+  if (o.family) emojiPop(c, t, wordT('c1', 7), '❤️', 850, 560, 130, 0.2);
+  if (o.confused) emojiPop(c, t, wordT('c2', 1), '❓', 850, 560, 150, 0.2);
+  if (o.slam) emojiPop(c, t, L.c4.start, '💢', 850, 560, 150);
+  if (o.mama) emojiPop(c, t, wordT('c6', 3), '❓', 850, 560, 160, 0.2);
   chefDeskCU(c, deskTop, s);
   deskPhone(c, 330, deskTop + 40, 0.9, false, t);
 }
@@ -1253,13 +1253,13 @@ function mitSceneCU(c, t, o, type) {
   S.arms = smoothArms(tt => mitState(tt, o, type).S.arms, t);
   drawPerson(c, 'mit', S);
   mitDeskCU(c, deskTop, s);
-  if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 470, 130, 0.15);
-  if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 850, 470, 140, 0.1); malleFoto(c, t, wordT('k1', 9), 1e9, 278, 990, -0.08, 0.95); }
-  if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 470, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
-  if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 470, 150, -0.1);
+  if (o.papa) emojiPop(c, t, wordT('k2', 1), '🥺', 850, 560, 130, 0.15);
+  if (o.ask) { emojiPop(c, t, wordT('k1', 1), '🙏', 850, 560, 140, 0.1); malleFoto(c, t, wordT('k1', 9), 1e9, 278, 990, -0.08, 0.95); }
+  if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
+  if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 850, 560, 150, -0.1);
     c.save(); c.translate(800, 1180); c.scale(1.25, 1.25); porschePop(c, t, wordT('k4', 8), 0, 0); c.restore(); }
-  if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 470, 150, 0.1); }
-  if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 470, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
+  if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 10)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
+  if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
 }
 
 function chefPhone(c, t) {
@@ -1284,7 +1284,7 @@ function chefPhone(c, t) {
   for (const [dx, dy, t0] of [[-185, -300, 0.4], [150, -250, 1.4], [-140, -220, 2.3], [190, -320, 3.0]]) if (t >= pick) sweat(c, 540 + dx * 0.7, 1070 + dy * 0.7, 0.95, seg(t - pick, t0 % 2.2, t0 % 2.2 + 1.1));
   chefDeskCU(c, 1070 + 182 * 1.3, 1.3);
   deskPhone(c, 300, 1070 + 182 * 1.3 + 20, 1.1, t >= TL.ring && t < pick, t, t >= pick);
-  if (t >= L.c7.start) emojiPop(c, t, wordT('c7', 2), '😅', 850, 470, 140, 0.15);
+  if (t >= L.c7.start) emojiPop(c, t, wordT('c7', 2), '😅', 850, 560, 140, 0.15);
 }
 
 // ---------------------------------------------------------------- wide scene
@@ -1386,7 +1386,7 @@ function titleCard(c, t) {
   if (t > T.freeze) return;
   const k = eio(seg(t, 1.9, 2.3));
   const pop = eback(seg(t, 0.0, 0.3), 2);
-  const y = lerp(425, 345, k), fs = lerp(70, 52, k);   // groß wie im Familie-Video, aber in der Safe Zone
+  const y = lerp(320, 225, k), fs = lerp(84, 44, k);   // exakt wie im Familie-Video (Nutzerwunsch)
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
   const ls = ['POV: DU NIMMST', 'DEINEN CHEF', 'BEIM WORT'], cols = ['#fff', '#FFE14D', '#FFE14D'];
