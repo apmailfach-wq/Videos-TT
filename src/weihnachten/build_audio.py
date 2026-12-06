@@ -204,7 +204,7 @@ def door_close():
 
 
 L = {l["id"]: l for l in lines}
-FREEZE = round((L["c7"]["end"] + 0.85) * FPS) / FPS
+FREEZE = round((L["c8"]["end"] + 0.9) * FPS) / FPS
 RING = L["c6"]["end"] + 0.25
 
 
@@ -243,6 +243,12 @@ sting([98, 92.5], 1.0, L["k6"]["end"] - 0.05, -9)                       # dun!
 for k in range(2):
     place(sfx, ring(0.3), RING + k * 0.38, -9)                         # HR is calling
 place(sfx, thud(900, 0.05), L["c7"]["start"] - 0.35, -14)                # speakerphone button
+def kaching():                                                          # Kasse: Weihnachtsgeld doppelt
+    d = 0.6; t_ = tt(d)
+    x = noise(d) * np.exp(-t_ * 60) * 0.4
+    for f, a in [(2100, 1.0), (2650, 0.7), (3150, 0.5)]: x = x + np.sin(2 * np.pi * f * t_) * np.exp(-t_ * 7) * a * (t_ > 0.07)
+    return (x * 0.3).astype(np.float32)
+place(sfx, kaching(), L["c8"]["end"] - 0.05, -8)
 place(sfx, record_scratch(), FREEZE - 0.02, -10)
 place(sfx, boom(), FREEZE + 0.1, -6)
 

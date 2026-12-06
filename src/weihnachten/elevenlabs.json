@@ -339,6 +339,42 @@
      "end": 2.0
     }
    ]
+  },
+  "k8": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/1fMuM6IVqcBKZqxxrNAw/R2iKvMUzliIvMen9qoMb/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=GuFUY0wzuRsI-71-L2gCep2jIig=",
+   "words": [
+    {
+     "text": "Und",
+     "start": 0.08,
+     "end": 0.32
+    },
+    {
+     "text": "das",
+     "start": 0.44,
+     "end": 0.56
+    },
+    {
+     "text": "Weihnachtsgeld,",
+     "start": 0.64,
+     "end": 1.48
+    },
+    {
+     "text": "Papa?",
+     "start": 1.52,
+     "end": 2.08
+    }
+   ]
+  },
+  "c8": {
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/OxOd6jvuaeEZPgSmSnj2/XEOxcpLgRpQQyD7eoBdI/content.mp3?Expires=1796594400&KeyName=assets-cdn-key-1&Signature=jdM1ngQSSRmzlNwtEc4Q9KI-8Wc=",
+   "words": [
+    {
+     "text": "Doppelt.",
+     "start": 1.76,
+     "end": 2.72
+    }
+   ],
+   "skip": 1.6
   }
  }
 }

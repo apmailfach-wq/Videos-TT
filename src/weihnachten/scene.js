@@ -1008,7 +1008,7 @@ const FR = TL.freeze, END = TL.total;
 const T = {
   c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06,
   k4: L.k4.start - 0.08, c4: L.c4.start - 0.1, k5: L.k5.start - 0.08, c5: L.c5.start - 0.22,
-  walk: L.c5.end + 0.12, c6: L.c6.start - 0.08, phone: L.c6.end + 0.12, freeze: FR,
+  walk: L.c5.end + 0.12, c6: L.c6.start - 0.08, phone: L.c6.end + 0.12, k8: L.k8.start - 0.08, c8: L.c8.start - 0.06, freeze: FR,
 };
 const SHOTS = [
   [0, T.c1, 'mitCU', { ask: true }],
@@ -1023,7 +1023,9 @@ const SHOTS = [
   [T.c5, T.walk, 'wide', { fired: true }],
   [T.walk, T.c6, 'wide', { door: true }],
   [T.c6, T.phone, 'chefCU', { mama: true }],
-  [T.phone, END + 0.01, 'chefPhone', {}],
+  [T.phone, T.k8, 'chefPhone', {}],
+  [T.k8, T.c8, 'mitECU', { smug: true }],
+  [T.c8, END + 0.01, 'chefPhone', { doppelt: true }],
 ];
 
 function shake(t, t0, amp, dur = 0.35) {
@@ -1337,7 +1339,7 @@ function mitSceneCU(c, t, o, type) {
   if (o.list) { emojiPop(c, t, wordT('k4', 0), '🎮', 210, 560, 140, -0.12); emojiPop(c, t, wordT('k4', 1), '📱', 870, 700, 130, 0.12);
     c.save(); c.translate(835, 520); c.scale(0.85, 0.85); porschePop(c, t, wordT('k4', 3), 0, 0, false); c.restore(); }
   if (o.xmas) { emojiPop(c, t, wordT('k5', 1), '🎄', 850, 560, 150, 0.1); emojiPop(c, t, wordT('k5', 5), '🏠', 210, 600, 130, -0.1); }
-  if (o.smug) { emojiPop(c, t, wordT('k7', 2), '😏', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k7', 5), '💌', 210, 600, 130, -0.12); }
+  if (o.smug) { emojiPop(c, t, wordT('k8', 0), '😏', 850, 560, 140, 0.1); emojiPop(c, t, wordT('k8', 2), '💶', 210, 600, 140, -0.12); }
   if (o.gimme) { emojiPop(c, t, wordT('k3', 1), '🌴', 850, 560, 150, 0.15); emojiPop(c, t, wordT('k3', 5), '💸', 160, 470, 140, -0.15); }
   if (o.keys) { emojiPop(c, t, wordT('k4', 2), '✈️', 230, 560, 150, -0.1);
     c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
@@ -1373,7 +1375,8 @@ function chefPhone(c, t, o = {}) {
   for (const [dx, dy, t0] of [[-185, -300, 0.4], [150, -250, 1.4], [-140, -220, 2.3], [190, -320, 3.0]]) if (t >= pick) sweat(c, 540 + dx * 0.7, 1070 + dy * 0.7, 0.95, seg(t - pick, t0 % 2.2, t0 % 2.2 + 1.1));
   chefDeskCU(c, 1070 + 182 * 1.3, 1.3);
   deskPhone(c, 300, 1070 + 182 * 1.3 + 20, 1.1, t >= TL.ring && t < pick, t, t >= pick);
-  if (t >= L.c7.start && !o.rage) emojiPop(c, t, wordT('c7', 2), '😅', 850, 560, 140, 0.15);
+  if (o.doppelt) { emojiPop(c, t, L.c8.start, '💸', 850, 560, 150, 0.12); emojiPop(c, t, L.c8.start + 0.25, '💸', 230, 620, 130, -0.15); }
+  else if (t >= L.c7.start && !o.rage) emojiPop(c, t, wordT('c7', 2), '😅', 850, 560, 140, 0.15);
   if (o.rage) emojiPop(c, t, T.rage + 0.1, '💢', 850, 560, 150);
 }
 
@@ -1426,7 +1429,7 @@ function wideScene(c, t, o) {
 }
 
 // ================================================================== OVERLAYS
-const PUNCH = new Set(['WEIHNACHTSGELD?', 'PAPA.', 'WIEDER.', 'WUNSCHZETTEL!', 'DRAUF?!', 'PLAYSTATION.', 'IPHONE.', 'PORSCHE.', 'KEVIN!', 'HEILIGABEND', 'FALL!', 'MAMA.', 'FINANZAMT!', 'EINGELADEN...', 'WEIHNACHTEN,']);
+const PUNCH = new Set(['WEIHNACHTSGELD?', 'PAPA.', 'WIEDER.', 'WUNSCHZETTEL!', 'DRAUF?!', 'PLAYSTATION.', 'IPHONE.', 'PORSCHE.', 'KEVIN!', 'HEILIGABEND', 'FALL!', 'MAMA.', 'FINANZAMT!', 'EINGELADEN...', 'WEIHNACHTEN,', 'WEIHNACHTSGELD,', 'DOPPELT.']);
 function captions(c, t) {
   if (t < 0 || t >= T.freeze) return;
   const line = TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.12);
