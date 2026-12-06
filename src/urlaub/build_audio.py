@@ -204,7 +204,7 @@ def door_close():
 
 
 L = {l["id"]: l for l in lines}
-FREEZE = round((L["k9"]["end"] + 1.15) * FPS) / FPS   # Kevin "Vier." -> Chef läuft rot an -> Freeze
+FREEZE = round((L["k9"]["end"] + 0.95) * FPS) / FPS   # Kevin "Vier." -> Chef läuft rot an -> Freeze
 RING = L["k8"]["end"] + 0.25
 
 
@@ -233,7 +233,7 @@ place(sfx, whoosh(0.28), 0.0, -14)
 for k in range(2):                                                      # awkward silence
     place(sfx, cricket(), L["c1"]["end"] + 0.12 + k * 0.32, -20)
 place(sfx, whoosh(0.22), L["c2"]["start"] - 0.12, -16)
-place(sfx, thud(85, 0.4), L["c4"]["start"] + 0.02, -5)                  # fist on desk
+if "c4" in L: place(sfx, thud(85, 0.4), L["c4"]["start"] + 0.02, -5)                  # fist on desk
 place(sfx, chair_scrape(), L["c5"]["start"] - 0.15, -10)
 place(sfx, thud(60, 0.3), L["c5"]["start"] - 0.04, -10)
 for k in range(4):                                                      # walks to the door
@@ -241,7 +241,7 @@ for k in range(4):                                                      # walks 
 place(sfx, whoosh(0.25), L["c6"]["start"] - 0.1, -16)
 sting([98, 92.5], 1.0, L["k8"]["end"] - 0.05, -9)                       # dun!
 for k in range(2):
-    place(sfx, ring(0.3), RING + k * 0.45, -9)                         # HR is calling
+    place(sfx, ring(0.3), RING + k * 0.38, -9)                         # HR is calling
 place(sfx, thud(900, 0.05), L["c7"]["start"] - 0.35, -14)                # speakerphone button
 place(sfx, record_scratch(), FREEZE - 0.02, -10)
 place(sfx, boom(), FREEZE + 0.1, -6)

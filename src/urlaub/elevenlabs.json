@@ -324,28 +324,9 @@
      "text": "Notfälle.",
      "start": 2.4,
      "end": 3.16
-    },
-    {
-     "text": "Malle",
-     "start": 3.44,
-     "end": 3.76
-    },
-    {
-     "text": "ist",
-     "start": 3.84,
-     "end": 4.0
-    },
-    {
-     "text": "ein",
-     "start": 4.08,
-     "end": 4.16
-    },
-    {
-     "text": "Notfall.",
-     "start": 4.28,
-     "end": 4.88
     }
-   ]
+   ],
+   "cut": 3.3
   },
   "c5": {
    "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/kE2LZABYfkOayJePP5tL/rdvxb5Epi5DSCcfhTMrh/content.mp3?Expires=1796410800&KeyName=assets-cdn-key-1&Signature=npLbGJOQ2sN2kEBOeoJtvdd8b1o=",

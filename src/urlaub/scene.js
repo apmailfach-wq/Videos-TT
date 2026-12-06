@@ -1005,7 +1005,7 @@ function coatRack(c, x, floorY, s) {
 const FR = TL.freeze, END = TL.total;
 const T = {
   c1: L.c1.start - 0.06, beat: L.c1.end + 0.12, c2: L.c2.start - 0.08, k3: L.k3.start - 0.08, c3: L.c3.start - 0.06,
-  k4: L.k4.start - 0.08, c4: L.c4.start - 0.1, k5: L.k5.start - 0.08, c5: L.c5.start - 0.22, k6: L.k6.start - 0.1,
+  k5: L.k5.start - 0.08, c5: L.c5.start - 0.22, k6: L.k6.start - 0.1,
   walk: L.k6.end + 0.12, c6: L.c6.start - 0.08, k8: L.k8.start - 0.06, phone: L.k8.end + 0.12, k9: L.k9.start - 0.12, rage: L.k9.end + 0.2, freeze: FR,
 };
 const SHOTS = [
@@ -1014,9 +1014,7 @@ const SHOTS = [
   [T.beat, T.c2, 'mitCU', { papa: true }],
   [T.c2, T.k3, 'chefCU', { confused: true }],
   [T.k3, T.c3, 'mitCU', { puppy: true, gimme: true }],
-  [T.c3, T.k4, 'chefMCU', { stop: true }],
-  [T.k4, T.c4, 'mitCU', { puppy: true, keys: true }],
-  [T.c4, T.k5, 'chefMCU', { slam: true }],
+  [T.c3, T.k5, 'chefMCU', { stop: true }],   // Porsche-Gag gestrichen (Länge wie Original)
   [T.k5, T.c5, 'mitCU', { whiny: true }],
   [T.c5, T.k6, 'wide', { fired: true }],
   [T.k6, T.walk, 'mitCU', { calm: true }],
@@ -1184,7 +1182,7 @@ function mitFace(t, o) {
   if (o.gimme) F.shades = eback(seg(t, wordT('k3', 1) - 0.15, wordT('k3', 1) + 0.15), 1.4);
   if (o.whiny) { // frech, dann Zwinkern bei "Notfall"
     F.brow = 0.1; F.raiseR = 12; F.lid = 0.3; F.mouth.smile = 0.7; F.mouth.smirk = 0.55; F.px = -0.6;
-    const w = wordT('k5', 11), wink = eo(seg(t, w - 0.05, w + 0.1)) * (1 - eo(seg(t, w + 0.55, w + 0.7)));
+    const w = wordT('k5', 7), wink = eo(seg(t, w - 0.05, w + 0.1)) * (1 - eo(seg(t, w + 0.55, w + 0.7)));
     F.lidR = wink; F.raiseL = 10 * wink; F.mouth.smirk = lerp(0.55, 0.9, wink); }
   if (o.mimic) { // äfft den Chef nach: Augen verdreht, Brauen hoch, Schnute
     F.lid = 0.45; F.eyeOpen = 1.0; F.py = -0.9; F.px = 0.2; F.brow = 1.0; F.raise = 12; F.mouth.smile = -0.35; F.mouth.wide = 0.65; F.mouth.tall = 34; F.lower = 0.2; }
@@ -1288,7 +1286,7 @@ function mitSceneCU(c, t, o, type) {
     c.save(); c.translate(835, 570); c.scale(0.9, 0.9); porschePop(c, t, wordT('k4', 8), 0, 0, false); c.restore(); }
   if (o.vier) emojiPop(c, t, L.k9.start, '😏', 850, 560, 140, 0.1);
   if (o.hr) { malleFoto(c, t, wordT('k8', 8), wordT('k8', 11)); emojiPop(c, t, wordT('k8', 10), '🚨', 850, 560, 150, 0.1); }
-  if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 11), '😉', 230, 520, 130, 0.12); }
+  if (o.whiny) { creditCard(c, S, t, wordT('k5', 2)); emojiPop(c, t, wordT('k5', 2), '💳', 850, 560, 150, -0.12); emojiPop(c, t, wordT('k5', 7), '😉', 230, 520, 130, 0.12); }
 }
 
 function chefPhone(c, t, o = {}) {
