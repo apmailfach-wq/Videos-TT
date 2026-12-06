@@ -927,17 +927,18 @@ function shelfMini(c, x, y) {
 
 // ------------------------------------------------------------------ desk / props
 function mitMonitor(c, topY) { // großer Bildschirm auf Kevins Tisch (steht hinter ihm, Bildschirm zur Kamera)
-  const x = 752, w = 218, h = 200, y = topY - 95 - h;
-  c.fillStyle = '#3A3F47'; c.fillRect(x + w / 2 - 18, y + h, 36, 62); rr(c, x + w / 2 - 70, topY - 14, 140, 16, 6); c.fill();
-  c.fillStyle = '#1E2228'; rr(c, x, y, w, h, 14); c.fill();
-  c.save(); rr(c, x + 12, y + 12, w - 24, h - 24, 6); c.clip();
+  const x = 708, w = 262, h = 158, y = topY - 135 - h;   // Breitbild-Monitor 16:9
+  c.fillStyle = '#3A3F47'; c.fillRect(x + w / 2 - 18, y + h, 36, 125); rr(c, x + w / 2 - 70, topY - 14, 140, 16, 6); c.fill();
+  c.fillStyle = '#1E2228'; rr(c, x, y, w, h, 4); c.fill();
+  c.save(); c.beginPath(); c.rect(x + 10, y + 10, w - 20, h - 20); c.clip();
   let g = c.createLinearGradient(0, y + 12, 0, y + h - 12); g.addColorStop(0, '#5BB8F5'); g.addColorStop(0.5, '#BDE6FF'); g.addColorStop(0.51, '#1C9AD6'); g.addColorStop(0.72, '#36B6E6'); g.addColorStop(0.73, '#F4D58D'); g.addColorStop(1, '#E9C46A');
   c.fillStyle = g; c.fillRect(x, y, w, h);
   c.fillStyle = '#FFE066'; ell(c, x + w - 45, y + 48, 18, 18); c.fill();
-  c.font = '62px "Noto Color Emoji"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🌴', x + 52, y + h - 70);
-  c.font = '900 40px Inter'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = '#0B4F8A'; c.strokeText('MALLE', x + w / 2 + 18, y + 66); c.fillStyle = '#fff'; c.fillText('MALLE', x + w / 2 + 18, y + 66);
-  c.fillStyle = '#E03131'; rr(c, x + w - 112, y + h - 58, 92, 34, 8); c.fill();
-  c.fillStyle = '#fff'; c.font = '700 18px DejaVuB'; c.fillText('ab 49 €', x + w - 66, y + h - 40);
+  c.font = '46px "Noto Color Emoji"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🌴', x + 98, y + h - 45);
+  c.font = '900 40px Inter'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = '#0B4F8A'; c.strokeText('MALLE', x + w / 2 + 30, y + 52); c.fillStyle = '#fff'; c.fillText('MALLE', x + w / 2 + 30, y + 52);
+  c.fillStyle = '#E03131'; rr(c, x + w - 124, y + h - 74, 106, 52, 8); c.fill();
+  c.fillStyle = '#fff'; c.font = '700 13px DejaVuB'; c.fillText('1 Woche', x + w - 71, y + h - 61);
+  c.font = '700 19px DejaVuB'; c.fillText('ab 699 €', x + w - 71, y + h - 40);
   c.restore();
   c.fillStyle = '#FFE066'; c.save(); c.translate(x + 6, y + 10); c.rotate(-0.1); c.fillRect(-10, -10, 42, 40); c.restore();
   c.fillStyle = '#74C0FC'; c.save(); c.translate(x + w - 34, y + h - 32); c.rotate(0.12); c.fillRect(0, 0, 40, 38); c.restore();
