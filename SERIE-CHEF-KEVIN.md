@@ -45,6 +45,8 @@ Requisiten, Emojis, PUNCH-Wörter, ctaOverlay-Start), `build_audio.py` (SFX-Bloc
   als die Familie-Folge, auf Wunsch des Nutzers). `fetch_elevenlabs.py` berechnet daraus pro Figur den
   atempo-Faktor (Tonhöhe bleibt) und skaliert die Wort-Timings mit. Wenn der Nutzer „zu langsam/schnell“
   sagt: nur TARGET_RATE ändern.
+- **Ausnahme Familie-Fortsetzungen (z. B. `src/urlaub`):** Originaltempo des Familie-Videos (atempo 1.0),
+  großer POV-Titel wie im Familie-Video (Start 70 px, danach 52 px, in der Safe Zone), Chef wird bei Ärger deutlich rot.
 - In der Untertitel-Textzeile (`script.py`) keine Regieanweisungen wie `*hust*` und keine „–“.
 
 ## 4. Figuren & Bild

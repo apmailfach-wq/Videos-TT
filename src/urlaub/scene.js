@@ -245,7 +245,7 @@ function drawHead(c, who, E, t) {
   // cheeks for anger / red face
   if ((E.red || 0) > 0) {
     c.save(); headPath(c, ch); c.clip();
-    c.fillStyle = `rgba(220,60,50,${0.28 * E.red})`; c.fillRect(-200, HCY - 150, 400, 300);
+    c.fillStyle = `rgba(220,60,50,${0.42 * E.red})`; c.fillRect(-200, HCY - 150, 400, 300);
     c.restore();
   }
   if ((E.pale || 0) > 0) { c.save(); headPath(c, ch); c.clip(); c.fillStyle = `rgba(215,232,225,${0.5 * E.pale})`; c.fillRect(-200, HCY - 160, 400, 320); c.restore(); }
@@ -1137,10 +1137,10 @@ function chefFace(t, o) {
   const F = baseFace('chef');
   F.turn = 0.35; F.lid = 0.3; F.brow = 0.5; F.px = 0.6; F.red = 0.15; F.mouth.smile = -0.1;
   if (o.family) { F.brow = -0.25; F.raise = 4; F.lid = 0.45; F.mouth.smile = 0.7; F.red = 0; F.px = 0.5; }
-  if (o.confused) { const k = eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.15)); F.browL = 0.6; F.browR = -0.5; F.raiseR = 16 * k; F.raiseL = -2; F.lid = 0.2; F.eyeOpen = lerp(1, 1.15, k); F.mouth.smile = -0.2; F.red = 0.1; }
-  if (o.stop) { F.brow = 0.7; F.lid = 0.15; F.eyeOpen = 1.15; F.red = 0.4; F.mouth.tall = 50; }
-  if (o.slam) { F.brow = 1.2; F.red = 0.8; F.lid = 0.1; F.eyeOpen = 1.15; F.mouth.wide = 1.25; F.mouth.tall = 60; }
-  if (o.mama) { F.browL = 0.9; F.browR = 0.2; F.raiseR = 10; F.red = 0.55; F.eyeOpen = 1.2; F.lid = 0.05; F.mouth.tall = 56; F.mouth.wide = 1.15; }
+  if (o.confused) { const k = eo(seg(t, L.c2.start - 0.05, L.c2.start + 0.15)); F.browL = 0.6; F.browR = -0.5; F.raiseR = 16 * k; F.raiseL = -2; F.lid = 0.2; F.eyeOpen = lerp(1, 1.15, k); F.mouth.smile = -0.2; F.red = 0.3; }
+  if (o.stop) { F.brow = 0.7; F.lid = 0.15; F.eyeOpen = 1.15; F.red = 0.75; F.mouth.tall = 50; }
+  if (o.slam) { F.brow = 1.2; F.red = 1.0; F.lid = 0.1; F.eyeOpen = 1.15; F.mouth.wide = 1.25; F.mouth.tall = 60; }
+  if (o.mama) { F.browL = 0.9; F.browR = 0.2; F.raiseR = 10; F.red = 0.75; F.eyeOpen = 1.2; F.lid = 0.05; F.mouth.tall = 56; F.mouth.wide = 1.15; }
   F.lid = Math.max(F.lid, blink(t, 1));
   return F;
 }
@@ -1302,7 +1302,7 @@ function wideScene(c, t, o) {
     CF.mouth.tall = 62; CF.mouth.wide = 1.25;
   }
   if (o.door) {
-    chefY = standY; CF.brow = 0.9; CF.red = 0.5; CF.px = 1;
+    chefY = standY; CF.brow = 0.9; CF.red = 0.8; CF.px = 1;
     const p = 1 - eo(seg(t, T.walk, T.walk + 0.6));
     cArms = { r: { h: [lerp(170, 290, p), lerp(380, -170, p)], kind: p > 0.5 ? 'point' : 'fist', bend: 1 }, l: { h: [-170, 380], kind: 'fist', bend: -1 } };
   }
@@ -1386,7 +1386,7 @@ function titleCard(c, t) {
   if (t > T.freeze) return;
   const k = eio(seg(t, 1.9, 2.3));
   const pop = eback(seg(t, 0.0, 0.3), 2);
-  const y = lerp(410, 318, k), fs = lerp(62, 40, k);
+  const y = lerp(425, 345, k), fs = lerp(70, 52, k);   // groß wie im Familie-Video, aber in der Safe Zone
   c.save(); c.translate(540, y); c.scale(pop, pop); c.rotate(lerp(-0.03, 0, k));
   c.font = `900 ${fs}px Unbounded`; c.textAlign = 'center'; c.textBaseline = 'middle';
   const ls = ['POV: DU NIMMST', 'DEINEN CHEF', 'BEIM WORT'], cols = ['#fff', '#FFE14D', '#FFE14D'];

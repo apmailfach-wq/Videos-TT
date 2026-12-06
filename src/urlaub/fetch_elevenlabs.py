@@ -8,7 +8,7 @@ OUT = HERE.parents[1] / "build" / "urlaub"
 EL = OUT / "el"; EL.mkdir(parents=True, exist_ok=True)
 man = json.loads((HERE / "elevenlabs.json").read_text())["lines"]
 from voicematch import tempo_factors
-TEMPO = tempo_factors(man, LINES)   # Serien-Sprechtempo (voicematch.TARGET_RATE)
+TEMPO = {"chef": 1.0, "mit": 1.0}   # Fortsetzung der Familie-Folge: Originaltempo wie im Familie-Video (Nutzerwunsch)
 print("Tempo-Faktoren:", {k: round(v, 3) for k, v in TEMPO.items()})
 res = []
 for lid, spk, text, *_ in LINES:
