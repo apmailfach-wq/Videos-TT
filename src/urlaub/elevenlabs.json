@@ -6,37 +6,67 @@
  },
  "lines": {
   "k1": {
-   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/59n8ljZOefretBNGyug5/nZHvTZcdJHX17FXJfClf/content.mp3?Expires=1796522400&KeyName=assets-cdn-key-1&Signature=28Uu-HAvtJibOWVQicQHHyvgMHY=",
+   "url": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/bOkQWTW8X7HrdU3Nuj4T/7C7G2TN6HcdmG0o1PiUW/content.mp3?Expires=1796554800&KeyName=assets-cdn-key-1&Signature=1b1nI1udv5-WkqxzSsxOTx6bVOQ=",
    "words": [
     {
      "text": "Chef,",
      "start": 0.24,
-     "end": 0.8
+     "end": 0.76
     },
     {
      "text": "bitte...",
-     "start": 0.96,
-     "end": 1.84
+     "start": 0.88,
+     "end": 1.56
     },
     {
-     "text": "nur",
-     "start": 1.88,
-     "end": 2.16
+     "text": "ich",
+     "start": 1.76,
+     "end": 1.92
     },
     {
-     "text": "einen",
-     "start": 2.24,
-     "end": 2.48
+     "text": "will",
+     "start": 2.0,
+     "end": 2.08
     },
     {
-     "text": "Tag",
-     "start": 2.56,
-     "end": 2.8
+     "text": "auch",
+     "start": 2.133,
+     "end": 2.24
     },
     {
-     "text": "Urlaub.",
-     "start": 2.88,
+     "text": "wenigstens",
+     "start": 2.32,
+     "end": 2.88
+    },
+    {
+     "text": "einmal",
+     "start": 2.96,
+     "end": 3.36
+    },
+    {
+     "text": "nach",
+     "start": 3.44,
      "end": 3.6
+    },
+    {
+     "text": "Malle.",
+     "start": 3.68,
+     "end": 4.16
+    },
+    {
+     "text": "So",
+     "start": 4.32,
+     "end": 4.4
+    },
+    {
+     "text": "wie",
+     "start": 4.48,
+     "end": 4.56
+    },
+    {
+     "text": "du.",
+     "start": 4.72,
+     "end": 5.12
     }
    ]
   },
