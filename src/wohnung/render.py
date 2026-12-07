@@ -1006,7 +1006,7 @@ def shot_hook(F, t):
                                  arm_b=(8, 20), hold_b=clipboard(), lean=4 * jab), ga=0.0)
     ctx = F.ctx
     bubble(ctx, cam, KX + 130, -540, 'KÜCHE', clamp((t - M7K - 0.06) / 0.2), col='#ffe14d')
-    bubble(ctx, cam, TOI_X - 60, -620, 'BAD', clamp((t - M7B - 0.07) / 0.2), col='#9fe0ff')
+    bubble(ctx, cam, TOI_X - 110, -300, 'BAD', clamp((t - M7B - 0.07) / 0.2), col='#9fe0ff')
     bubble(ctx, cam, (BED_X0 + BED_X1) / 2, -800, 'SCHLAFZIMMER', clamp((t - M7S - 0.07) / 0.2), col='#ff9fbf')
 
 
