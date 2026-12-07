@@ -120,7 +120,9 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 ## Sketch: Wohnungssuche (43 s)
 
 `wohnungssuche.mp4` – Kevin findet „1-Zimmer, 450 € warm“ – davor 847 Bewerber.
-Besichtigung in 18 m² (Dusche neben dem Herd, einer steht in der Dusche, Ablöse 3.000 €).
+Besichtigung in 18 m² (Dusche neben dem Herd, einer steht in der Dusche, Ablöse 3.000 €);
+die Mietschuldenfreiheitsbescheinigung quillt als endloses Papier zu einem Haufen, roter Teppich
+für den Neffen, Bewerbung landet im Aktenvernichter „ABSAGEN“, Loop-Anzeige jetzt 1.450 € warm.
 Makler will Schufa, Gehaltsnachweise, Mietschuldenfreiheitsbescheinigung, Motivationsschreiben
 und ein Video. Haustiere? Kinder? Freunde? – „…Nein.“ – „Perfekt.“ Dann kommt Herr von Bergen,
 „der Neffe vom Vermieter“, und bekommt sofort den Schlüssel. „Wir melden uns.“ – Zeitraffer auf

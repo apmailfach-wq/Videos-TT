@@ -51,7 +51,8 @@ SR = ZT.SR
 # ------------------------------------------------------------------ timeline
 K1 = 0.20            # "Eine Wohnung! Vierhundertfünfzig Euro warm!"  (warm -> 3.56)
 CARD0 = 0.25         # ad card pops (hook)
-REVEAL = 3.90        # wide: queue of hundreds
+REVEAL = 2.45        # wide: queue of hundreds (cut during 'Euro warm!')
+SEE = REVEAL + 1.15  # Kevin reaches the end of the queue and looks up
 FLAT = 5.70          # viewing, wide
 M1 = 5.90            # Makler list (Schufa 6.14 … Mietschulden… 8.78-10.94, Motivationsschreiben 12.22, Video 14.86)
 MED = 8.70           # two-shot while the stack grows
@@ -85,8 +86,9 @@ VOICES = [('kevin', 'k1.mp3', K1, 0.0, None),
           ('makler', 'm4.mp3', M4, 0.0, None)]
 
 # stack of documents Kevin is holding, by time
-STACK = [(M1 + 0.24, 1), (M1 + 1.36, 2), (M1 + 2.88, 3), (M1 + 3.3, 4), (M1 + 3.7, 5), (M1 + 4.1, 6),
-         (M1 + 4.5, 7), (M1 + 6.32, 8)]
+STACK = ([(M1 + 0.24, 1), (M1 + 0.6, 2), (M1 + 1.36, 3), (M1 + 1.8, 4), (M1 + 2.3, 5), (M1 + 6.32, 6)]
+         + [(M1 + 6.6 + 0.18 * i, 7 + i) for i in range(7)])
+SCROLL0, SCROLL1 = M1 + 2.88, M1 + 5.10   # 'Mietschuldenfreiheitsbescheinigung' = a paper roll across the floor
 
 
 def _seg(x, a, b, sr):
@@ -259,7 +261,7 @@ def bergen(ctx, t, x, face=-1, **kw):
 
 
 # ------------------------------------------------------------------ ad card (hook + loop)
-def ad_card(ctx, cx, cy, k, t):
+def ad_card(ctx, cx, cy, k, t, price='450 € warm', pcol='#1f9a4a'):
     """Listing card as on a phone: 1-Zimmer, 450 € warm. k = pop 0..1."""
     if k <= 0.01:
         return
@@ -300,7 +302,7 @@ def ad_card(ctx, cx, cy, k, t):
     fs(ctx, C('#e2392f'), 3)
     text(ctx, 'NEU', 129, -97, 24, (1, 1, 1, 1))
     text(ctx, '1-Zimmer-Wohnung', 0, 40, 34, C('#2b2b2b'))
-    text(ctx, '450 € warm', 0, 96, 52, C('#1f9a4a'), outline=(1, 1, 1, 1), ow=4)
+    text(ctx, price, 0, 96, 52 if len(price) < 11 else 46, C(pcol), outline=(1, 1, 1, 1), ow=4)
     text(ctx, 'zentral · hell · ruhig', 0, 132, 24, C('#7a7a7a'))
     ctx.restore()
 
@@ -531,6 +533,22 @@ def flat(ctx, t, door_k=0.0):
     text(ctx, '18 m²', FX + 385, -893, 42, C('#c4231d'))
     # door (right wall)
     T.door(ctx, FX + 560, 200, 480, door_k)
+    # red carpet for the landlord's nephew
+    if BERG <= t < SLAM:
+        k = eo(clamp((t - BERG) / 0.45))
+        xr = FX + 760
+        xl = xr - 760 * k
+        poly(ctx, [(xr, 6), (xl, 6), (xl - 40, 96), (xr - 40, 96)])
+        fs(ctx, C('#c4161c'), 4)
+        for yy in (20, 82):
+            ctx.move_to(xl - (yy - 6) * 0.45, yy)
+            ctx.line_to(xr - (yy - 6) * 0.45, yy)
+        src(ctx, C('#f2c230'))
+        ctx.set_line_width(5)
+        ctx.stroke()
+        if k < 1:
+            ell(ctx, xl - 20, 50, 30, 50)
+            fs(ctx, C('#9e1015'), 4)
 
 
 def shower_glass(ctx):
@@ -645,13 +663,22 @@ def shot_reveal(F, t):
     F.draw(cam, lambda c: [figure(c, APPL[(k + 5) % len(APPL)], 300 - k * 120, -120, 0.82, face=1,
                                   expr='bored', blink=blink(t, k), arm_f=(20, 30), arm_b=(6, 16))
                            for k in range(9)])
-    jump = back_out(clamp((lt - 0.15) / 0.25))
-    F.hero(cam, lambda c: (queue_people(c, t),
-                           kevin(c, t, -510, expr='shock', look=(0.9, -0.1), sweat=jump,
-                                 arm_f=(20, 40), hold_f=phone(), arm_b=(lerp(8, 30, jump), 20),
-                                 squash=1 + 0.08 * math.sin(lt * 20) * math.exp(-lt * 4))), ga=0.0)
-    n = int(lerp(312, 847, eo(clamp(lt / 1.6))))
-    hud_pill(F.ctx, 128, 392, 420, f'BEWERBER: {n}', col=(1, 0.86, 0.3))
+    st = t - SEE
+    jump = back_out(clamp((st - 0.05) / 0.25)) if st > 0 else 0.0
+    x = kf(lt, [(0.0, -800.0), (1.1, -510.0)], ease=ss)
+    walking = lt < 1.1
+    w = x / 32.0
+    sw = math.sin(w) * 28 if walking else 0
+    if st < 0:
+        kw = dict(expr='grin', look=(0.7, -0.2), walk=w if walking else None, stride=60, lift=34,
+                  arm_b=(-sw + 140 * ss(0.1, 0.25, lt), 30), hand_b='open', arm_f=(30, 95), hold_f=phone(0.6))
+    else:
+        kw = dict(expr='shock', look=(0.9, -0.3), sweat=jump, arm_f=(20, 40), hold_f=phone(),
+                  arm_b=(lerp(8, 30, jump), 20), squash=1 + 0.08 * math.sin(st * 20) * math.exp(-st * 4))
+    F.hero(cam, lambda c: (queue_people(c, t), kevin(c, t, x, **kw)), ga=0.0)
+    if st > 0:
+        n = int(lerp(312, 847, eo(clamp(st / 1.4))))
+        hud_pill(F.ctx, 128, 392, 420, f'BEWERBER: {n}', col=(1, 0.86, 0.3))
 
 
 def shot_flat(F, t):
@@ -660,7 +687,7 @@ def shot_flat(F, t):
     F.draw(cam, lambda c: flat(c, t))
     F.blur(0.5)
     n = stack_n(t)
-    F.hero(cam, lambda c: (applicants(c, t), makler(c, t, FX + 400, arm_f=(20, 60)),
+    F.hero(cam, lambda c: (applicants(c, t), makler(c, t, FX + 400, arm_f=(20, 60)), paper_scroll(c, t),
                            kevin(c, t, FX - 60, expr='nervous' if n else 'grin', look=(0.8, -0.1),
                                  arm_f=(70, 15) if n else (20, 40), hold_f=stack(n) if n else None,
                                  arm_b=(60, 20) if n else (8, 18)),
@@ -675,11 +702,49 @@ def shot_med(F, t):
     n = stack_n(t)
     k_last = max([at for at, _ in STACK if at <= t] or [0])
     bump = math.exp(-(t - k_last) * 8)
+    shake = clamp((n - 5) / 6)
     F.hero(cam, lambda c: (makler(c, t, FX + 400, look=(0.6, 0.1), arm_f=(20, 60)),
-                           kevin(c, t, FX - 60, expr='panic' if n >= 6 else 'nervous', look=(0.8, -0.2),
-                                 sweat=clamp((n - 3) / 3), arm_f=(70, 15), hold_f=stack(n, wob=math.sin(t * 7)),
-                                 arm_b=(60, 20), squash=1 - 0.03 * bump, lean=-2 * math.sin(t * 5) * (n >= 5))), ga=0.0)
+                           paper_scroll(c, t),
+                           kevin(c, t, FX - 60 + 4 * math.sin(t * 40) * shake,
+                                 expr='panic' if n >= 7 or SCROLL0 < t < SCROLL1 + 0.5 else 'nervous',
+                                 look=(0.8, -0.2) if t < SCROLL0 else (0.2, 0.7) if t < SCROLL1 + 0.3 else (0.3, -0.6),
+                                 sweat=clamp((n - 2) / 3), arm_f=(70, 15),
+                                 hold_f=stack(n, wob=math.sin(t * 7) * (1 + 3 * shake)),
+                                 arm_b=(60, 20), squash=1 - 0.03 * bump - 0.04 * shake,
+                                 lean=-3 * math.sin(t * 9) * shake)), ga=0.0)
 
+
+def paper_scroll(c, t):
+    """The Mietschuldenfreiheitsbescheinigung: one endless sheet pouring out of Kevin's hands into a paper heap."""
+    if t < SCROLL0:
+        return
+    k = eo(clamp((t - SCROLL0) / (SCROLL1 - SCROLL0)))
+    paper = C('#fbf8ef')
+    line = (0.6, 0.6, 0.65, 1)
+    n = int(16 * k)
+    px, fh = FX + 170, 17
+    top_heap = -n * fh
+    # strip from the hands down to the heap
+    x0, top = FX + 95, -380
+    c.rectangle(x0, top, 80, max(0, top_heap - top + 10))
+    fs(c, paper, 4)
+    src(c, line)
+    c.set_line_width(3)
+    for y in range(int(top) + 20, int(top_heap) - 5, 22):
+        c.move_to(x0 + 12, y)
+        c.line_to(x0 + 66, y)
+    c.stroke()
+    # zig-zag folded heap growing upward
+    for i in range(n):
+        y = -i * fh
+        sx = 12 if i % 2 else -12
+        poly(c, [(px - 70 + sx, y), (px + 70 + sx, y), (px + 70 - sx, y - fh), (px - 70 - sx, y - fh)])
+        fs(c, paper, 3.5)
+        c.move_to(px - 40, y - fh / 2)
+        c.line_to(px + 40, y - fh / 2)
+        src(c, line)
+        c.set_line_width(2.5)
+        c.stroke()
 
 def shot_dance(F, t):
     """'…und ein Video, warum Sie die Wohnung verdienen' – Kevin dances, filmed on the Makler's phone."""
@@ -806,16 +871,56 @@ def shot_sweet(F, t):
 
 def shot_ask(F, t):
     """Kevin: 'Und… wie sieht's bei mir aus?' – Makler: 'Wir melden uns.'"""
-    cam = Cam(FX + 150, -410, 0.95)
+    cam = Cam(FX + 175, -410, 0.95)
     F.draw(cam, lambda c: (flat(c, t), applicants(c, t)))
     F.blur(2.2)
     point = ss(K3 + 1.1, K3 + 1.3, t)
     snap = ss(M4 + 0.2, M4 + 0.35, t)
+    drop = ss(M4 + 0.15, SHRED, t)
     F.hero(cam, lambda c: (kevin(c, t, FX - 60, expr='nervous', look=(0.8, -0.1),
                                  arm_f=(lerp(10, 80, point), lerp(20, 50, point)),
                                  hand_f='point' if point > 0.5 else None, arm_b=(8, 18), lean=4 * point),
+                           shredder(c, t),
                            makler(c, t, FX + 400, expr='bored', look=(lerp(0.0, 0.8, snap), 0.2),
-                                  arm_f=(lerp(40, 20, snap), lerp(70, 30, snap)), head_tilt=-6 + 6 * snap)), ga=0.0)
+                                  arm_f=(lerp(40, 20, snap), lerp(70, 30, snap)), head_tilt=-6 + 6 * snap,
+                                  arm_b=(lerp(8, -40, drop), 10), hold_b=folder('#d94f4f') if drop < 0.95 else None)),
+           ga=0.0)
+
+
+SHRED = M4 + 0.55
+
+
+def shredder(c, t):
+    """Aktenvernichter: Kevin's application goes in while the Makler says 'Wir melden uns'."""
+    x = FX + 540
+    k = clamp((t - SHRED) / 0.7)
+    if 0 < k < 1:   # folder sinking into the slot
+        c.save()
+        c.rectangle(x - 100, -600, 200, 600 - 200)
+        c.clip()
+        rrect(c, x - 48, -330 + 150 * k, 96, 70, 5)
+        fs(c, C('#d94f4f'), 4)
+        c.restore()
+    rrect(c, x - 70, -200, 140, 200, 10)
+    fs(c, C('#3d4148'), 5)
+    rrect(c, x - 76, -215, 152, 40, 10)
+    fs(c, C('#2b2d33'), 5)
+    c.rectangle(x - 50, -198, 100, 6)
+    src(c, (0, 0, 0, 1))
+    c.fill()
+    ell(c, x + 50, -195, 7, 7)
+    src(c, C('#ff3b2b') if 0 < k < 1.2 else C('#3aa655'))
+    c.fill()
+    # window with the shreds
+    rrect(c, x - 52, -170, 104, 110, 8)
+    fs(c, C('#cfd8df'), 3)
+    n = int(14 * clamp((t - SHRED - 0.15) / 0.8))
+    for i in range(n):
+        xx = x - 44 + (i * 37) % 88
+        c.rectangle(xx, -80 - (i // 3) * 16 + 4 * math.sin(t * 30 + i), 8, 16)
+        src(c, C('#d94f4f') if i % 2 else C('#fbf8ef'))
+        c.fill()
+    text(c, 'ABSAGEN', x, -16, 26, C('#ffffff'), outline=(0, 0, 0, 1), ow=5)
 
 
 PAPERS = [(-80, 0.0, 1), (40, 0.1, -1), (130, 0.05, 1), (-160, 0.15, -1), (220, 0.2, 1)]
@@ -914,7 +1019,7 @@ def shot_lapse(F, t):
     season, _, year = T.season_of(p)
     hud_pill(ctx, SAFE_X1 - 20 - 390, 392, 390, f'{T.SEASONS[season]} {year}')
     if t >= PING:
-        ad_card(ctx, 735, 760, clamp((t - PING - 0.05) / 0.3), t)
+        ad_card(ctx, 735, 760, clamp((t - PING - 0.05) / 0.3), t, price='1.450 € warm', pcol='#d42a1f')
         if t < PING + 0.6:
             radial_lines(ctx, 735, 760, 1 - (t - PING) / 0.6, t, col=(1, 0.9, 0.4))
 
@@ -1217,9 +1322,19 @@ def build_audio(path):
     put(notif(), CARD0, 0.6, 0.2)
     put(murmur(FLAT - REVEAL + 0.3), REVEAL, 0.25)
     put(ZT.whoosh(0.3), REVEAL - 0.15, 0.5)
-    put(T.boing(), REVEAL + 0.15, 0.35)
-    for k in range(12):
-        put(ZT.pop(900 + 40 * k) * 0.5, REVEAL + 0.1 + k * 0.13, 0.35, -0.4)
+    put(T.tape_stop(), SEE - 0.1, 0.35)
+    put(T.boing(), SEE + 0.05, 0.4)
+    for k in range(10):
+        put(ZT.pop(900 + 40 * k) * 0.5, SEE + 0.1 + k * 0.13, 0.35, -0.4)
+    # paper roll unrolling
+    roll = ZT.onepole(ZT.noise(int((SCROLL1 - SCROLL0) * SR), 77), 1500) * 1.6
+    roll *= np.linspace(1, 0.3, len(roll))
+    put(roll, SCROLL0, 0.45, -0.3)
+    # shredder
+    sh = np.arange(int(0.9 * SR)) / SR
+    put((np.sign(np.sin(2 * np.pi * 95 * sh)) * 0.25 + ZT.noise(len(sh), 88) * 0.35) * np.minimum(1, (0.9 - sh) / 0.1),
+        SHRED + 0.05, 0.4, 0.4)
+    put(ZT.whoosh(0.5), BERG - 0.05, 0.45)
     put(murmur(DANCE - FLAT, seed=9), FLAT, 0.1)
     for at, k in STACK:
         put(paper_thud(k), at, 0.7)
