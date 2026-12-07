@@ -7,6 +7,10 @@ Ziel: deutsche Cartoon-Sketche für TikTok, die viral gehen.
 Mit dem Nutzer auf Russisch (oder Deutsch, wenn er Deutsch schreibt) sprechen.
 
 ## Arbeitsweise
+- **FREIGABE-PFLICHT:** Vor jedem neuen Video UND vor jeder Änderung an einem Video zuerst das
+  Szenario bzw. den Änderungsplan schicken (Szenen, Dialoge, Gags, was sich ändert) und den Nutzer
+  ausdrücklich fragen: „Darf ich so umsetzen – Ja oder Nein?“ Erst nach einem „Ja“ Stimmen erzeugen,
+  animieren oder rendern. Nie eigenmächtig alles neu machen.
 - Erst die Idee auf Viralität prüfen (in 1 Sekunde verständlich, funktioniert ohne Ton,
   alltäglicher deutscher Schmerz), dann animieren. Schwache Konzepte nicht still polieren.
 - Kein Geld für neue Tools ausgeben, solange Claude + ElevenLabs nicht ausgereizt sind.

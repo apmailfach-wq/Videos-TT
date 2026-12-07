@@ -19,7 +19,11 @@ Kommunikation mit dem Nutzer: Russisch (oder Deutsch, wenn er Deutsch schreibt).
    - **Alltäglicher deutscher Schmerz**, den jeder kennt (Ämter, Ärzte, Bahn, Pakete, Vermieter …)?
    - Kein „Nachdenken“ nötig, keine Insider.
    - Löst es Kommentare aus („bei mir genauso!“, eigene Rekorde)?
-2. **Skript** (30–45 s) nach der Struktur in Abschnitt 2. Dem Nutzer kurz vorlegen.
+2. **Skript** (30–45 s) nach der Struktur in Abschnitt 2.
+   **PFLICHT – FREIGABE:** Das Szenario (Szene für Szene, alle Dialogzeilen, Gags, Ende) dem Nutzer
+   schicken und **ausdrücklich um Erlaubnis fragen (Ja/Nein)**. Erst nach einem klaren „Ja“ weiter.
+   Das gilt auch für **jede Änderung an einem bestehenden Video** (neue Gags, Umbau, Tempo, Stimmen):
+   erst Plan schicken, fragen, auf „Ja“ warten – niemals eigenmächtig neu machen oder neu rendern.
 3. **Stimmen** mit ElevenLabs (Abschnitt 5), Wort-Timings notieren.
 4. **Animation** im Stil von Abschnitt 3, Format strikt nach Abschnitt 4.
 5. **Ton**: Musik + SFX (Abschnitt 6).
