@@ -7,3 +7,9 @@ b1 von Bergen: Guten 0.24, Tag 0.56-1.32, Ich 1.60, bin 1.84, der 2.00, Neffe 2.
 m3 Makler sweet: Herr 0.15, von 0.48, Bergen 0.72-1.64, Hier 1.68, ist 1.92, Ihr 2.05, Schlüssel 2.20-3.04
 k3 Kevin: Und 0.16-0.92, wie 1.20, sieht's 1.40, bei 1.68, mir 1.84, aus 2.08-2.56
 m4 Makler: Wir 0.32, melden 0.64, uns 0.96-1.76
+# v3 additions (take A)
+m5 Makler (Marek): Willkommen 0.08, zur 0.60, Besichtigung 0.80-1.52, [sigh 1.9-2.5], Achtzehn 2.96, Quadratmeter 3.44-4.24, Tausend 4.72, Euro 5.12, kalt 5.44-6.08
+a1 Ganove (Jordi Türmer): Ich 0.08, zahl 0.40, zwölfhundert 0.64-1.60, Bar 1.76-2.48
+o1 Oma (Elinor): Zweitausend 0.16-1.36, Und 1.52, ich 1.68, backe 1.92, jeden 2.24, Sonntag 2.64, Kuchen 3.12-3.92
+k4 Kevin: Ich 0.08-0.56, ich 0.80, mach 1.04, Kehrwoche 1.24-2.00, Für 2.24, immer 2.48-3.12
+k5 Kevin (kalt): Hochbett 0.15-0.96, Achthundert 1.20, warm 1.84-2.64, Haben 3.30, Sie 3.44, Freunde 3.68-4.40

@@ -117,18 +117,16 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungssuche (43 s)
+## Sketch: Wohnungsbesichtigung (40 s)
 
-`wohnungssuche.mp4` – Kevin findet „1-Zimmer, 450 € warm“ – davor 847 Bewerber.
-Besichtigung in 18 m² (Dusche neben dem Herd, einer steht in der Dusche, Ablöse 3.000 €);
-die Mietschuldenfreiheitsbescheinigung quillt als endloses Papier zu einem Haufen, roter Teppich
-für den Neffen, Bewerbung landet im Aktenvernichter „ABSAGEN“, Loop-Anzeige jetzt 1.450 € warm.
-Makler will Schufa, Gehaltsnachweise, Mietschuldenfreiheitsbescheinigung, Motivationsschreiben
-und ein Video. Haustiere? Kinder? Freunde? – „…Nein.“ – „Perfekt.“ Dann kommt Herr von Bergen,
-„der Neffe vom Vermieter“, und bekommt sofort den Schlüssel. „Wir melden uns.“ – Zeitraffer auf
-der Bank bis zum Skelett – das Handy pingt: dieselbe Anzeige (Loop).
+`wohnungssuche.mp4` – Tür auf: 18 m², rappelvoll (einer in der Dusche, Oma auf dem Herd, einer hängt an
+der Lampe). „Willkommen zur Besichtigung. 18 m², tausend Euro kalt.“ Bieterkrieg: „Zwölfhundert! Bar!“ –
+„Zweitausend! Und ich backe jeden Sonntag Kuchen!“ – Kevin mit Besen: „Ich mach Kehrwoche! Für immer!“
+Haustiere? Kinder? Freunde? – „…Nein.“ – „Perfekt.“ Der Neffe vom Vermieter kriegt den Schlüssel (roter
+Teppich), Kevins Bewerbung landet im Aktenvernichter. Eine Woche später vermietet Kevin im Anzug sein
+Hochbett – Erster in der Schlange: der Makler. „Haben Sie Freunde?“
 
-- Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera,
-  Bart/Skelett/Baum/Synths). `python3 render.py`, Vorschau: `SAFE=1 python3 render.py preview 10 30`
+- Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
+  `python3 render.py`, Vorschau: `SAFE=1 python3 render.py preview 10 30`
 - Stimmen: `assets/wohnung/voice/` (ElevenLabs, Wort-Timings in `timings.txt`)
 - Cover: `wohnungssuche-cover.png`, Caption & Hashtags: `wohnungssuche-post.txt`
