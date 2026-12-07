@@ -117,7 +117,7 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (40 s)
+## Sketch: Wohnungsbesichtigung (34 s)
 
 `wohnungssuche.mp4` – Tür auf: 18 m², rappelvoll (einer in der Dusche, Oma auf dem Herd, einer hängt an
 der Lampe). „Willkommen zur Besichtigung. 18 m², tausend Euro kalt.“ Bieterkrieg: „Zwölfhundert! Bar!“ –
@@ -127,6 +127,6 @@ Teppich), Kevins Bewerbung landet im Aktenvernichter. Eine Woche später vermiet
 Hochbett – Erster in der Schlange: der Makler. „Haben Sie Freunde?“
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
-  `python3 render.py`, Vorschau: `SAFE=1 python3 render.py preview 10 30`
+  `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
 - Stimmen: `assets/wohnung/voice/` (ElevenLabs, Wort-Timings in `timings.txt`)
 - Cover: `wohnungssuche-cover.png`, Caption & Hashtags: `wohnungssuche-post.txt`

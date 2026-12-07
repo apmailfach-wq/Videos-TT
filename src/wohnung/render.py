@@ -47,6 +47,8 @@ ASSETS = os.path.join(ROOT, 'assets', 'wohnung')
 BUILD = os.path.join(ROOT, 'build', 'wohnung')
 OUT_MP4 = os.path.join(ROOT, 'wohnungssuche.mp4')
 SR = ZT.SR
+SPEED = float(os.environ.get('SPEED', '1.2'))   # final speed-up (snappier dialogue, pitch preserved)
+RAW_MP4 = os.path.join(BUILD, 'raw.mp4')
 
 # ------------------------------------------------------------------ timeline
 M5A = 0.25           # "Willkommen zur Besichtigung."
@@ -1198,6 +1200,9 @@ def main():
             Image.fromarray(arr).save(p)
             print(p)
         return
+    if len(sys.argv) > 1 and sys.argv[1] == 'speed':   # only redo the speed-up from build/wohnung/raw.mp4
+        speed_up()
+        return
     if len(sys.argv) > 1 and sys.argv[1] == 'audio':
         print(build_audio(os.path.join(BUILD, 'mix.wav')))
         return
@@ -1206,7 +1211,7 @@ def main():
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
            '-r', str(FPS), '-i', '-', '-i', audio, '-map', '0:v', '-map', '1:a',
            '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-           '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT_MP4]
+           '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', RAW_MP4]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get('JOBS', os.cpu_count() or 2))) as pool:
         k = 0
@@ -1219,6 +1224,16 @@ def main():
                 print(f'frame {k}/{n}', flush=True)
     p.stdin.close()
     p.wait()
+    speed_up()
+
+
+def speed_up():
+    """Whole sketch SPEED x faster (voices via atempo, so the pitch stays natural)."""
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', RAW_MP4, '-filter_complex',
+                    f'[0:v]setpts=PTS/{SPEED}[v];[0:a]atempo={SPEED}[a]', '-map', '[v]', '-map', '[a]',
+                    '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
+                    '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT_MP4],
+                   check=True)
     print('wrote', OUT_MP4)
 
 
