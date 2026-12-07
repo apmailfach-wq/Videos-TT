@@ -13,3 +13,7 @@ a1 Ganove (Jordi Türmer): Ich 0.08, zahl 0.40, zwölfhundert 0.64-1.60, Bar 1.7
 o1 Oma (Elinor): Zweitausend 0.16-1.36, Und 1.52, ich 1.68, backe 1.92, jeden 2.24, Sonntag 2.64, Kuchen 3.12-3.92
 k4 Kevin: Ich 0.08-0.56, ich 0.80, mach 1.04, Kehrwoche 1.24-2.00, Für 2.24, immer 2.48-3.12
 k5 Kevin (kalt): Hochbett 0.15-0.96, Achthundert 1.20, warm 1.84-2.64, Haben 3.30, Sie 3.44, Freunde 3.68-4.40
+
+# v4 additions (Take A)
+m6 (Makler, kleinlaut): sigh 0.14–0.64, "...Nein." 0.96–1.84   (1.76 s)
+k6 (Kevin, kalt):       "Perfekt." 0.43–1.20                  (1.20 s)
