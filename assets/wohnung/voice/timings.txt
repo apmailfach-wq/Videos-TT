@@ -1,0 +1,9 @@
+# word timings (s, relative to file start), take A of each
+k1 Kevin "Eine Wohnung! Vierhundertfünfzig Euro warm!": Eine 0.27, Wohnung 0.40-1.16, Vierhundertfünfzig 1.36-2.32, Euro 2.48, warm 2.80-3.36
+m1 Makler: Schufa 0.24-1.08, Gehaltsnachweise 1.36-2.64, Mietschuldenfreiheitsbescheinigung 2.88-5.04, Und 5.60, ein 6.08, Motivationsschreiben 6.32-7.92, Und 8.59, ein 8.72, Video 8.96-9.40, warum 9.44, Sie 9.76, die 9.88, Wohnung 10.00, verdienen 10.32-11.12
+m2 Makler: Haustiere 0.32-1.40, Kinder 1.90-2.36, Freunde 3.36-3.88, Perfekt 5.36-6.24
+k2 Kevin: Nein 0.00-0.48, Nein 2.02-2.56, ...Nein 4.00-4.64
+b1 von Bergen: Guten 0.24, Tag 0.56-1.32, Ich 1.60, bin 1.84, der 2.00, Neffe 2.16, vom 2.48, Vermieter 2.72-3.68
+m3 Makler sweet: Herr 0.15, von 0.48, Bergen 0.72-1.64, Hier 1.68, ist 1.92, Ihr 2.05, Schlüssel 2.20-3.04
+k3 Kevin: Und 0.16-0.92, wie 1.20, sieht's 1.40, bei 1.68, mir 1.84, aus 2.08-2.56
+m4 Makler: Wir 0.32, melden 0.64, uns 0.96-1.76

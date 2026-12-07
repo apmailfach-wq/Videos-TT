@@ -116,3 +116,17 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Render: `cd src/termin && python3 render.py` (Stills: `python3 render.py preview 3 7.5`)
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
+
+## Sketch: Wohnungssuche (43 s)
+
+`wohnungssuche.mp4` – Kevin findet „1-Zimmer, 450 € warm“ – davor 847 Bewerber.
+Besichtigung in 18 m² (Dusche neben dem Herd, einer steht in der Dusche, Ablöse 3.000 €).
+Makler will Schufa, Gehaltsnachweise, Mietschuldenfreiheitsbescheinigung, Motivationsschreiben
+und ein Video. Haustiere? Kinder? Freunde? – „…Nein.“ – „Perfekt.“ Dann kommt Herr von Bergen,
+„der Neffe vom Vermieter“, und bekommt sofort den Schlüssel. „Wir melden uns.“ – Zeitraffer auf
+der Bank bis zum Skelett – das Handy pingt: dieselbe Anzeige (Loop).
+
+- Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera,
+  Bart/Skelett/Baum/Synths). `python3 render.py`, Vorschau: `SAFE=1 python3 render.py preview 10 30`
+- Stimmen: `assets/wohnung/voice/` (ElevenLabs, Wort-Timings in `timings.txt`)
+- Cover: `wohnungssuche-cover.png`, Caption & Hashtags: `wohnungssuche-post.txt`
