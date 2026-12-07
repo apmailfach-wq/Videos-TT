@@ -17,3 +17,9 @@ k5 Kevin (kalt): Hochbett 0.15-0.96, Achthundert 1.20, warm 1.84-2.64, Haben 3.3
 # v4 additions (Take A)
 m6 (Makler, kleinlaut): sigh 0.14–0.64, "...Nein." 0.96–1.84   (1.76 s)
 k6 (Kevin, kalt):       "Perfekt." 0.43–1.20                  (1.20 s)
+
+# v5 additions
+m7  (Makler, Take B): Küche 0.16–0.68, Bad 1.52–1.94, Schlafzimmer 2.72–3.68  (3.68 s)
+mu1 (Mutter, Lotte Hd5gIq4mVkoFXV4qmsRZ, Take B): Ich 0.08, geb 0.36, Ihnen 0.52, mein 0.76, Baby 1.04–1.92
+m8  (Makler, Take A): Kinder? 0.24–0.76, Raus. 1.76–2.56
+k7  (Kevin, Take B): Wir 0.22, melden 0.32–0.64, uns 0.72–1.36

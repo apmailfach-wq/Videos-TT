@@ -117,15 +117,16 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (35 s)
+## Sketch: Wohnungsbesichtigung (≈ 41 s)
 
-`wohnungssuche.mp4` – POV-Hook: Ding-Dong, Tür auf – drei eingequetschte Bewerber kippen wie Dominosteine
-auf Kevin. 18 m², rappelvoll (einer in der Dusche, Oma auf dem Herd, einer hängt an der Lampe).
-„18 m², tausend Euro kalt.“ Bieterkrieg: „Zwölfhundert! Bar!“ – „Zweitausend! Und ich backe jeden Sonntag
-Kuchen!“ – Kevin mit Besen: „Ich mach Kehrwoche! Für immer!“ Haustiere? Kinder? Freunde? – „…Nein.“ –
-„Perfekt.“ Der Neffe vom Vermieter kriegt den Schlüssel (roter Teppich), Kevins Bewerbung landet im
-Aktenvernichter. Eine Woche später vermietet Kevin im Anzug sein Hochbett – Erster in der Schlange: der
-Makler. „Haben Sie Freunde?“ – „…Nein.“ – „Perfekt.“ – Stempel ZUSAGE (Callback).
+`wohnungssuche.mp4` – POV-Hook: Tür auf, der Makler zeigt dreimal auf dieselbe Ecke: „Küche.“ – „Bad.“ –
+„Schlafzimmer.“ (Bett liegt auf dem Klo, Kopfkissen neben der Herdplatte). Schnitt: 30 Bewerber in 18 m².
+„18 m², tausend Euro kalt.“ Bieterkrieg: „Zwölfhundert! Bar!“ – „Zweitausend! Jeden Sonntag Kuchen!“ –
+Mutter: „Ich geb Ihnen mein Baby!“ – „Kinder? … RAUS.“ (Stempel ABGELEHNT) – Kevin: „Ich mach Kehrwoche!
+Für immer!“ Interview: Haustiere? Kinder? Freunde? – „…Nein.“ – „Perfekt.“ Der Neffe vom Vermieter kriegt
+den Schlüssel, Kevins Mappe landet im Aktenvernichter. 1 Woche später vermietet Kevin sein Hochbett, Erster in
+der Schlange: der Makler. „Haben Sie Freunde?“ – „…Nein.“ – „Perfekt.“ – Ding-Dong: der Neffe vom Vermieter.
+Kevin zum Makler: „Wir melden uns.“ – Mappe in Kevins eigenen Aktenvernichter.
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
