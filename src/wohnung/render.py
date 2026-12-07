@@ -58,7 +58,8 @@ DOOR_T = 1.05        # cut into the flat
 M7K, M7B, M7S = DOOR_T + 0.20, DOOR_T + 0.95, DOOR_T + 1.65   # Küche / Bad / Schlafzimmer
 REVEAL = DOOR_T + 2.80    # cut to the wide: 30 applicants in 18 m²
 M5B = REVEAL              # "Achtzehn Quadratmeter. Tausend Euro kalt."  (KALT M5B+2.59, end +3.23)
-BIDS = M5B + 3.30         # bidding war (medium on shower + stove)
+PAR1 = M5B + 3.25         # parrot on the Makler's shoulder: "KALT! KALT!"  (-> +1.28)
+BIDS = PAR1 + 1.35        # bidding war (medium on shower + stove)
 A1 = BIDS + 0.10          # Ganove: "Ich zahl zwölfhundert! Bar!"  (-> +2.48)
 O1 = A1 + 2.55            # Oma: "Zweitausend! … Jeden Sonntag Kuchen!"  (-> +3.27)
 BABY = O1 + 3.35          # young mother
@@ -69,8 +70,17 @@ STAMPA = RAUS + 0.08      # ABGELEHNT stamp, mother flies out
 KEHR = M8B + 1.00
 K4 = KEHR + 0.05          # Kevin: "Ich… ich mach Kehrwoche! Für immer!"  (-> +3.12)
 TWO = K4 + 3.25           # interview
-M2A, K2A, M2B, K2B, M2C, K2C, M2D = [TWO + d for d in (0.15, 1.55, 2.20, 3.05, 3.90, 4.85, 5.90)]
-BERG = TWO + 7.20    # Herr von Bergen enters
+M2A, K2A = TWO + 0.15, TWO + 1.55          # "Haustiere?" – "Nein."
+DOG = TWO + 2.05      # a little dog pops out of Kevin's hoodie pocket
+DW = TWO + 2.20       # "Wuff! Wuff!"  (Wuff +0.08 / +0.64, -> +1.40)
+M8C = TWO + 3.55      # Makler: "Raus."  (word +0.06)
+RAUS2 = M8C + 0.06
+LAUNCH = RAUS2 + 0.12  # the dog flies out of the window (0.55 s), glass breaks
+CRASH = LAUNCH + 0.55
+STAMPB = CRASH + 0.05  # ABGELEHNT
+M2B = TWO + 4.75
+K2B, M2C, K2C, M2D = [M2B + d for d in (0.85, 1.70, 2.65, 3.70)]
+BERG = M2B + 5.00    # Herr von Bergen enters
 B1 = BERG + 0.20     # "Ich bin der Neffe vom Vermieter."  (-> B1+2.18)
 SWEET = B1 + 2.30
 M3 = SWEET + 0.05    # "Herr von Bergen! Hier ist Ihr Schlüssel!"  (-> +3.04)
@@ -78,9 +88,12 @@ KTWO = M3 + 3.20
 K3 = KTWO + 0.05     # "Und… wie sieht's bei mir aus?"  (-> +2.26)
 M4 = K3 + 2.40       # "Wir melden uns."  (-> +1.76)
 SHRED = M4 + 0.55
-KOUT = M4 + 1.95      # Kevin outside, the door slams
+PAR2 = M4 + 1.85      # parrot: "Wir melden uns! Krraah!"  (Krraah +1.40, -> +2.18)
+KOUT = PAR2 + 1.45    # Kevin outside, the door slams
 SLAM = KOUT + 0.15
 PING = KOUT + 0.90    # instant rejection e-mail
+DJUMP = PING + 0.95   # the dog (with a plaster) jumps up on Kevin to comfort him
+DOGH = PING + 1.55    # "Wuff!"
 NEXT = PING + 2.60   # next applicant walks in and rings
 RING2 = PING + 3.40
 DOOR2 = PING + 3.65  # door opens again (-> +0.4)
@@ -91,12 +104,14 @@ END = M7L + 0.95
 VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45, 2.00),
           ('makler', 'm7.mp3', M7S, 2.65, None),
           ('makler', 'm5.mp3', M5B, 2.85, None),
+          ('papagei', 'p1.mp3', PAR1, 0.12, 1.40),
           ('ganove', 'a1.mp3', A1, 0.0, None),
           ('oma', 'o1.mp3', O1, 0.0, 1.45), ('oma', 'o1.mp3', O1 + 1.5, 2.15, None),
           ('mutter', 'mu1.mp3', MU1, 0.0, None),
           ('makler', 'm8.mp3', M8A, 0.20, 0.85), ('makler', 'm8.mp3', M8B, 1.70, None),
           ('kevin', 'k4.mp3', K4, 0.0, None),
           ('makler', 'm2.mp3', M2A, 0.15, 1.60), ('kevin', 'k2.mp3', K2A, 0.0, 0.62),
+          ('hund', 'd1.mp3', DW, 1.20, 2.60), ('makler', 'm8.mp3', M8C, 1.70, None),
           ('makler', 'm2.mp3', M2B, 1.70, 2.65), ('kevin', 'k2.mp3', K2B, 1.85, 2.80),
           ('makler', 'm2.mp3', M2C, 3.15, 4.10), ('kevin', 'k2.mp3', K2C, 3.75, 4.60),
           ('makler', 'm2.mp3', M2D, 5.15, None),
@@ -104,6 +119,8 @@ VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45,
           ('makler', 'm3.mp3', M3, 0.0, None),
           ('kevin', 'k3.mp3', K3, 0.0, 0.75), ('kevin', 'k3.mp3', K3 + 0.8, 1.10, None),
           ('makler', 'm4.mp3', M4, 0.0, None),
+          ('papagei', 'p2.mp3', PAR2, 0.12, 2.30),
+          ('hund', 'd1.mp3', DOGH, 1.80, 2.60),
           ('makler', 'm7.mp3', M7L, 0.10, 0.75)]
 
 
@@ -281,7 +298,55 @@ def kevin(ctx, t, x, y=0, s=1.0, **kw):
     figure(ctx, KEVIN, x, y, s, **kw)
 
 
-def makler(ctx, t, x, face=-1, **kw):
+def parrot(c, t, x, y, face=1, m=0.0, s=1.0):
+    """Red macaw on the Makler's shoulder. m = beak open (voice envelope); it flaps while it screams."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s * face, s)
+    flap = math.sin(t * 38) * m
+    bob = -6 * m
+    # long tail feathers hanging down behind the shoulder
+    for k, col in enumerate(('#2a6fd6', '#e8c32a', '#c4231d')):
+        poly(c, [(-14 + 7 * k, -20), (-2 + 7 * k, -20), (-30 + 9 * k, 78 - 6 * k), (-40 + 9 * k, 74 - 6 * k)])
+        fs(c, C(col), 4)
+    ell(c, 0, -40 + bob, 25, 40)                       # body
+    fs(c, C('#e0332b'), 5)
+    c.save()                                           # wing (flaps up when it talks)
+    c.translate(-6, -52 + bob)
+    c.rotate(-0.25 - 1.2 * max(0.0, flap) - 0.5 * m)
+    ell(c, -6, 24, 15, 34)
+    fs(c, C('#2fae5a'), 4)
+    ell(c, -6, 44, 11, 14)
+    fs(c, C('#2a6fd6'), 3)
+    c.restore()
+    hx, hy = 8 + 6 * m, -86 + bob
+    ell(c, hx, hy, 23, 22)                             # head
+    fs(c, C('#e0332b'), 5)
+    ell(c, hx + 6, hy - 2, 11, 9)                      # white face patch
+    fs(c, C('#ffffff'), 3)
+    ell(c, hx + 8, hy - 3, 4.5, 4.5)
+    src(c, OUT)
+    c.fill()
+    op = 0.55 * m                                      # beak: lower jaw opens
+    c.save()
+    c.translate(hx + 16, hy + 4)
+    c.rotate(op)
+    poly(c, [(0, 0), (20, 2), (4, 13)])
+    fs(c, C('#3a3a3a'), 3)
+    c.restore()
+    c.new_path()
+    c.move_to(hx + 14, hy - 8)
+    c.curve_to(hx + 38, hy - 10, hx + 42, hy + 10, hx + 30, hy + 18)
+    c.curve_to(hx + 28, hy + 8, hx + 22, hy + 4, hx + 14, hy + 4)
+    c.close_path()
+    fs(c, C('#f2ead8'), 4)
+    for dx in (-8, 8):                                 # grey claws gripping the shoulder
+        ell(c, dx, 0, 8, 5)
+        fs(c, C('#8a8a8a'), 3)
+    c.restore()
+
+
+def makler(ctx, t, x, face=-1, parrot_on=True, **kw):
     kw.setdefault('blink', blink(t, 0.9))
     kw.setdefault('mouth', mouth('makler', t))
     kw.setdefault('expr', 'smug')
@@ -290,6 +355,93 @@ def makler(ctx, t, x, face=-1, **kw):
     kw.setdefault('arm_b', (8, 20))
     shadow(ctx, x, 4, 125)
     figure(ctx, MAKLER, x, 0, 1.0, face=face, **kw)
+    if parrot_on:   # sits on the back shoulder, follows the lean
+        sq = kw.get('squash', 1.0)
+        ctx.save()
+        ctx.translate(x, -256 * sq)
+        ctx.rotate(math.radians(kw.get('lean', 0.0)) * face)
+        parrot(ctx, t, -84 * face, -206 * sq, face=face, m=mouth('papagei', t))
+        ctx.restore()
+
+
+def dog(c, t, x, y, face=1, s=1.0, m=0.0, wag=1.0, plaster=False, rot=0.0, pose='stand', jump=0.0):
+    """Small white Jack-Russell with brown patches. Feet at (x, y). m = mouth open.
+    pose 'stand' | 'sit'; jump 0..1 = rearing up on the hind legs (paws on Kevin)."""
+    c.save()
+    c.translate(x, y)
+    c.scale(s * face, s)
+    c.rotate(rot)
+    c.translate(-28, 0)
+    c.rotate(-1.0 * jump)                                # rear up around the hind feet
+    c.translate(28, 0)
+    wg = math.sin(t * 26) * 0.5 * wag
+    # tail
+    c.save()
+    c.translate(-40, -60)
+    c.rotate(-0.9 + wg)
+    c.move_to(0, 0)
+    c.curve_to(-6, -20, -4, -38, 6, -48)
+    src(c, OUT)
+    c.set_line_width(13)
+    c.stroke()
+    c.move_to(0, 0)
+    c.curve_to(-6, -20, -4, -38, 6, -48)
+    src(c, C('#ffffff'))
+    c.set_line_width(7)
+    c.stroke()
+    c.restore()
+    sit = pose == 'sit'
+    legs = [(-28, -34), (24, -34)] if not sit else [(-26, -26), (20, -30)]
+    for lx, ly in legs:                                  # legs
+        rrect(c, lx - 8, ly, 16, -ly, 6)
+        fs(c, C('#ffffff'), 4)
+    if sit:
+        ell(c, -10, -56, 42, 34)
+    else:
+        ell(c, 0, -56, 48, 28)                          # body
+    fs(c, C('#ffffff'), 5)
+    ell(c, -14, -64, 18, 13)
+    fs(c, C('#b8742e'), 3)
+    hx, hy = 36, -96 if not sit else -104
+    ell(c, hx, hy, 32, 29)                               # head
+    fs(c, C('#ffffff'), 5)
+    c.save()                                             # floppy brown ears
+    for ex, rr in ((hx - 22, 0.5 + 0.25 * wg), (hx + 14, -0.3)):
+        c.save()
+        c.translate(ex, hy - 20)
+        c.rotate(rr)
+        ell(c, 0, 14, 11, 19)
+        fs(c, C('#9c5a22'), 4)
+        c.restore()
+    c.restore()
+    ell(c, hx - 4, hy - 6, 14, 12)                       # brown eye patch
+    src(c, C('#c98a45'))
+    c.fill()
+    ell(c, hx + 22, hy + 10, 20, 13)                     # snout
+    fs(c, C('#ffffff'), 4)
+    if m > 0.05:                                         # open mouth + tongue
+        ell(c, hx + 22, hy + 22, 12, 6 + 10 * m)
+        fs(c, C('#6b1f1f'), 3)
+        ell(c, hx + 22, hy + 26 + 6 * m, 7, 5 + 3 * m)
+        src(c, C('#ff7f9a'))
+        c.fill()
+    ell(c, hx + 38, hy + 4, 7, 6)                        # nose
+    src(c, OUT)
+    c.fill()
+    ell(c, hx - 2, hy - 6, 7, 8)                         # big eye
+    fs(c, C('#ffffff'), 3)
+    ell(c, hx, hy - 5, 4, 5)
+    src(c, OUT)
+    c.fill()
+    if plaster:                                          # crossed plaster on the head
+        for a in (0.6, -0.6):
+            c.save()
+            c.translate(hx - 8, hy - 26)
+            c.rotate(a)
+            rrect(c, -18, -6, 36, 12, 3)
+            fs(c, C('#f2c9a0'), 3)
+            c.restore()
+    c.restore()
 
 
 def bergen(ctx, t, x, face=-1, **kw):
@@ -405,6 +557,7 @@ BULB_X = FX + 20
 TOI_X = KX - 150      # toilet of the 3-in-1 corner
 BED_X0, BED_X1 = KX - 270, KX - 10
 FDOOR_X, FDOOR_W = FX + 425, 180
+WIN2 = (FX + 255, -800, 140, 165)    # x, y, w, h of the small sky window
 
 
 def flat(ctx, t, door_k=0.0):
@@ -458,6 +611,45 @@ def flat(ctx, t, door_k=0.0):
     src(ctx, OUT)
     ctx.set_line_width(5)
     ctx.stroke()
+    # second little window (sky) – the dog gets thrown through it
+    w2x, w2y, w2w, w2h = WIN2
+    rrect(ctx, w2x - 12, w2y - 12, w2w + 24, w2h + 24, 6)
+    fs(ctx, C('#f7f3ea'), 5)
+    ctx.rectangle(w2x, w2y, w2w, w2h)
+    src(ctx, C('#8fd3ff'))
+    ctx.fill()
+    ell(ctx, w2x + 40, w2y + 50, 30, 14)
+    src(ctx, C('#ffffff', 0.9))
+    ctx.fill()
+    if t < CRASH:
+        ctx.move_to(w2x + 25, w2y + w2h - 30)
+        ctx.line_to(w2x + 70, w2y + 30)
+        src(ctx, (1, 1, 1, 0.75))
+        ctx.set_line_width(7)
+        ctx.stroke()
+    else:   # dog-shaped hole + cracks
+        cx, cy = w2x + w2w / 2, w2y + w2h / 2
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.rotate(-0.5)
+        ell(ctx, 0, 0, 42, 24)
+        ell(ctx, 34, -16, 22, 20)
+        ctx.new_sub_path()
+        ell(ctx, -40, -10, 8, 18)
+        src(ctx, C('#3f86c4'))
+        ctx.fill()
+        ctx.restore()
+        for k in range(9):
+            a = k * TAU / 9 + 0.3
+            ctx.move_to(cx + 40 * math.cos(a), cy + 30 * math.sin(a))
+            ctx.line_to(cx + 95 * math.cos(a), cy + 95 * math.sin(a))
+        src(ctx, (1, 1, 1, 0.9))
+        ctx.set_line_width(3)
+        ctx.stroke()
+    rrect(ctx, w2x - 12, w2y - 12, w2w + 24, w2h + 24, 6)
+    src(ctx, OUT)
+    ctx.set_line_width(5)
+    ctx.stroke()
     # bare bulb
     sw = math.sin(t * 1.7) * 0.06
     bx, by = BULB_X + math.sin(sw) * 120, CEIL + 120
@@ -502,8 +694,38 @@ def flat(ctx, t, door_k=0.0):
     ctx.new_path()
     poly(ctx, [(tx - 70, -200), (tx + 70, -200), (tx + 46, -60), (tx + 30, 0), (tx - 30, 0), (tx - 46, -60)])
     fs(ctx, C('#f7f7f4'), 5)
+    ell(ctx, tx, -262, 62, 58)                         # lid, flipped up against the cistern
+    fs(ctx, C('#ecece6'), 5)
+    ell(ctx, tx, -262, 40, 36)
+    fs(ctx, C('#f9f9f6'), 3)
+    rrect(ctx, tx - 30, -352, 60, 20, 6)               # flush button
+    fs(ctx, C('#d0d6dc'), 3)
+    ctx.move_to(tx, -350)
+    ctx.line_to(tx, -334)
+    src(ctx, OUT)
+    ctx.set_line_width(3)
+    ctx.stroke()
     rrect(ctx, tx - 78, -214, 156, 22, 10)            # seat
     fs(ctx, C('#e8e8e2'), 4)
+    ell(ctx, tx, -205, 52, 7)                          # dark bowl opening
+    src(ctx, C('#9fb4c4'))
+    ctx.fill()
+    # toilet brush in its holder
+    bx = tx + 98
+    ctx.move_to(bx, -60)
+    ctx.line_to(bx + 6, -150)
+    src(ctx, OUT)
+    ctx.set_line_width(9)
+    ctx.stroke()
+    ctx.move_to(bx, -60)
+    ctx.line_to(bx + 6, -150)
+    src(ctx, C('#3d7dd8'))
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ell(ctx, bx + 7, -152, 8, 8)
+    fs(ctx, C('#3d7dd8'), 3)
+    rrect(ctx, bx - 24, -70, 48, 70, 8)
+    fs(ctx, C('#f7f7f4'), 4)
     # toilet roll on the wall
     rrect(ctx, tx - 175, -330, 26, 60, 4)
     fs(ctx, C('#b9c3cc'), 3)
@@ -539,6 +761,30 @@ def flat(ctx, t, door_k=0.0):
     src(ctx, C('#d0d6e0'))
     ctx.set_line_width(4)
     ctx.stroke()
+    # shower head right above the bed – drips onto the pillow
+    hx = m1 - 60
+    ctx.move_to(hx - 46, CEIL)
+    ctx.line_to(hx - 46, -742)
+    ctx.line_to(hx - 14, -742)
+    src(ctx, C('#8a959f'))
+    ctx.set_line_width(10)
+    ctx.stroke()
+    ell(ctx, hx - 46, -820, 14, 14)                       # valve
+    fs(ctx, C('#c4231d'), 3)
+    poly(ctx, [(hx - 20, -756), (hx + 30, -756), (hx + 46, -716), (hx - 36, -716)])
+    fs(ctx, C('#b9c3cc'), 4)
+    for k in range(4):
+        ph = (t * 1.6 + k * 0.27) % 1.0
+        dy = -712 + ph * ph * 190
+        dxp = hx - 20 + k * 16
+        ctx.new_path()
+        ctx.move_to(dxp, dy - 12)
+        ctx.curve_to(dxp + 7, dy, dxp + 6, dy + 8, dxp, dy + 8)
+        ctx.curve_to(dxp - 6, dy + 8, dxp - 7, dy, dxp, dy - 12)
+        fs(ctx, C('#7fd0ff'), 2)
+    ell(ctx, m1 - 64, -500, 34, 12)                       # wet spot on the pillow
+    src(ctx, C('#7fd0ff', 0.6))
+    ctx.fill()
     # frying pan with an egg on the hotplate, right next to the pillow
     px = KX + 60
     ell(ctx, px, -376, 46, 14)
@@ -551,8 +797,20 @@ def flat(ctx, t, door_k=0.0):
     fs(ctx, C('#ffc21a'), 2)
     ctx.restore()
 
-    # shower right next to the stove
+    # shower right next to the stove: blue tiles, curtain rod
     sx = SX
+    ctx.rectangle(sx, -900, 170, 860)
+    src(ctx, C('#cfe8f5'))
+    ctx.fill()
+    src(ctx, C('#9fc3d6'))
+    ctx.set_line_width(3)
+    for k in range(1, 4):
+        ctx.move_to(sx + k * 170 / 4, -900)
+        ctx.line_to(sx + k * 170 / 4, -40)
+    for k in range(1, 16):
+        ctx.move_to(sx, -900 + k * 860 / 16)
+        ctx.line_to(sx + 170, -900 + k * 860 / 16)
+    ctx.stroke()
     rrect(ctx, sx, -40, 170, 40, 6)
     fs(ctx, C('#f4f7fa'), 4)
     rrect(ctx, sx, -900, 170, 26, 4)
@@ -591,17 +849,43 @@ def flat(ctx, t, door_k=0.0):
 
 
 
-def shower_glass(ctx):
-    ctx.rectangle(SX, -874, 170, 834)
-    src(ctx, (0.75, 0.9, 1.0, 0.33))
+def shower_glass(ctx, t=0.0):
+    """In front of the Ganove: running water from the head (splashing off his cap), curtain bunched right."""
+    ctx.save()
+    for k in range(7):
+        x = SX + 86 + (k - 3) * 11
+        ph = (t * 3.0 + k * 0.37) % 1.0
+        ctx.move_to(x + 32, -856)
+        ctx.line_to(x + (k - 3) * 6, -600)
+        src(ctx, (0.55, 0.82, 1.0, 0.55))
+        ctx.set_line_width(4)
+        ctx.stroke()
+        ell(ctx, lerp(x + 32, x + (k - 3) * 6, ph), -856 + ph * 256, 4, 9)
+        src(ctx, (1, 1, 1, 0.8))
+        ctx.fill()
+    for k in range(6):   # splashes on the cap
+        a = math.pi + (k + 0.5) * math.pi / 6
+        r = 30 + 18 * ((t * 4 + k * 0.3) % 1)
+        ell(ctx, SX + 86 + r * 1.8 * math.cos(a), -600 + r * math.sin(a), 5, 5)
+        src(ctx, C('#9fe0ff', 0.9))
+        ctx.fill()
+    ctx.restore()
+    rrect(ctx, SX - 10, -912, 190, 14, 6)                 # curtain rod
+    fs(ctx, C('#b9c3cc'), 4)
+    xs = [SX + 128 + k * 9 for k in range(6)]
+    for k, x in enumerate(xs):                            # bunched curtain with ducks
+        poly(ctx, [(x - 6, -900), (x + 6, -900), (x + 8 + 4 * math.sin(t * 2 + k), -60), (x - 8, -60)])
+        fs(ctx, C('#ffe14d') if k % 2 else C('#ffd23a'), 3)
+    for yy in (-760, -520, -280):
+        ell(ctx, SX + 150, yy, 12, 9)
+        fs(ctx, C('#ff9a1a'), 2)
+    # thin glass panel
+    ctx.rectangle(SX, -874, 120, 834)
+    src(ctx, (0.75, 0.9, 1.0, 0.18))
     ctx.fill()
-    ctx.rectangle(SX, -874, 170, 834)
-    src(ctx, (0.3, 0.4, 0.5, 0.8))
-    ctx.set_line_width(5)
-    ctx.stroke()
     ctx.move_to(SX + 30, -820)
     ctx.line_to(SX + 70, -700)
-    src(ctx, (1, 1, 1, 0.7))
+    src(ctx, (1, 1, 1, 0.6))
     ctx.set_line_width(6)
     ctx.stroke()
 
@@ -625,7 +909,7 @@ def ganove(c, t, raise_k=0.0, look=(0.6, 0)):
     figure(c, GANOVE, SX + 85, -42, 0.9, face=1, expr='smug' if mouth('ganove', t) < 0.15 else 'shout',
            mouth=mouth('ganove', t), look=look, blink=blink(t, 3.1),
            arm_f=(lerp(30, 160, raise_k), lerp(40, 10, raise_k)), hold_f=cash(raise_k), arm_b=(5, 15))
-    shower_glass(c)
+    shower_glass(c, t)
 
 
 def hanger(c, t, look=(0.4, 0.2)):
@@ -739,7 +1023,7 @@ def hud_pill(ctx, x, y, w, label, a=0.85, col=(1, 1, 1)):
     text(ctx, label, x + w / 2, y + 54, 44, (col[0], col[1], col[2], a), outline=(0, 0, 0, a * 0.7), ow=8)
 
 
-def bubble(ctx, cam, wx, wy, label, k, col='#ffe14d'):
+def bubble(ctx, cam, wx, wy, label, k, col='#ffe14d', size=54):
     """Price shout bubble above a bidder (screen space, kept inside the safe area)."""
     if k <= 0.01:
         return
@@ -747,7 +1031,7 @@ def bubble(ctx, cam, wx, wy, label, k, col='#ffe14d'):
     s = back_out(clamp(k), 2.6)
     ctx.save()
     ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    ctx.set_font_size(54)
+    ctx.set_font_size(size)
     tw = ctx.text_extents(label).x_advance
     bw = tw + 56
     sx = clamp(sx, SAFE_X0 + bw / 2 + 6, SAFE_X1 - bw / 2 - 6)
@@ -758,7 +1042,7 @@ def bubble(ctx, cam, wx, wy, label, k, col='#ffe14d'):
     ctx.new_path()
     poly(ctx, [(-bw / 2, -50), (bw / 2, -50), (bw / 2, 40), (24, 40), (0, 76), (-12, 40), (-bw / 2, 40)])
     fs(ctx, C(col), 6)
-    text(ctx, label, 0, 15, 54, C('#1d1d1d'))
+    text(ctx, label, 0, 15, size, C('#1d1d1d'))
     ctx.restore()
 
 
@@ -975,6 +1259,12 @@ def shot_out(F, t):
               look=(0.3, 0.6 * read), arm_f=(lerp(20, 70, read), lerp(30, 95, read)), hold_f=phone() if read > 0.05 else None,
               arm_b=(8, 18), sweat=0.6 * (1 - sad), lean=-8 * hit * math.exp(-max(0, t - SLAM) * 4),
               head_tilt=-8 * sad, head_extra=tear(clamp((t - PING - 0.9) / 1.1)) if sad > 0.5 else None)
+        jmp = back_out(clamp((t - DJUMP) / 0.3))
+        dog(c, t, lerp(HX - 120, HX - 175, jmp), 0, face=-1, s=0.9, m=mouth('hund', t), wag=1.4, plaster=True,
+            pose='sit' if jmp < 0.05 else 'stand', jump=0.9 * jmp)
+        if t >= DJUMP + 0.25:
+            hk = back_out(clamp((t - DJUMP - 0.25) / 0.25))
+            T.heart(c, HX - 205, -470 - 60 * clamp((t - DJUMP - 0.25) / 1.5), 36 * hk, C('#ff4f8b'))
         if t >= NEXT:
             w = nx / 30.0
             figure(c, APPL[2], nx, 0, 0.95, face=-1, walk=w if walking else None, expr='nervous', look=(0.6, -0.1),
@@ -1005,9 +1295,9 @@ def shot_hook(F, t):
                                  arm_f=(84 + 8 * jab, 2), hand_f='point', hold_f=None,
                                  arm_b=(8, 20), hold_b=clipboard(), lean=4 * jab), ga=0.0)
     ctx = F.ctx
-    bubble(ctx, cam, KX + 130, -540, 'KÜCHE', clamp((t - M7K - 0.06) / 0.2), col='#ffe14d')
+    bubble(ctx, cam, KX + 175, -540, 'KÜCHE', clamp((t - M7K - 0.06) / 0.2), col='#ffe14d')
     bubble(ctx, cam, TOI_X - 110, -300, 'BAD', clamp((t - M7B - 0.07) / 0.2), col='#9fe0ff')
-    bubble(ctx, cam, (BED_X0 + BED_X1) / 2, -800, 'SCHLAFZIMMER', clamp((t - M7S - 0.07) / 0.2), col='#ff9fbf')
+    bubble(ctx, cam, BED_X0 + 70, -596, 'SCHLAFZIMMER', clamp((t - M7S - 0.07) / 0.2), col='#ff9fbf', size=44)
 
 
 REVEAL_CAM = (FX - 60, -470, 0.72)
@@ -1100,25 +1390,75 @@ def shot_kehr(F, t):
     bubble(F.ctx, cam, FX + 330, -960, 'KEHRWOCHE ∞', clamp((t - K4 - 1.35) / 0.25), col='#9fe0ff')
 
 
+KEV_IV = FX + 515
+POCKET = (KEV_IV - 14, -296)     # Kevin's hoodie pocket (Kevin faces left)
+
+
+def pocket_dog(c, t):
+    """The dog in Kevin's hoodie pocket: pops out on 'Nein.', barks, gets yeeted through the window."""
+    if t < DOG:
+        return
+    px, py = POCKET
+    if t < LAUNCH:
+        pop = back_out(clamp((t - DOG) / 0.22), 2.4)
+        c.save()
+        c.rectangle(px - 200, py - 400, 400, 400 + 6)
+        c.clip()
+        dog(c, t, px + 10, py + 92 - 104 * pop, face=-1, s=0.82, m=mouth('hund', t), wag=1.0, pose='sit')
+        c.restore()
+        rrect(c, px - 62, py, 124, 64, 14)               # pocket front
+        fs(c, mix(KEVIN['top'], (0, 0, 0, 1), 0.12), 5)
+        for dx in (-26, 12):                             # paws on the rim
+            ell(c, px + dx, py + 2, 12, 9)
+            fs(c, C('#ffffff'), 4)
+        return
+    f = clamp((t - LAUNCH) / (CRASH - LAUNCH))
+    if f >= 1:
+        if t < CRASH + 0.3:                              # impact star
+            w2x, w2y, w2w, w2h = WIN2
+            T.sparkle(c, w2x + w2w / 2, w2y + w2h / 2, 110 * (1 - (t - CRASH) / 0.3) + 20, 1.0)
+        return
+    w2x, w2y, w2w, w2h = WIN2
+    tx, ty = w2x + w2w / 2, w2y + w2h / 2 + 50
+    x = lerp(px, tx, f)
+    y = lerp(py - 10, ty, f) - 260 * math.sin(math.pi * f)
+    dog(c, t, x, y, face=-1, s=lerp(0.82, 0.6, f), m=0.8, wag=2.0, rot=-f * 7.0)
+
+
 def shot_interview(F, t):
-    """Haustiere? – Nein. Kinder? – Nein. Freunde? – …Nein. – Perfekt."""
+    """Haustiere? – Nein. – *Wuff!* – RAUS. (dog through the window) – Kinder? – Nein. – Freunde? – …Nein. – Perfekt."""
     cam = Cam(FX + 350, -410, 0.95)
     F.draw(cam, lambda c: (flat(c, t, door_k=1.0), crowd(c, t)))
     F.blur(2.2)
     sad = ss(K2C - 0.2, K2C + 0.3, t)
     shake = 0.0
-    for a in (K2A, K2B + 0.1):
+    for a in (K2B + 0.1,):
         if a <= t < a + 0.6:
             shake = math.sin((t - a) * 30) * (1 - (t - a) / 0.6)
     perf = clamp((t - M2D - 0.2) / 0.3)
-    F.hero(cam, lambda c: (kevin(c, t, FX + 515, face=-1, expr='bored' if sad > 0.5 else 'nervous',
-                                 look=(lerp(0.8, 0.2, sad), lerp(-0.1, 0.6, sad)),
-                                 head_tilt=12 * shake - 8 * sad, arm_f=(10, 20), arm_b=(8, 18),
-                                 lean=-4 * sad,
+    caught = ss(DOG + 0.05, DOG + 0.2, t) * (1 - ss(M2B - 0.3, M2B, t))     # Kevin busted
+    flying = LAUNCH <= t < M2B - 0.2
+    raus = RAUS2 <= t < RAUS2 + 0.9
+    hit = ss(STAMPB, STAMPB + 0.08, t)
+    cam = cam.shaken(7 * hit * math.exp(-max(0, t - STAMPB - 0.08) * 6), t)
+    kev_expr = 'bored' if sad > 0.5 else ('shock' if flying else ('panic' if caught > 0.5 else 'nervous'))
+    F.hero(cam, lambda c: (kevin(c, t, KEV_IV, face=-1, expr=kev_expr,
+                                 look=(lerp(lerp(0.8, 0.2, sad), 0.4, caught), lerp(-0.1, 0.6, max(sad, caught))) if not flying
+                                 else (0.6, -0.8),
+                                 head_tilt=12 * shake - 8 * sad, arm_f=(lerp(10, 60, caught), lerp(20, 60, caught)),
+                                 arm_b=(lerp(8, 150, float(flying)), 10), hand_b='open' if flying else None,
+                                 lean=-4 * sad, sweat=0.8 * caught,
                                  head_extra=tear(clamp((t - K2C - 0.4) / 1.2)) if sad > 0.5 else None),
-                           makler(c, t, FX + 190, face=1, look=(0.7, 0.0), expr='grin' if perf > 0 else 'smug',
-                                  arm_f=(lerp(40, 75, perf), lerp(70, 40, perf)), hold_f=clipboard(back_out(perf)),
+                           pocket_dog(c, t),
+                           makler(c, t, FX + 190, face=1, look=(0.7, 0.3 * caught) if not raus else (0.4, -0.6),
+                                  expr='grin' if perf > 0 else ('bored' if caught > 0.5 else 'smug'),
+                                  arm_f=(150, 0) if raus else (lerp(40, 75, perf), lerp(70, 40, perf)),
+                                  hand_f='point' if raus else None,
+                                  hold_f=None if raus else clipboard(back_out(perf)),
+                                  hold_b=clipboard() if raus else None,
                                   brow_extra=10 * math.sin(t * 3) * (M2A < t < M2D))), ga=0.0)
+    if STAMPB <= t < M2B - 0.15:
+        stamp(F.ctx, t, STAMPB, 'ABGELEHNT')
 
 
 def tear(k):
@@ -1293,6 +1633,7 @@ SUB_LINES = [
     (M7S, 'makler', 1.03, [('Schlafzimmer.', 0.07)], {'Schlafzimmer.'}),
     (M5B, 'makler', 3.23, [('18', 0.11), ('Quadratmeter.', 0.59), ('1.000', 1.87), ('Euro', 2.27), ('KALT.', 2.59)],
      {'18', '1.000', 'KALT.'}),
+    (PAR1, 'papagei', 1.28, [('KALT!', 0.04), ('KALT!', 0.68)], {'KALT!'}),
     (A1, 'ganove', 2.48, [('Ich', 0.08), ('zahl', 0.40), ('1.200!', 0.64), ('BAR!', 1.76)], {'1.200!', 'BAR!'}),
     (O1, 'oma', 3.27, [('2.000!', 0.16), ('Jeden', 1.59), ('Sonntag', 1.99), ('Kuchen!', 2.47)],
      {'2.000!', 'Kuchen!'}),
@@ -1303,6 +1644,8 @@ SUB_LINES = [
                          ('immer!', 2.48)], {'KEHRWOCHE!'}),
     (M2A, 'makler', 1.25, [('Haustiere?', 0.17)], set()),
     (K2A, 'kevin', 0.48, [('Nein.', 0.0)], set()),
+    (DW, 'hund', 1.30, [('WUFF!', 0.08), ('WUFF!', 0.64)], {'WUFF!'}),
+    (M8C, 'makler', 0.86, [('RAUS.', 0.06)], {'RAUS.'}),
     (M2B, 'makler', 0.66, [('Kinder?', 0.2)], set()),
     (K2B, 'kevin', 0.71, [('Nein.', 0.17)], set()),
     (M2C, 'makler', 0.73, [('Freunde?', 0.21)], set()),
@@ -1315,10 +1658,12 @@ SUB_LINES = [
     (K3, 'kevin', 2.26, [('Und…', 0.16), ('wie', 0.90), ("sieht's", 1.10), ('bei', 1.38), ('mir', 1.54), ('aus?', 1.78)],
      set()),
     (M4, 'makler', 1.76, [('Wir', 0.32), ('melden', 0.64), ('uns.', 0.96)], {'uns.'}),
+    (PAR2, 'papagei', 2.18, [('Wir', 0.04), ('melden', 0.28), ('uns!', 0.76), ('KRRAAH!', 1.40)], {'uns!', 'KRRAAH!'}),
+    (DOGH, 'hund', 0.70, [('Wuff!', 0.04)], set()),
     (M7L, 'makler', 0.60, [('Küche.', 0.06)], {'Küche.'}),
 ]
 SUB_COL = {'kevin': C('#ffb14a'), 'makler': C('#8fd0ff'), 'bergen': C('#ffd86b'), 'ganove': C('#b9f28a'),
-           'oma': C('#ff9fbf'), 'mutter': C('#ffb3e6')}
+           'oma': C('#ff9fbf'), 'mutter': C('#ffb3e6'), 'papagei': C('#7dff6a'), 'hund': C('#f0c38e')}
 SUB_SIZE = 62
 SUB_Y = SAFE_Y1 - 150     # baseline of the last line, inside the safe area
 
@@ -1546,6 +1891,21 @@ def sting():
     return out
 
 
+def glass():
+    """Window shattering: bright noise burst + a few tinkling high dings."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    nz = ZT.noise(n, 77)
+    hp = nz - ZT.onepole(nz, 2500)
+    x = hp * np.exp(-t * 9) * 0.9
+    for k, (f, d) in enumerate(((3520, 0.05), (4186, 0.12), (2960, 0.2), (4699, 0.3), (3951, 0.42))):
+        dg = ZT.ding(f) * 0.35
+        i = int(d * SR)
+        m = min(len(dg), n - i)
+        x[i:i + m] += dg[:m]
+    return x
+
+
 def build_audio(path):
     n = int((END + 0.2) * SR)
     mixb = np.zeros((n, 2))
@@ -1602,6 +1962,12 @@ def build_audio(path):
     put(ZT.whoosh(0.4), K4 + 1.1, 0.5)
     put(ZT.ding(1318) * 0.6, K4 + 1.35, 0.4)
     put(ZT.scratch(), TWO - 0.1, 0.25)
+    put(T.boing(), DOG, 0.35)
+    put(ZT.whoosh(0.5), LAUNCH - 0.05, 0.55)
+    put(glass(), CRASH, 0.55)
+    put(plumps(11) * 1.4, STAMPB, 0.5)
+    put(T.boing(), DJUMP, 0.25)
+    put(ZT.ding(2093) * 0.6, DJUMP + 0.25, 0.3)
     put(crickets(1.0), K2C - 0.3, 0.6)
     put(ZT.ding(1318), M2D + 0.2, 0.45)
     put(ZT.whoosh(0.5), BERG - 0.05, 0.45)

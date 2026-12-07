@@ -23,3 +23,6 @@ m7  (Makler, Take B): Küche 0.16–0.68, Bad 1.52–1.94, Schlafzimmer 2.72–3
 mu1 (Mutter, Lotte Hd5gIq4mVkoFXV4qmsRZ, Take B): Ich 0.08, geb 0.36, Ihnen 0.52, mein 0.76, Baby 1.04–1.92
 m8  (Makler, Take A): Kinder? 0.24–0.76, Raus. 1.76–2.56
 k7  (Kevin, Take B): Wir 0.22, melden 0.32–0.64, uns 0.72–1.36
+p1 (Papagei, Leto Ulbricht): KALT 0.16-0.68, KALT 0.80-1.32, Krraah 1.44-2.32
+p2 (Papagei): Wir 0.16-0.32, melden 0.40-0.80, uns 0.88-1.40, Krraah 1.52-2.40
+d1 (Hund, Kunibert Cuddle): Wuff 1.28-1.76, Wuff 1.84-2.56
