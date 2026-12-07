@@ -117,16 +117,17 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (≈ 36 s)
+## Sketch: Wohnungsbesichtigung (≈ 41 s)
 
 `wohnungssuche.mp4` – POV im Treppenhaus: Zettel „BESICHTIGUNG (18 m²)“, Nummernautomat „Nr. 347“,
-Fußmatte „WARTELISTE“. Ding-Dong, die Tür geht auf: Makler, dahinter eingequetschte Bewerber. Drinnen zeigt er
-dreimal auf dieselbe Ecke: „Küche.“ – „Bad.“ – „Schlafzimmer.“ (Bett auf dem Klo, Kopfkissen neben der
-Herdplatte). 30 Bewerber in 18 m², „1.000 € kalt“. Bieterkrieg: „1.200! Bar!“ – „2.000! Jeden Sonntag
+Fußmatte „WARTELISTE“. Ding-Dong, die Tür geht auf: Makler (mit Papagei auf der Schulter), dahinter eingequetschte Bewerber. Drinnen zeigt er
+dreimal auf dieselbe Ecke: „Küche.“ – „Bad.“ – „Schlafzimmer.“ (Bett auf dem Klo, Duschkopf tropft aufs Kopfkissen
+neben der Herdplatte). 30 Bewerber in 18 m², „1.000 € kalt“ – Papagei: „KALT! KALT! Krraah!“ Bieterkrieg: „1.200! Bar!“ – „2.000! Jeden Sonntag
 Kuchen!“ – „Ich geb Ihnen mein Baby!“ – „Kinder? … RAUS.“ (ABGELEHNT) – Kevin: „Kehrwoche! Für immer!“
-Interview (Haustiere? Kinder? Freunde? – „Perfekt.“), der Neffe vom Vermieter kriegt den Schlüssel, Kevins
-Mappe landet im Aktenvernichter: „Wir melden uns.“ Tür knallt zu – sofort Absage-Mail („gesendet vor
-0 Sekunden“). Der Nächste klingelt: „Küche.“ → Loop.
+Interview: „Haustiere?“ – „Nein.“ – aus Kevins Hoodie-Tasche: „Wuff!“ – „Raus.“ (Hund fliegt durchs Fenster,
+ABGELEHNT), Kinder? Freunde? – „Perfekt.“, der Neffe vom Vermieter kriegt den Schlüssel, Kevins
+Mappe landet im Aktenvernichter: „Wir melden uns.“ Papagei: „Wir melden uns! Krraah!“ Tür knallt zu – sofort Absage-Mail („gesendet vor
+0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin. Der Nächste klingelt: „Küche.“ → Loop.
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
