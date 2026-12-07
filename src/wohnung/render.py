@@ -412,7 +412,7 @@ FDOOR_X, FDOOR_W = FX + 425, 180
 
 
 def flat(ctx, t, door_k=0.0):
-    x0, x1 = FX - 900, FX + 900
+    x0, x1 = FX - 1200, FX + 900
     ctx.rectangle(x0, -2400, x1 - x0, 2400)
     src(ctx, C('#e9e1cf'))
     ctx.fill()
