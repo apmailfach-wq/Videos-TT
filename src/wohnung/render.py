@@ -705,23 +705,33 @@ def crowd(c, t, look_right=0.0, bid=None, mum=True):
 TITLE = 'POV: Wohnungsbesichtigung in Deutschland'
 
 
+TITLE_POV = 'POV:'
+TITLE_SUB = 'Wohnungsbesichtigung in Deutschland'
+TITLE_YEL = (1.0, 0.90, 0.0)
+
+
 def hook_text(ctx, t):
+    """Big screaming-yellow title: 'POV:' huge, the topic below – both inside the top of the safe area."""
     a = clamp(t / 0.12)
-    pop = 1 + 0.18 * math.exp(-t * 9) * math.sin(t * 30)
+    pop = 1 + 0.22 * math.exp(-t * 8) * math.sin(t * 30)
     ctx.save()
-    ctx.translate(W / 2, 320)
-    ctx.scale(pop, pop)
     ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    size = 57
-    ctx.set_font_size(size)
-    tw = ctx.text_extents(TITLE).x_advance
-    if tw > 760:
-        size = size * 760 / tw
-        tw = 760
-    rrect(ctx, -tw / 2 - 40, -66, tw + 80, 92, 28)
-    src(ctx, (0, 0, 0, 0.55 * a))
+    sub = 60
+    ctx.set_font_size(sub)
+    tw = ctx.text_extents(TITLE_SUB).x_advance
+    if tw > 790:
+        sub *= 790 / tw
+        tw = 790
+    bw = tw + 60
+    rrect(ctx, W / 2 - bw / 2, 238, bw, 202, 30)
+    src(ctx, (0, 0, 0, 0.72 * a))
     ctx.fill()
-    text(ctx, TITLE, 0, 0, size, (1, 1, 1, a), outline=(0, 0, 0, a), ow=14)
+    ctx.save()
+    ctx.translate(W / 2, 330)
+    ctx.scale(pop, pop)
+    text(ctx, TITLE_POV, 0, 0, 104, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=18)
+    ctx.restore()
+    text(ctx, TITLE_SUB, W / 2, 412, sub, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=14)
     ctx.restore()
 
 
@@ -1065,7 +1075,7 @@ def shot_later(F, t):
                            shredder(c, t, KSHRED_X, SHRED2, col='#7d4fd9'),
                            kevin_suit(c, t, 330, face=-1, expr='smug', look=(0.8, 0.1), arm_f=(40, 70),
                                       hold_f=clipboard(), arm_b=(8, 20))), ga=0.0)
-    hud_pill(F.ctx, 128, 392, 470, '1 WOCHE SPÄTER', col=(1, 0.86, 0.3))
+    hud_pill(F.ctx, 128, 462, 470, '1 WOCHE SPÄTER', col=(1, 0.86, 0.3))
 
 
 def shot_final(F, t):
