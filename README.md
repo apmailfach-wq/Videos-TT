@@ -117,7 +117,7 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (≈ 46 s)
+## Sketch: Wohnungsbesichtigung (≈ 44 s)
 
 `wohnungssuche.mp4` – Treppenhaus: Schlange vor der Tür (Camper mit Zelt „TAG 14“, ganz hinten ein Skelett mit „Bewerbung 2019“,
 Nachbar: „PSST! RUHEZEIT!“, Hausordnung „Lachen nur mit Genehmigung“), Zettel
@@ -131,7 +131,7 @@ ABGELEHNT, Papagei feiert), Kinder? – Nein. Freunde? – „…Jetzt nicht meh
 Mappe landet im Aktenvernichter: „Wir melden uns.“ Papagei: „Wir melden uns! Krraah!“ Tür knallt zu – sofort Absage-Mail („gesendet vor
 0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin – dann klappert das Skelett aus der Schlange heran und klingelt – endlich ist es dran.
 Makler: „Ah, der Nächste! Willkommen zur Besichtigung. Küche.“ (zeigt wieder auf die Ecke) → „↺ UND ALLES VON VORNE …“,
-danach Kommentar-Aufruf + „+ Folgen“. Tempo: Treppenhaus 1,0×, Wohnung bis Bieterkrieg 1,15×, danach 1,3×.
+danach Kommentar-Aufruf + „+ Folgen“. Tempo: Treppenhaus-Hook 1,0× (dicht: Makler ab 2,3 s), Wohnung bis Bieterkrieg 1,25×, danach 1,3×.
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`

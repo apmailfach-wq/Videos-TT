@@ -53,13 +53,13 @@ RAW_MP4 = os.path.join(BUILD, 'raw.mp4')
 # ------------------------------------------------------------------ timeline  (story time; output is SPEED x faster)
 # v6: POV intro – hallway, ticket machine, door opens (1 s) -> "Küche. Bad. Schlafzimmer." – all the same corner
 # v8: wide on the queue (skeleton "Bewerbung 2019"), Kevin pulls Nr. 347, pan to the door
-PULL = 0.30          # Kevin pulls his ticket
-LOOKSK = 0.70        # … and notices the skeleton in front of him
-NB_OPEN, NB_SLAM = 1.20, 1.95   # neighbour peeks out: "PSST! RUHEZEIT!" – slams his door
-PAN0, PAN1 = 2.00, 2.70   # camera glides along the queue to the door
-RING = 2.75          # soft ding-dong
-DOOR_OPEN = 3.05     # door swings open (-> +0.4), the Makler in the doorway
-DOOR_T = 3.65        # cut into the flat
+PULL = 0.25          # Kevin pulls his ticket
+LOOKSK = 0.45        # … and notices the skeleton in front of him
+NB_OPEN, NB_SLAM = 0.62, 1.17   # neighbour peeks out: "PSST! RUHEZEIT!" – slams his door
+PAN0, PAN1 = 1.20, 1.65   # camera glides along the queue to the door
+RING = 1.65          # soft ding-dong
+DOOR_OPEN = 1.85     # door swings open (-> +0.4), the Makler in the doorway
+DOOR_T = 2.35        # cut into the flat
 M7K, M7B, M7S = DOOR_T + 0.20, DOOR_T + 0.95, DOOR_T + 1.65   # Küche / Bad / Schlafzimmer
 REVEAL = DOOR_T + 2.80    # cut to the wide: 30 applicants in 18 m²
 M5B = REVEAL              # proud: "GANZE achtzehn Quadratmeter! NUR tausend Euro kalt."  (KALT M5B+3.92, end +4.27)
@@ -112,7 +112,7 @@ AGAIN = KUECHE + 0.05  # "↺ UND ALLES VON VORNE …"
 CTA = AGAIN + 0.90    # comment / follow call-to-action
 END = CTA + 1.70
 # speed per part: stairwell 1.0x (readable hook), flat hook .. "KALT! KALT!" 1.15x, rest SPEED
-SPEED_PARTS = [(0.0, DOOR_T, 1.0), (DOOR_T, BIDS - 0.10, 1.15), (BIDS - 0.10, None, SPEED)]
+SPEED_PARTS = [(0.0, DOOR_T, 1.0), (DOOR_T, BIDS - 0.10, 1.25), (BIDS - 0.10, None, SPEED)]
 
 # (who, file, start, segment from, segment to)
 VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45, 2.00),
