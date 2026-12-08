@@ -351,6 +351,33 @@ def figure(ctx, st, x=0, y=0, s=1.0, face=1, walk=None, stride=55, lift=26,
         ank = (ft[0] - 2, ft[1] - 34)          # leg ends at the ankle, inside the shoe
         knee = ik(hp, ank, th, sh - 34, -1)
         col = st['bottom']
+        if near and st.get('zigzag'):            # cartoon-broken leg: lightning bolt hip -> ankle, foot backwards
+            dx, dy = ank[0] - hp[0], ank[1] - hp[1]
+            ln = math.hypot(dx, dy) + 1e-6
+            px, py = -dy / ln, dx / ln
+            z = st['zigzag'] * 80
+            pts = [hp]
+            for f, o in ((0.26, 1.0), (0.52, -1.0), (0.78, 0.8)):
+                pts.append((hp[0] + dx * f + px * z * o, hp[1] + dy * f + py * z * o))
+            pts.append(ank)
+            limb(ctx, pts, st['leg_w'], col, lw)
+            ctx.save()                           # pain marks at the bends
+            src(ctx, C('#e2392f'))
+            ctx.set_line_width(5)
+            ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+            for kx, ky in pts[1:4]:
+                for a_ in (-0.5, 0.2, 0.9):
+                    ctx.move_to(kx + math.cos(a_) * 34, ky - math.sin(a_) * 34 - 4)
+                    ctx.line_to(kx + math.cos(a_) * 52, ky - math.sin(a_) * 52 - 4)
+            ctx.stroke()
+            ctx.restore()
+            ctx.save()                           # foot points backwards
+            ctx.translate(ft[0], 0)
+            ctx.scale(-1, 1)
+            ctx.translate(-ft[0], 0)
+            draw_shoe(ft, near)
+            ctx.restore()
+            return
         if st.get('bottom_kind') == 'skirt':
             col = st.get('legs', st['skin'])
         if not near:

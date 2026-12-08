@@ -137,3 +137,17 @@ danach Kommentar-Aufruf + „+ Folgen“. Tempo: Treppenhaus-Hook 1,0× (dicht: 
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
 - Stimmen: `assets/wohnung/voice/` (ElevenLabs, Wort-Timings in `timings.txt`)
 - Cover: `wohnungssuche-cover.png`, Caption & Hashtags: `wohnungssuche-post.txt`
+
+## Sketch: Notaufnahme (≈ 36 s)
+
+`notaufnahme.mp4` – Kevin humpelt auf Krücken rein, Bein im Zickzack: „Notfall! Mein Bein!“ – „Versichertenkarte.“ –
+„Erst mal Fragebogen ausfüllen.“ (der Fragebogen faltet sich bis auf den Boden aus, Seite 14: „Ist es ein Notfall?“ ☑ Ja).
+Wartezimmer („Wartezeit: ca. 9 Std.“ – die Zahl steigt): Messer im Rücken liest Zeitung, Topf auf dem Kopf, Skelett mit Nr. 3.
+Zeitraffer Tag/Nacht/Tag, Bart wächst. Privatpatient mit Papierschnitt: „Der Herr Doktor kommt SOFORT!“ – Trage + Martinshorn.
+Arzt schaut nie hoch: „Ibuprofen. Viel trinken.“ – „Mein Bein ist UMGEKNICKT!“ – „…Dann ZWEI Ibuprofen.“ (Rezept).
+Loop: nächster Patient mit Amboss auf dem Fuß – „Notfall!“ – „Versichertenkarte.“ → Kommentar-Aufruf + „+ Folgen“.
+
+- Render: `cd src/notaufnahme && python3 render.py` (Stills: `SAFE=1 python3 render.py preview 1 9.5`)
+- Stimmen: ElevenLabs `eleven_v4` – Kevin „Synchro Sam“, Rezeption „DeMandy“, Privatpatient „Reinhardt Ego“,
+  Arzt „Marek“, nächster Patient „Ken Guru“ (Timings: `assets/notaufnahme/voice/timings.txt`)
+- Cover: `notaufnahme-cover.png`, Caption & Hashtags: `notaufnahme-post.txt`
