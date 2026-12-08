@@ -52,9 +52,13 @@ RAW_MP4 = os.path.join(BUILD, 'raw.mp4')
 
 # ------------------------------------------------------------------ timeline  (story time; output is SPEED x faster)
 # v6: POV intro – hallway, ticket machine, door opens (1 s) -> "Küche. Bad. Schlafzimmer." – all the same corner
-RING = 0.15          # soft ding-dong
-DOOR_OPEN = 0.45     # door swings open (0.45 -> 0.85), the Makler in the doorway
-DOOR_T = 1.05        # cut into the flat
+# v8: wide on the queue (skeleton "Bewerbung 2019"), Kevin pulls Nr. 347, pan to the door
+PULL = 0.30          # Kevin pulls his ticket
+LOOKSK = 0.70        # … and notices the skeleton in front of him
+PAN0, PAN1 = 1.25, 1.95   # camera glides along the queue to the door
+RING = 2.00          # soft ding-dong
+DOOR_OPEN = 2.30     # door swings open (-> +0.4), the Makler in the doorway
+DOOR_T = 2.90        # cut into the flat
 M7K, M7B, M7S = DOOR_T + 0.20, DOOR_T + 0.95, DOOR_T + 1.65   # Küche / Bad / Schlafzimmer
 REVEAL = DOOR_T + 2.80    # cut to the wide: 30 applicants in 18 m²
 M5B = REVEAL              # "Achtzehn Quadratmeter. Tausend Euro kalt."  (KALT M5B+2.59, end +3.23)
@@ -73,14 +77,17 @@ TWO = K4 + 3.25           # interview
 M2A, K2A = TWO + 0.15, TWO + 1.55          # "Haustiere?" – "Nein."
 DOG = TWO + 2.05      # a little dog pops out of Kevin's hoodie pocket
 DW = TWO + 2.20       # "Wuff! Wuff!"  (Wuff +0.08 / +0.64, -> +1.40)
-M8C = TWO + 3.55      # Makler: "Raus."  (word +0.06)
+REACH = TWO + 3.00    # Makler steps over and reaches into Kevin's pocket
+GRAB = TWO + 3.40     # … pulls the dog out by the scruff
+M8C = TWO + 3.70      # Makler: "Raus."  (word +0.06)
 RAUS2 = M8C + 0.06
-LAUNCH = RAUS2 + 0.12  # the dog flies out of the window (0.55 s), glass breaks
-CRASH = LAUNCH + 0.55
-STAMPB = CRASH + 0.05  # ABGELEHNT
-M2B = TWO + 4.75
-K2B, M2C, K2C, M2D = [M2B + d for d in (0.85, 1.70, 2.65, 3.70)]
-BERG = M2B + 5.00    # Herr von Bergen enters
+SPIN0 = M8C + 0.25    # hammer-throw wind-up (two spins)
+LAUNCH = SPIN0 + 0.50  # release – the dog flies through the window (0.6 s), glass breaks
+CRASH = LAUNCH + 0.60
+STAMPB = CRASH + 0.05  # ABGELEHNT, the parrot cheers
+M2B = TWO + 6.00
+K2B, M2C, K2C, M2D = [M2B + d for d in (0.85, 1.70, 2.65, 4.00)]   # K2C: "…Jetzt nicht mehr."
+BERG = M2B + 5.30    # Herr von Bergen enters
 B1 = BERG + 0.20     # "Ich bin der Neffe vom Vermieter."  (-> B1+2.18)
 SWEET = B1 + 2.30
 M3 = SWEET + 0.05    # "Herr von Bergen! Hier ist Ihr Schlüssel!"  (-> +3.04)
@@ -94,11 +101,15 @@ SLAM = KOUT + 0.15
 PING = KOUT + 0.90    # instant rejection e-mail
 DJUMP = PING + 0.95   # the dog (with a plaster) jumps up on Kevin to comfort him
 DOGH = PING + 1.55    # "Wuff!"
-NEXT = PING + 2.60   # next applicant walks in and rings
-RING2 = PING + 3.40
-DOOR2 = PING + 3.65  # door opens again (-> +0.4)
-M7L = PING + 4.15    # Makler: "Küche."  -> loop to the start
-END = M7L + 0.95
+SNATCH = PING + 2.25  # the dog grabs Kevin's spare application folder with its mouth …
+NEXT = PING + 2.60    # (mail card fades)
+TROT0, TROT1 = SNATCH + 0.15, SNATCH + 0.95   # … trots to the door
+RING2 = SNATCH + 1.15  # … hops up and rings
+DOOR2 = RING2 + 0.25  # door opens again (-> +0.4)
+M7L = DOOR2 + 0.50    # Makler to the dog: "Küche."  -> loop to the start
+CTA = M7L + 0.75      # comment / follow call-to-action
+END = CTA + 1.90
+SPLIT = BIDS - 0.10   # intro .. "KALT! KALT!" at 1.0x (a bit slower), the rest at SPEED
 
 # (who, file, start, segment from, segment to)
 VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45, 2.00),
@@ -113,7 +124,7 @@ VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45,
           ('makler', 'm2.mp3', M2A, 0.15, 1.60), ('kevin', 'k2.mp3', K2A, 0.0, 0.62),
           ('hund', 'd1.mp3', DW, 1.20, 2.60), ('makler', 'm8.mp3', M8C, 1.70, None),
           ('makler', 'm2.mp3', M2B, 1.70, 2.65), ('kevin', 'k2.mp3', K2B, 1.85, 2.80),
-          ('makler', 'm2.mp3', M2C, 3.15, 4.10), ('kevin', 'k2.mp3', K2C, 3.75, 4.60),
+          ('makler', 'm2.mp3', M2C, 3.15, 4.10), ('kevin', 'k8.mp3', K2C, 1.66, 2.80),
           ('makler', 'm2.mp3', M2D, 5.15, None),
           ('bergen', 'b1.mp3', B1, 1.50, None),
           ('makler', 'm3.mp3', M3, 0.0, None),
@@ -298,13 +309,14 @@ def kevin(ctx, t, x, y=0, s=1.0, **kw):
     figure(ctx, KEVIN, x, y, s, **kw)
 
 
-def parrot(c, t, x, y, face=1, m=0.0, s=1.0):
+def parrot(c, t, x, y, face=1, m=0.0, s=1.0, party=0.0):
     """Red macaw on the Makler's shoulder. m = beak open (voice envelope); it flaps while it screams."""
     c.save()
     c.translate(x, y)
     c.scale(s * face, s)
+    m = max(m, 0.7 * party)
     flap = math.sin(t * 38) * m
-    bob = -6 * m
+    bob = -6 * m - 18 * party * abs(math.sin(t * 14))
     # long tail feathers hanging down behind the shoulder
     for k, col in enumerate(('#2a6fd6', '#e8c32a', '#c4231d')):
         poly(c, [(-14 + 7 * k, -20), (-2 + 7 * k, -20), (-30 + 9 * k, 78 - 6 * k), (-40 + 9 * k, 74 - 6 * k)])
@@ -343,10 +355,22 @@ def parrot(c, t, x, y, face=1, m=0.0, s=1.0):
     for dx in (-8, 8):                                 # grey claws gripping the shoulder
         ell(c, dx, 0, 8, 5)
         fs(c, C('#8a8a8a'), 3)
+    if party > 0:                                      # confetti
+        for k in range(14):
+            ph = (t * 1.3 + k * 0.071) % 1.0
+            cx = -90 + (k * 53) % 200 + 12 * math.sin(t * 6 + k)
+            cy = -190 + ph * 200
+            c.save()
+            c.translate(cx, cy)
+            c.rotate(t * 9 + k)
+            c.rectangle(-6, -3, 12, 6)
+            src(c, C(['#ffe14d', '#ff4f8b', '#3d7dd8', '#2fae5a'][k % 4], party))
+            c.fill()
+            c.restore()
     c.restore()
 
 
-def makler(ctx, t, x, face=-1, parrot_on=True, **kw):
+def makler(ctx, t, x, face=-1, parrot_on=True, party=0.0, **kw):
     kw.setdefault('blink', blink(t, 0.9))
     kw.setdefault('mouth', mouth('makler', t))
     kw.setdefault('expr', 'smug')
@@ -360,11 +384,11 @@ def makler(ctx, t, x, face=-1, parrot_on=True, **kw):
         ctx.save()
         ctx.translate(x, -256 * sq)
         ctx.rotate(math.radians(kw.get('lean', 0.0)) * face)
-        parrot(ctx, t, -84 * face, -206 * sq, face=face, m=mouth('papagei', t))
+        parrot(ctx, t, -84 * face, -206 * sq, face=face, m=mouth('papagei', t), party=party)
         ctx.restore()
 
 
-def dog(c, t, x, y, face=1, s=1.0, m=0.0, wag=1.0, plaster=False, rot=0.0, pose='stand', jump=0.0):
+def dog(c, t, x, y, face=1, s=1.0, m=0.0, wag=1.0, plaster=False, rot=0.0, pose='stand', jump=0.0, carry=None):
     """Small white Jack-Russell with brown patches. Feet at (x, y). m = mouth open.
     pose 'stand' | 'sit'; jump 0..1 = rearing up on the hind legs (paws on Kevin)."""
     c.save()
@@ -433,6 +457,16 @@ def dog(c, t, x, y, face=1, s=1.0, m=0.0, wag=1.0, plaster=False, rot=0.0, pose=
     ell(c, hx, hy - 5, 4, 5)
     src(c, OUT)
     c.fill()
+    if carry is not None:                                # application folder in the mouth
+        c.save()
+        c.translate(hx + 28, hy + 26)
+        c.rotate(0.15)
+        rrect(c, -30, -8, 70, 54, 4)
+        fs(c, C(carry), 4)
+        rrect(c, -22, 4, 54, 12, 2)
+        src(c, C('#ffffff', 0.9))
+        c.fill()
+        c.restore()
     if plaster:                                          # crossed plaster on the head
         for a in (0.6, -0.6):
             c.save()
@@ -689,22 +723,41 @@ def flat(ctx, t, door_k=0.0):
     # v5: the "3-room" corner – toilet, bed lying on toilet + stove, pillow next to the hotplates
     tx = TOI_X
     ctx.save()
-    rrect(ctx, tx - 50, -360, 100, 150, 10)           # cistern
-    fs(ctx, C('#f7f7f4'), 5)
-    ctx.new_path()
-    poly(ctx, [(tx - 70, -200), (tx + 70, -200), (tx + 46, -60), (tx + 30, 0), (tx - 30, 0), (tx - 46, -60)])
-    fs(ctx, C('#f7f7f4'), 5)
-    ell(ctx, tx, -262, 62, 58)                         # lid, flipped up against the cistern
-    fs(ctx, C('#ecece6'), 5)
-    ell(ctx, tx, -262, 40, 36)
-    fs(ctx, C('#f9f9f6'), 3)
-    rrect(ctx, tx - 30, -352, 60, 20, 6)               # flush button
-    fs(ctx, C('#d0d6dc'), 3)
-    ctx.move_to(tx, -350)
-    ctx.line_to(tx, -334)
-    src(ctx, OUT)
+    ctx.rectangle(tx - 74, -360, 148, 360)             # tiled pre-wall (the bed rests on it)
+    src(ctx, C('#dde9ef'))
+    ctx.fill()
+    src(ctx, C('#b4c8d2'))
     ctx.set_line_width(3)
+    for k in range(1, 4):
+        ctx.move_to(tx - 74 + k * 37, -360)
+        ctx.line_to(tx - 74 + k * 37, 0)
+    for k in range(1, 8):
+        ctx.move_to(tx - 74, -360 + k * 45)
+        ctx.line_to(tx + 74, -360 + k * 45)
     ctx.stroke()
+    ctx.rectangle(tx - 74, -360, 148, 360)
+    src(ctx, OUT)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    rrect(ctx, tx - 36, -350, 72, 46, 6)               # wall flush plate, two buttons
+    fs(ctx, C('#ffffff'), 4)
+    for bx_, bw_ in ((tx - 28, 30), (tx + 4, 24)):
+        rrect(ctx, bx_, -342, bw_, 30, 5)
+        fs(ctx, C('#e3e8ec'), 3)
+    ell(ctx, tx, -250, 56, 50)                         # lid, flipped up against the wall
+    fs(ctx, C('#ecece6'), 5)
+    ell(ctx, tx, -250, 36, 31)
+    fs(ctx, C('#f9f9f6'), 3)
+    ell(ctx, tx, -12, 60, 8)                           # shadow on the floor – it hangs freely
+    src(ctx, (0, 0, 0, 0.18))
+    ctx.fill()
+    ctx.new_path()                                     # wall-hung bowl, gap to the floor
+    ctx.move_to(tx - 74, -200)
+    ctx.line_to(tx + 74, -200)
+    ctx.curve_to(tx + 70, -150, tx + 40, -112, tx, -112)
+    ctx.curve_to(tx - 40, -112, tx - 74, -140, tx - 74, -150)
+    ctx.close_path()
+    fs(ctx, C('#f7f7f4'), 5)
     rrect(ctx, tx - 78, -214, 156, 22, 10)            # seat
     fs(ctx, C('#e8e8e2'), 4)
     ell(ctx, tx, -205, 52, 7)                          # dark bowl opening
@@ -901,8 +954,8 @@ def oma(c, t, raise_k=0.0, look=(0.6, 0)):
     """Oma sitting on the stove, cake on her lap; raises the cake when she bids."""
     T.seated(c, OMA, KX + 95, -365, s=0.88, face=1, feet=((60, -40), (95, -30)),
              expr='shout' if mouth('oma', t) > 0.15 else 'smug', mouth=mouth('oma', t), look=look,
-             blink=blink(t, 2.2), arm_f=(lerp(40, 150, raise_k), lerp(70, 30, raise_k)), hold_f=cake(),
-             arm_b=(lerp(10, 120, raise_k), 30), hand_b='open' if raise_k > 0.5 else None)
+             blink=blink(t, 2.2), arm_f=(lerp(22, 188, raise_k), lerp(38, 4, raise_k)), hold_f=cake(),
+             arm_b=(lerp(10, 200, raise_k), lerp(30, 10, raise_k)), hand_b='open' if raise_k > 0.5 else None)
 
 
 def ganove(c, t, raise_k=0.0, look=(0.6, 0)):
@@ -991,28 +1044,43 @@ TITLE_YEL = (1.0, 0.90, 0.0)
 
 
 def hook_text(ctx, t):
-    """Big screaming-yellow title: 'POV:' huge, the topic below in two big lines – top of the safe area."""
-    a = clamp(t / 0.12)
+    """Screaming-yellow title (compact) during the hook; from the bidding war on a slim one-line bar."""
+    k = clamp((t - BIDS + 0.1) / 0.25)
+    if k > 0:
+        a = k
+        ctx.save()
+        ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        ctx.set_font_size(40)
+        lab = 'POV: Wohnungsbesichtigung'
+        bw = ctx.text_extents(lab).x_advance + 44
+        rrect(ctx, W / 2 - bw / 2, 236, bw, 62, 24)
+        src(ctx, (0, 0, 0, 0.6 * a))
+        ctx.fill()
+        text(ctx, lab, W / 2, 281, 40, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=8)
+        ctx.restore()
+    a = clamp(t / 0.12) * (1 - k)
+    if a <= 0:
+        return
     pop = 1 + 0.22 * math.exp(-t * 8) * math.sin(t * 30)
     ctx.save()
     ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    sub = 74
+    sub = 56
     ctx.set_font_size(sub)
     tw = ctx.text_extents('Wohnungsbesichtigung').x_advance
     if tw > 800:
         sub *= 800 / tw
         tw = 800
     bw = tw + 60
-    rrect(ctx, W / 2 - bw / 2, 236, bw, 300, 32)
+    rrect(ctx, W / 2 - bw / 2, 236, bw, 204, 28)
     src(ctx, (0, 0, 0, 0.72 * a))
     ctx.fill()
     ctx.save()
-    ctx.translate(W / 2, 330)
+    ctx.translate(W / 2, 310)
     ctx.scale(pop, pop)
-    text(ctx, TITLE_POV, 0, 0, 100, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=18)
+    text(ctx, TITLE_POV, 0, 0, 80, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=15)
     ctx.restore()
-    text(ctx, 'Wohnungsbesichtigung', W / 2, 425, sub, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=16)
-    text(ctx, 'in Deutschland', W / 2, 505, sub, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=16)
+    text(ctx, 'Wohnungsbesichtigung', W / 2, 372, sub, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=13)
+    text(ctx, 'in Deutschland', W / 2, 426, sub, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=13)
     ctx.restore()
 
 
@@ -1084,8 +1152,129 @@ def phone():
     return upright(f)
 
 
+TICKET_X = HX + 1060
+QUEUE = [(HX + 250, 3, 'bored'), (HX + 395, 8, 'nervous'), (HX + 540, 5, 'bored'), (HX + 685, 9, 'nervous')]
+SKEL_X = HX + 830
+KEV_Q = HX + 975
+
+
+def skeleton(c, t, x, s=0.95, jaw=0.0):
+    """Skeleton with cobwebs still waiting in the queue – 'Bewerbung 2019'."""
+    c.save()
+    c.translate(x, 0)
+    c.scale(-s, s)                      # faces left (towards the door)
+
+    def bone(pts, w=16):
+        c.new_path()
+        c.move_to(*pts[0])
+        for q in pts[1:]:
+            c.line_to(*q)
+        c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_line_join(cairo.LINE_JOIN_ROUND)
+        src(c, OUT)
+        c.set_line_width(w)
+        c.stroke_preserve()
+        src(c, C('#f4f1e6'))
+        c.set_line_width(w - 7)
+        c.stroke()
+    for sx in (-1, 1):                                   # legs + feet
+        bone([(sx * 22, -300), (sx * 26, -160), (sx * 28, -26)])
+        ell(c, sx * 28 + 14, -14, 24, 11)
+        fs(c, C('#f4f1e6'), 4)
+    ell(c, 0, -305, 50, 26)                              # pelvis
+    fs(c, C('#f4f1e6'), 5)
+    bone([(0, -310), (0, -478)], 14)                     # spine
+    for k in range(4):                                   # ribs
+        y = -448 + k * 26
+        w = 56 - k * 6
+        c.new_path()
+        c.move_to(-w, y + 14)
+        c.curve_to(-w, y - 8, w, y - 8, w, y + 14)
+        src(c, OUT)
+        c.set_line_width(11)
+        c.stroke_preserve()
+        src(c, C('#f4f1e6'))
+        c.set_line_width(5)
+        c.stroke()
+    bone([(-58, -474), (58, -474)], 14)                  # shoulders
+    bone([(-58, -474), (-66, -380), (-60, -290)], 13)    # back arm hanging
+    # dusty folder 'Bewerbung 2019' held in front
+    c.save()
+    c.translate(70, -330)
+    c.rotate(0.08)
+    rrect(c, -10, -62, 120, 150, 6)
+    fs(c, C('#a9a08c'), 4)
+    c.scale(-1, 1)                                       # keep the text readable
+    text(c, 'BEWERBUNG', -50, -14, 17, C('#3a3328'))
+    text(c, '2019', -50, 28, 34, C('#3a3328'))
+    c.restore()
+    bone([(58, -474), (92, -392), (70, -332)], 13)       # front arm holding it
+    # skull
+    ell(c, 0, -548, 50, 54)
+    fs(c, C('#f4f1e6'), 5)
+    c.save()
+    c.translate(0, 10 * jaw)
+    rrect(c, -30, -510, 60, 30, 8)                       # jaw
+    fs(c, C('#f4f1e6'), 4)
+    for k in range(5):
+        c.move_to(-20 + k * 10, -510)
+        c.line_to(-20 + k * 10, -494)
+    src(c, OUT)
+    c.set_line_width(3)
+    c.stroke()
+    c.restore()
+    for ex in (-20, 20):                                 # eye sockets
+        ell(c, ex, -556, 14, 16)
+        src(c, OUT)
+        c.fill()
+    poly(c, [(0, -536), (-7, -522), (7, -522)])
+    src(c, OUT)
+    c.fill()
+    # cobwebs: skull <-> shoulder, arm <-> ribs
+    c.save()
+    src(c, (0.75, 0.75, 0.75, 0.85))
+    c.set_line_width(2)
+    for (ax, ay), (bx, by), (ox, oy) in (((-44, -520), (-58, -474), (-90, -520)),
+                                          ((58, -474), (92, -392), (40, -400))):
+        for k in range(1, 4):
+            f = k / 4
+            c.move_to(lerp(ax, ox, f), lerp(ay, oy, f))
+            c.line_to(lerp(bx, ox, f), lerp(by, oy, f))
+        for q in ((ax, ay), (bx, by)):
+            c.move_to(ox, oy)
+            c.line_to(*q)
+    c.stroke()
+    c.restore()
+    # spider dangling from the skull
+    sy = -470 + 30 * math.sin(t * 2.2)
+    c.move_to(30, -590)
+    c.line_to(30, sy)
+    src(c, (0.3, 0.3, 0.3, 0.8))
+    c.set_line_width(2)
+    c.stroke()
+    ell(c, 30, sy + 8, 9, 9)
+    src(c, OUT)
+    c.fill()
+    for k in range(4):
+        for sx in (-1, 1):
+            c.move_to(30, sy + 8)
+            c.line_to(30 + sx * 16, sy + k * 5)
+    c.set_line_width(2)
+    c.stroke()
+    c.restore()
+
+
+def ticket():
+    def f(c):
+        rrect(c, -30, -84, 60, 84, 4)
+        fs(c, C('#fffdf3'), 3)
+        text(c, 'Nr.', 0, -56, 18, C('#555555'))
+        text(c, '347', 0, -20, 28, C('#1a1a1a'))
+    return upright(f)
+
+
 def ticket_machine(ctx, t, pulled=False):
-    x, y = HX + 300, -470
+    x, y = TICKET_X, -470
     rrect(ctx, x - 120, y - 120, 240, 64, 8)
     fs(ctx, C('#ffffff'), 4)
     text(ctx, 'BITTE NUMMER', x, y - 92, 26, C('#c4231d'))
@@ -1098,11 +1287,14 @@ def ticket_machine(ctx, t, pulled=False):
     ctx.rectangle(x - 30, y + 60, 60, 8)
     src(ctx, C('#2a2a2a'))
     ctx.fill()
-    # the ticket hanging out
-    rrect(ctx, x - 34, y + 66, 68, 92, 4)
-    fs(ctx, C('#fffdf3'), 3)
-    text(ctx, 'Nr.', x, y + 96, 20, C('#555555'))
-    text(ctx, '348' if pulled else '347', x, y + 136, 32, C('#1a1a1a'))
+    if not pulled:   # the ticket hanging out
+        rrect(ctx, x - 34, y + 66, 68, 92, 4)
+        fs(ctx, C('#fffdf3'), 3)
+        text(ctx, 'Nr.', x, y + 96, 20, C('#555555'))
+        text(ctx, '347', x, y + 136, 32, C('#1a1a1a'))
+
+
+BELL_X = HX + HDOOR_W / 2 + 40      # bell panel right of the door
 
 
 def hallway(ctx, t, door_k=0.0, inside=None, pulled=False):
@@ -1156,16 +1348,17 @@ def hallway(ctx, t, door_k=0.0, inside=None, pulled=False):
             ctx.save()
             ctx.translate(x0, 0)
             ctx.scale(sx, 1)
-            rrect(ctx, 40, -HDOOR_H + 90, HDOOR_W - 80, 150, 6)
+            rrect(ctx, 22, -HDOOR_H + 70, HDOOR_W - 44, 236, 6)
             fs(ctx, C('#fffdf3'), 4)
-            text(ctx, 'BESICHTIGUNG', HDOOR_W / 2, -HDOOR_H + 140, 27, C('#c4231d'))
-            text(ctx, 'heute 14:00', HDOOR_W / 2, -HDOOR_H + 180, 28, C('#333333'))
-            text(ctx, '(18 m²)', HDOOR_W / 2, -HDOOR_H + 218, 26, C('#333333'))
+            text(ctx, 'BESICHTIGUNG', HDOOR_W / 2, -HDOOR_H + 116, 32, C('#333333'))
+            text(ctx, '3-ZIMMER-', HDOOR_W / 2, -HDOOR_H + 170, 46, C('#c4231d'))
+            text(ctx, 'WOHNUNG', HDOOR_W / 2, -HDOOR_H + 222, 46, C('#c4231d'))
+            text(ctx, 'heute 14:00', HDOOR_W / 2, -HDOOR_H + 280, 30, C('#333333'))
             ctx.restore()
         ell(ctx, x0 + pw - 30, -HDOOR_H * 0.46, 13, 13)
         fs(ctx, C('#d8b443'), 3)
     # doorbell panel with far too many names
-    bx = x0 - 120
+    bx = BELL_X
     rrect(ctx, bx, -470, 70, 200, 6)
     fs(ctx, C('#c9ccd1'), 4)
     for k in range(9):
@@ -1182,7 +1375,7 @@ def hallway(ctx, t, door_k=0.0, inside=None, pulled=False):
     text(ctx, 'WARTELISTE', HX, 46, 30, C('#e8d8b8'))
 
 
-def door_inside(t, lk=0.0):
+def door_inside(t, lk=0.0, ly=0.15):
     """What you see through the open door: the Makler, applicants squeezed behind him."""
     def f(c):
         c.rectangle(HX - 400, -1200, 800, 1300)
@@ -1192,17 +1385,35 @@ def door_inside(t, lk=0.0):
             figure(c, APPL[si], HX + dx, -20 - 30 * (i % 2), 0.92, face=1 if dx < 0 else -1, expr='nervous',
                    look=(0.0, 0.2), blink=blink(t, i * 0.6), arm_f=(20, 30), arm_b=(6, 16),
                    lean=6 * math.sin(t * 2 + i))
-        makler(c, t, HX + 5, face=1, expr='smug', look=(0.0 + lk, 0.15), arm_f=(55, 35), hand_f='open',
+        makler(c, t, HX + 5, face=1, expr='smug', look=(0.0 + lk, ly), arm_f=(55, 35), hand_f='open',
                hold_f=None, arm_b=(8, 20), hold_b=clipboard())
     return f
 
 
 def shot_door(F, t):
-    """POV: Kevin in the Treppenhaus. Ding-dong – the door opens, the Makler grins, a crowd squeezed behind him."""
+    """Treppenhaus: the queue (skeleton 'Bewerbung 2019'), Kevin pulls Nr. 347 – pan to the door, ding-dong,
+    the Makler grins, a crowd squeezed behind him."""
     door_k = ss(DOOR_OPEN, DOOR_OPEN + 0.4, t)
     push = eo(clamp((t - (DOOR_T - 0.22)) / 0.22))
-    cam = Cam(HX + 60, -420, lerp(1.15, 1.5, push))
-    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t)))
+    pan = ss(PAN0, PAN1, t)
+    cam = Cam(lerp(HX + 470, HX + 60, pan), lerp(-330, -420, pan), lerp(0.6, lerp(1.15, 1.5, push), pan))
+    pulled = t >= PULL
+    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t), pulled=pulled))
+    look = ss(LOOKSK, LOOKSK + 0.15, t)
+    reach = ss(PULL - 0.25, PULL, t) * (1 - ss(PULL + 0.1, PULL + 0.35, t))
+
+    def heroes(c):
+        for i, (qx, si, ex) in enumerate(QUEUE):
+            figure(c, APPL[si], qx, 0, 0.92, face=-1, expr=ex, look=(0.5, 0.0), blink=blink(t, 0.7 * i + 0.3),
+                   arm_f=(25, 40), hold_f=folder(FOLDER_COLS[(i * 3 + 1) % 8]), arm_b=(6, 16),
+                   lean=2 * math.sin(t * 1.4 + i))
+        skeleton(c, t, SKEL_X, jaw=ss(LOOKSK + 0.2, LOOKSK + 0.3, t) * (1 - ss(LOOKSK + 0.6, LOOKSK + 0.7, t)))
+        kevin(c, t, KEV_Q, face=1 if look < 0.5 else -1, expr='shock' if look > 0.5 else 'nervous',
+              look=(0.7, -0.1) if look < 0.5 else (0.8, 0.0), sweat=0.8 * look,
+              arm_f=(lerp(30, 85, reach), lerp(30, 10, reach)) if look < 0.5 else (40, 60),
+              hold_f=ticket() if pulled else None, arm_b=(8, 18),
+              squash=1 + 0.06 * look * math.exp(-max(0, t - LOOKSK) * 5))
+    F.hero(cam, heroes, ga=0.0)
     if RING <= t < RING + 0.5:
         sx, sy = 290, 640
         k = back_out(clamp((t - RING) / 0.15))
@@ -1238,44 +1449,100 @@ def email_card(ctx, t):
 
 
 def shot_out(F, t):
-    """Kevin is out, the door slams – instant rejection mail – the next one rings: 'Küche.' (loop)."""
+    """Kevin is out, the door slams – instant rejection mail – the dog comforts him … then grabs Kevin's
+    spare folder, rings the bell itself – Makler to the dog: 'Küche.' (loop)."""
     lt = t - KOUT
     door_k = 1 - ss(KOUT + 0.02, SLAM, t)
     door_k = max(door_k, ss(DOOR2, DOOR2 + 0.4, t))
     hit = ss(SLAM, SLAM + 0.05, t)
     cam = Cam(HX + 60, -380, 0.95)
     cam = cam.shaken(7 * hit * math.exp(-max(0, t - SLAM) * 6) * (t < PING), t)
-    pulled = t >= NEXT + 0.9
-    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t, lk=0.6), pulled=pulled))
+    ly = lerp(0.15, 0.7, ss(DOOR2, DOOR2 + 0.3, t))
+    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t, lk=0.6, ly=ly), pulled=True))
     kx = lerp(HX - 60, HX - 255, back_out(clamp(lt / 0.3)))
     read = ss(PING + 0.05, PING + 0.3, t)
     sad = ss(PING + 0.7, PING + 0.9, t)
-    nx = kf(t - NEXT, [(0.0, HX + 760.0), (0.8, HX + 300.0)], ease=ss)
-    walking = NEXT <= t < NEXT + 0.8
-    ring = ss(RING2 - 0.2, RING2, t) * (1 - ss(RING2 + 0.25, RING2 + 0.45, t))
+    robbed = ss(SNATCH, SNATCH + 0.15, t)
+    has_folder = t < SNATCH + 0.05
+    jmp = back_out(clamp((t - DJUMP) / 0.3)) * (1 - ss(SNATCH - 0.1, SNATCH + 0.05, t))
+    trot = ss(TROT0, TROT1, t)
+    dx = lerp(lerp(HX - 120, HX - 175, back_out(clamp((t - DJUMP) / 0.3))), BELL_X + 35, trot)
+    hop = math.sin(math.pi * clamp((t - (RING2 - 0.2)) / 0.45))
+    trotting = TROT0 <= t < TROT1
 
     def heroes(c):
-        kevin(c, t, kx, face=1, expr='bored' if sad > 0.5 else ('nervous' if read > 0.5 else 'shock'),
-              look=(0.3, 0.6 * read), arm_f=(lerp(20, 70, read), lerp(30, 95, read)), hold_f=phone() if read > 0.05 else None,
-              arm_b=(8, 18), sweat=0.6 * (1 - sad), lean=-8 * hit * math.exp(-max(0, t - SLAM) * 4),
+        kevin(c, t, kx, face=1,
+              expr='shock' if robbed > 0.5 and t < TROT1 + 0.4 else ('bored' if sad > 0.5 else ('nervous' if read > 0.5 else 'shock')),
+              look=(0.3 + 0.6 * robbed, 0.6 * read * (1 - robbed) + 0.3 * robbed),
+              arm_f=(lerp(20, 70, read), lerp(30, 95, read)), hold_f=phone() if read > 0.05 else None,
+              arm_b=(lerp(8, 95, robbed * (1 - ss(TROT1, TROT1 + 0.4, t))), 18), hand_b='open' if robbed > 0.5 else None,
+              hold_b=folder('#3d7dd8') if has_folder else None,
+              sweat=0.6 * (1 - sad), lean=-8 * hit * math.exp(-max(0, t - SLAM) * 4),
               head_tilt=-8 * sad, head_extra=tear(clamp((t - PING - 0.9) / 1.1)) if sad > 0.5 else None)
-        jmp = back_out(clamp((t - DJUMP) / 0.3))
-        dog(c, t, lerp(HX - 120, HX - 175, jmp), 0, face=-1, s=0.9, m=mouth('hund', t), wag=1.4, plaster=True,
-            pose='sit' if jmp < 0.05 else 'stand', jump=0.9 * jmp)
-        if t >= DJUMP + 0.25:
+        face = -1 if t < SNATCH + 0.1 else 1
+        dog(c, t, dx, -170 * max(0.0, hop), face=face, s=0.9, m=mouth('hund', t), wag=1.4, plaster=True,
+            pose='sit' if (t < DJUMP or (t > TROT1 and hop <= 0)) and t < RING2 - 0.2 else 'stand',
+            jump=0.9 * max(jmp, max(0.0, hop)), carry='#3d7dd8' if t >= SNATCH + 0.05 else None,
+            rot=0.08 * math.sin(t * 20) if trotting else 0.0)
+        if DJUMP + 0.25 <= t < SNATCH:
             hk = back_out(clamp((t - DJUMP - 0.25) / 0.25))
             T.heart(c, HX - 205, -470 - 60 * clamp((t - DJUMP - 0.25) / 1.5), 36 * hk, C('#ff4f8b'))
-        if t >= NEXT:
-            w = nx / 30.0
-            figure(c, APPL[2], nx, 0, 0.95, face=-1, walk=w if walking else None, expr='nervous', look=(0.6, -0.1),
-                   blink=blink(t, 1.1), arm_f=(lerp(25, 95, ring), lerp(40, 10, ring)), hand_f='point' if ring > 0.5 else None,
-                   hold_b=folder('#25a0b8'), arm_b=(6, 16))
     F.hero(cam, heroes, ga=0.0)
     email_card(F.ctx, t)
     if RING2 <= t < RING2 + 0.5:
         sx, sy = 750, 640
         k = back_out(clamp((t - RING2) / 0.15))
         text(F.ctx, '♪ DING-DONG', sx, sy, 46 * max(k, 0.01), C('#ffe600'), outline=(0, 0, 0, 1), ow=8)
+
+
+def cta(ctx, t):
+    """Last 1.9 s: comment prompt + pulsing '+ Folgen' (screen space, inside the safe area)."""
+    k = clamp((t - CTA) / 0.2)
+    if k <= 0:
+        return
+    s = back_out(k, 2.0)
+    ctx.save()
+    ctx.rectangle(0, 0, W, H)
+    src(ctx, (0, 0, 0, 0.45 * k))
+    ctx.fill()
+    ctx.translate(W / 2, 830)
+    ctx.scale(s, s)
+    rrect(ctx, -400, -200, 800, 330, 30)
+    src(ctx, (0.08, 0.07, 0.1, 0.92))
+    ctx.fill_preserve()
+    src(ctx, C('#ffe600'))
+    ctx.set_line_width(6)
+    ctx.stroke()
+    text(ctx, 'Wie viele waren bei', 0, -120, 50, C('#ffffff'), outline=(0, 0, 0, 1), ow=8)
+    text(ctx, 'EURER Besichtigung?', 0, -55, 56, C('#ffe600'), outline=(0, 0, 0, 1), ow=9)
+    text(ctx, "Schreib's in die", 0, 25, 44, C('#ffffff'), outline=(0, 0, 0, 1), ow=7)
+    text(ctx, 'Kommentare!  \u2193', 0, 80, 44, C('#ffffff'), outline=(0, 0, 0, 1), ow=7)
+    ctx.restore()
+    # pulsing follow button with an arrow towards TikTok's follow "+" (right side)
+    p = 1 + 0.07 * math.sin((t - CTA) * 10)
+    ctx.save()
+    ctx.translate(540, 1170)
+    ctx.scale(s * p, s * p)
+    rrect(ctx, -170, -50, 340, 100, 50)
+    src(ctx, C('#fe2c55'))
+    ctx.fill_preserve()
+    src(ctx, C('#ffffff'))
+    ctx.set_line_width(5)
+    ctx.stroke()
+    text(ctx, '+ Folgen', 0, 18, 54, C('#ffffff'))
+    ctx.restore()
+    ax = 740 + 18 * math.sin((t - CTA) * 10)
+    ctx.save()
+    ctx.move_to(ax, 1170)
+    ctx.line_to(ax + 150, 1170)
+    src(ctx, C('#ffffff', k))
+    ctx.set_line_width(14)
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    ctx.stroke()
+    poly(ctx, [(ax + 190, 1170), (ax + 140, 1130), (ax + 140, 1210)])
+    src(ctx, C('#ffffff', k))
+    ctx.fill()
+    ctx.restore()
 
 
 HOOK_CAM = (FX - 385, -400, 1.0)
@@ -1394,39 +1661,68 @@ KEV_IV = FX + 515
 POCKET = (KEV_IV - 14, -296)     # Kevin's hoodie pocket (Kevin faces left)
 
 
+def held_dog(t, s=0.8):
+    """The dog dangling by its scruff from the Makler's fist (stays upright)."""
+    def f(c):
+        c.save()
+        c.rotate(0.18 * math.sin(t * 11))
+        dog(c, t, -28 * s, 122 * s, face=1, s=s, m=0.25 + 0.25 * math.sin(t * 7), wag=0.3)
+        c.restore()
+    return upright(f)
+
+
+def makler_x(t):
+    x = lerp(FX + 190, FX + 320, ss(REACH, REACH + 0.35, t))
+    return lerp(x, FX + 190, ss(CRASH + 0.25, M2B - 0.1, t))
+
+
+def makler_hand(x, ang):
+    a = math.radians(ang)
+    return x + 49 + 194 * math.sin(a), -438 + 194 * math.cos(a)
+
+
+SPIN_DEG = 770.0      # two spins, released at 150 deg (up-forward)
+
+
 def pocket_dog(c, t):
-    """The dog in Kevin's hoodie pocket: pops out on 'Nein.', barks, gets yeeted through the window."""
+    """The dog in Kevin's hoodie pocket: pops out on 'Nein.', barks; the Makler grabs it and throws it out."""
     if t < DOG:
         return
     px, py = POCKET
-    if t < LAUNCH:
+    if t < GRAB:
         pop = back_out(clamp((t - DOG) / 0.22), 2.4)
+        sink = 0.25 * ss(REACH + 0.2, GRAB, t)           # it ducks when the hand comes
         c.save()
         c.rectangle(px - 200, py - 400, 400, 400 + 6)
         c.clip()
-        dog(c, t, px + 10, py + 92 - 104 * pop, face=-1, s=0.82, m=mouth('hund', t), wag=1.0, pose='sit')
+        dog(c, t, px + 10, py + 92 - 104 * (pop - sink), face=-1, s=0.82, m=mouth('hund', t), wag=1.0, pose='sit')
         c.restore()
         rrect(c, px - 62, py, 124, 64, 14)               # pocket front
         fs(c, mix(KEVIN['top'], (0, 0, 0, 1), 0.12), 5)
         for dx in (-26, 12):                             # paws on the rim
-            ell(c, px + dx, py + 2, 12, 9)
+            ell(c, px + dx, py + 2 + 30 * sink, 12, 9)
             fs(c, C('#ffffff'), 4)
         return
+    if t < LAUNCH:
+        return                                           # in the Makler's fist
     f = clamp((t - LAUNCH) / (CRASH - LAUNCH))
-    if f >= 1:
-        if t < CRASH + 0.3:                              # impact star
-            w2x, w2y, w2w, w2h = WIN2
-            T.sparkle(c, w2x + w2w / 2, w2y + w2h / 2, 110 * (1 - (t - CRASH) / 0.3) + 20, 1.0)
-        return
     w2x, w2y, w2w, w2h = WIN2
     tx, ty = w2x + w2w / 2, w2y + w2h / 2 + 50
-    x = lerp(px, tx, f)
-    y = lerp(py - 10, ty, f) - 260 * math.sin(math.pi * f)
-    dog(c, t, x, y, face=-1, s=lerp(0.82, 0.6, f), m=0.8, wag=2.0, rot=-f * 7.0)
+    if f >= 1:
+        if t < CRASH + 0.3:                              # impact star
+            T.sparkle(c, tx, ty - 50, 110 * (1 - (t - CRASH) / 0.3) + 20, 1.0)
+        return
+    x0, y0 = makler_hand(makler_x(LAUNCH), 100 + SPIN_DEG)
+    y0 += 90
+    cx, cy = tx + 120, -1150                             # high lob, then down into the window
+    x = (1 - f) ** 2 * x0 + 2 * (1 - f) * f * cx + f * f * tx
+    y = (1 - f) ** 2 * y0 + 2 * (1 - f) * f * cy + f * f * ty
+    dog(c, t, x, y, face=-1, s=lerp(0.8, 0.55, f), m=0.9, wag=2.0, rot=-f * 9.0)
 
 
 def shot_interview(F, t):
-    """Haustiere? – Nein. – *Wuff!* – RAUS. (dog through the window) – Kinder? – Nein. – Freunde? – …Nein. – Perfekt."""
+    """Haustiere? – Nein. – *Wuff!* – the Makler grabs the dog: RAUS. (hammer throw through the window) –
+    Kinder? – Nein. – Freunde? – …Jetzt nicht mehr. – Perfekt."""
     cam = Cam(FX + 350, -410, 0.95)
     F.draw(cam, lambda c: (flat(c, t, door_k=1.0), crowd(c, t)))
     F.blur(2.2)
@@ -1436,29 +1732,54 @@ def shot_interview(F, t):
         if a <= t < a + 0.6:
             shake = math.sin((t - a) * 30) * (1 - (t - a) / 0.6)
     perf = clamp((t - M2D - 0.2) / 0.3)
-    caught = ss(DOG + 0.05, DOG + 0.2, t) * (1 - ss(M2B - 0.3, M2B, t))     # Kevin busted
-    flying = LAUNCH <= t < M2B - 0.2
-    raus = RAUS2 <= t < RAUS2 + 0.9
+    caught = ss(DOG + 0.05, DOG + 0.2, t) * (1 - ss(LAUNCH, LAUNCH + 0.1, t))     # Kevin busted
+    gone = LAUNCH <= t < M2B - 0.2          # Kevin stares after his dog
     hit = ss(STAMPB, STAMPB + 0.08, t)
     cam = cam.shaken(7 * hit * math.exp(-max(0, t - STAMPB - 0.08) * 6), t)
-    kev_expr = 'bored' if sad > 0.5 else ('shock' if flying else ('panic' if caught > 0.5 else 'nervous'))
-    F.hero(cam, lambda c: (kevin(c, t, KEV_IV, face=-1, expr=kev_expr,
-                                 look=(lerp(lerp(0.8, 0.2, sad), 0.4, caught), lerp(-0.1, 0.6, max(sad, caught))) if not flying
-                                 else (0.6, -0.8),
+    mx = makler_x(t)
+    moving = (REACH < t < REACH + 0.35) or (CRASH + 0.25 < t < M2B - 0.1)
+    party = clamp((t - CRASH) / 0.1) * (1 - clamp((t - CRASH - 1.2) / 0.3))
+    # Makler arm: reach -> hold the dog up ("Raus.") -> two spins -> release -> follow-through
+    mk = dict(arm_f=(lerp(40, 75, perf), lerp(70, 40, perf)), hold_f=clipboard(back_out(perf)), hold_b=None,
+              hand_f=None, expr='grin' if perf > 0 else ('bored' if caught > 0.5 else 'smug'), lean=0.0,
+              look=(0.7, 0.3 * caught))
+    if REACH <= t < GRAB:
+        k = ss(REACH, REACH + 0.3, t)
+        mk.update(arm_f=(lerp(40, 43, k), lerp(70, 0, k)), hold_f=None, hold_b=clipboard(), hand_f='open',
+                  expr='bored', look=(0.7, 0.6), lean=6 * k)
+    elif GRAB <= t < SPIN0:
+        k = ss(GRAB, GRAB + 0.25, t)
+        mk.update(arm_f=(lerp(43, 100, k), 0), hold_f=held_dog(t), hold_b=clipboard(), expr='bored',
+                  look=(0.5, -0.2))
+    elif SPIN0 <= t < LAUNCH:
+        k = clamp((t - SPIN0) / (LAUNCH - SPIN0))
+        mk.update(arm_f=(100 + SPIN_DEG * k * k, 0), hold_f=held_dog(t), hold_b=clipboard(), expr='shout',
+                  look=(0.6, -0.4), lean=-6)
+    elif LAUNCH <= t < CRASH + 0.5:
+        k = ss(LAUNCH, CRASH + 0.5, t)
+        mk.update(arm_f=(lerp(150, 40, k), lerp(0, 70, k)), hold_f=None, hold_b=clipboard(), hand_f='open',
+                  expr='smug', look=(-0.3, -0.7))
+    elif CRASH + 0.5 <= t < M2B:
+        mk.update(arm_f=(40, 70), hold_f=clipboard(), expr='smug', look=(0.7, 0.0))
+    kev_expr = 'bored' if sad > 0.5 else ('shock' if gone else ('panic' if caught > 0.5 else 'nervous'))
+    if gone:
+        klook = (0.6, -0.8)
+    elif sad > 0.5:
+        klook = (0.55, -0.7)            # staring at the broken window
+    else:
+        klook = (lerp(0.8, 0.4, caught), lerp(-0.1, 0.6, caught))
+    F.hero(cam, lambda c: (kevin(c, t, KEV_IV, face=-1, expr=kev_expr, look=klook,
                                  head_tilt=12 * shake - 8 * sad, arm_f=(lerp(10, 60, caught), lerp(20, 60, caught)),
-                                 arm_b=(lerp(8, 150, float(flying)), 10), hand_b='open' if flying else None,
+                                 arm_b=(lerp(8, 150, float(gone)), 10), hand_b='open' if gone else None,
                                  lean=-4 * sad, sweat=0.8 * caught,
-                                 head_extra=tear(clamp((t - K2C - 0.4) / 1.2)) if sad > 0.5 else None),
+                                 head_extra=tear(clamp((t - K2C - 0.3) / 1.2)) if sad > 0.5 else None),
                            pocket_dog(c, t),
-                           makler(c, t, FX + 190, face=1, look=(0.7, 0.3 * caught) if not raus else (0.4, -0.6),
-                                  expr='grin' if perf > 0 else ('bored' if caught > 0.5 else 'smug'),
-                                  arm_f=(150, 0) if raus else (lerp(40, 75, perf), lerp(70, 40, perf)),
-                                  hand_f='point' if raus else None,
-                                  hold_f=None if raus else clipboard(back_out(perf)),
-                                  hold_b=clipboard() if raus else None,
-                                  brow_extra=10 * math.sin(t * 3) * (M2A < t < M2D))), ga=0.0)
+                           makler(c, t, mx, face=1, walk=mx / 30.0 if moving else None, party=party,
+                                  brow_extra=10 * math.sin(t * 3) * (M2A < t < M2D), **mk)), ga=0.0)
+    if SPIN0 + 0.05 < t < LAUNCH + 0.1:
+        speed_lines(F.ctx, t)
     if STAMPB <= t < M2B - 0.15:
-        stamp(F.ctx, t, STAMPB, 'ABGELEHNT')
+        stamp(F.ctx, t, STAMPB, 'ABGELEHNT', y=1150)
 
 
 def tear(k):
@@ -1581,7 +1902,7 @@ def shredder(c, t, x=FX + 20, t0=None, col='#d94f4f'):
     text(c, 'ABSAGEN', x, -16, 26, C('#ffffff'), outline=(0, 0, 0, 1), ow=5)
 
 
-def stamp(ctx, t, t0, label='ZUSAGE'):
+def stamp(ctx, t, t0, label='ZUSAGE', y=None):
     """Big red stamp slamming onto the screen (screen space, inside the safe area)."""
     lt = t - t0
     if lt < 0:
@@ -1590,7 +1911,7 @@ def stamp(ctx, t, t0, label='ZUSAGE'):
     sc = lerp(2.2, 1.0, k * k)
     a = clamp(lt / 0.06)
     ctx.save()
-    ctx.translate(W / 2, SAFE_Y0 + 450)
+    ctx.translate(W / 2, SAFE_Y0 + 450 if y is None else y)
     ctx.rotate(-0.16)
     ctx.scale(sc, sc)
     ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
@@ -1649,7 +1970,7 @@ SUB_LINES = [
     (M2B, 'makler', 0.66, [('Kinder?', 0.2)], set()),
     (K2B, 'kevin', 0.71, [('Nein.', 0.17)], set()),
     (M2C, 'makler', 0.73, [('Freunde?', 0.21)], set()),
-    (K2C, 'kevin', 0.89, [('…Nein.', 0.25)], set()),
+    (K2C, 'kevin', 1.05, [('…Jetzt', 0.12), ('nicht', 0.50), ('mehr.', 0.78)], {'mehr.'}),
     (M2D, 'makler', 1.09, [('Perfekt.', 0.21)], {'Perfekt.'}),
     (B1, 'bergen', 2.18, [('Ich', 0.10), ('bin', 0.34), ('der', 0.50), ('Neffe', 0.66), ('vom', 0.98),
                           ('Vermieter.', 1.22)], {'Neffe', 'Vermieter.'}),
@@ -1751,6 +2072,7 @@ def post(F, t):
     ctx.paint()
     hook_text(ctx, t)
     subtitles(ctx, t)
+    cta(ctx, t)
     if os.environ.get('SAFE'):
         ctx.set_source_rgba(1, 0, 0, 0.25)
         ctx.rectangle(0, 0, W, SAFE_Y0)
@@ -1935,7 +2257,12 @@ def build_audio(path):
         x = T.muzak(t1 - t0 + 0.05, bpm=bpm, seed=seed)
         x *= np.minimum(1, ((t1 - t0) - np.arange(len(x)) / SR) / 0.08).clip(0, 1)
         put(x, t0, g)
-    music(DOOR_OPEN, BERG, 0.17, bpm=112)
+    music(0.0, BERG, 0.17, bpm=112)
+    put(murmur(DOOR_T), 0.0, 0.07)                     # queue murmuring in the stairwell
+    put(ZT.ding(1760) * 0.5, PULL, 0.25)               # ticket
+    put(plumps(31) * 0.6, LOOKSK + 0.2, 0.3)           # skeleton jaw clack
+    put(T.boing(), LOOKSK + 0.05, 0.2)
+    put(ZT.whoosh(0.5), PAN0, 0.2)
     put(T.choir(SWEET - BERG, base=392.0), BERG + 0.05, 0.3)
     put(T.choir(KTWO - SWEET + 0.2), SWEET - 0.05, 0.42)
     for k in range(10):
@@ -1963,7 +2290,12 @@ def build_audio(path):
     put(ZT.ding(1318) * 0.6, K4 + 1.35, 0.4)
     put(ZT.scratch(), TWO - 0.1, 0.25)
     put(T.boing(), DOG, 0.35)
+    put(T.boing(), GRAB, 0.3)
+    put(ZT.whoosh(0.25), SPIN0, 0.4)
+    put(ZT.whoosh(0.25), SPIN0 + 0.25, 0.45)
     put(ZT.whoosh(0.5), LAUNCH - 0.05, 0.55)
+    for k in range(6):
+        put(ZT.ding(2093 + 262 * (k % 3)) * 0.4, CRASH + 0.15 + k * 0.12, 0.25, 0.4)   # parrot party
     put(glass(), CRASH, 0.55)
     put(plumps(11) * 1.4, STAMPB, 0.5)
     put(T.boing(), DJUMP, 0.25)
@@ -1982,8 +2314,12 @@ def build_audio(path):
     put(plumps(4) * 1.3, SLAM, 0.5)
     put(notif(), PING, 0.4)
     put(wahwah(), PING + 1.0, 0.4)
-    for k in range(3):
-        put(plumps(20 + k) * 0.5, NEXT + 0.1 + k * 0.25, 0.2, 0.3)
+    for k in range(5):
+        put(plumps(20 + k) * 0.35, TROT0 + k * 0.17, 0.15, 0.3)     # paws
+    put(ZT.whoosh(0.3), SNATCH, 0.3)
+    put(T.boing(), RING2 - 0.2, 0.25)
+    put(ZT.ding(1568), CTA, 0.35)
+    put(ZT.ding(2093), CTA + 0.12, 0.3)
     put(doorbell(), RING2, 0.28)
     put(T.creak(), DOOR2, 0.3)
     music(M7L - 0.1, END, 0.17, bpm=112)
@@ -2039,9 +2375,13 @@ def main():
 
 
 def speed_up():
-    """Whole sketch SPEED x faster (voices via atempo, so the pitch stays natural)."""
+    """Intro up to SPLIT at 1.0x (a bit slower), the rest SPEED x faster (atempo keeps the pitch)."""
+    sp = SPLIT
+    fc = (f'[0:v]trim=0:{sp},setpts=PTS-STARTPTS[v0];[0:v]trim={sp},setpts=(PTS-STARTPTS)/{SPEED}[v1];'
+          f'[0:a]atrim=0:{sp},asetpts=PTS-STARTPTS[a0];[0:a]atrim={sp},asetpts=PTS-STARTPTS,atempo={SPEED}[a1];'
+          f'[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', RAW_MP4, '-filter_complex',
-                    f'[0:v]setpts=PTS/{SPEED}[v];[0:a]atempo={SPEED}[a]', '-map', '[v]', '-map', '[a]',
+                    fc, '-map', '[v]', '-map', '[a]',
                     '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
                     '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT_MP4],
                    check=True)

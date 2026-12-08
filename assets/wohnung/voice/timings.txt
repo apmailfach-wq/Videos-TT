@@ -26,3 +26,4 @@ k7  (Kevin, Take B): Wir 0.22, melden 0.32–0.64, uns 0.72–1.36
 p1 (Papagei, Leto Ulbricht): KALT 0.16-0.68, KALT 0.80-1.32, Krraah 1.44-2.32
 p2 (Papagei): Wir 0.16-0.32, melden 0.40-0.80, uns 0.88-1.40, Krraah 1.52-2.40
 d1 (Hund, Kunibert Cuddle): Wuff 1.28-1.76, Wuff 1.84-2.56
+k8 (Kevin, Synchro Sam): [Seufzer 0.18-1.24 ungenutzt] Jetzt 1.78, nicht 2.16, mehr 2.44-2.71 – genutzt Segment 1.66-2.80
