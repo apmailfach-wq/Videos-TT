@@ -77,3 +77,20 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## bruder-folge1.mp4 (Moral-Dilemma, 2D-Cartoon – Folge 1)
+
+**„Deckst du ihn ein letztes Mal?“** – Bruder baut Unfall, du sitzt 5 Jahre; heute ist er Chirurg, macht einen
+OP-Fehler und will, dass du wieder die Schuld nimmst. Im Wartezimmer sitzt die Mutter des Patienten im Koma.
+Länge ca. 48,5 s · 1080×1920 · 30 fps · flacher 2D-Cartoon-Look (runde Köpfe, Kulleraugen, dicke Outlines),
+10 Szenen mit Kamerafahrten, Wort-für-Wort-Untertitel, synthetisches Sounddesign (Piano, Regen, Türklingel,
+Herzschlag, Uhr), Ende als Split-Screen „1 · DECKEN / 2 · WAHRHEIT“ + Kommentar-Aufruf.
+Storyboard: `storyboards/bruder-chirurg-schuld.md`.
+
+```bash
+cd src/bruder
+python3 tts.py                # Voiceover (edge-tts, de-DE-ConradNeural) -> build/bruder/
+python3 render.py             # Pausen kürzen, Ton mischen, rendert ../../bruder-folge1.mp4
+python3 render.py times       # Szenen-Zeitplan
+python3 render.py preview 5 20  # Standbilder -> build/bruder/stills/
+```
