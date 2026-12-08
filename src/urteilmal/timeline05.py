@@ -8,7 +8,7 @@ from timeline import SPEAKERS  # noqa: F401
 BUILD = "jessica"
 VOICE = "voice05"
 OUT = "urteil-mal-05-jessica.mp4"
-TEMPO = 1.27
+TEMPO = 1.36
 DOENER = "none"
 Y = (255, 232, 0)
 HOOK = [("ER STÖHNT", Y), ("NACHTS", Y), ("„JESSICA“!", Y)]
@@ -38,7 +38,7 @@ EVENTS = [
          expr={"dennis": "nervous"}, pose={"dennis": "finger"}, extra={"dennis": "sweat"}),
     dict(id="r2", who="richard", text="Sie haben eine Spielerin namens Jessica?", cam=("richard", 1000, 950), pre=0.1,
          expr={"richard": "brow"}),
-    dict(id="card", pause=1.9, fifa=True, cam=("richard", 1000, 980), fx=["click"]),
+    dict(id="card", pause=1.6, fifa=True, cam=("richard", 1000, 980), fx=["click"]),
     dict(id="k1", who="klaus", text="Linksaußen, Euer Ehren. Tempo 94.", cam=("verteid", 1150, 1050), pre=0.05,
          expr={"klaus": "smug", "dennis": "proud"}, pose={"klaus": "fist"}, hide={"horst"}),
     # ---- ESKALATION
@@ -60,28 +60,13 @@ EVENTS = [
          expr={"sabine": "shout"}, pose={"sabine": "finger"}),
     dict(id="d4", who="dennis", text="Ja. Abstieg.", cam=("dennis", 900, 820), pre=0.3, expr={"dennis": "tired"},
          fx=["sting"]),
-    dict(id="h0", who="horst", text="Ooooh!", cam=W, pre=0.05,
-         expr={"horst": "shock", "sabine": "shock", "klaus": "shock", "richard": "shock"}, fx=["lines", "shake"]),
-    # ---- HORST
     dict(id="k4", who="klaus", text="Keine weiteren Fragen.", cam=("verteid", 1150, 1050), pre=0.05,
          expr={"klaus": "smug", "dennis": "proud"}, pose={"klaus": "fist", "dennis": "fist"}, hide={"horst"}),
-    dict(id="r3", who="richard", text="Gibt es Zeugen?", cam=("richard", 950, 900), pre=0.25, expr={"richard": "deadpan"}),
-    dict(id="h1", who="horst", text="Ich sag nachts auch Namen.", cam=("horst_hi", 850, 800), pre=0.1, hide={"klaus"},
-         expr={"horst": "longing"}, pose={"horst": "finger"}),
-    dict(id="r4", who="richard", text="…Welchen?", cam=("richard", 900, 860), pre=0.3, expr={"richard": "brow"}),
-    dict(id="h2", who="horst", text="Richard.", cam=("horst_hi", 800, 760), pre=0.3, hide={"klaus"}, post=0.2, expr={"horst": "longing"},
-         hearts=True),
-    dict(id="zirp", pause=1.3, cam=("richard", 900, 860), expr={"richard": "shock"}, fx=["cricket"],
-         big=[(0.1, [("*zirp* … *zirp*", (255, 255, 255))], 560, 54)]),
-    # ---- URTEIL + POINTE
     dict(id="k5", who="klaus", text="Mein Mandant ist nicht untreu, Euer Ehren. Er ist vereinstreu!",
          cam=("verteid", 1150, 1050), pre=0.1, expr={"klaus": "dramatic", "dennis": "proud"},
          pose={"klaus": "fist", "dennis": "fist"}, hide={"horst"}, fx=["sting"]),
     dict(id="r5", who="richard", text="Was man im Schlaf sagt, ist kein Beweis. Klage abgewiesen.",
          cam=("richard", 1000, 950), pre=0.1, expr={"richard": "deadpan"}, fx=["gavel"], bam_xy=(850, 300)),
-    dict(id="law", pause=1.9, law=True, cam=("richard", 1150, 1080)),
-    dict(id="r6", who="richard", text="Horst… wir reden später.", cam=("richard", 950, 900), pre=0.1,
-         expr={"richard": "tired"}, pose={"richard": "facepalm"}),
-    dict(id="hw", pause=0.7, cam=("horst_hi", 800, 760), hide={"klaus"}, expr={"horst": "proud"}, hearts=True),
-    dict(id="end", pause=2.8, end=True, cam=W, expr={"dennis": "nervous", "sabine": "smug", "horst": "longing"}),
+    dict(id="law", pause=1.5, law=True, cam=("richard", 1150, 1080)),
+    dict(id="end", pause=2.2, end=True, cam=W, expr={"dennis": "nervous", "sabine": "smug", "horst": "longing"}),
 ]

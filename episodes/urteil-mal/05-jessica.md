@@ -1,6 +1,6 @@
 # URTEIL MAL! Folge 05 – JESSICA!
 
-Hook: „ER STÖHNT NACHTS ‚JESSICA‘!“ (knallgelb) · Länge ca. 47 s · Code: `src/urteilmal/timeline05.py`, Stimmen: `src/urteilmal/voice05/`
+Hook: „ER STÖHNT NACHTS ‚JESSICA‘!“ (knallgelb) · Länge ca. 45 s · Code: `src/urteilmal/timeline05.py`, Stimmen: `src/urteilmal/voice05/`
 
 1. Richter: Frau Krüger, Ihr Mann ruft nachts den Namen einer anderen Frau?
 2. Sabine: Jede Nacht! „Jessica… Jessica… JA!“
@@ -25,3 +25,5 @@ Ende: „WELCHEN NAMEN SAGT DEIN PARTNER IM SCHLAF?“
 
 Kosten ElevenLabs: ca. 911 + 337 Credits (18 + 4 Aufnahmen, je 1 Take, eleven_v4).
 Klaus (Verteidiger von Dennis, sitzt neben ihm): Gegenpressing / PlayStation-geschieden / Keine weiteren Fragen / vereinstreu.
+
+Schnitt (45 s): Horst-Gag (Zeugen/‚Richard‘/zirp/‚wir reden später‘) und Horsts ‚Ooooh‘ gestrichen; Aufnahmen bleiben in voice05/ für Clips.
