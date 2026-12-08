@@ -23,6 +23,7 @@ END_Y = 640
 END_SIZE = 58
 END_FOLLOW = True
 W = ("wide", 2160, 2000)
+HEADS = {"sabine": (560, 2610), "dennis": (1300, 2480)}   # Sabine = Klägerin links, Dennis + Klaus = Beklagte rechts
 CAMS = {"paar": (930, 2500), "horst_hi": (2000, 1880)}   # Dennis + Sabine zusammen
 
 EVENTS = [
