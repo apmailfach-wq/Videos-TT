@@ -102,20 +102,11 @@ SLAM = KOUT + 0.15
 PING = KOUT + 0.90    # instant rejection e-mail
 DJUMP = PING + 0.95   # the dog (with a plaster) jumps up on Kevin to comfort him
 DOGH = PING + 1.55    # "Wuff!"
-SNATCH = PING + 2.25  # the dog grabs Kevin's spare application folder with its mouth …
-NEXT = PING + 2.60    # (mail card fades)
-TROT0, TROT1 = SNATCH + 0.15, SNATCH + 0.95   # … trots to the door
-RING2 = SNATCH + 1.15  # … hops up and rings
+NEXT = PING + 2.60    # mail card fades – the skeleton from the queue rattles in …
+RING2 = PING + 3.40   # … and rings (it is finally its turn)
 DOOR2 = RING2 + 0.25  # door opens again (-> +0.4)
-PERF2 = DOOR2 + 0.55  # Makler looks at the dog + Kevin's folder: "Perfekt."
-KEYG = PERF2 + 1.05   # the dog hops up and snatches the golden key
-STAMPZ = KEYG + 0.25  # green ZUSAGE, the parrot cheers
-KNEEL = STAMPZ + 0.25  # Kevin sinks to his knees (slow-mo), tear fountains
-NEIN2 = KNEEL + 0.10  # Kevin: "…Nein."
-SHADES = NEIN2 + 0.70  # deal-with-it sunglasses drop onto the dog
-DIN = SHADES + 0.55   # the dog struts into its new flat …
-DSLAM = DIN + 0.60    # … door slams in Kevin's face
-CTA = DSLAM + 0.45    # comment / follow call-to-action
+M7L = DOOR2 + 0.50    # Makler to the skeleton: "Küche."  -> loop to the start
+CTA = M7L + 0.75      # comment / follow call-to-action
 END = CTA + 1.90
 SPLIT = BIDS - 0.10   # intro .. "KALT! KALT!" at 1.0x (a bit slower), the rest at SPEED
 
@@ -140,7 +131,7 @@ VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45,
           ('makler', 'm4.mp3', M4, 0.0, None),
           ('papagei', 'p2.mp3', PAR2, 0.12, 2.30),
           ('hund', 'd1.mp3', DOGH, 1.80, 2.60),
-          ('makler', 'm2.mp3', PERF2, 5.15, None), ('kevin', 'k2.mp3', NEIN2, 3.75, 4.60)]
+          ('makler', 'm7.mp3', M7L, 0.10, 0.75)]
 
 
 def _seg(x, a, b, sr):
@@ -1341,10 +1332,12 @@ SKEL_X = HX + 830
 KEV_Q = HX + 975
 
 
-def skeleton(c, t, x, s=0.95, jaw=0.0):
-    """Skeleton with cobwebs still waiting in the queue – 'Bewerbung 2019'."""
+def skeleton(c, t, x, s=0.95, jaw=0.0, walk=None, ring=0.0):
+    """Skeleton with cobwebs still waiting in the queue – 'Bewerbung 2019'. walk = phase, ring = arm up."""
     c.save()
-    c.translate(x, 0)
+    c.translate(x, -10 * abs(math.sin(walk)) if walk is not None else 0)
+    if walk is not None:
+        c.rotate(0.04 * math.sin(walk))
     c.scale(-s, s)                      # faces left (towards the door)
 
     def bone(pts, w=16):
@@ -1383,7 +1376,7 @@ def skeleton(c, t, x, s=0.95, jaw=0.0):
     bone([(-58, -474), (-66, -380), (-60, -290)], 13)    # back arm hanging
     # dusty folder 'Bewerbung 2019' held in front
     c.save()
-    c.translate(70, -330)
+    c.translate(70 if ring < 0.5 else -150, -330)
     c.rotate(0.08)
     rrect(c, -10, -62, 120, 150, 6)
     fs(c, C('#a9a08c'), 4)
@@ -1391,7 +1384,10 @@ def skeleton(c, t, x, s=0.95, jaw=0.0):
     text(c, 'BEWERBUNG', -50, -14, 17, C('#3a3328'))
     text(c, '2019', -50, 28, 34, C('#3a3328'))
     c.restore()
-    bone([(58, -474), (92, -392), (70, -332)], 13)       # front arm holding it
+    if ring < 0.5:
+        bone([(58, -474), (92, -392), (70, -332)], 13)   # front arm holding it
+    else:
+        bone([(58, -474), (110, -470), (150, -430)], 13)  # bony finger on the bell
     # skull
     ell(c, 0, -548, 50, 54)
     fs(c, C('#f4f1e6'), 5)
@@ -1686,97 +1682,52 @@ def email_card(ctx, t):
     ctx.restore()
 
 
-def tear_fountains(c, t, x, y, k):
-    """Two cartoon tear fountains squirting out of Kevin's eyes."""
-    if k <= 0:
-        return
-    for side in (-1, 1):
-        for i in range(6):
-            ph = (t * 1.8 + i / 6) % 1.0
-            px = x + side * (30 + 300 * ph)
-            py = y - 360 * ph + 620 * ph * ph
-            ell(c, px, py, 13, 17)
-            fs(c, C('#6fc8ff', k), 3)
-
-
 def shot_out(F, t):
-    """Kevin is out, the door slams – instant rejection mail – the dog comforts him … then grabs Kevin's
-    spare folder, rings – 'Perfekt.' – the DOG gets the key (ZUSAGE). Kevin on his knees: '…Nein.'
-    Deal-with-it shades, the dog struts in, door slams."""
+    """Kevin is out, the door slams – instant rejection mail – the dog comforts him. Then the SKELETON from the
+    queue rattles in and rings – it's finally its turn. Makler: 'Küche.' (loop)."""
     lt = t - KOUT
     door_k = 1 - ss(KOUT + 0.02, SLAM, t)
-    door_k = max(door_k, ss(DOOR2, DOOR2 + 0.4, t) * (1 - ss(DSLAM - 0.12, DSLAM, t)))
+    door_k = max(door_k, ss(DOOR2, DOOR2 + 0.4, t))
     hit = ss(SLAM, SLAM + 0.05, t)
-    hit2 = ss(DSLAM, DSLAM + 0.05, t)
     cam = Cam(HX + 60, -380, 0.95)
-    cam = cam.shaken(7 * hit * math.exp(-max(0, t - SLAM) * 6) * (t < PING) +
-                     8 * hit2 * math.exp(-max(0, t - DSLAM) * 6), t)
-    ly = lerp(0.15, 0.7, ss(DOOR2, DOOR2 + 0.3, t))
-    keyk = clamp((t - KEYG + 0.5) / 0.3) if t < KEYG + 0.12 else 1.0
-    keyk = keyk if t >= KEYG - 0.5 else 0.0
-    party = clamp((t - STAMPZ) / 0.1) * (1 - clamp((t - STAMPZ - 1.4) / 0.3))
-    F.draw(cam, lambda c: hallway(c, t, door_k, pulled=True,
-                                  inside=door_inside(t, lk=0.6, ly=ly, mxo=-30 if t > DOOR2 - 0.2 else 0.0,
-                                                     key=keyk, party=party)))
+    cam = cam.shaken(7 * hit * math.exp(-max(0, t - SLAM) * 6) * (t < PING), t)
+    ly = lerp(0.15, 0.3, ss(DOOR2, DOOR2 + 0.3, t))
+    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t, lk=0.6, ly=ly), pulled=True))
     kx = lerp(HX - 60, HX - 255, back_out(clamp(lt / 0.3)))
-    read = ss(PING + 0.05, PING + 0.3, t) * (1 - ss(DOOR2, DOOR2 + 0.3, t))    # drops the phone when the door opens
+    stare = ss(NEXT + 0.3, NEXT + 0.6, t)          # Kevin turns: the skeleton?!
+    read = ss(PING + 0.05, PING + 0.3, t) * (1 - stare)
     sad = ss(PING + 0.7, PING + 0.9, t)
-    robbed = ss(SNATCH, SNATCH + 0.15, t)
-    has_folder = t < SNATCH + 0.05
-    kn = ss(KNEEL, KNEEL + 0.45, t)
-    jmp = back_out(clamp((t - DJUMP) / 0.3)) * (1 - ss(SNATCH - 0.1, SNATCH + 0.05, t))
-    trot = ss(TROT0, TROT1, t)
-    dx = lerp(lerp(HX - 120, HX - 175, back_out(clamp((t - DJUMP) / 0.3))), BELL_X + 55, trot)
-    dx = lerp(dx, HX + 125, ss(DOOR2 + 0.1, DOOR2 + 0.5, t))
-    dx = lerp(dx, HX - 30, ss(DIN, DIN + 0.5, t))
-    hop = max(0.0, math.sin(math.pi * clamp((t - (RING2 - 0.2)) / 0.45)))
-    hop2 = max(0.0, math.sin(math.pi * clamp((t - (KEYG - 0.2)) / 0.45)))
-    walking = (TROT0 <= t < TROT1) or (DOOR2 + 0.1 <= t < DOOR2 + 0.5) or (DIN <= t < DIN + 0.5)
-    has_key = t >= KEYG + 0.05
+    sx = kf(t - NEXT, [(0.0, HX + 780.0), (0.9, HX + 400.0)], ease=ss)
+    walking = NEXT <= t < NEXT + 0.9
+    ring = ss(RING2 - 0.2, RING2, t) * (1 - ss(RING2 + 0.3, RING2 + 0.45, t))
+    jmp = back_out(clamp((t - DJUMP) / 0.3)) * (1 - ss(NEXT + 0.2, NEXT + 0.5, t))
 
     def heroes(c):
-        if t >= KEYG + 0.05:                     # Kevin's folder dropped on the floor
-            rrect(c, HX + 170, -30, 80, 30, 4)
-            fs(c, C('#3d7dd8'), 4)
-        if kn > 0:
-            kevin(c, t, kx, y=110 * kn, face=1, expr='panic', look=(0.3, -0.6 * kn),
-                  feet=((-60, -110 * kn), (70, -110 * kn)), head_tilt=-14 * kn,
-                  arm_f=(lerp(40, 165, kn), 20), arm_b=(lerp(40, 160, kn), 20), hand_f='open', hand_b='open',
-                  sweat=0.0)
-            tear_fountains(c, t, kx + 10, -560 + 110 * kn, kn)
-        else:
-            kevin(c, t, kx, face=1,
-                  expr='shock' if (robbed > 0.5 and t < TROT1 + 0.4) or t > PERF2 + 0.3 else
-                  ('bored' if sad > 0.5 else ('nervous' if read > 0.5 else 'shock')),
-                  look=(0.3 + 0.6 * robbed, 0.6 * read * (1 - robbed) + 0.3 * robbed),
-                  arm_f=(lerp(20, 70, read), lerp(30, 95, read)), hold_f=phone() if read > 0.05 else None,
-                  arm_b=(lerp(8, 95, robbed * (1 - ss(TROT1, TROT1 + 0.4, t))), 18),
-                  hand_b='open' if robbed > 0.5 else None,
-                  hold_b=folder('#3d7dd8') if has_folder else None,
-                  sweat=0.6 * (1 - sad), lean=-8 * hit * math.exp(-max(0, t - SLAM) * 4),
-                  head_tilt=-8 * sad, head_extra=tear(clamp((t - PING - 0.9) / 1.1)) if sad > 0.5 else None)
-        if dx > HX - 10 or t < DIN:
-            face = -1 if (t < SNATCH + 0.1 or t >= DOOR2 + 0.1) else 1
-            h = max(hop, hop2)
-            sitting = ((t < DJUMP) or (TROT1 < t < RING2 - 0.2) or (DOOR2 + 0.5 < t < KEYG - 0.2)
-                       or (KEYG + 0.3 < t < DIN)) and h <= 0
-            dog(c, t, dx, -200 * h, face=face, s=lerp(0.9, 1.15, ss(DOOR2, DOOR2 + 0.5, t)), m=mouth('hund', t),
-                wag=1.4 + 1.5 * has_key, plaster=True,
-                pose='sit' if sitting else 'stand', jump=0.9 * max(jmp, h),
-                carry='key' if has_key else ('#3d7dd8' if t >= SNATCH + 0.05 else None),
-                shades=ss(SHADES, SHADES + 0.35, t) if t >= SHADES else None,
-                rot=0.08 * math.sin(t * 20) if walking else 0.0)
-        if DJUMP + 0.25 <= t < SNATCH:
+        kevin(c, t, kx, face=1, expr='shock' if stare > 0.5 else ('bored' if sad > 0.5 else ('nervous' if read > 0.5 else 'shock')),
+              look=(0.3 + 0.6 * stare, 0.6 * read * (1 - stare)), arm_f=(lerp(20, 70, read), lerp(30, 95, read)),
+              hold_f=phone() if read > 0.05 else None, arm_b=(8, 18), sweat=0.6 * (1 - sad) + 0.6 * stare,
+              lean=-8 * hit * math.exp(-max(0, t - SLAM) * 4),
+              head_tilt=-8 * sad * (1 - stare),
+              head_extra=tear(clamp((t - PING - 0.9) / 1.1)) if sad > 0.5 else None)
+        dlook = t >= NEXT + 0.2                  # the dog spots the bones …
+        dog(c, t, lerp(HX - 120, HX - 175, back_out(clamp((t - DJUMP) / 0.3))), 0, face=1 if dlook else -1, s=0.9,
+            m=max(mouth('hund', t), 0.8 * float(dlook)), wag=1.4 + 1.6 * float(dlook), plaster=True,
+            pose='sit' if t < DJUMP or dlook else 'stand', jump=0.9 * jmp)
+        if DJUMP + 0.25 <= t < NEXT + 0.3:
             hk = back_out(clamp((t - DJUMP - 0.25) / 0.25))
             T.heart(c, HX - 205, -470 - 60 * clamp((t - DJUMP - 0.25) / 1.5), 36 * hk, C('#ff4f8b'))
+        if dlook:                                # … heart eyes for the bones
+            hk = back_out(clamp((t - NEXT - 0.2) / 0.25))
+            T.heart(c, HX - 120, -260 - 20 * math.sin(t * 6), 30 * hk, C('#ff4f8b'))
+        if t >= NEXT:
+            skeleton(c, t, sx, walk=sx / 28.0 if walking else None, ring=ring,
+                     jaw=ss(M7L - 0.1, M7L, t) * (1 - ss(M7L + 0.4, M7L + 0.5, t)))
     F.hero(cam, heroes, ga=0.0)
     email_card(F.ctx, t)
     if RING2 <= t < RING2 + 0.5:
-        sx, sy = 750, 640
+        sx2, sy2 = 750, 640
         k = back_out(clamp((t - RING2) / 0.15))
-        text(F.ctx, '♪ DING-DONG', sx, sy, 46 * max(k, 0.01), C('#ffe600'), outline=(0, 0, 0, 1), ow=8)
-    if STAMPZ <= t < KNEEL + 1.0:
-        stamp(F.ctx, t, STAMPZ, 'ZUSAGE', y=560, col=(0.1, 0.62, 0.22))
+        text(F.ctx, '♪ DING-DONG', sx2, sy2, 46 * max(k, 0.01), C('#ffe600'), outline=(0, 0, 0, 1), ow=8)
 
 
 def cta(ctx, t):
@@ -2265,8 +2216,7 @@ SUB_LINES = [
     (M4, 'makler', 1.76, [('Wir', 0.32), ('melden', 0.64), ('uns.', 0.96)], {'uns.'}),
     (PAR2, 'papagei', 2.18, [('Wir', 0.04), ('melden', 0.28), ('uns!', 0.76), ('KRRAAH!', 1.40)], {'uns!', 'KRRAAH!'}),
     (DOGH, 'hund', 0.70, [('Wuff!', 0.04)], set()),
-    (PERF2, 'makler', 1.09, [('Perfekt.', 0.21)], {'Perfekt.'}),
-    (NEIN2, 'kevin', 0.89, [('…NEIN.', 0.25)], {'…NEIN.'}),
+    (M7L, 'makler', 0.60, [('Küche.', 0.06)], {'Küche.'}),
 ]
 SUB_COL = {'kevin': C('#ffb14a'), 'makler': C('#8fd0ff'), 'bergen': C('#ffd86b'), 'ganove': C('#b9f28a'),
            'oma': C('#ff9fbf'), 'mutter': C('#ffb3e6'), 'papagei': C('#7dff6a'), 'hund': C('#f0c38e')}
@@ -2612,28 +2562,15 @@ def build_audio(path):
     put(plumps(4) * 1.3, SLAM, 0.5)
     put(notif(), PING, 0.4)
     put(wahwah(), PING + 1.0, 0.4)
-    for k in range(5):
-        put(plumps(20 + k) * 0.35, TROT0 + k * 0.17, 0.15, 0.3)     # paws
-    put(ZT.whoosh(0.3), SNATCH, 0.3)
-    put(T.boing(), RING2 - 0.2, 0.25)
-    put(T.boing(), KEYG - 0.15, 0.3)
-    put(kaching(), KEYG + 0.05, 0.4)
-    put(plumps(13) * 1.4, STAMPZ, 0.5)
-    for k in range(6):
-        put(ZT.ding(2093 + 262 * (k % 3)) * 0.4, STAMPZ + 0.15 + k * 0.12, 0.25, 0.2)
-    put(plumps(14), KNEEL + 0.35, 0.4)
-    put(wahwah(), NEIN2 + 0.75, 0.4)
-    put(ZT.whoosh(0.4), SHADES, 0.3)
-    put(ZT.ding(880) * 0.8, SHADES + 0.35, 0.4)
-    put(ZT.ding(1318) * 0.6, SHADES + 0.4, 0.35)
-    for k in range(3):
-        put(plumps(40 + k) * 0.35, DIN + k * 0.17, 0.15)
-    put(plumps(4) * 1.3, DSLAM, 0.5)
+    for k in range(5):     # bony footsteps
+        put(plumps(50 + k) * 0.4, NEXT + 0.05 + k * 0.17, 0.2, 0.3)
+        put(ZT.ding(3136 + 200 * (k % 2)) * 0.25, NEXT + 0.05 + k * 0.17, 0.12, 0.3)
+    put(T.boing(), DOOR2 + 0.35, 0.2)
     put(ZT.ding(1568), CTA, 0.35)
     put(ZT.ding(2093), CTA + 0.12, 0.3)
     put(doorbell(), RING2, 0.28)
     put(T.creak(), DOOR2, 0.3)
-    music(PERF2 - 0.1, END, 0.17, bpm=112)
+    music(M7L - 0.1, END, 0.17, bpm=112)
     mixb = np.tanh(mixb * 1.1) * 0.9
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = (np.clip(mixb, -1, 1) * 32767).astype(np.int16)

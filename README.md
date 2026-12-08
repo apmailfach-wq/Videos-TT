@@ -117,7 +117,7 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (≈ 50 s)
+## Sketch: Wohnungsbesichtigung (≈ 47 s)
 
 `wohnungssuche.mp4` – Treppenhaus: Schlange vor der Tür (Camper mit Zelt „TAG 14“, ganz hinten ein Skelett mit „Bewerbung 2019“,
 Nachbar: „PSST! RUHEZEIT!“, Hausordnung „Lachen nur mit Genehmigung“), Zettel
@@ -129,9 +129,8 @@ Regenschirm: „2.000! Jeden Sonntag Kuchen!“ (springt auf, Spülung rauscht) 
 Interview: „Haustiere?“ – „Nein.“ – aus Kevins Hoodie-Tasche: „Wuff!“ – der Makler packt ihn: „Raus.“ (Hammerwurf durchs Fenster,
 ABGELEHNT, Papagei feiert), Kinder? – Nein. Freunde? – „…Jetzt nicht mehr.“ – „Perfekt.“, der Neffe vom Vermieter kriegt den Schlüssel, Kevins
 Mappe landet im Aktenvernichter: „Wir melden uns.“ Papagei: „Wir melden uns! Krraah!“ Tür knallt zu – sofort Absage-Mail („gesendet vor
-0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin – schnappt sich dann Kevins Mappe und klingelt selbst. Makler: „Perfekt.“ – der HUND
-kriegt den Schlüssel (ZUSAGE), Kevin auf den Knien mit Tränen-Fontänen: „…Nein.“, Deal-with-it-Sonnenbrille,
-Tür knallt zu. Danach Kommentar-Aufruf + „+ Folgen“. Tempo: Intro 1,0×, ab Bieterkrieg 1,2×.
+0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin – dann klappert das Skelett aus der Schlange heran und klingelt – endlich ist es dran.
+Makler: „Küche.“ → Loop, danach Kommentar-Aufruf + „+ Folgen“. Tempo: Intro 1,0×, ab Bieterkrieg 1,2×.
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
