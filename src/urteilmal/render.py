@@ -480,11 +480,11 @@ def fifa_card(img, t_in):
 
 def hearts(img, t):
     """Aufsteigende Herzchen um den Kopf (Horst verliebt)."""
-    for k, (x0, ph) in enumerate(((620, 0.0), (1000, 0.35), (560, 0.7), (960, 1.0), (760, 0.5))):
+    for k, (x0, ph) in enumerate(((600, 0.0), (1060, 0.35), (520, 0.7), (1040, 1.0), (660, 0.5))):
         tt = t - ph * 0.6
         if tt < 0:
             continue
-        y = 760 - tt * 260
+        y = 640 - tt * 300
         if y < 120:
             continue
         sz = 70 + 10 * math.sin(tt * 8 + k)

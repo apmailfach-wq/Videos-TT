@@ -23,7 +23,8 @@ Hook: „ER STÖHNT NACHTS ‚JESSICA‘!“ (knallgelb) · Länge ca. 45 s · C
 
 Ende: „WELCHEN NAMEN SAGT DEIN PARTNER IM SCHLAF?“
 
-Kosten ElevenLabs: ca. 911 + 337 Credits (18 + 4 Aufnahmen, je 1 Take, eleven_v4).
+Kosten ElevenLabs: ca. 911 + 337 + 43 Credits (18 + 4 + 1 Aufnahmen, je 1 Take, eleven_v4).
 Klaus (Verteidiger von Dennis, sitzt neben ihm): Gegenpressing / PlayStation-geschieden / Keine weiteren Fragen / vereinstreu.
 
 Schnitt (45 s): Horst-Gag (Zeugen/‚Richard‘/zirp/‚wir reden später‘) und Horsts ‚Ooooh‘ gestrichen; Aufnahmen bleiben in voice05/ für Clips.
+Neu: Horst nach der Spielerkarte: ‚Ooooh… Jessica…‘ mit Herzchen (voice05/hj.mp3).

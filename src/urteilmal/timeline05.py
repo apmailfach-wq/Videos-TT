@@ -38,7 +38,9 @@ EVENTS = [
          expr={"dennis": "nervous"}, pose={"dennis": "finger"}, extra={"dennis": "sweat"}),
     dict(id="r2", who="richard", text="Sie haben eine Spielerin namens Jessica?", cam=("richard", 1000, 950), pre=0.1,
          expr={"richard": "brow"}),
-    dict(id="card", pause=1.6, fifa=True, cam=("richard", 1000, 980), fx=["click"]),
+    dict(id="card", pause=1.3, fifa=True, cam=("richard", 1000, 980), fx=["click"]),
+    dict(id="hj", who="horst", text="Ooooh… Jessica…", cam=("horst_hi", 800, 760), pre=0.05, tempo=1.15,
+         hide={"klaus", "dennis"}, expr={"horst": "longing"}, hearts=True),
     dict(id="k1", who="klaus", text="Linksaußen, Euer Ehren. Tempo 94.", cam=("verteid", 1150, 1050), pre=0.05,
          expr={"klaus": "smug", "dennis": "proud"}, pose={"klaus": "fist"}, hide={"horst"}),
     # ---- ESKALATION
