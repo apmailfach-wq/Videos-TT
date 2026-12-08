@@ -47,7 +47,7 @@ ASSETS = os.path.join(ROOT, 'assets', 'wohnung')
 BUILD = os.path.join(ROOT, 'build', 'wohnung')
 OUT_MP4 = os.path.join(ROOT, 'wohnungssuche.mp4')
 SR = ZT.SR
-SPEED = float(os.environ.get('SPEED', '1.2'))   # final speed-up (snappier dialogue, pitch preserved)
+SPEED = float(os.environ.get('SPEED', '1.3'))   # final speed-up (snappier dialogue, pitch preserved)
 RAW_MP4 = os.path.join(BUILD, 'raw.mp4')
 
 # ------------------------------------------------------------------ timeline  (story time; output is SPEED x faster)
@@ -62,8 +62,9 @@ DOOR_OPEN = 3.05     # door swings open (-> +0.4), the Makler in the doorway
 DOOR_T = 3.65        # cut into the flat
 M7K, M7B, M7S = DOOR_T + 0.20, DOOR_T + 0.95, DOOR_T + 1.65   # Küche / Bad / Schlafzimmer
 REVEAL = DOOR_T + 2.80    # cut to the wide: 30 applicants in 18 m²
-M5B = REVEAL              # "Achtzehn Quadratmeter. Tausend Euro kalt."  (KALT M5B+2.59, end +3.23)
-PAR1 = M5B + 3.25         # parrot on the Makler's shoulder: "KALT! KALT!"  (-> +1.28)
+M5B = REVEAL              # proud: "GANZE achtzehn Quadratmeter! Tausend Euro kalt."  (KALT M5B+3.48, end +4.0)
+KALT_T = M5B + 3.48
+PAR1 = M5B + 4.05         # parrot on the Makler's shoulder: "KALT! KALT!"  (-> +1.28)
 BIDS = PAR1 + 1.35        # bidding war (medium on shower + stove)
 A1 = BIDS + 0.10          # Ganove: "Ich zahl zwölfhundert! Bar!"  (-> +2.48)
 O1 = A1 + 2.55            # Oma: "Zweitausend! … Jeden Sonntag Kuchen!"  (-> +3.27)
@@ -72,7 +73,7 @@ MU1 = BABY + 0.05         # "Ich geb Ihnen mein Baby!"  (Baby +1.04-1.92)
 M8A, M8B = MU1 + 1.95, MU1 + 2.75   # Makler: "Kinder?" … "Raus."
 RAUS = M8B + 0.06
 STAMPA = RAUS + 0.08      # ABGELEHNT stamp, mother flies out
-KEHR = M8B + 1.00
+KEHR = M8B + 0.85
 K4 = KEHR + 0.05          # Kevin: "Ich… ich mach Kehrwoche! Für immer!"  (-> +3.12)
 TWO = K4 + 3.25           # interview
 M2A, K2A = TWO + 0.15, TWO + 1.55          # "Haustiere?" – "Nein."
@@ -86,34 +87,37 @@ SPIN0 = M8C + 0.25    # hammer-throw wind-up (two spins)
 LAUNCH = SPIN0 + 0.50  # release – the dog flies through the window (0.6 s), glass breaks
 CRASH = LAUNCH + 0.60
 STAMPB = CRASH + 0.05  # ABGELEHNT, the parrot cheers
-M2B = TWO + 6.00
+M2B = TWO + 5.75
 K2B, M2C, K2C, M2D = [M2B + d for d in (0.85, 1.70, 2.65, 4.00)]   # K2C: "…Jetzt nicht mehr."
-BERG = M2B + 5.30    # Herr von Bergen enters
+BERG = M2B + 5.15    # Herr von Bergen enters
 B1 = BERG + 0.20     # "Ich bin der Neffe vom Vermieter."  (-> B1+2.18)
 SWEET = B1 + 2.30
 M3 = SWEET + 0.05    # "Herr von Bergen! Hier ist Ihr Schlüssel!"  (-> +3.04)
-KTWO = M3 + 3.20
+KTWO = M3 + 2.85
 K3 = KTWO + 0.05     # "Und… wie sieht's bei mir aus?"  (-> +2.26)
-M4 = K3 + 2.40       # "Wir melden uns."  (-> +1.76)
+M4 = K3 + 2.30       # "Wir melden uns."  (-> +1.76)
 SHRED = M4 + 0.55
-PAR2 = M4 + 1.85      # parrot: "Wir melden uns! Krraah!"  (Krraah +1.40, -> +2.18)
-KOUT = PAR2 + 1.45    # Kevin outside, the door slams
+PAR2 = M4 + 1.80      # parrot: "Wir melden uns! Krraah!"  (Krraah +1.40, -> +2.18)
+KOUT = PAR2 + 1.40    # Kevin outside, the door slams
 SLAM = KOUT + 0.15
-PING = KOUT + 0.90    # instant rejection e-mail
+PING = KOUT + 0.80    # instant rejection e-mail
 DJUMP = PING + 0.95   # the dog (with a plaster) jumps up on Kevin to comfort him
 DOGH = PING + 1.55    # "Wuff!"
-NEXT = PING + 2.60    # mail card fades – the skeleton from the queue rattles in …
-RING2 = PING + 3.40   # … and rings (it is finally its turn)
+NEXT = PING + 2.10    # mail card fades – the skeleton from the queue rattles in …
+RING2 = NEXT + 0.70   # … and rings (it is finally its turn)
 DOOR2 = RING2 + 0.25  # door opens again (-> +0.4)
-M7L = DOOR2 + 0.50    # Makler to the skeleton: "Küche."  -> loop to the start
-CTA = M7L + 0.75      # comment / follow call-to-action
-END = CTA + 1.90
-SPLIT = BIDS - 0.10   # intro .. "KALT! KALT!" at 1.0x (a bit slower), the rest at SPEED
+M7L = DOOR2 + 0.45    # Makler: "Ah, der Nächste! Willkommen zur Besichtigung. Küche."  (Küche +3.36, end +3.92)
+KUECHE = M7L + 3.36
+AGAIN = KUECHE + 0.05  # "↺ UND ALLES VON VORNE …"
+CTA = AGAIN + 0.90    # comment / follow call-to-action
+END = CTA + 1.70
+# speed per part: stairwell 1.0x (readable hook), flat hook .. "KALT! KALT!" 1.15x, rest SPEED
+SPEED_PARTS = [(0.0, DOOR_T, 1.0), (DOOR_T, BIDS - 0.10, 1.15), (BIDS - 0.10, None, SPEED)]
 
 # (who, file, start, segment from, segment to)
 VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45, 2.00),
           ('makler', 'm7.mp3', M7S, 2.65, None),
-          ('makler', 'm5.mp3', M5B, 2.85, None),
+          ('makler', 'm9.mp3', M5B, 0.0, None),
           ('papagei', 'p1.mp3', PAR1, 0.12, 1.40),
           ('ganove', 'a1.mp3', A1, 0.0, None),
           ('oma', 'o1.mp3', O1, 0.0, 1.45), ('oma', 'o1.mp3', O1 + 1.5, 2.15, None),
@@ -131,7 +135,7 @@ VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45,
           ('makler', 'm4.mp3', M4, 0.0, None),
           ('papagei', 'p2.mp3', PAR2, 0.12, 2.30),
           ('hund', 'd1.mp3', DOGH, 1.80, 2.60),
-          ('makler', 'm7.mp3', M7L, 0.10, 0.75)]
+          ('makler', 'm10.mp3', M7L, 0.0, None)]
 
 
 def _seg(x, a, b, sr):
@@ -1599,7 +1603,7 @@ def hallway(ctx, t, door_k=0.0, inside=None, pulled=False):
     text(ctx, 'WARTELISTE', HX, 46, 30, C('#e8d8b8'))
 
 
-def door_inside(t, lk=0.0, ly=0.15, mxo=0.0, key=0.0, party=0.0):
+def door_inside(t, lk=0.0, ly=0.15, mxo=0.0, key=0.0, party=0.0, point=0.0):
     """What you see through the open door: the Makler, applicants squeezed behind him."""
     def f(c):
         c.rectangle(HX - 400, -1200, 800, 1300)
@@ -1614,7 +1618,8 @@ def door_inside(t, lk=0.0, ly=0.15, mxo=0.0, key=0.0, party=0.0):
                    hold_f=big_key(0.45) if key < 1 else None, hand_f='open' if key >= 1 else None,
                    arm_b=(8, 20), hold_b=clipboard(), party=party)
         else:
-            makler(c, t, HX + 5 + mxo, face=1, expr='smug', look=(0.0 + lk, ly), arm_f=(55, 35), hand_f='open',
+            makler(c, t, HX + 5 + mxo, face=1, expr='smug', look=(0.0 + lk, ly),
+                   arm_f=(lerp(55, 95, point), lerp(35, 0, point)), hand_f='point' if point > 0.5 else 'open',
                    hold_f=None, arm_b=(8, 20), hold_b=clipboard(), party=party)
     return f
 
@@ -1692,7 +1697,8 @@ def shot_out(F, t):
     cam = Cam(HX + 60, -380, 0.95)
     cam = cam.shaken(7 * hit * math.exp(-max(0, t - SLAM) * 6) * (t < PING), t)
     ly = lerp(0.15, 0.3, ss(DOOR2, DOOR2 + 0.3, t))
-    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t, lk=0.6, ly=ly), pulled=True))
+    F.draw(cam, lambda c: hallway(c, t, door_k, inside=door_inside(t, lk=0.6, ly=ly, point=ss(KUECHE - 0.1, KUECHE + 0.1, t)),
+                                       pulled=True))
     kx = lerp(HX - 60, HX - 255, back_out(clamp(lt / 0.3)))
     stare = ss(NEXT + 0.3, NEXT + 0.6, t)          # Kevin turns: the skeleton?!
     read = ss(PING + 0.05, PING + 0.3, t) * (1 - stare)
@@ -1721,13 +1727,29 @@ def shot_out(F, t):
             T.heart(c, HX - 120, -260 - 20 * math.sin(t * 6), 30 * hk, C('#ff4f8b'))
         if t >= NEXT:
             skeleton(c, t, sx, walk=sx / 28.0 if walking else None, ring=ring,
-                     jaw=ss(M7L - 0.1, M7L, t) * (1 - ss(M7L + 0.4, M7L + 0.5, t)))
+                     jaw=ss(KUECHE + 0.1, KUECHE + 0.2, t))   # jaw drops at 'Kueche.'
     F.hero(cam, heroes, ga=0.0)
     email_card(F.ctx, t)
     if RING2 <= t < RING2 + 0.5:
         sx2, sy2 = 750, 640
         k = back_out(clamp((t - RING2) / 0.15))
         text(F.ctx, '♪ DING-DONG', sx2, sy2, 46 * max(k, 0.01), C('#ffe600'), outline=(0, 0, 0, 1), ow=8)
+
+
+def again(ctx, t):
+    """'UND ALLES VON VORNE' - the loop is spelled out before the CTA."""
+    if not (AGAIN <= t < CTA + 0.2):
+        return
+    k = back_out(clamp((t - AGAIN) / 0.18), 2.4) * (1 - clamp((t - CTA) / 0.2))
+    ctx.save()
+    ctx.translate(W / 2, 470)
+    ctx.rotate(-0.04)
+    ctx.scale(max(k, 0.01), max(k, 0.01))
+    rrect(ctx, -390, -62, 780, 112, 24)
+    src(ctx, C('#ff3b3b'))
+    ctx.fill()
+    text(ctx, '\u21ba UND ALLES VON VORNE \u2026', 0, 18, 50, C('#ffffff'), outline=(0, 0, 0, 1), ow=7)
+    ctx.restore()
 
 
 def cta(ctx, t):
@@ -1810,17 +1832,33 @@ def shot_reveal(F, t):
     """Cut wide: 30 applicants crammed into 18 m², all staring at Kevin. '18 m². 1.000 € kalt.'"""
     lt = t - REVEAL
     cam = Cam(*REVEAL_CAM)
-    kalt = M5B + 2.59
+    kalt = KALT_T
     hit = ss(kalt, kalt + 0.1, t)
     cam = cam.shaken(6 * hit * math.exp(-max(0, t - kalt - 0.1) * 6), t)
     F.draw(cam, lambda c: flat(c, t, door_k=1.0))
     F.blur(0.4)
     stare = ss(0.0, 0.25, lt)
+    proud = ss(M5B + 0.15, M5B + 0.4, t) * (1 - ss(kalt - 0.25, kalt, t))   # "GANZE 18 qm!" - presents a palace
+    mk = dict(arm_f=(lerp(30, 150, proud), lerp(70, 15, proud)), arm_b=(lerp(8, 145, proud), lerp(20, 15, proud)),
+              hold_f=clipboard() if proud < 0.5 else None, hand_f='open' if proud >= 0.5 else None,
+              hand_b='open' if proud >= 0.5 else None, expr='grin' if proud > 0.5 else 'smug',
+              lean=-6 * proud, look=(0.8 * (1 - proud), -0.1 - 0.4 * proud))
+
+    def glitter(c):
+        if proud <= 0.05:
+            return
+        for i in range(7):
+            ph = ((t - M5B) * 1.6 + i / 7.0) % 1.0
+            a = i * 0.9 + 0.4
+            T.sparkle(c, FX + 190 + math.cos(a) * (170 + 40 * ph), -520 + math.sin(a) * (220 + 40 * ph),
+                      (30 * (1 - ph) + 10) * proud, 0.95 * (1 - ph) * proud)
     F.hero(cam, lambda c: (crowd(c, t, look_right=0.8 * stare),
-                           makler(c, t, FX + 190, face=1, look=(0.8, -0.1), arm_f=(30, 70)),
+                           makler(c, t, FX + 190, face=1, **mk), glitter(c),
                            kevin(c, t, KEV_IN_X, face=-1, expr='shock', look=(0.8, -0.1 - 0.3 * hit),
                                  arm_f=(20, 40), arm_b=(150, 10), hand_b='open', sweat=0.4 + 0.6 * hit,
                                  squash=1 + 0.1 * hit * math.exp(-max(0, t - kalt) * 4))), ga=0.0)
+    bubble(F.ctx, cam, FX + 190, -800, 'GANZE 18 qm!', clamp((t - M5B - 0.3) / 0.2) * (t < kalt - 0.05),
+           col='#9ff0ff')
     bubble(F.ctx, cam, FX + 190, -800, '1.000 € KALT', clamp((t - kalt) / 0.2), col='#ffe14d')
 
 
@@ -2187,8 +2225,8 @@ SUB_LINES = [
     (M7K, 'makler', 0.60, [('Küche.', 0.06)], {'Küche.'}),
     (M7B, 'makler', 0.55, [('Bad.', 0.07)], {'Bad.'}),
     (M7S, 'makler', 1.03, [('Schlafzimmer.', 0.07)], {'Schlafzimmer.'}),
-    (M5B, 'makler', 3.23, [('18', 0.11), ('Quadratmeter.', 0.59), ('1.000', 1.87), ('Euro', 2.27), ('KALT.', 2.59)],
-     {'18', '1.000', 'KALT.'}),
+    (M5B, 'makler', 2.36, [('GANZE', 0.31), ('18', 0.72), ('qm!', 1.36)], {'GANZE', '18', 'qm!'}),
+    (M5B + 2.50, 'makler', 1.50, [('1.000', 0.06), ('Euro', 0.62), ('KALT.', 0.98)], {'1.000', 'KALT.'}),
     (PAR1, 'papagei', 1.28, [('KALT!', 0.04), ('KALT!', 0.68)], {'KALT!'}),
     (A1, 'ganove', 2.48, [('Ich', 0.08), ('zahl', 0.40), ('1.200!', 0.64), ('BAR!', 1.76)], {'1.200!', 'BAR!'}),
     (O1, 'oma', 3.27, [('2.000!', 0.16), ('Jeden', 1.59), ('Sonntag', 1.99), ('Kuchen!', 2.47)],
@@ -2216,7 +2254,9 @@ SUB_LINES = [
     (M4, 'makler', 1.76, [('Wir', 0.32), ('melden', 0.64), ('uns.', 0.96)], {'uns.'}),
     (PAR2, 'papagei', 2.18, [('Wir', 0.04), ('melden', 0.28), ('uns!', 0.76), ('KRRAAH!', 1.40)], {'uns!', 'KRRAAH!'}),
     (DOGH, 'hund', 0.70, [('Wuff!', 0.04)], set()),
-    (M7L, 'makler', 0.60, [('Küche.', 0.06)], {'Küche.'}),
+    (M7L, 'makler', 1.44, [('Ah,', 0.08), ('der', 0.56), ('Nächste!', 0.80)], {'Nächste!'}),
+    (M7L + 1.60, 'makler', 2.32, [('Willkommen', 0.08), ('zur', 0.64), ('Besichtigung.', 0.80), ('Küche.', 1.76)],
+     {'Küche.'}),
 ]
 SUB_COL = {'kevin': C('#ffb14a'), 'makler': C('#8fd0ff'), 'bergen': C('#ffd86b'), 'ganove': C('#b9f28a'),
            'oma': C('#ff9fbf'), 'mutter': C('#ffb3e6'), 'papagei': C('#7dff6a'), 'hund': C('#f0c38e')}
@@ -2307,6 +2347,7 @@ def post(F, t):
     ctx.paint()
     hook_text(ctx, t)
     subtitles(ctx, t)
+    again(ctx, t)
     cta(ctx, t)
     if os.environ.get('SAFE'):
         ctx.set_source_rgba(1, 0, 0, 0.25)
@@ -2522,7 +2563,9 @@ def build_audio(path):
         put(ZT.ding(f) * 0.6, w0, 0.3)
     put(ZT.whoosh(0.3), REVEAL - 0.05, 0.3)
     put(murmur(KEHR + 0.3 - REVEAL), REVEAL, 0.11)
-    put(kaching(), M5B + 2.62, 0.35)
+    put(kaching(), KALT_T + 0.03, 0.35)
+    for k in range(4):
+        put(ZT.ding(1760 + 220 * k) * 0.45, M5B + 0.35 + k * 0.08, 0.22)      # proud sparkle on "GANZE"
     put(ZT.whoosh(0.3), BIDS - 0.1, 0.35)
     put(kaching(), A1 + 0.65, 0.45, -0.3)
     put(ZT.ding(1760), O1 + 0.2, 0.4, -0.4)
@@ -2623,13 +2666,17 @@ def main():
 
 
 def speed_up():
-    """Intro up to SPLIT at 1.0x (a bit slower), the rest SPEED x faster (atempo keeps the pitch)."""
-    sp = SPLIT
-    fc = (f'[0:v]trim=0:{sp},setpts=PTS-STARTPTS[v0];[0:v]trim={sp},setpts=(PTS-STARTPTS)/{SPEED}[v1];'
-          f'[0:a]atrim=0:{sp},asetpts=PTS-STARTPTS[a0];[0:a]atrim={sp},asetpts=PTS-STARTPTS,atempo={SPEED}[a1];'
-          f'[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', RAW_MP4, '-filter_complex',
-                    fc, '-map', '[v]', '-map', '[a]',
+    """Per-part tempo (SPEED_PARTS): the stairwell hook at 1.0x, then faster; atempo keeps the pitch."""
+    fc, cat = [], ''
+    for i, (a, b, sp) in enumerate(SPEED_PARTS):
+        tr = f'trim={a}' + (f':{b}' if b is not None else '')
+        atr = f'atrim={a}' + (f':{b}' if b is not None else '')
+        fc.append(f'[0:v]{tr},setpts=(PTS-STARTPTS)/{sp}[v{i}]')
+        fc.append(f'[0:a]{atr},asetpts=PTS-STARTPTS' + (f',atempo={sp}' if sp != 1.0 else '') + f'[a{i}]')
+        cat += f'[v{i}][a{i}]'
+    fc.append(f'{cat}concat=n={len(SPEED_PARTS)}:v=1:a=1[v][a]')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', RAW_MP4, '-filter_complex', ';'.join(fc),
+                    '-map', '[v]', '-map', '[a]',
                     '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
                     '-profile:v', 'high', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT_MP4],
                    check=True)
