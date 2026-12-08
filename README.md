@@ -117,14 +117,14 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (≈ 45 s)
+## Sketch: Wohnungsbesichtigung (≈ 46 s)
 
 `wohnungssuche.mp4` – Treppenhaus: Schlange vor der Tür (Camper mit Zelt „TAG 14“, ganz hinten ein Skelett mit „Bewerbung 2019“,
 Nachbar: „PSST! RUHEZEIT!“, Hausordnung „Lachen nur mit Genehmigung“), Zettel
 „BESICHTIGUNG 3-ZIMMER-WOHNUNG“, Kevin zieht „Nr. 347“,
 Fußmatte „WARTELISTE“. Ding-Dong, die Tür geht auf: Makler (mit Papagei auf der Schulter), dahinter eingequetschte Bewerber. Drinnen zeigt er
 dreimal auf dieselbe Ecke: „Küche.“ – „Bad.“ – „Schlafzimmer.“ (Bett auf dem Klo, Duschkopf tropft aufs Kopfkissen
-neben der Herdplatte). 30 Bewerber in 18 m², Makler stolz mit ausgebreiteten Armen und Glitzer: „GANZE achtzehn Quadratmeter! Tausend Euro kalt.“ – Papagei: „KALT! KALT! Krraah!“ Bieterkrieg: „1.200! Bar!“ (Ganove unter der Dusche) – Oma auf dem Klo mit
+neben der Herdplatte). 30 Bewerber in 18 m², Makler stolz mit ausgebreiteten Armen und Glitzer: „GANZE achtzehn Quadratmeter! NUR tausend Euro kalt.“ – Papagei: „KALT! KALT! Krraah!“ Bieterkrieg: „1.200! Bar!“ (Ganove unter der Dusche) – Oma auf dem Klo mit
 Regenschirm: „2.000! Jeden Sonntag Kuchen!“ (springt auf, Spülung rauscht) – „Ich geb Ihnen mein Baby!“ – „Kinder? … RAUS.“ (ABGELEHNT) – Kevin: „Kehrwoche! Für immer!“
 Interview: „Haustiere?“ – „Nein.“ – aus Kevins Hoodie-Tasche: „Wuff!“ – der Makler packt ihn: „Raus.“ (Hammerwurf durchs Fenster,
 ABGELEHNT, Papagei feiert), Kinder? – Nein. Freunde? – „…Jetzt nicht mehr.“ – „Perfekt.“, der Neffe vom Vermieter kriegt den Schlüssel, Kevins

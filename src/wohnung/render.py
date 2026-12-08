@@ -62,9 +62,9 @@ DOOR_OPEN = 3.05     # door swings open (-> +0.4), the Makler in the doorway
 DOOR_T = 3.65        # cut into the flat
 M7K, M7B, M7S = DOOR_T + 0.20, DOOR_T + 0.95, DOOR_T + 1.65   # Küche / Bad / Schlafzimmer
 REVEAL = DOOR_T + 2.80    # cut to the wide: 30 applicants in 18 m²
-M5B = REVEAL              # proud: "GANZE achtzehn Quadratmeter! Tausend Euro kalt."  (KALT M5B+3.48, end +4.0)
-KALT_T = M5B + 3.48
-PAR1 = M5B + 4.05         # parrot on the Makler's shoulder: "KALT! KALT!"  (-> +1.28)
+M5B = REVEAL              # proud: "GANZE achtzehn Quadratmeter! NUR tausend Euro kalt."  (KALT M5B+3.92, end +4.27)
+KALT_T = M5B + 3.92
+PAR1 = M5B + 4.35         # parrot on the Makler's shoulder: "KALT! KALT!"  (-> +1.28)
 BIDS = PAR1 + 1.35        # bidding war (medium on shower + stove)
 A1 = BIDS + 0.10          # Ganove: "Ich zahl zwölfhundert! Bar!"  (-> +2.48)
 O1 = A1 + 2.55            # Oma: "Zweitausend! … Jeden Sonntag Kuchen!"  (-> +3.27)
@@ -117,7 +117,7 @@ SPEED_PARTS = [(0.0, DOOR_T, 1.0), (DOOR_T, BIDS - 0.10, 1.15), (BIDS - 0.10, No
 # (who, file, start, segment from, segment to)
 VOICES = [('makler', 'm7.mp3', M7K, 0.10, 0.75), ('makler', 'm7.mp3', M7B, 1.45, 2.00),
           ('makler', 'm7.mp3', M7S, 2.65, None),
-          ('makler', 'm9.mp3', M5B, 0.0, None),
+          ('makler', 'm11.mp3', M5B, 0.0, None),
           ('papagei', 'p1.mp3', PAR1, 0.12, 1.40),
           ('ganove', 'a1.mp3', A1, 0.0, None),
           ('oma', 'o1.mp3', O1, 0.0, 1.45), ('oma', 'o1.mp3', O1 + 1.5, 2.15, None),
@@ -1859,7 +1859,7 @@ def shot_reveal(F, t):
                                  squash=1 + 0.1 * hit * math.exp(-max(0, t - kalt) * 4))), ga=0.0)
     bubble(F.ctx, cam, FX + 190, -800, 'GANZE 18 qm!', clamp((t - M5B - 0.3) / 0.2) * (t < kalt - 0.05),
            col='#9ff0ff')
-    bubble(F.ctx, cam, FX + 190, -800, '1.000 € KALT', clamp((t - kalt) / 0.2), col='#ffe14d')
+    bubble(F.ctx, cam, FX + 190, -800, 'NUR 1.000 € KALT', clamp((t - kalt) / 0.2), col='#ffe14d')
 
 
 def shot_bids(F, t):
@@ -2226,7 +2226,8 @@ SUB_LINES = [
     (M7B, 'makler', 0.55, [('Bad.', 0.07)], {'Bad.'}),
     (M7S, 'makler', 1.03, [('Schlafzimmer.', 0.07)], {'Schlafzimmer.'}),
     (M5B, 'makler', 2.36, [('GANZE', 0.31), ('18', 0.72), ('qm!', 1.36)], {'GANZE', '18', 'qm!'}),
-    (M5B + 2.50, 'makler', 1.50, [('1.000', 0.06), ('Euro', 0.62), ('KALT.', 0.98)], {'1.000', 'KALT.'}),
+    (M5B + 2.50, 'makler', 1.85, [('NUR', 0.14), ('1.000', 0.54), ('Euro', 1.10), ('KALT.', 1.42)],
+     {'NUR', '1.000', 'KALT.'}),
     (PAR1, 'papagei', 1.28, [('KALT!', 0.04), ('KALT!', 0.68)], {'KALT!'}),
     (A1, 'ganove', 2.48, [('Ich', 0.08), ('zahl', 0.40), ('1.200!', 0.64), ('BAR!', 1.76)], {'1.200!', 'BAR!'}),
     (O1, 'oma', 3.27, [('2.000!', 0.16), ('Jeden', 1.59), ('Sonntag', 1.99), ('Kuchen!', 2.47)],

@@ -29,3 +29,4 @@ d1 (Hund, Kunibert Cuddle): Wuff 1.28-1.76, Wuff 1.84-2.56
 k8 (Kevin, Synchro Sam): [Seufzer 0.18-1.24 ungenutzt] Jetzt 1.78, nicht 2.16, mehr 2.44-2.71 – genutzt Segment 1.66-2.80
 m9 (Makler, v10): GANZE 0.31-0.64, achtzehn 0.72, Quadratmeter 1.36-2.36, Tausend 2.56, Euro 3.12, kalt 3.48-4.08
 m10 (Makler, v10): Ah 0.08, der 0.56, Nächste 0.80-1.44, Willkommen 1.68, zur 2.24, Besichtigung 2.40-3.16, Küche 3.36-3.92
+m11 (Makler, v12): GANZE 0.31-0.64, achtzehn 0.72, Quadratmeter 1.36-2.36, NUR 2.64-2.96, tausend 3.04, Euro 3.60, kalt 3.92-4.48
