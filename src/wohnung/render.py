@@ -1035,13 +1035,16 @@ def oma(c, t, raise_k=0.0, look=(0.6, 0)):
         rrect(c, TOI_X - 80, -226, 160, 20, 9)
         fs(c, C('#e8e8e2'), 4)
     if raise_k > 0.05:                            # flush! water splashing out of the bowl
-        k = clamp((t - O1 - 0.05) / 1.0)
-        for i in range(12):
-            a = math.pi * (0.15 + 0.7 * i / 11)
-            r = 40 + 160 * k
-            ell(c, TOI_X - math.cos(a) * r * 0.9, -205 - math.sin(a) * r * (1.2 - k) + 140 * k * k, 10, 14)
-            fs(c, C('#4fb8ff', 1 - k), 3)
-            c.fill()
+        k = clamp((t - O1 - 0.05) / 0.55)         # short clear water burst, gone completely after ~0.55 s
+        if k < 1:
+            al = (1 - k) ** 1.5
+            for i in range(12):
+                a = math.pi * (0.15 + 0.7 * i / 11)
+                r = 30 + 150 * k
+                x = TOI_X - math.cos(a) * r * 0.9
+                y = -215 - math.sin(a) * r * 1.3 + 260 * k * k
+                ell(c, x, y, 9 * (1 - 0.4 * k), 13 * (1 - 0.4 * k))
+                fs(c, C('#8fd6ff', al), 3, out=C('#2f8fd6', al))
 
 
 def pot_guy(c, t):
@@ -1125,7 +1128,7 @@ def baby():
     return upright(f)
 
 
-def mother(c, t, raise_k=0.0, look=(0.6, 0)):
+def mother(c, t, raise_k=0.0, look=(0.6, 0), dx=0.0):
     """Young mother in the back row; lifts her baby high – later gets thrown out."""
     f = clamp((t - RAUS - 0.12) / 0.4)
     if f >= 1:
@@ -1138,7 +1141,7 @@ def mother(c, t, raise_k=0.0, look=(0.6, 0)):
         c.translate(MUM_X, -200)
         c.rotate(-f * 5.5)
         c.translate(-MUM_X, 200)
-    figure(c, MUTTER, MUM_X, -30, 0.88, face=1, expr='panic' if f > 0 else ('shout' if m > 0.15 else 'nervous'),
+    figure(c, MUTTER, MUM_X + dx, -30, 0.88, face=1, expr='panic' if f > 0 else ('shout' if m > 0.15 else 'nervous'),
            mouth=m, look=look, blink=blink(t, 2.7), arm_f=(lerp(30, 168, raise_k), lerp(60, 8, raise_k)),
            hold_f=baby(), arm_b=(lerp(8, 140, raise_k), 25), hand_b='open' if raise_k > 0.5 else None,
            sweat=0.5 * raise_k, bob=False)
@@ -1888,10 +1891,10 @@ def shot_baby(F, t):
     hit = ss(STAMPA, STAMPA + 0.08, t)
     cam = cam.shaken(7 * hit * math.exp(-max(0, t - STAMPA - 0.08) * 6), t)
     look_baby = ss(M8A - 0.1, M8A + 0.1, t)
-    F.hero(cam, lambda c: (mother(c, t, raise_k=up, look=(0.7, -0.3 * up)),
+    F.hero(cam, lambda c: (mother(c, t, raise_k=up, look=(0.7, -0.3 * up), dx=-70),
                            makler(c, t, FX + 190, face=1 if out else -1,
                                   expr='bored' if not out else 'smug', look=(0.8, lerp(0.0, -0.4, look_baby)),
-                                  arm_f=(80, 4) if out else (40, 70), hand_f='point' if out else None,
+                                  arm_f=(80, 4) if out else (12, 100), hand_f='point' if out else None,
                                   hold_f=None if out else clipboard(), arm_b=(8, 20),
                                   hold_b=clipboard() if out else None)), ga=0.0)
     if RAUS + 0.1 < t < RAUS + 0.6:
