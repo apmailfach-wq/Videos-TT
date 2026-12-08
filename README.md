@@ -117,19 +117,21 @@ nächster freier Termin: OKTOBER 2031, Zeitraffer im Wartezimmer bis zum Skelett
 - Stimmen: ElevenLabs `eleven_v4` – Rezeption „DeMandy – Saxonian plain, no-nonsense“, Kevin „Synchro Sam“
 - Cover: `facharzt-termin-cover.png`, Caption & Hashtags: `facharzt-termin-post.txt`
 
-## Sketch: Wohnungsbesichtigung (≈ 47 s)
+## Sketch: Wohnungsbesichtigung (≈ 50 s)
 
-`wohnungssuche.mp4` – Treppenhaus: Schlange vor der Tür (ganz hinten ein Skelett mit „Bewerbung 2019“), Zettel
+`wohnungssuche.mp4` – Treppenhaus: Schlange vor der Tür (Camper mit Zelt „TAG 14“, ganz hinten ein Skelett mit „Bewerbung 2019“,
+Nachbar: „PSST! RUHEZEIT!“, Hausordnung „Lachen nur mit Genehmigung“), Zettel
 „BESICHTIGUNG 3-ZIMMER-WOHNUNG“, Kevin zieht „Nr. 347“,
 Fußmatte „WARTELISTE“. Ding-Dong, die Tür geht auf: Makler (mit Papagei auf der Schulter), dahinter eingequetschte Bewerber. Drinnen zeigt er
 dreimal auf dieselbe Ecke: „Küche.“ – „Bad.“ – „Schlafzimmer.“ (Bett auf dem Klo, Duschkopf tropft aufs Kopfkissen
-neben der Herdplatte). 30 Bewerber in 18 m², „1.000 € kalt“ – Papagei: „KALT! KALT! Krraah!“ Bieterkrieg: „1.200! Bar!“ – „2.000! Jeden Sonntag
-Kuchen!“ – „Ich geb Ihnen mein Baby!“ – „Kinder? … RAUS.“ (ABGELEHNT) – Kevin: „Kehrwoche! Für immer!“
+neben der Herdplatte). 30 Bewerber in 18 m², „1.000 € kalt“ – Papagei: „KALT! KALT! Krraah!“ Bieterkrieg: „1.200! Bar!“ (Ganove unter der Dusche) – Oma auf dem Klo mit
+Regenschirm: „2.000! Jeden Sonntag Kuchen!“ (springt auf, Spülung rauscht) – „Ich geb Ihnen mein Baby!“ – „Kinder? … RAUS.“ (ABGELEHNT) – Kevin: „Kehrwoche! Für immer!“
 Interview: „Haustiere?“ – „Nein.“ – aus Kevins Hoodie-Tasche: „Wuff!“ – der Makler packt ihn: „Raus.“ (Hammerwurf durchs Fenster,
 ABGELEHNT, Papagei feiert), Kinder? – Nein. Freunde? – „…Jetzt nicht mehr.“ – „Perfekt.“, der Neffe vom Vermieter kriegt den Schlüssel, Kevins
 Mappe landet im Aktenvernichter: „Wir melden uns.“ Papagei: „Wir melden uns! Krraah!“ Tür knallt zu – sofort Absage-Mail („gesendet vor
-0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin – schnappt sich dann Kevins Mappe und klingelt selbst: „Küche.“ → Loop,
-danach Kommentar-Aufruf + „+ Folgen“. Tempo: Intro 1,0×, ab Bieterkrieg 1,2×.
+0 Sekunden“), der Hund (mit Pflaster) tröstet Kevin – schnappt sich dann Kevins Mappe und klingelt selbst. Makler: „Perfekt.“ – der HUND
+kriegt den Schlüssel (ZUSAGE), Kevin auf den Knien mit Tränen-Fontänen: „…Nein.“, Deal-with-it-Sonnenbrille,
+Tür knallt zu. Danach Kommentar-Aufruf + „+ Folgen“. Tempo: Intro 1,0×, ab Bieterkrieg 1,2×.
 
 - Renderer: `src/wohnung/render.py` (nutzt `src/termin/render.py` als Bibliothek: Safe-Zone-Kamera, Synths).
   `python3 render.py` (rendert `build/wohnung/raw.mp4`, dann 1,2× Tempo via `SPEED`), Vorschau: `SAFE=1 python3 render.py preview 10 30`
