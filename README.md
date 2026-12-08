@@ -138,14 +138,17 @@ danach Kommentar-Aufruf + „+ Folgen“. Tempo: Treppenhaus-Hook 1,0× (dicht: 
 - Stimmen: `assets/wohnung/voice/` (ElevenLabs, Wort-Timings in `timings.txt`)
 - Cover: `wohnungssuche-cover.png`, Caption & Hashtags: `wohnungssuche-post.txt`
 
-## Sketch: Notaufnahme (≈ 36 s)
+## Sketch: Notaufnahme (≈ 39 s)
 
-`notaufnahme.mp4` – Kevin humpelt auf Krücken rein, Bein im Zickzack: „Notfall! Mein Bein!“ – „Versichertenkarte.“ –
-„Erst mal Fragebogen ausfüllen.“ (der Fragebogen faltet sich bis auf den Boden aus, Seite 14: „Ist es ein Notfall?“ ☑ Ja).
-Wartezimmer („Wartezeit: ca. 9 Std.“ – die Zahl steigt): Messer im Rücken liest Zeitung, Topf auf dem Kopf, Skelett mit Nr. 3.
-Zeitraffer Tag/Nacht/Tag, Bart wächst. Privatpatient mit Papierschnitt: „Der Herr Doktor kommt SOFORT!“ – Trage + Martinshorn.
-Arzt schaut nie hoch: „Ibuprofen. Viel trinken.“ – „Mein Bein ist UMGEKNICKT!“ – „…Dann ZWEI Ibuprofen.“ (Rezept).
-Loop: nächster Patient mit Amboss auf dem Fuß – „Notfall!“ – „Versichertenkarte.“ → Kommentar-Aufruf + „+ Folgen“.
+`notaufnahme.mp4` – Draußen vor der „ZENTRALEN NOTAUFNAHME“ steht ein RTW, die Crew macht Brotzeit. Kevin humpelt vorbei,
+Bein im Zickzack: „Notfall! Mein Bein!“ (AUA!). Klinik-Anmeldung/Triage mit Glasscheibe: „Versichertenkarte.“ –
+„Erst mal Fragebogen ausfüllen.“ (Fragebogen bis zum Boden, Seite 14: „Ist es ein Notfall?“ ☑ Ja).
+Wartebereich mit Triage-Plakat (Kevin = BLAU, „120 Min.“), Anzeige „Wartezeit“ steigt, Zeitraffer, Bart wächst.
+„AUFGERUFEN: Nr. 3“ – das Skelett steht auf und klappert los; Kevin hat Nr. 347. Privatpatient: Papierschnitt,
+goldene PRIVAT-Karte, roter Teppich – „Der Herr Doktor kommt SOFORT!“ – RTW-Crew (Brötchen im Mund) holt ihn mit Trage
+und Blaulicht, Kevin: „?!“. Behandlungsraum 3: Röntgenbild am Leuchtkasten „GEBROCHEN!“, Arzt schaut nur auf den
+Bildschirm: „Ibuprofen. Viel trinken.“ – „Mein Bein ist UMGEKNICKT!“ – Blick aufs Röntgenbild – „…Dann ZWEI Ibuprofen.“
+(Stoppuhr „Behandlung 0:07“, Rezept). Loop: nächster Patient mit Amboss – „Notfall!“ – „Versichertenkarte.“ → CTA.
 
 - Render: `cd src/notaufnahme && python3 render.py` (Stills: `SAFE=1 python3 render.py preview 1 9.5`)
 - Stimmen: ElevenLabs `eleven_v4` – Kevin „Synchro Sam“, Rezeption „DeMandy“, Privatpatient „Reinhardt Ego“,
