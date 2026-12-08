@@ -436,6 +436,62 @@ def phone_ad(img, t_in, views):
     img.paste(lay, (int(CX - lay.width / 2), int(980 - lay.height / 2)), lay)
 
 
+def fifa_card_layer():
+    """Handy mit Fußballspiel-Spielerkarte 'JESSICA 94 LA' (Folge 5)."""
+    w, h = 820, 1500
+    lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([0, 0, w, h], radius=90, fill=(26, 26, 32), outline=INK, width=10)
+    d.rounded_rectangle([40, 70, w - 40, h - 70], radius=40, fill=(18, 40, 30))
+    d.rounded_rectangle([w / 2 - 90, 24, w / 2 + 90, 48], radius=12, fill=(10, 10, 12))
+    d.text((w / 2, 170), "MEIN TEAM", font=font(F_UNB, 54), fill=(255, 255, 255), anchor="mm")
+    gold, dk = (236, 196, 90), (150, 110, 30)
+    cx, top, cw = w / 2, 250, 560
+    card = [(cx - cw / 2, top + 60), (cx - cw / 2 + 70, top), (cx + cw / 2 - 70, top), (cx + cw / 2, top + 60),
+            (cx + cw / 2, top + 820), (cx, top + 960), (cx - cw / 2, top + 820)]
+    d.polygon(card, fill=gold, outline=INK, width=8)
+    d.line([(cx - cw / 2 + 30, top + 80), (cx + cw / 2 - 30, top + 80)], fill=dk, width=4)
+    d.text((cx - cw / 2 + 60, top + 170), "94", font=font(F_UNB, 110), fill=INK, anchor="lm")
+    d.text((cx - cw / 2 + 70, top + 270), "LA", font=font(F_UNB, 56), fill=INK, anchor="lm")
+    em = emoji("⚽", 150)
+    lay.paste(em, (int(cx + 10), int(top + 120)), em)
+    d.text((cx, top + 470), "JESSICA", font=font(F_UNB, 84), fill=INK, anchor="mm")
+    d.line([(cx - 220, top + 530), (cx + 220, top + 530)], fill=dk, width=4)
+    stats = [("TEM", "94"), ("SCH", "88"), ("PAS", "91"), ("DRI", "93"), ("DEF", "35"), ("PHY", "70")]
+    for i, (k, v) in enumerate(stats):
+        x = cx - 150 if i < 3 else cx + 90
+        y = top + 600 + (i % 3) * 78
+        d.text((x, y), v, font=font(F_UNB, 50), fill=INK, anchor="lm")
+        d.text((x + 90, y), k, font=font(F_INTER_B, 42), fill=(60, 44, 20), anchor="lm")
+    d.rounded_rectangle([w / 2 - 260, 1290, w / 2 + 260, 1380], radius=45, fill=(255, 232, 0), outline=INK, width=6)
+    d.text((w / 2, 1335), "LIEBLINGSSPIELERIN", font=font(F_UNB7, 36), fill=INK, anchor="mm")
+    return lay
+
+
+def fifa_card(img, t_in):
+    s_ = ease_back(t_in / 0.35)
+    if s_ <= 0.02:
+        return
+    lay = fifa_card_layer()
+    sc = 0.95 * s_ * 1420 / lay.height
+    lay = lay.resize((int(lay.width * sc), int(lay.height * sc)), Image.BILINEAR)
+    img.paste(lay, (int(CX - lay.width / 2), int(980 - lay.height / 2)), lay)
+
+
+def hearts(img, t):
+    """Aufsteigende Herzchen um den Kopf (Horst verliebt)."""
+    for k, (x0, ph) in enumerate(((620, 0.0), (1000, 0.35), (560, 0.7), (960, 1.0), (760, 0.5))):
+        tt = t - ph * 0.6
+        if tt < 0:
+            continue
+        y = 760 - tt * 260
+        if y < 120:
+            continue
+        sz = 70 + 10 * math.sin(tt * 8 + k)
+        em = emoji("❤️", int(sz))
+        img.paste(em, (int(x0 + 25 * math.sin(tt * 5 + k) - sz / 2), int(y)), em)
+
+
 def rocket_flame(img, cx, cy, t):
     """Raketenflamme + Rauch unter Dennis' Schuhen (Folge 4)."""
     d = ImageDraw.Draw(img)
@@ -774,6 +830,8 @@ class Scene:
             lt = max(0.0, t_real - e["start"] - e["launch"])
             lift = int(2600 * lt * lt + 260 * lt)
         for nm in ("dennis", "sabine", "klaus"):
+            if nm in hide:
+                continue
             hx, hy = HEADS[nm]
             if nm == "dennis" and lift:
                 rocket_flame(base, self.dennis_legs_off[0] + self.dennis_legs.width // 2 - x0,
@@ -814,6 +872,11 @@ class Scene:
         if "phone_ad" in e:
             img = Image.blend(img, Image.new("RGB", img.size, (10, 8, 16)), 0.6)
             phone_ad(img, tr + e.get("phone_t0", 0.0), e["phone_ad"])
+        if e.get("fifa"):
+            img = Image.blend(img, Image.new("RGB", img.size, (10, 8, 16)), 0.6)
+            fifa_card(img, tr)
+        if e.get("hearts"):
+            hearts(img, tr)
         # --- Effekte & Text
         fx = e.get("fx", [])
         if "lines" in fx and tr < 1.6:
