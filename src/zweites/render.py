@@ -386,7 +386,7 @@ def shake(t, amp, seed=1):
 BG_VER = "v3"
 BG_SPECS = {
     "prison": ("prison", "wide"), "prison_t": ("prison", "tele"), "cell_t": ("cell", "tele"),
-    "street": ("street", "wide"), "street_t": ("street", "tele"), "table": ("table",),
+    "cell": ("cell", "wide"), "street": ("street", "wide"), "street_t": ("street", "tele"), "table": ("table",),
     "lobby": ("lobby", False, "wide"), "lobby_dt": ("lobby", True, "tele"),
     "stair": ("stairwell", "wide"), "stair_t": ("stairwell", "tele"), "apt_t": ("apartment", "tele"),
     "icu": ("icu", "wide"), "icu_t": ("icu", "tele"), "icu_l": ("icu", "tele_l"), "icu_r": ("icu", "tele_r"),
@@ -551,22 +551,68 @@ def grain(i):
 
 
 # ====================================================================== shots
+# Every shot returns (image, look, cam). cam = (zoom, fx, fy): the frame is cropped around (fx, fy) at that zoom,
+# which gives slow cinematic push-ins, pull-backs and pans.
+def cam(t, d, z0, z1, f0=(0.5, 0.45), f1=None):
+    k = ease(clamp01(t / max(d, 0.1)))
+    f1 = f1 or f0
+    return (lerp(z0, z1, k), lerp(f0[0], f1[0], k), lerp(f0[1], f1[1], k))
+
+
+def hook_frame(k, t):
+    """Flash-forward cold open: the three faces of the dilemma, hard cuts."""
+    if k == 0:
+        im = BGI("stair_t", 4).copy()
+        jx, jy = shake(t, 4)
+        put(im, 540 + jx, 930 + jy, who="bro", outfit="wool", expr="despair", r=220, pale=1, tears=3, red_eyes=1,
+            flush=1, mouth=0.35, look=(0, -0.05), rim=(170, 230, 210))
+        return im, "cold"
+    if k == 1:
+        im = BGI("icu_l", 4).copy()
+        mom_with_photo(im, 540, 900, 200, t, expr="grief", tears=3, red_eyes=1, flush=1, look=(0, 0), mouth=0.3)
+        return im, "clinic"
+    if k == 2:
+        im = BGI("prison").copy()
+        B.prison_gate(im, 0.0)
+        put(im, 540, 1010, who="du", outfit="jacket", expr="serious", r=135, look=(0, -0.1), rim=(170, 200, 255))
+        rain(im, t, 160, 80)
+        return im, "night"
+    im = BGI("icu_n", 5).copy()
+    put(im, 540, 920, who="du", outfit="scrubs", expr="torn", r=240, tears=3, red_eyes=1, flush=1, look=(0, 0),
+        rim=(140, 180, 230))
+    return im, "cold"
+
+
+HOOK_CUT = 0.3
+
+
+def S_hook(t, d):
+    k = min(3, int(t / HOOK_CUT))
+    im, look = hook_frame(k, t)
+    lt = t - k * HOOK_CUT
+    if lt < 0.07:
+        im = Image.blend(im, canvas((255, 255, 255)), 0.7 * (1 - lt / 0.07))
+    return im, look, (1.12 - 0.08 * lt / HOOK_CUT, 0.5, 0.45)
+
+
 def S_gate_wide(t, d):
     im = BGI("prison").copy()
-    gap = 2.4 * (1 - ease(t / 0.5))
+    gap = 2.4 * (1 - ease(t / 0.45))
     B.prison_gate(im, gap)
     put(im, 540, 1010 + breathe(t, 2), who="du", outfit="jacket", expr="serious", r=135, look=(0, -0.1),
         blink=blink(t, 3.3), rim=(170, 200, 255))
     rain(im, t, 160, 80)
-    return im, "night"
+    jx, jy = shake(t, 10 * max(0, 1 - t / 0.35))
+    z, fx, fy = cam(t, d, 1.0, 1.14, (0.5, 0.5), (0.5, 0.47))
+    return im, "night", (z, fx + jx / W, fy + jy / H)
 
 
 def S_gate_cu(t, d):
-    im = BGI("prison_t", 4).copy()
-    put(im, 540, 740 + breathe(t), who="du", outfit="jacket", expr="serious", r=360, look=(0.15, -0.15),
-        blink=blink(t, 3.1, 1.2), rim=(170, 200, 255), ext=(2.0, 1.4, 2.0, 2.6))
+    im = BGI("prison_t", 3).copy()
+    put(im, 540, 900 + breathe(t), who="du", outfit="jacket", expr="serious", r=190, look=(0.15, -0.15),
+        blink=blink(t, 3.1, 1.2), rim=(170, 200, 255))
     rain(im, t, 120, 60)
-    return im, "night"
+    return im, "night", cam(t, d, 1.04, 1.16, (0.42, 0.45), (0.55, 0.43))
 
 
 def S_wheel(t, d):
@@ -581,7 +627,6 @@ def S_wheel(t, d):
     for hx in (300, 780):   # rear headrests
         pr.d.rounded_rectangle([hx - 120, 620, hx + 120, 860], 60, fill=(22, 22, 28))
     pr.d.rectangle([0, 840, W, H], fill=(16, 16, 20))
-    rng = np.random.default_rng(int(t * 12))
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
     for i in range(10):
@@ -592,17 +637,17 @@ def S_wheel(t, d):
     p.d.polygon([(0, 0), (150, 0), (0, 900)], fill=(14, 14, 18))
     p.d.polygon([(W, 0), (930, 0), (W, 900)], fill=(14, 14, 18))
     jx, jy = shake(t, 6)
-    put(im, 540 + jx, 700 + jy, who="teen", outfit="teenhood", expr="fear", r=230, pupil=0.65, look=(0, -0.2),
-        blink=0, rim=(255, 170, 90), ext=(2.2, 1.4, 2.2, 3.0))
-    p.d.rectangle([0, 1180, W, H], fill=(16, 18, 24))
-    glow(im, 540, 1300, 400, (60, 140, 255), 0.35)
-    p.d.arc([150 + jx, 1060 + jy, 930 + jx, 1700 + jy], 190, 350, fill=(26, 26, 30), width=70)
-    for hx, rot in ((280, -0.4), (800, 0.4)):
-        hand(p, hx + jx, 1170 + jy, 130, 0.8, (238, 198, 168), rot=rot, side=1 if hx < 540 else -1,
+    put(im, 540 + jx, 800 + jy, who="teen", outfit="teenhood", expr="fear", r=190, pupil=0.65, look=(0, -0.2),
+        blink=0, rim=(255, 170, 90))
+    p.d.rectangle([0, 1250, W, H], fill=(16, 18, 24))
+    glow(im, 540, 1360, 400, (60, 140, 255), 0.35)
+    p.d.arc([200 + jx, 1130 + jy, 880 + jx, 1700 + jy], 190, 350, fill=(26, 26, 30), width=62)
+    for hx, rot in ((320, -0.4), (760, 0.4)):
+        hand(p, hx + jx, 1230 + jy, 115, 0.8, (238, 198, 168), rot=rot, side=1 if hx < 540 else -1,
              sleeve=(150, 46, 44))
     if t > d * 0.6:
         glow(im, 1080, 300, 700, (40, 90, 255), 0.6 * (0.5 + 0.5 * math.sin(t * 30)))
-    return im, "flash"
+    return im, "flash", cam(t, d, 1.0, 1.1, (0.5, 0.45))
 
 
 def S_crash(t, d):
@@ -622,37 +667,35 @@ def S_crash(t, d):
     rain(im, t, 100, 70)
     if t < 0.12:
         im = Image.blend(im, canvas((255, 255, 255)), 0.85)
-    return im, "flash"
+    return im, "flash", cam(t, d, 1.18, 1.0, (0.55, 0.6), (0.5, 0.5))
 
 
 def S_photo(t, d):
     im = BGI("table").copy()
     pol = polaroid()
     im.alpha_composite(pol, (int(540 - pol.width / 2), int(840 - pol.height / 2)))
-    return im, "warm"
+    return im, "warm", cam(t, d, 1.0, 1.15, (0.5, 0.44), (0.5, 0.4))
 
 
 def S_cuffs(t, d):
-    im = BGI("street_t", 4).copy()
+    im = BGI("street_t", 3).copy()
     back = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    put(back, 220, 600, who="teen", outfit="teenhood", expr="shame", r=90, look=(0.8, 0.3), blink=blink(t, 2.9))
+    put(back, 170, 760, who="teen", outfit="teenhood", expr="shame", r=80, look=(0.8, 0.3), blink=blink(t, 2.9))
     back = ImageChops.multiply(back, Image.new("RGBA", (W, H), (120, 120, 150, 255)))
-    im.alpha_composite(blur(back, 6))
-    cop = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    put(cop, 880, 640, who="cop", outfit="police", expr="serious", r=170, look=(-0.8, 0.3))
-    im.alpha_composite(blur(cop, 3))
-    put(im, 500, 760 + breathe(t, 2), who="du23", outfit="hoodie", expr="shame", r=210, look=(0, 0.9), tilt=0.6,
-        blink=blink(t, 2.6, 0.7), rim=(90, 140, 255), ext=(2.2, 1.4, 2.2, 3.2))
-    hand(pen(im), 720, 1060, 120, 0.35, (222, 180, 148), rot=2.5, side=-1, sleeve=(40, 56, 86))
+    im.alpha_composite(blur(back, 4))
+    put(im, 790, 840, who="cop", outfit="police", expr="serious", r=165, look=(-0.8, 0.3), turn=-0.4)
+    put(im, 400, 900 + breathe(t, 2), who="du23", outfit="hoodie", expr="shame", r=185, look=(0, 0.9), tilt=0.6,
+        blink=blink(t, 2.6, 0.7), rim=(90, 140, 255))
+    hand(pen(im), 600, 1160, 105, 0.35, (222, 180, 148), rot=2.5, side=-1, sleeve=(40, 56, 86))
     on = math.sin(t * 18) > 0
     glow(im, W if on else 0, 500, 900, (40, 90, 255) if on else (255, 40, 50), 0.45)
-    return im, "flash"
+    return im, "flash", cam(t, d, 1.05, 1.15, (0.6, 0.45), (0.42, 0.47))
 
 
 def S_bars(t, d):
-    im = BGI("cell_t", 3).copy()
-    put(im, 540, 760, who="du23", outfit="hoodie", expr="sad", r=330, look=(0, 0.1), blink=blink(t, 3.5, 2.0),
-        tears=1, ext=(2.0, 1.4, 2.0, 2.6))
+    im = BGI("cell", 2).copy()
+    put(im, 560, 1000, who="du23", outfit="hoodie", expr="sad", r=170, look=(0, 0.1), blink=blink(t, 3.5, 2.0),
+        tears=1)
     k = ease(t / 0.32)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
@@ -663,22 +706,22 @@ def S_bars(t, d):
         ld.rectangle([x + 6, 0, x + 14, H], fill=(140, 144, 150, 255))
     ld.rectangle([off, 380, W + off, 420], fill=(48, 50, 56, 255))
     im.alpha_composite(lay)
-    return im, "flash"
+    return im, "flash", cam(t, d, 1.0, 1.1, (0.5, 0.5))
 
 
 def S_lobby_bro(t, d):
-    im = BGI("lobby", 2).copy()
-    put(im, 540, 760 + breathe(t, 2), who="bro", outfit="coat", expr="confident", r=240, look=(-0.2, 0),
-        blink=blink(t, 3.4), ext=(2.3, 1.4, 2.3, 3.6))
-    return im, "clinic"
+    im = BGI("lobby", 1).copy()
+    put(im, 540, 960 + breathe(t, 2), who="bro", outfit="coat", expr="confident", r=165, look=(-0.2, 0),
+        blink=blink(t, 3.4))
+    return im, "clinic", cam(t, d, 1.0, 1.12, (0.4, 0.45), (0.55, 0.47))
 
 
 def S_watch(t, d):
-    im = BGI("lobby_dt", 4).copy()
-    put(im, 640, 760 + breathe(t, 2), who="du", outfit="scrubs", expr="sad", r=250, look=(-0.9, 0.05),
-        turn=-0.4, blink=blink(t, 3.0, 0.4), ext=(2.3, 1.4, 2.3, 3.6))
+    im = BGI("lobby_dt", 3).copy()
+    put(im, 700, 900 + breathe(t, 2), who="du", outfit="scrubs", expr="sad", r=190, look=(-0.9, 0.05),
+        turn=-0.4, blink=blink(t, 3.0, 0.4))
     im.alpha_composite(glass_layer())
-    return im, "cold"
+    return im, "cold", cam(t, d, 1.0, 1.1, (0.62, 0.45), (0.58, 0.45))
 
 
 def S_door(t, d):
@@ -691,88 +734,69 @@ def S_door(t, d):
     pf.d.rectangle([905, 90, 950, H], fill=(96, 70, 50))
     flick = 1.0 if int(t * 11) % 9 else 0.5
     glow(im, 540, 110, 600, (210, 255, 230), 0.25 * flick)
-    jx, jy = shake(t, 2.5)
-    put(im, 520 + jx, 760 + jy, who="bro", outfit="wool", expr="despair", r=190, look=(0.1, 0.7), tilt=0.4,
-        pale=1, blink=blink(t, 2.8), rim=(170, 230, 210), ext=(2.3, 1.4, 2.3, 4.2))
-    p = pen(im)  # over-the-shoulder silhouette of DU (foreground, out of focus)
+    ta = t + SHOT_T0[0]
+    tremble = 1.0 + 2.5 * clamp01((ta - T("n4", "zitternd") + 0.2) / 0.4)
+    jx, jy = shake(t, 2.0 * tremble)
+    put(im, 520 + jx, 800 + jy, who="bro", outfit="wool", expr="fear" if ta > T("n4", "kreidebleich") - 0.1 else
+        "despair", r=175, look=(0.1, 0.4), tilt=0.3, pale=1, tears=1, red_eyes=1, blink=blink(t, 2.8),
+        rim=(170, 230, 210))
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     lp = pen(lay)
-    lp.d.ellipse([760, 820, 1240, 1380], fill=(30, 22, 18, 255))
-    lp.d.polygon([(600, H), (700, 1420), (900, 1300), (1300, 1300), (1300, H)], fill=(34, 40, 42, 255))
-    im.alpha_composite(blur(lay, 16))
-    return im, "cold"
+    lp.d.ellipse([780, 860, 1240, 1400], fill=(30, 22, 18, 255))
+    lp.d.polygon([(640, H), (720, 1440), (900, 1320), (1300, 1320), (1300, H)], fill=(34, 40, 42, 255))
+    im.alpha_composite(blur(lay, 14))
+    return im, "cold", cam(t, d, 1.0, 1.22, (0.5, 0.45), (0.48, 0.42))
 
 
-def S_bro_pale(t, d):
-    im = BGI("stair_t", 4).copy()
-    jx, jy = shake(t, 1.8)
-    put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="fear", r=380, look=(0.1, 0.4), pale=1, tears=1,
-        red_eyes=1, blink=blink(t, 2.6), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "cold"
-
-
-def S_hands(t, d):
-    im = BGI("stair_t", 14).copy()
-    p = pen(im)
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(lay).polygon([(240, H), (330, 700), (750, 700), (840, H)], fill=(40, 44, 52, 255))
-    im.alpha_composite(blur(lay, 30))
-    skin = (226, 206, 186)
-    jx, jy = shake(t, 6, 3)
-    hand(p, 470 + jx, 900 + jy, 250, 0.25, skin, rot=0.55, side=1, sleeve=(62, 66, 74))
-    jx2, jy2 = shake(t, 6, 9)
-    hand(p, 640 + jx2, 940 + jy2, 250, 0.72, shade(skin, 0.97), rot=-0.7, side=-1, sleeve=(56, 60, 68))
-    return im, "cold"
-
-
-def S_bro_shame(t, d):
-    im = BGI("stair_t", 4).copy()
+def S_two_door(t, d):
+    im = BGI("stair", 2).copy()
     jx, jy = shake(t, 1.5)
-    put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="shame", r=380, look=(0.4, 0.95), tilt=0.7, pale=1,
-        tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "cold"
+    put(im, 350 + jx, 900 + jy, who="bro", outfit="wool", expr="shame", r=165, look=(0.6, 0.6), tilt=0.5,
+        turn=0.35, pale=1, tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210))
+    put(im, 800, 880 + breathe(t, 2), who="du", outfit="hoodie", expr="serious", r=175, look=(-0.9, 0.1),
+        turn=-0.5, blink=blink(t, 3.6, 0.8))
+    return im, "cold", cam(t, d, 1.05, 1.12, (0.45, 0.47), (0.55, 0.46))
 
 
 def S_du_shock(t, d):
-    im = BGI("apt_t", 4).copy()
-    put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="shock", r=380, look=(-0.3, 0.1),
-        pupil=0.72, blink=blink(t, 4.0, 1.0), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "warm"
+    im = BGI("apt_t", 3).copy()
+    put(im, 540, 880 + breathe(t, 2), who="du", outfit="hoodie", expr="shock", r=210, look=(-0.3, 0.1),
+        pupil=0.72, blink=blink(t, 4.0, 1.0))
+    return im, "warm", cam(t, d, 1.0, 1.18, (0.5, 0.45), (0.5, 0.42))
 
 
 def S_bro_speak(t, d):
-    im = BGI("stair_t", 4).copy()
+    im = BGI("stair_t", 3).copy()
     ta = t + SHOT_T0[0]
     look_up = ta > T("bro", "du", 1) - 0.2
     jx, jy = shake(t, 1.2)
-    put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="despair", r=380,
+    put(im, 540 + jx, 860 + jy, who="bro", outfit="wool", expr="despair", r=215,
         look=(0, -0.05) if look_up else (0.3, 0.8), tilt=0.0 if look_up else 0.4, pale=1,
         tears=3 if look_up else 2, red_eyes=1, flush=1, mouth=mouth_at(ta), blink=blink(t, 2.9, 0.5),
-        rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "cold"
+        rim=(170, 230, 210))
+    return im, "cold", cam(t, d, 1.0, 1.2, (0.45, 0.47), (0.5, 0.42))
 
 
 def S_du_silent(t, d):
-    im = BGI("apt_t", 4).copy()
-    put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=380, look=(0.85, 0.05), turn=0.2,
-        tears=1, red_eyes=1, blink=blink(t, 3.6, 1.7), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "warm"
+    im = BGI("apt_t", 3).copy()
+    put(im, 540, 880 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=205, look=(0.85, 0.05), turn=0.2,
+        tears=1, red_eyes=1, blink=blink(t, 3.6, 1.7))
+    return im, "warm", cam(t, d, 1.08, 1.14, (0.55, 0.45))
 
 
 def S_kids(t, d):
-    im = BGI("apt_t", 12).copy()
+    im = BGI("apt_t", 10).copy()
     kp = kids_photo()
-    z = 1.0 + 0.05 * ease(t / d)
-    kp2 = kp.resize((int(kp.width * z * 1.25), int(kp.height * z * 1.25)), Image.BILINEAR)
+    kp2 = kp.resize((int(kp.width * 1.25), int(kp.height * 1.25)), Image.BILINEAR)
     im.alpha_composite(kp2, (int(540 - kp2.width / 2), int(880 - kp2.height / 2)))
-    return im, "warm"
+    return im, "warm", cam(t, d, 1.0, 1.15, (0.5, 0.46))
 
 
 def S_du_down(t, d):
-    im = BGI("apt_t", 4).copy()
-    put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=380, look=(0.2, 0.9), tilt=0.5,
-        tears=1, red_eyes=1, blink=blink(t, 3.2, 0.3), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "warm"
+    im = BGI("apt_t", 3).copy()
+    put(im, 540, 880 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=200, look=(0.2, 0.9), tilt=0.5,
+        tears=1, red_eyes=1, blink=blink(t, 3.2, 0.3))
+    return im, "warm", cam(t, d, 1.16, 1.0, (0.5, 0.44), (0.5, 0.47))
 
 
 def mom_with_photo(im, x, y, r, t, **kw):
@@ -792,21 +816,21 @@ def S_wait(t, d):
     im = BGI("icu").copy()
     ta = t + SHOT_T0[0]
     turned = ta > T("mom") - 0.6
-    put(im, 290, 760 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=150, look=(0.9, 0.1), turn=0.4,
+    put(im, 300, 900 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=150, look=(0.9, 0.1), turn=0.4,
         blink=blink(t, 3.4))
-    mom_with_photo(im, 740, 740 + breathe(t + 1, 2), 150, t, expr="grief", tears=3, red_eyes=1, flush=1,
+    mom_with_photo(im, 750, 880 + breathe(t + 1, 2), 150, t, expr="grief", tears=3, red_eyes=1, flush=1,
                    turn=-0.5 if turned else 0, look=(-0.9, 0) if turned else (0, 0.9), tilt=0 if turned else 0.5,
-                   blink=blink(t, 2.9, 1.1))
-    return im, "clinic"
+                   blink=blink(t, 2.9, 1.1), mouth=mouth_at(ta))
+    return im, "clinic", cam(t, d, 1.0, 1.2, (0.5, 0.47), (0.6, 0.47))
 
 
 def S_mom_speak(t, d):
-    im = BGI("icu_l", 4).copy()
+    im = BGI("icu_l", 3).copy()
     ta = t + SHOT_T0[0]
     jx, jy = shake(t, 1.0)
-    put(im, 540 + jx, 730 + jy, who="mom", outfit="cardigan", expr="grief", r=380, look=(-0.55, -0.05), turn=-0.3,
-        tears=3, red_eyes=1, flush=1, mouth=mouth_at(ta), blink=blink(t, 3.1, 0.6), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "clinic"
+    mom_with_photo(im, 540 + jx, 820 + jy, 210, t, expr="grief", look=(-0.55, -0.05), turn=-0.3, tears=3,
+                   red_eyes=1, flush=1, mouth=mouth_at(ta), blink=blink(t, 3.1, 0.6))
+    return im, "clinic", cam(t, d, 1.0, 1.15, (0.5, 0.45), (0.5, 0.42))
 
 
 def S_photo_chest(t, d):
@@ -824,73 +848,80 @@ def S_photo_chest(t, d):
     for sx in (-1, 1):
         hand(p, 540 + sx * fp2.width * 0.47 + jx, 880 + jy, 170, 0.55, (226, 190, 166), rot=-sx * 1.25, side=-sx,
              sleeve=(178, 156, 128))
-    return im, "clinic"
+    return im, "clinic", cam(t, d, 1.0, 1.12, (0.5, 0.42))
 
 
 def S_du_speechless(t, d):
-    im = BGI("icu_r", 4).copy()
-    put(im, 540, 730 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=380, look=(0.7, 0.05), turn=0.25,
-        tears=2, red_eyes=1, mouth=0.12, blink=blink(t, 4.5, 2.0), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "clinic"
+    im = BGI("icu_r", 3).copy()
+    put(im, 540, 880 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=205, look=(0.7, 0.05), turn=0.25,
+        tears=2, red_eyes=1, mouth=0.12, blink=blink(t, 4.5, 2.0))
+    return im, "clinic", cam(t, d, 1.0, 1.1, (0.48, 0.45))
 
 
 def S_bro_final(t, d):
-    im = BGI("stair_t", 4).copy()
+    im = BGI("stair_t", 3).copy()
     jx, jy = shake(t, 1.6)
-    put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="despair", r=380, look=(0, 0), pale=1, tears=3,
-        red_eyes=1, flush=1, mouth=0.15, blink=blink(t, 3.0), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "cold"
+    put(im, 540 + jx, 860 + jy, who="bro", outfit="wool", expr="despair", r=205, look=(0, 0), pale=1, tears=3,
+        red_eyes=1, flush=1, mouth=0.15, blink=blink(t, 3.0), rim=(170, 230, 210))
+    return im, "cold", cam(t, d, 1.0, 1.15, (0.55, 0.46), (0.5, 0.43))
 
 
 def S_mom_final(t, d):
-    im = BGI("icu_l", 4).copy()
+    im = BGI("icu_l", 3).copy()
     jx, jy = shake(t, 1.0)
-    put(im, 540 + jx, 700 + jy, who="mom", outfit="cardigan", expr="grief", r=330, look=(0.2, 0.85), tilt=0.5,
-        tears=3, red_eyes=1, flush=1, blink=blink(t, 2.7), ext=(2.0, 1.4, 2.0, 3.0))
-    fp = family_photo()
-    fp2 = fp.resize((int(fp.width * 1.05), int(fp.height * 1.05)), Image.BILINEAR).rotate(-4, expand=True)
-    im.alpha_composite(fp2, (int(540 - fp2.width / 2), 1180))
-    return im, "clinic"
+    mom_with_photo(im, 540 + jx, 820 + jy, 200, t, expr="grief", look=(0.2, 0.85), tilt=0.5, tears=3, red_eyes=1,
+                   flush=1, blink=blink(t, 2.7))
+    return im, "clinic", cam(t, d, 1.05, 1.12, (0.5, 0.48))
 
 
 def S_du_tears(t, d):
-    im = BGI("icu_r", 4).copy()
-    put(im, 540, 730 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=380, look=(0.05, 0.1), tears=3,
-        red_eyes=1, flush=1, blink=blink(t, 3.8, 0.9), ext=(2.0, 1.4, 2.0, 2.6))
-    return im, "clinic"
+    im = BGI("icu_r", 3).copy()
+    put(im, 540, 860 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=225, look=(0.05, 0.1), tears=3,
+        red_eyes=1, flush=1, blink=blink(t, 3.8, 0.9))
+    return im, "clinic", cam(t, d, 1.0, 1.15, (0.5, 0.44), (0.5, 0.41))
 
 
-def S_fist(t, d):
-    im = BGI("icu_t", 10).copy()
-    p = pen(im)
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(lay).polygon([(0, 1250), (330, 900), (560, 1000), (300, H), (0, H)], fill=(52, 104, 112, 255))
-    im.alpha_composite(blur(lay, 6))
-    curl = ease(t / (d * 0.8))
-    jx, jy = shake(t, 2.5 * curl, 5)
-    hand(p, 560 + jx, 860 + jy, 300, curl, (226, 182, 150), rot=0.15, side=1, sleeve=(52, 104, 112))
-    return im, "cold"
+def S_alone(t, d):
+    im = BGI("icu", 1).copy()
+    im = Image.blend(im, canvas((40, 52, 70)), 0.35)
+    put(im, 540, 1000 + breathe(t, 1.5), who="du", outfit="scrubs", expr="torn", r=130, look=(0, 0.3), tilt=0.3,
+        tears=2, red_eyes=1, blink=blink(t, 3.4, 0.5), rim=(140, 180, 230))
+    return im, "cold", cam(t, d, 1.0, 1.22, (0.5, 0.5), (0.5, 0.47))
 
 
 def S_du_ecu(t, d):
-    im = BGI("icu_n", 6).copy()
-    z = 1 + 0.03 * ease(t / d)
-    put(im, 540, 640 + breathe(t, 1.5), who="du", outfit="scrubs", expr="torn", r=int(470 * z),
-        look=(0, 0), tears=3, red_eyes=1, flush=1, blink=blink(t, 5.0, 2.5), rim=(140, 180, 230),
-        ext=(1.8, 1.2, 1.8, 1.6))
-    return im, "cold"
+    im = BGI("icu_n", 5).copy()
+    put(im, 540, 800 + breathe(t, 1.5), who="du", outfit="scrubs", expr="torn", r=290,
+        look=(0, 0), tears=3, red_eyes=1, flush=1, blink=blink(t, 5.0, 2.5), rim=(140, 180, 230))
+    return im, "cold", cam(t, d, 1.0, 1.12, (0.5, 0.42))
 
 
 def S_black(t, d):
     im = canvas((0, 0, 0))
-    a = clamp01((t - 0.15) / 0.5)
+    a = clamp01((t - 0.05) / 0.3)
     if a > 0:
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dr = ImageDraw.Draw(lay)
-        dr.text((W / 2, 860), "WAS WÜRDEST", font=font(F_BLACK, 92), fill=(255, 255, 255, int(255 * a)), anchor="mm")
-        dr.text((W / 2, 980), "DU TUN?", font=font(F_BLACK, 92), fill=(255, 255, 255, int(255 * a)), anchor="mm")
+        al = int(255 * a)
+        dr.text((W / 2, 560), "WAS WÜRDEST", font=font(F_BLACK, 96), fill=(255, 255, 255, al), anchor="mm")
+        dr.text((W / 2, 675), "DU TUN?", font=font(F_BLACK, 96), fill=(255, 255, 255, al), anchor="mm")
+        lay.alpha_composite(choice_pill("A", "IHN RETTEN", (214, 40, 48), a), (int(W / 2 - 330), 790))
+        lay.alpha_composite(choice_pill("B", "DIE WAHRHEIT", (34, 120, 220), a), (int(W / 2 - 330), 940))
+        dr.text((W / 2, 1140), "Schreib A oder B in die Kommentare ↓", font=font(F_SUB, 46),
+                fill=(255, 255, 255, int(al * 0.9)), anchor="mm")
         im.alpha_composite(lay)
-    return im, None
+    return im, None, None
+
+
+def choice_pill(letter, text, col, a=1.0):
+    im = Image.new("RGBA", (660, 120), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    al = int(255 * a)
+    d.rounded_rectangle([0, 0, 659, 119], 60, fill=(20, 20, 24, int(al * 0.85)), outline=col + (al,), width=6)
+    d.ellipse([14, 14, 106, 106], fill=col + (al,))
+    d.text((60, 60), letter, font=font(F_BLACK, 62), fill=(255, 255, 255, al), anchor="mm")
+    d.text((140, 60), text, font=font(F_BLACK, 58), fill=(255, 255, 255, al), anchor="lm")
+    return im
 
 
 SHOT_T0 = [0.0]
@@ -902,7 +933,8 @@ def build_shots():
     def add(t, fn):
         s.append((t, fn))
 
-    add(0.0, S_gate_wide)
+    add(0.0, S_hook)
+    add(4 * HOOK_CUT, S_gate_wide)
     add(T("n1", "um") - 0.1, S_gate_cu)
     add(T("n2") - 0.15, S_wheel)
     add(T("n2", "23") - 0.05 if any(norm(w["text"]) == "23" for w in SEG["n2"]["words"]) else T("n2") + 0.9, S_crash)
@@ -912,23 +944,20 @@ def build_shots():
     add(T("n3") - 0.15, S_lobby_bro)
     add(T("n3", "neurochirurg") + 0.15, S_watch)
     add(T("n4") - 0.2, S_door)
-    add(T("n4", "kreidebleich") - 0.08, S_bro_pale)
-    add(T("n4", "zitternd") - 0.08, S_hands)
-    add(T("n4", "bei") - 0.1, S_bro_shame)
-    add(T("n4", "ein") - 0.1 if False else T("n4", "patient") - 0.35, S_du_shock)
+    add(T("n4", "bei") - 0.1, S_two_door)
+    add(T("n4", "patient") - 0.35, S_du_shock)
     add(T("bro") - 0.25, S_bro_speak)
     add(T("bro", end=True) + 0.1, S_du_silent)
     add(T("n5", "könnte") - 0.1, S_kids)
     add(T("n5", "aber") - 0.1, S_du_down)
     add(T("n5", end=True) + 0.1, S_wait)
-    add(T("mom") + 0.6, S_mom_speak)
     add(T("mom", "seine") - 0.08, S_photo_chest)
     add(T("mom", "bitte") - 0.15, S_mom_speak)
     add(T("mom", end=True) + 0.1, S_du_speechless)
     add(T("n7a") - 0.05, S_bro_final)
     add(T("n7a", "jetzt") - 0.1, S_mom_final)
     add(T("n7a", "familie") - 0.05, S_du_tears)
-    add(T("n7b") - 0.1, S_fist)
+    add(T("n7b") - 0.1, S_alone)
     add(T("n7b", "oder") - 0.15, S_du_ecu)
     add(T("n7b", end=True) + 0.25, S_black)
     return s
@@ -995,6 +1024,54 @@ def draw_subs(im, t):
             return
 
 
+HOOKS = [  # (start, end, lines) – big kicker text over the cold open
+    (0.0, 3.3, [("5 JAHRE KNAST", (235, 40, 46)), ("FÜR SEINEN BRUDER.", (255, 255, 255))]),
+    (3.3, 6.0, [("JETZT VERLANGT ER", (255, 255, 255)), ("ES NOCHMAL.", (235, 40, 46))]),
+]
+
+
+@lru_cache(4)
+def hook_img(i):
+    lines = HOOKS[i][2]
+    im = Image.new("RGBA", (W, 330), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k, (txt, col) in enumerate(lines):
+        f = font(F_BLACK, 92 if k == 0 else 84)
+        y = 90 + k * 120
+        for dx, dy in ((0, 7), (4, 7), (-4, 7)):
+            d.text((W / 2 + dx, y + dy), txt, font=f, fill=(0, 0, 0, 170), anchor="mm")
+        d.text((W / 2, y), txt, font=f, fill=col, anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
+    return im
+
+
+def draw_hook(im, t):
+    for i, (t0, t1, _) in enumerate(HOOKS):
+        if t0 <= t < t1:
+            h = hook_img(i)
+            u = t - t0
+            sc = 1.0 + 0.12 * (1 - ease(clamp01(u / 0.15)))     # punch-in
+            a = min(1.0, clamp01((t1 - t) / 0.15))
+            if sc > 1.001:
+                h = h.resize((int(h.width * sc), int(h.height * sc)), Image.BILINEAR)
+            if a < 1:
+                h = h.copy()
+                h.putalpha(h.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(h, (int(W / 2 - h.width / 2), int(345 - h.height / 2)))
+
+
+def draw_choices(im, t):
+    """A/B options pop up while the narrator asks the final question (comment bait)."""
+    end = SHOTS[-1][0]
+    for t0, letter, text, col, y in ((T("n7b", "retten"), "A", "IHN RETTEN", (214, 40, 48), 250),
+                                     (T("n7b", "wahrheit"), "B", "DIE WAHRHEIT", (34, 120, 220), 400)):
+        if t0 - 0.1 <= t < end:
+            u = clamp01((t - t0 + 0.1) / 0.15)
+            p = choice_pill(letter, text, col, u)
+            sc = 0.8 + 0.2 * ease(u)
+            p = p.resize((int(p.width * sc), int(p.height * sc)), Image.BILINEAR)
+            im.alpha_composite(p, (int(W / 2 - p.width / 2), int(y - p.height / 2 + 60)))
+
+
 @lru_cache(1)
 def title_img():
     im = Image.new("RGBA", (W, 160), (0, 0, 0, 0))
@@ -1010,21 +1087,24 @@ def render_frame(i):
     fn, t0, t1 = shot_at(t)
     SHOT_T0[0] = t0
     lt, d = t - t0, t1 - t0
-    im, look = fn(lt, d)
-    if look:
-        z = 1 + 0.025 * (lt / max(d, 0.1))          # subtle, constant push-in
+    im, look, cm = fn(lt, d)
+    if cm:
+        z, fx, fy = cm
+        z *= 1 + 0.004 * math.sin(t * 0.9)           # tiny hand-held breathing of the camera
+        fx += 0.002 * math.sin(t * 0.7 + 1)
+        fy += 0.002 * math.sin(t * 0.6)
         if z > 1.001:
-            big = im.resize((int(W * z), int(H * z)), Image.BILINEAR)
-            ox, oy = (big.width - W) // 2, int((big.height - H) * 0.4)
+            bw, bh = int(W * z), int(H * z)
+            big = im.resize((bw, bh), Image.BICUBIC)
+            ox = int(min(max(fx * bw - W / 2, 0), bw - W))
+            oy = int(min(max(fy * bh - H * 0.45, 0), bh - H))
             im = big.crop((ox, oy, ox + W, oy + H))
+    if look:
         a = grade(im, look)
         a = a * vignette() + grain(i % 6) * (0.09 if look == "flash" else 0.05)
         im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
-    if 0.7 < t < 3.0:
-        tt = title_img().copy()
-        a = min(clamp01((t - 0.7) / 0.4), clamp01((3.0 - t) / 0.4))
-        tt.putalpha(tt.getchannel("A").point(lambda v: int(v * a)))
-        im.alpha_composite(tt, (0, 200))
+    draw_hook(im, t)
+    draw_choices(im, t)
     draw_subs(im, t)
     return im.convert("RGB").tobytes()
 
@@ -1127,11 +1207,21 @@ def build_audio():
     rn = int(r_end * SR)
     put_(bandnoise(rn, 1200, 9000, rng) * np.minimum(1, np.linspace(0, 8, rn)) * np.minimum(1, np.linspace(6, 0, rn)),
          0, 0.10)
+    # cold open: hard hits on every flash cut + riser
+    for k in range(4):
+        put_(add(tone(38, 0.9, 0.3, (1, 0.5, 0.25)), bandnoise(int(0.25 * SR), 80, 6000, rng) *
+                 env(int(0.25 * SR), 0.0005, 0.04)), k * HOOK_CUT, 0.75)
+    put_(bandnoise(int(1.2 * SR), 300, 8000, rng) * np.linspace(0, 1, int(1.2 * SR)) ** 2, 0.0, 0.12)
     # gate slam
+    tg = shot_t["S_gate_wide"]
     put_(add(tone(42, 1.2, 0.35, (1, 0.5, 0.2)), bandnoise(int(0.6 * SR), 60, 2500, rng) * env(int(0.6 * SR), 0.001, 0.06)),
-         0.45, 0.9)
+         tg + 0.4, 0.95)
     for f in (233, 377, 610):
-        put_(tone(f, 1.6, 0.6, (1,)), 0.45, 0.05)
+        put_(tone(f, 1.6, 0.6, (1,)), tg + 0.4, 0.05)
+    # whoosh + ding when the A/B options pop
+    for tt in (T("n7b", "retten"), T("n7b", "wahrheit")):
+        put_(tone(880, 0.6, 0.25, (1, 0.5)), tt - 0.1, 0.06)
+        put_(bandnoise(int(0.3 * SR), 1000, 7000, rng) * np.linspace(1, 0, int(0.3 * SR)), tt - 0.25, 0.05)
     # car: engine + crash
     put_(tone(70, 1.3, 2.0, (1, 0.6, 0.3)) * np.linspace(0.4, 1, int(1.3 * SR)), shot_t["S_wheel"], 0.15)
     tc = shot_t["S_crash"]
