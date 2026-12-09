@@ -11,7 +11,7 @@ from chars import CAST, OUTFITS, mix, portrait, shade
 
 PANTS = {"hoodie": (50, 60, 84), "jacket": (38, 42, 54), "scrubs": (46, 94, 102), "coat": (58, 62, 72),
          "wool": (48, 50, 58), "cardigan": (92, 80, 70), "teenhood": (58, 74, 108), "police": (32, 44, 70),
-         "shirt": (58, 58, 68), "dress": (176, 132, 142)}
+         "shirt": (58, 58, 68), "dress": (176, 132, 142), "knit": (62, 60, 66)}
 SHOES = {"scrubs": (226, 230, 234), "coat": (34, 30, 30)}
 HIP, SOLE = 4.2, 7.85
 SS = 2
@@ -102,11 +102,11 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
     torso(d, P, kind, oc, skin, spec.get("who"))
     if sit > 0.05:   # thighs come towards the camera: draw them over the jacket hem
         for s, (root, knee) in zip(legs, knees):
-            col = pants if s < 0 else shade(pants, 0.85)
+            col = pants
             _cap(d, P(root[0] * 0.9, root[1] - 0.15), P(*knee), (0.95 * sit + 0.1) * k, 0.8 * k, col)
 
     # arms
-    sleeve_l, sleeve_r = oc["base"], shade(oc["base"], 0.8)
+    sleeve_l, sleeve_r = oc["base"], oc["base"]
     hands = []
     for s in (-1, 1):
         sh_ = (s * 1.2, 1.8)
@@ -150,7 +150,7 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
     collar(d, P, kind, oc, skin, spec.get("who"))
     if arms != "cuffed" and arms != "photo":
         for s, hd in hands:
-            hc = skin if s < 0 else shade(skin, 0.86)
+            hc = skin
             d.ellipse([*P(hd[0] - 0.27, hd[1] - 0.22), *P(hd[0] + 0.27, hd[1] + 0.3)], fill=hc)
             d.ellipse([*P(hd[0] - 0.33 * s - 0.08, hd[1] - 0.12), *P(hd[0] - 0.33 * s + 0.08, hd[1] + 0.12)],
                       fill=hc)
@@ -169,8 +169,6 @@ def torso(d, P, kind, oc, skin, who):
     shape = [(-0.42, 1.3), (0.42, 1.3), (1.0, 1.42), (1.24, 1.66), (1.28, 2.4), (1.16, 3.4), (1.14, bot),
              (-1.14, bot), (-1.16, 3.4), (-1.28, 2.4), (-1.24, 1.66), (-1.0, 1.42)]
     d.polygon([P(*q) for q in shape], fill=base)
-    d.polygon([P(*q) for q in [(0.35, 1.36), (1.0, 1.42), (1.24, 1.66), (1.28, 2.4), (1.16, 3.4), (1.14, bot),
-                                (0.5, bot), (0.62, 2.5)]], fill=dark)
     if kind in ("hoodie",):
         d.polygon([P(*q) for q in [(-0.7, 3.2), (0.7, 3.2), (0.85, 4.1), (-0.85, 4.1)]], fill=shade(base, 0.85))
         d.rectangle([*P(-1.14, 4.15), *P(1.14, 4.4)], fill=shade(base, 0.75))
@@ -186,6 +184,9 @@ def torso(d, P, kind, oc, skin, who):
         d.polygon([P(*q) for q in [(-0.95, 2.55), (-0.45, 2.55), (-0.45, 2.63), (-0.95, 2.63)]], fill=(60, 110, 170))
         for y in (4.2, 4.6):
             d.rectangle([*P(-0.95, y), *P(-0.45, y + 0.05)], fill=shade(base, 0.85))
+    elif kind == "knit":
+        for y in (2.6, 3.3, 4.0):
+            d.line([P(-1.2, y), P(1.2, y)], fill=shade(base, 0.9), width=max(1, int(0.02 * (P(1, 0)[0] - P(0, 0)[0]))))
     elif kind == "cardigan":
         d.polygon([P(*q) for q in [(-0.42, 1.36), (0.0, 2.3), (0.0, bot), (-0.12, bot)]], fill=dark)
         for y in (2.6, 3.1, 3.6):
@@ -202,7 +203,7 @@ def collar(d, P, kind, oc, skin, who):
     elif kind in ("jacket", "wool"):
         d.polygon([P(*q) for q in [(-0.3, 1.32), (0.3, 1.32), (0.0, 2.0)]], fill=(44, 62, 92) if who == "bro" else (40, 40, 44))
         d.polygon([P(*q) for q in [(-0.72, 1.3), (-0.36, 1.25), (-0.18, 1.95), (-0.56, 2.15)]], fill=dark)
-        d.polygon([P(*q) for q in [(0.72, 1.3), (0.36, 1.25), (0.18, 1.95), (0.56, 2.15)]], fill=shade(dark, 0.85))
+        d.polygon([P(*q) for q in [(0.72, 1.3), (0.36, 1.25), (0.18, 1.95), (0.56, 2.15)]], fill=dark)
     elif kind == "scrubs":
         d.polygon([P(*q) for q in [(-0.42, 1.36), (0.42, 1.36), (0.0, 2.0)]], fill=skin)
         d.line([P(-0.46, 1.34), P(0.0, 2.05), P(0.46, 1.34)], fill=dark, width=max(1, int((P(1, 0)[0] - P(0, 0)[0]) * 0.05)))
@@ -215,36 +216,44 @@ def collar(d, P, kind, oc, skin, who):
         d.line([P(0.38, 1.45), P(0.6, 2.0)], fill=(70, 74, 84), width=w)
     elif kind == "cardigan":
         d.polygon([P(*q) for q in [(-0.4, 1.34), (0.4, 1.34), (0.0, 2.2)]], fill=(236, 230, 220))
+    elif kind == "knit":
+        d.ellipse([*P(-0.5, 1.12), *P(0.5, 1.62)], fill=shade(base, 0.8))
+        d.ellipse([*P(-0.42, 1.16), *P(0.42, 1.56)], fill=(246, 242, 236))
+        d.polygon([P(*q) for q in [(-0.32, 1.28), (0.32, 1.28), (0.0, 1.5)]], fill=skin)
     elif kind == "shirt":
         d.polygon([P(*q) for q in [(-0.4, 1.34), (0.4, 1.34), (0.2, 1.7), (-0.2, 1.7)]], fill=dark)
 
 
 def _grip(d, E, s, S, skin, sleeve, elbow):
-    """One hand holding a photo's side edge E (s=-1 left edge, +1 right edge), seen from the front.
-    Fingers are hidden behind the photo; visible: the side of the hand wrapping the edge and a short thumb
-    lying flat on the front, pointing inwards. S = hand size in px."""
-    sk_d, sk_dd = shade(skin, 0.82), shade(skin, 0.58)
-    lw = max(1, int(0.045 * S))
+    """One hand holding a photo by its side edge E (s=-1 left edge, +1 right edge), seen from the front:
+    back of the hand just outside the edge, four fingers lying side by side on the front of the photo,
+    pointing inwards (thumb hidden behind the photo). S = hand size in px."""
+    sk_d, sk_dd = shade(skin, 0.85), shade(skin, 0.6)
     ex, ey = E
-    wr = (ex + s * 0.36 * S, ey + 0.4 * S)
-    # forearm sleeve up to the wrist + cuff
+    wr = (ex + s * 0.42 * S, ey + 0.32 * S)
+    # forearm sleeve + cuff
     _cap(d, elbow, wr, 0.74 * S, 0.56 * S, shade(sleeve, 0.66))
     _cap(d, elbow, wr, 0.67 * S, 0.49 * S, sleeve)
-    _cap(d, (wr[0] + s * 0.06 * S, wr[1] + 0.06 * S), wr, 0.52 * S, 0.5 * S, shade(sleeve, 0.8))
-    # wrist
-    hc = (ex + s * 0.17 * S, ey + 0.05 * S)
-    _cap(d, wr, hc, 0.4 * S, 0.44 * S, sk_dd)
-    _cap(d, wr, hc, 0.34 * S, 0.38 * S, skin)
-    # side of the hand wrapping round the edge: compact rounded block
-    bb = [hc[0] - 0.24 * S, hc[1] - 0.3 * S, hc[0] + 0.24 * S, hc[1] + 0.3 * S]
-    d.rounded_rectangle([bb[0] - lw, bb[1] - lw, bb[2] + lw, bb[3] + lw], radius=0.22 * S, fill=sk_dd)
-    d.rounded_rectangle(bb, radius=0.2 * S, fill=skin)
-    # finger joints seen from the side, on the outer edge of the hand
-    for i in range(4):
-        cy = hc[1] - 0.24 * S + i * 0.155 * S
-        fx = hc[0] + s * 0.2 * S
-        d.ellipse([fx - 0.1 * S, cy - 0.085 * S, fx + 0.1 * S, cy + 0.085 * S], fill=sk_dd)
-        d.ellipse([fx - 0.08 * S, cy - 0.065 * S, fx + 0.08 * S, cy + 0.065 * S], fill=sk_d)
+    # wrist + back of the hand (outside the photo edge)
+    hb = (ex + s * 0.16 * S, ey)
+    _cap(d, wr, hb, 0.36 * S, 0.44 * S, sk_dd)
+    _cap(d, wr, hb, 0.3 * S, 0.38 * S, skin)
+    _cap(d, (wr[0] + s * 0.03 * S, wr[1] + 0.05 * S), (wr[0] - s * 0.01 * S, wr[1] - 0.02 * S),
+         0.5 * S, 0.5 * S, shade(sleeve, 0.85))
+    # four fingers, index on top, little finger at the bottom, slightly curled over the edge
+    lens = (0.3, 0.33, 0.31, 0.25)
+    for i, ln in enumerate(lens):
+        fy = ey - 0.2 * S + i * 0.135 * S
+        f0 = (ex + s * 0.12 * S, fy)
+        f1 = (ex - s * (ln - 0.06) * S, fy + 0.015 * S)
+        wd = (0.15 if i < 3 else 0.13) * S
+        _cap(d, f0, f1, wd + 0.04 * S, wd + 0.035 * S, sk_dd)
+        _cap(d, f0, f1, wd, wd - 0.005 * S, skin if i % 2 == 0 else mix(skin, sk_d, 0.35))
+        nx = f1[0] + s * 0.035 * S
+        d.ellipse([nx - 0.045 * S, f1[1] - 0.035 * S, nx + 0.045 * S, f1[1] + 0.035 * S],
+                  fill=mix(skin, (255, 236, 230), 0.6))
+        kx = ex + s * 0.02 * S                          # knuckle crease where the finger bends over the edge
+        d.line([(kx, fy - 0.045 * S), (kx, fy + 0.045 * S)], fill=sk_d, width=max(1, int(0.022 * S)))
 
 
 def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t=0.0, tremble=0.0):
@@ -252,14 +261,14 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     ph = photo.resize((int(pw), int(pw * photo.height / photo.width)), Image.BICUBIC)
     jx, jy = shake_xy(t, tremble, 5)
     cx, cy = cx + jx, cy + jy
-    S = pw * 0.27
+    S = pw * 0.31
     hw, hh = ph.width / 2, ph.height / 2
     ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
 
     def R(u, v):   # point in photo space -> screen
         return (cx + u * ca + v * sa, cy - u * sa + v * ca)
     edges = {s: R(s * hw, hh * 0.28) for s in (-1, 1)}
-    elbows = {s: (edges[s][0] + s * 0.95 * S, edges[s][1] + 0.5 * S) for s in (-1, 1)}
+    elbows = {s: (edges[s][0] + s * 0.9 * S, edges[s][1] + 0.2 * S) for s in (-1, 1)}
     pts = [(cx - hw, cy - hh), (cx + hw, cy + hh)] + list(elbows.values()) + list(edges.values())
     if shoulders:
         pts += list(shoulders)
@@ -274,7 +283,7 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
         return ((p[0] - x0) * k, (p[1] - y0) * k)
     if shoulders:
         for s, sp in zip((-1, 1), shoulders):
-            col = sleeve if s < 0 else shade(sleeve, 0.85)
+            col = sleeve
             _cap(d, L(sp), L(elbows[s]), 0.95 * S * k, 0.78 * S * k, shade(col, 0.66))
             _cap(d, L(sp), L(elbows[s]), 0.87 * S * k, 0.7 * S * k, col)
     # photo with soft drop shadow
@@ -287,8 +296,7 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     lay.alpha_composite(shd, (px + 4 * k, py + 8 * k))
     lay.alpha_composite(pr, (px, py))
     for s in (-1, 1):
-        col = sleeve if s < 0 else shade(sleeve, 0.85)
-        _grip(d, L(edges[s]), s, S * k, skin if s < 0 else shade(skin, 0.92), col, L(elbows[s]))
+        _grip(d, L(edges[s]), s, S * k, skin, sleeve, L(elbows[s]))
     out = lay.resize((int(x1 - x0), int(y1 - y0)), Image.LANCZOS)
     base.alpha_composite(out, (int(x0), int(y0)))
 

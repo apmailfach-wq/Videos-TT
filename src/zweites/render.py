@@ -756,7 +756,7 @@ def S_lobby_bro(t, d):
     im = BGI("lobby").copy()
     vc = B.VIEWS["lobby"]["wide"]
     x, fy, r = place(vc, 2.6 - 0.9 * t, 6.0)               # colleague in the background
-    figure(im, x, fy, r, walk=1, phase=t * 6.2 + 2, dir=-1, who="mom", outfit="scrubs", expr="neutral",
+    figure(im, x, fy, r, walk=1, phase=t * 6.2 + 2, dir=-1, who="gf", outfit="scrubs", expr="neutral",
            skin=(214, 170, 140), t=t)
     x, fy, r = place(vc, -1.5 + 0.85 * t, 2.7)
     figure(im, x, fy, r, walk=1, phase=t * 6.5, dir=1, who="bro", outfit="coat", expr="confident",
@@ -867,9 +867,9 @@ def S_du_down(t, d):
 def mom_with_photo(im, x, y, r, t, **kw):
     global SUB_Y
     SUB_Y = 1730                     # subtitles go below the photo in these shots
-    put(im, x, y, who="mom", outfit="cardigan", r=r, **kw)
-    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
-               ((x - 1.62 * r, y + 1.9 * r), (x + 1.62 * r, y + 1.9 * r)), rot=4, t=t, tremble=1.0)
+    put(im, x, y, who="mom", outfit="knit", r=r, **kw)
+    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (236, 200, 180), (118, 50, 62),
+               ((x - 1.5 * r, y + 2.2 * r), (x + 1.5 * r, y + 2.2 * r)), rot=4, t=t, tremble=1.0)
 
 
 def S_wait(t, d):
@@ -879,7 +879,7 @@ def S_wait(t, d):
     turned = ta > T("mom") - 0.6
     chairs(im, vc, (-1.48, -0.9, -0.32), 2.35)
     x, fy, r = place(vc, -0.62, 2.2)
-    figure(im, x, fy, r, sit=1, arms="photo", photo=family_photo(), who="mom", outfit="cardigan", expr="grief",
+    figure(im, x, fy, r, sit=1, arms="photo", photo=family_photo(), who="mom", outfit="knit", expr="grief",
            tears=3, red_eyes=1, flush=1, turn=0.45 if turned else 0, look=(0.9, -0.2) if turned else (0, 0.9),
            tilt=0 if turned else 0.5, blink=blink(t, 2.9, 1.1), mouth=mouth_at(ta), t=t)
     wk = clamp01(1 - (t - 1.3) / 0.25)                      # DU walks in from the right and stops

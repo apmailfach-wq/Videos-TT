@@ -26,8 +26,9 @@ CAST = {
     "du23": dict(skin=(230, 188, 156), hair=(58, 40, 30), hair_hi=(104, 76, 58), iris=(96, 72, 46), style="short",
                  jaw="male", stubble=0.0, brow_col=(50, 36, 28), bags=0.0, age=23),
     # mother of the patient
-    "mom": dict(skin=(230, 194, 172), hair=(196, 192, 188), hair_hi=(236, 234, 230), iris=(90, 96, 80), style="bun",
-                jaw="female", stubble=0.0, brow_col=(150, 140, 132), bags=1.0, age=70, lips=(166, 112, 108)),
+    "mom": dict(skin=(236, 200, 180), hair=(214, 212, 210), hair_hi=(250, 250, 248), iris=(84, 108, 128), style="curls",
+                jaw="female", stubble=0.0, brow_col=(160, 152, 146), bags=1.0, age=70, lips=(170, 108, 110),
+                glasses=(150, 110, 70)),
     # the patient (photo only)
     "son": dict(skin=(230, 186, 152), hair=(40, 30, 24), hair_hi=(90, 70, 56), iris=(70, 50, 30), style="short",
                 jaw="male", stubble=0.2, brow_col=(36, 26, 20), bags=0.0, age=27),
@@ -45,6 +46,7 @@ OUTFITS = {
     "coat": dict(base=(238, 240, 242), dark=(196, 202, 210), kind="coat"),
     "wool": dict(base=(62, 66, 74), dark=(40, 42, 50), kind="wool"),
     "cardigan": dict(base=(178, 156, 128), dark=(140, 120, 96), kind="cardigan"),
+    "knit": dict(base=(118, 50, 62), dark=(88, 36, 46), kind="knit"),
     "teenhood": dict(base=(150, 46, 44), dark=(104, 30, 30), kind="hoodie"),
     "police": dict(base=(40, 56, 86), dark=(26, 36, 58), kind="jacket"),
     "shirt": dict(base=(214, 218, 226), dark=(170, 176, 190), kind="shirt"),
@@ -207,7 +209,6 @@ def _portrait(sp):
     L.poly([(-0.36, 0.85), (0.36, 0.85), (0.36, 1.08), (-0.36, 1.08)], sk_dd)    # under-jaw shadow
     body = body_shape(oc["kind"])
     L.poly(body, oc["base"])
-    L.poly([(0.3, 1.32), (1.15, 1.48), (1.62, 1.75), (1.85, 2.4), (1.95, 3.4), (2.0, 5.2), (0.7, 5.2), (0.95, 2.6)], oc["dark"])
     kind = oc["kind"]
     if kind == "hoodie":
         L.poly([(-0.75, 1.35), (-0.3, 1.25), (0.3, 1.25), (0.75, 1.35), (0.55, 1.7), (-0.55, 1.7)], oc["dark"])
@@ -222,7 +223,8 @@ def _portrait(sp):
     elif kind == "coat":
         L.poly([(-0.5, 1.42), (0.5, 1.42), (0.0, 2.5)], (44, 62, 92))
         L.poly([(-0.5, 1.42), (0.0, 2.5), (-0.05, 5.2), (-1.0, 5.2), (-0.85, 2.3)], oc["base"])
-        L.poly([(0.5, 1.42), (0.0, 2.5), (0.05, 5.2), (1.0, 5.2), (0.85, 2.3)], oc["dark"])
+        L.poly([(0.5, 1.42), (0.0, 2.5), (0.05, 5.2), (1.0, 5.2), (0.85, 2.3)], oc["base"])
+        L.line([(0.5, 1.42), (0.85, 2.3), (0.0, 2.5)], shade(oc["dark"], 0.85), 0.025)
         L.line([(-0.5, 1.42), (-0.85, 2.3), (0.0, 2.5)], shade(oc["dark"], 0.85), 0.025)
         L.poly([(-1.35, 2.75), (-0.8, 2.75), (-0.8, 3.1), (-1.35, 3.1)], (250, 252, 255))
         L.poly([(-1.35, 2.75), (-0.8, 2.75), (-0.8, 2.85), (-1.35, 2.85)], (60, 110, 170))
@@ -231,7 +233,7 @@ def _portrait(sp):
             L.line([(0.42, 1.5), (0.7, 2.1)], (70, 74, 84), 0.04)
     elif kind in ("jacket", "wool"):
         L.poly([(-0.75, 1.3), (-0.38, 1.25), (-0.2, 2.0), (-0.6, 2.2)], oc["dark"])
-        L.poly([(0.75, 1.3), (0.38, 1.25), (0.2, 2.0), (0.6, 2.2)], shade(oc["dark"], 0.85))
+        L.poly([(0.75, 1.3), (0.38, 1.25), (0.2, 2.0), (0.6, 2.2)], oc["dark"])
         L.poly([(-0.3, 1.35), (0.3, 1.35), (0.0, 2.1)], (40, 40, 44) if sp["who"] != "bro" else (44, 62, 92))
         L.line([(0.0, 2.1), (0.0, 5.2)], shade(oc["dark"], 0.7), 0.03)
     elif kind == "cardigan":
@@ -241,6 +243,16 @@ def _portrait(sp):
             L.ell(0.05, y, 0.045, 0.045, (110, 88, 66))
     elif kind == "shirt":
         L.poly([(-0.42, 1.38), (0.42, 1.38), (0.2, 1.75), (-0.2, 1.75)], oc["dark"])
+    elif kind == "knit":          # round-neck jumper over a white blouse collar, thin necklace
+        L.ell(0, 1.38, 0.52, 0.3, shade(oc["base"], 0.8))
+        L.ell(0, 1.36, 0.44, 0.24, (240, 236, 228))
+        L.poly([(-0.36, 1.3), (0.0, 1.55), (-0.08, 1.66), (-0.42, 1.44)], (250, 248, 242))
+        L.poly([(0.36, 1.3), (0.0, 1.55), (0.08, 1.66), (0.42, 1.44)], (250, 248, 242))
+        L.poly([(-0.36, 1.3), (0.36, 1.3), (0.0, 1.55)], skin)
+        L.line(bez((-0.5, 1.5), (0.0, 2.15), (0.5, 1.5), 16), (226, 214, 180), 0.022)
+        L.ell(0, 1.84, 0.06, 0.07, (232, 222, 196))
+        for y in (2.6, 3.4, 4.2):   # knit ribs
+            L.line([(-1.7, y), (1.7, y)], shade(oc["base"], 0.9), 0.02)
     if sp.get("cuffs_on_shoulder"):
         pass
     out.alpha_composite(L.im)
@@ -472,6 +484,26 @@ def _portrait(sp):
             x0 = -0.55 + i * 0.17
             Hh.line(bez((x0 - 0.05, -0.95), (x0 + 0.15, -0.85), (x0 + 0.25, -0.62), 10), hh + (170,), 0.025)
         Hh.line(bez((-0.25, -1.08), (-0.28, -0.9), (-0.2, -0.7), 8), shade(hc, 0.7), 0.02)
+    elif style == "curls":       # short permed white curls (classic older lady)
+        top = ell_pts(0, -0.1, hw + 0.1, 1.02, 180, 360, 28)
+        hairline = [(hw + 0.1, 0.18), (hw - 0.02, -0.3), (0.42, -0.5), (0.1, -0.56), (-0.2, -0.54), (-0.46, -0.48),
+                    (-hw + 0.02, -0.3), (-hw - 0.1, 0.18)]
+        Hh.poly(top + hairline, hc)
+        rng = np.random.default_rng(11)
+        for i in range(16):                          # puffy curls around the silhouette
+            a = math.radians(172 + i * 13)
+            x, y = (hw + 0.1) * math.cos(a), -0.1 + 1.02 * math.sin(a)
+            Hh.ell(x, y, 0.17, 0.15, hc)
+        for s in (-1, 1):                            # side puffs over the ears
+            Hh.ell(s * (hw + 0.04), 0.0, 0.2, 0.24, hc)
+            Hh.ell(s * (hw + 0.02), 0.2, 0.15, 0.15, hc)
+        for x0, y0 in ((-0.4, -0.52), (-0.12, -0.58), (0.16, -0.56), (0.42, -0.48)):   # fringe curls
+            Hh.ell(x0, y0, 0.15, 0.11, hc)
+        for i in range(18):                          # curl highlights / swirls
+            x0, y0 = rng.uniform(-0.75, 0.75), rng.uniform(-1.05, -0.5)
+            Hh.line(bez((x0 - 0.06, y0 + 0.03), (x0, y0 - 0.06), (x0 + 0.06, y0 + 0.02), 6), hh + (110,), 0.018)
+            Hh.line(bez((x0 - 0.05, y0 + 0.07), (x0 + 0.02, y0 + 0.1), (x0 + 0.07, y0 + 0.05), 6),
+                    shade(hc, 0.8) + (90,), 0.012)
     elif style in ("bun", "long"):
         top = ell_pts(0, -0.08, hw + 0.05, 0.98, 180, 360, 28)
         hairline = [(hw + 0.04, 0.15), (hw - 0.05, -0.25), (0.4, -0.55), (0.02, -0.62), (-0.02, -0.62), (-0.4, -0.55),
@@ -483,10 +515,18 @@ def _portrait(sp):
                         hh + (140,), 0.018)
         if style == "bun":
             Hh.line(bez((0.65, -0.2), (0.75, 0.1), (0.68, 0.38), 8), hc, 0.03)   # loose strand
+    if who.get("glasses"):        # thin reading glasses
+        gc = who["glasses"] + (255,)
+        fy_ = tilt * 0.06
+        for s in (-1, 1):
+            gx = s * 0.33 + turn * 0.09 * (1.15 if s > 0 else 0.85)
+            Hh.line(ell_pts(gx, 0.1 + fy_, 0.27, 0.2, 0, 360, 40), gc, 0.028)
+            Hh.line([(s * 0.6 + turn * 0.09, 0.06 + fy_), (s * (hw - 0.02), 0.0 + fy_)], gc, 0.026)
+        Hh.line(bez((-0.07 + turn * 0.09, 0.08 + fy_), (turn * 0.09, 0.03 + fy_), (0.07 + turn * 0.09, 0.08 + fy_), 6), gc, 0.026)
     # hair shadow side
     out.alpha_composite(Hh.im)
     sh2 = layer()
-    sh2.ell(0.62, -0.5, 0.4, 0.5, (0, 0, 0, 60))
+    sh2.ell(0.62, -0.5, 0.4, 0.5, (0, 0, 0, 25 if style == "curls" else 60))
     hmask = Hh.im.getchannel("A")
     shl = sh2.im.filter(ImageFilter.GaussianBlur(0.08 * k))
     out.paste(Image.new("RGBA", (W, H), (0, 0, 0, 255)), (0, 0),
