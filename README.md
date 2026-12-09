@@ -94,3 +94,20 @@ python3 render.py             # Pausen kürzen, Ton mischen, rendert ../../brude
 python3 render.py times       # Szenen-Zeitplan
 python3 render.py preview 5 20  # Standbilder -> build/bruder/stills/
 ```
+
+## ein-zweites-mal.mp4 („EIN ZWEITES MAL“ – cinematischer Moral-Dilemma-Kurzfilm)
+
+Max. 58 s · 1080×1920 · 30 fps · erwachsener 2D-Look mit weicher Schattierung, Randlicht, Farbgrading,
+Filmkorn, Tiefenunschärfe · 7 Szenen / 29 Einstellungen, schnelle Schnitte, Nahaufnahmen auf Augen und Gesichter.
+
+Stimmen: **ElevenLabs** (Modell eleven_v3, mit Emotions-Tags) – Thomas (Erzähler), Jakob (jüngerer Bruder),
+Sabine (Mutter). Die Takes liegen in `build/zweites/el/` (mp3 + Wort-Zeitstempel). Untertitel, Schnitte und
+Mundbewegungen hängen an diesen Zeitstempeln; Pausen werden automatisch gekürzt, damit es unter 58 s bleibt.
+
+```bash
+cd src/zweites
+python3 chars.py /tmp/cast.png   # Figuren-Testbogen
+python3 render.py times          # Schnittliste + Länge
+python3 render.py preview 5 30   # Standbilder -> build/zweites/stills/
+python3 render.py                # rendert ../../ein-zweites-mal.mp4
+```
