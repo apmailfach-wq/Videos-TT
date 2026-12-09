@@ -157,8 +157,8 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
     out = lay.resize((int(LW * r), int(LH * r)), Image.LANCZOS)
     base.alpha_composite(out, (int(x - ox * r), int(hy - oy * r)))
     if photo is not None and arms == "photo":
-        shs = ((x - 1.2 * r, hy + 1.85 * r), (x + 1.2 * r, hy + 1.85 * r))
-        photo_hold(base, x, hy + (3.55 if sit < 0.5 else 3.85) * r, photo, 2.1 * r, skin, oc["base"], shs, rot=3,
+        shs = ((x - 1.0 * r, hy + 2.0 * r), (x + 1.0 * r, hy + 2.0 * r))
+        photo_hold(base, x, hy + 3.0 * r, photo, 1.85 * r, skin, oc["base"], shs, rot=3,
                    t=t, tremble=tremble)
     return hy
 
@@ -268,7 +268,7 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     def R(u, v):   # point in photo space -> screen
         return (cx + u * ca + v * sa, cy - u * sa + v * ca)
     edges = {s: R(s * hw, hh * 0.28) for s in (-1, 1)}
-    elbows = {s: (edges[s][0] + s * 0.9 * S, edges[s][1] + 0.2 * S) for s in (-1, 1)}
+    elbows = {s: (edges[s][0] + s * 0.85 * S, edges[s][1] + 0.05 * S) for s in (-1, 1)}
     pts = [(cx - hw, cy - hh), (cx + hw, cy + hh)] + list(elbows.values()) + list(edges.values())
     if shoulders:
         pts += list(shoulders)
@@ -284,7 +284,7 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     if shoulders:
         for s, sp in zip((-1, 1), shoulders):
             col = sleeve
-            _cap(d, L(sp), L(elbows[s]), 0.95 * S * k, 0.78 * S * k, shade(col, 0.66))
+            _cap(d, L(sp), L(elbows[s]), 0.95 * S * k, 0.78 * S * k, shade(col, 0.86))
             _cap(d, L(sp), L(elbows[s]), 0.87 * S * k, 0.7 * S * k, col)
     # photo with soft drop shadow
     pr = ph.convert("RGBA").resize((ph.width * k, ph.height * k), Image.BICUBIC).rotate(rot, expand=True,

@@ -868,8 +868,8 @@ def mom_with_photo(im, x, y, r, t, **kw):
     global SUB_Y
     SUB_Y = 1730                     # subtitles go below the photo in these shots
     put(im, x, y, who="mom", outfit="knit", r=r, **kw)
-    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (236, 200, 180), (118, 50, 62),
-               ((x - 1.5 * r, y + 2.2 * r), (x + 1.5 * r, y + 2.2 * r)), rot=4, t=t, tremble=1.0)
+    photo_hold(im, x, y + 2.5 * r, family_photo(), 2.15 * r, (236, 200, 180), (118, 50, 62),
+               ((x - 1.45 * r, y + 2.0 * r), (x + 1.45 * r, y + 2.0 * r)), rot=4, t=t, tremble=1.0)
 
 
 def S_wait(t, d):
