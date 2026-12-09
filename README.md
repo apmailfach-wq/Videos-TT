@@ -83,8 +83,8 @@ python3 render.py preview 5 30 # Standbilder
 ## sauna-witz-video.mp4 (Cartoon-Witz)
 
 **Thema:** Ein alter russischer Witz („Анекдот: мужик в женской бане“), ins Deutsche übersetzt und als eigener
-Cartoon umgesetzt: Mann will am Damentag in die Sauna → lauscht → spielt Statue → „Der ist sogar ein Shampoo-Spender!“
-Länge ca. 73 s · 1080×1920 · 30 fps · 5 edge-tts-Stimmen (Erzähler, Mann, Kassiererin, Helga, Gabi)
+Cartoon umgesetzt: Mann will am Damentag in die Sauna → lauscht → spielt Statue → „Tanjaaa! Der ist sogar ein Shampoo-Spender!“
+Länge ca. 73 s · 1080×1920 · 30 fps · 5 edge-tts-Stimmen (Erzähler, Mann, Kassiererin, Sabine, Nicole)
 
 Hook-Titel ab dem ersten Bild, Lippenbewegungen nach Wortzeiten, Wort-für-Wort-Untertitel, Comic-Effekte
 (ZACK!, Zensurbalken, Schaum-Explosion, Emoji-Regen), Comedy-Musik + synthetische Soundeffekte (Boing, Quietschen,

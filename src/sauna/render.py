@@ -282,7 +282,7 @@ def plaque_img():
     d = _d(im)
     d.rounded_rectangle([0, 0, S(520) - 1, S(150) - 1], radius=S(14), fill=(40, 34, 28), outline=(212, 170, 60),
                         width=S(7))
-    d.text((S(260), S(52)), "„Mann mit Besen“", font=font(F_HAND, S(56)), fill=(240, 205, 110), anchor="mm")
+    d.text((S(260), S(52)), "„Mann mit Wedel“", font=font(F_HAND, S(56)), fill=(240, 205, 110), anchor="mm")
     d.text((S(260), S(110)), "Bronze · 2026 · bitte nicht berühren", font=font(F_BODY_B, S(24)),
            fill=(220, 200, 160), anchor="mm")
     return shadowed(downsample(im))
@@ -333,8 +333,8 @@ ARMS = {   # (shoulderL, elbowL, handL), (shoulderR, elbowR, handR)  -- in sprit
 
 LOOK = {
     "mann":  dict(towel="waist", tcol=(255, 255, 255), stripe=(70, 140, 230), belly=165, hair="bald"),
-    "helga": dict(towel="body", tcol=(255, 140, 185), stripe=(255, 255, 255), belly=140, hair="turban"),
-    "gabi":  dict(towel="body", tcol=(90, 190, 240), stripe=(255, 255, 255), belly=125, hair="blonde"),
+    "sabine": dict(towel="body", tcol=(255, 140, 185), stripe=(255, 255, 255), belly=140, hair="turban"),
+    "nicole":  dict(towel="body", tcol=(90, 190, 240), stripe=(255, 255, 255), belly=125, hair="blonde"),
     "kasse": dict(towel="shirt", tcol=(30, 180, 160), stripe=(255, 255, 255), belly=130, hair="bob"),
 }
 
@@ -414,7 +414,7 @@ def _face(d, who, expr, mouth, hx, hy):
         d.arc([S(hx - 12), S(hy + 8), S(hx + 12), S(hy + 34)], 300, 120, fill=OUT_C, width=S(5))
     # mouth
     my = hy + 66
-    lip = (200, 40, 60) if who in ("helga", "gabi") else OUT_C
+    lip = (200, 40, 60) if who in ("sabine", "nicole") else OUT_C
     if expr == "shout" or (mouth and expr in ("shock", "sweat")):
         _ell(d, [hx - 40, my - 30, hx + 40, my + 40], (110, 20, 30), 6, lip)
         _ell(d, [hx - 22, my + 14, hx + 22, my + 36], (240, 100, 110), 0, None)
@@ -869,21 +869,21 @@ def shot_dusche(f, t):
     pop_in(f, emoji("🧼", 110), t, OFF[3] + 0.8, 300, 760)
 
 
-def women_walk(f, t, t0, mode="enter", gabi_kw=None, helga_kw=None):
+def women_walk(f, t, t0, mode="enter", nicole_kw=None, sabine_kw=None):
     p = ease_out((t - t0) / 1.2)
     bob = -abs(math.sin(t * 9)) * 14 if p < 1 else 0
     hx, gx = lerp(1350, 880, p), lerp(1150, 640, p)
     hk = dict(expr="happy", pose="down")
     gk = dict(expr="happy", pose="down")
-    hk.update(helga_kw or {})
-    gk.update(gabi_kw or {})
-    draw_char(f, "helga", hx, s=0.88, flip=True, bob=bob, **hk)
-    draw_char(f, "gabi", gx, s=0.88, flip=True, bob=bob, **gk)
+    hk.update(sabine_kw or {})
+    gk.update(nicole_kw or {})
+    draw_char(f, "sabine", hx, s=0.88, flip=True, bob=bob, **hk)
+    draw_char(f, "nicole", gx, s=0.88, flip=True, bob=bob, **gk)
 
 
 def shot_enter(f, t):
     f.alpha_composite(bg("umkleide"))
-    women_walk(f, t, at(3, "da") - 0.1, helga_kw=dict(mouth=int(t * 5) % 2), gabi_kw=dict(mouth=int(t * 5 + 1) % 2))
+    women_walk(f, t, at(3, "da") - 0.1, sabine_kw=dict(mouth=int(t * 5) % 2), nicole_kw=dict(mouth=int(t * 5 + 1) % 2))
     pop_in(f, emoji("👀", 120), t, at(3, "frauen"), 160, 760)
 
 
@@ -894,7 +894,7 @@ def peek_man(f, t, expr="sneaky", x=255, extra=None):
 
 def shot_peek(f, t):
     f.alpha_composite(bg("umkleide"))
-    women_walk(f, t, -10, helga_kw=dict(mouth=0, pose="talk"))
+    women_walk(f, t, -10, sabine_kw=dict(mouth=0, pose="talk"))
     tp = at(3, "der")
     sl = ease_out((t - tp) / 0.5)
     peek_man(f, t, x=lerp(60, 255, sl))
@@ -904,8 +904,8 @@ def shot_peek(f, t):
 
 def shot_story(f, t):
     f.alpha_composite(bg("umkleide"))
-    women_walk(f, t, -10, helga_kw=dict(mouth=speaking(4, t), pose="talk", expr="excited"),
-               gabi_kw=dict(expr="normal"))
+    women_walk(f, t, -10, sabine_kw=dict(mouth=speaking(4, t), pose="talk", expr="excited"),
+               nicole_kw=dict(expr="normal"))
     peek_man(f, t, expr="sneaky")
     ta = at(4, "ausland") - 0.3
     if t >= ta:
@@ -997,8 +997,8 @@ def shot_entdeckt(f, t):
             d.ellipse([x - 14, y - 10, x + 14, y + 22], fill=(120, 200, 255), outline=OUT_C, width=4)
     point = t >= at(7, "guck")
     women_walk(f, t, OFF[7] - 0.6,
-               gabi_kw=dict(mouth=speaking(7, t), pose="point" if point else "down", expr="excited"),
-               helga_kw=dict(expr="shock" if point else "happy"))
+               nicole_kw=dict(mouth=speaking(7, t), pose="point" if point else "down", expr="excited"),
+               sabine_kw=dict(expr="shock" if point else "happy"))
     pop_in(f, emoji("😍", 130), t, at(7, "guck") + 0.1, 600, 500)
     pop_in(f, bubble_text_img("NEU!", col=YELLOW, size=60, jag=True), t, at(7, "jetzt"), 820, 520)
 
@@ -1039,14 +1039,14 @@ def close_scene(f, t, pointe=False):
     draw_char(f, "mann", 380 + sh, s=0.9, expr=expr, pose=pose, items=items, gold=True)
     hip = char_point(380, CX, 655, s=0.9)
     paste_c(f, censor_img(), hip[0] + sh, hip[1])
-    # Gabi reaching with her right arm (mirrored sprite -> arm points left)
+    # Nicole reaching with her right arm (mirrored sprite -> arm points left)
     reach_hand_dx = (ARMS["reach"][1][4]) * 0.9
     gx = hip[0] + reach_hand_dx + 40 + tug * 26
     if pointe:
-        draw_char(f, "gabi", 760, s=0.9, expr="shout", pose="shout", mouth=1)
+        draw_char(f, "nicole", 760, s=0.9, expr="shout", pose="shout", mouth=1)
     else:
-        draw_char(f, "gabi", gx, s=0.9, expr="excited", pose="reach", flip=True)
-        draw_char(f, "helga", 1010, s=0.86, expr="shock" if t >= zs[2] else "happy", flip=True)
+        draw_char(f, "nicole", gx, s=0.9, expr="excited", pose="reach", flip=True)
+        draw_char(f, "sabine", 1010, s=0.86, expr="shock" if t >= zs[2] else "happy", flip=True)
     # flying broom / bowl
     for k, (img, tz) in enumerate(((broom_img(), za[0]), (bowl_img(), za[1]))):
         u = t - tz
@@ -1063,8 +1063,8 @@ def shot_ziehen(f, t):
     pop_in(f, burst_img("ZACK!"), t, za[0], 820, 620, s=0.8, t1=za[1])
     pop_in(f, burst_img("ZACK!", col=(120, 230, 255)), t, za[1], 820, 620, s=0.8, t1=zs[2])
     for k in (2, 3, 4):
-        pos = ((760, 560), (240, 520), (560, 470))[k - 2]
-        pop_in(f, burst_img("ZIEH!", col=(255, 150, 200), size=260 + 50 * (k - 2), tcol=WHITE), t, zs[k],
+        pos = ((880, 660), (180, 990), (600, 540))[k - 2]
+        pop_in(f, burst_img("ZIEH!", col=(255, 150, 200), size=260 + 50 * (k - 2), tcol=OUT_C), t, zs[k],
                pos[0], pos[1], s=0.75, t1=OFF[9])
     if t >= zs[3]:   # steam from the statue's ears
         for k, side in enumerate((-1, 1)):
@@ -1082,7 +1082,7 @@ def shot_pointe(f, t):
     t0 = OFF[9]
     foam(f, t0, t, hip[0], hip[1] - 20, n=90)
     pop_in(f, bottle_img(), t, at(9, "shampoo") - 0.15, hip[0] - 230, hip[1] - 120, s=0.85)
-    pop_in(f, bubble_text_img("USCHIII!!!", col=YELLOW, size=64, jag=True), t, t0 + 0.05, 760, 580)
+    pop_in(f, bubble_text_img("TANJAAA!!!", col=YELLOW, size=64, jag=True), t, t0 + 0.05, 760, 580)
     u = t - t0
     if u < 0.3:
         f.alpha_composite(Image.new("RGBA", f.size, (255, 255, 255, int(255 * (1 - u / 0.3)))))
@@ -1151,7 +1151,7 @@ def build_shots():
         (OFF[3] - 0.1, shot_dusche, "ER DUSCHT… 🚿"),
         (at(3, "da") - 0.15, shot_enter, "…DA KOMMEN\nZWEI FRAUEN 👀"),
         (at(3, "der") - 0.15, shot_peek, "ER LAUSCHT 👂"),
-        (OFF[4] - 0.1, shot_story, "HELGA ERZÄHLT\nVOM URLAUB ✈️"),
+        (OFF[4] - 0.1, shot_story, "SABINE ERZÄHLT\nVOM URLAUB ✈️"),
         (OFF[5] - 0.1, shot_statuen, "DIE STATUEN-\nSAUNA 🗿"),
         (OFF[6] - 0.1, shot_pose, "PLAN B:\nSTATUE SPIELEN 🗿"),
         (OFF[7] - 0.15, shot_entdeckt, "„JETZT HABEN\nWIR DIE AUCH!“ 😍"),
@@ -1245,8 +1245,8 @@ def build_caps():
     return out
 
 
-SPEAKER_COL = {"erz": WHITE, "mann": (140, 220, 255), "kasse": (150, 255, 200), "helga": (255, 170, 210),
-               "gabi": (255, 220, 120), "schrei": (255, 220, 120)}
+SPEAKER_COL = {"erz": WHITE, "mann": (140, 220, 255), "kasse": (150, 255, 200), "sabine": (255, 170, 210),
+               "nicole": (255, 220, 120), "schrei": (255, 220, 120)}
 
 
 @lru_cache(maxsize=1024)
