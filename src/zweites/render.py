@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "zweites"
 EL = BUILD / "el"
 W, H, FPS, SR = 1080, 1920, 30, 48000
-MAXLEN = 51.5
+MAXLEN = 56.8
 F_SUB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 F_SUB_I = "/usr/share/fonts/opentype/inter/Inter-BoldItalic.otf"
 F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
@@ -62,14 +62,14 @@ SEGS = [  # key, ElevenLabs generation id, role, silence before
     ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.17),
     ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.23),
     ("mom2", "AAfrwxGyJoPf2Bnwu52h", "dia", 0.15),
-    ("bro2", "PZp0FW6ngdUTG5Cfw3YB", "dia", 0.07),
+    ("bro2", "hpEuhKrPZMLXcNG79O8z", "dia", 0.12),
     ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.2),
-    ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.12),
+    ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.9),
 ]
 END_HOLD = 1.0
 DROP = {"n7a": [(3, 3), (8, 12)], "mom": [(14, 17)], "n2": [(9, 15)], "bro": [(13, 19)]}   # clauses that repeat what was already said
-TEMPO_DIA = 1.18
-CAP = {"nar": 0.12, "dia": 0.22}
+TEMPO_DIA = 1.1
+CAP = {"nar": 0.16, "dia": 0.26}
 
 
 @lru_cache(None)
@@ -865,8 +865,10 @@ def S_du_down(t, d):
 
 
 def mom_with_photo(im, x, y, r, t, **kw):
+    global SUB_Y
+    SUB_Y = 1730                     # subtitles go below the photo in these shots
     put(im, x, y, who="mom", outfit="cardigan", r=r, **kw)
-    photo_hold(im, x, y + 3.15 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
+    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
                ((x - 1.62 * r, y + 1.9 * r), (x + 1.62 * r, y + 1.9 * r)), rot=4, t=t, tremble=1.0)
 
 
@@ -1085,6 +1087,9 @@ def sub_img(text, role):
 SUBS = []
 
 
+SUB_Y = 1330
+
+
 def draw_subs(im, t):
     global SUBS
     if not SUBS:
@@ -1096,7 +1101,7 @@ def draw_subs(im, t):
             if a < 1:
                 s = s.copy()
                 s.putalpha(s.getchannel("A").point(lambda v: int(v * a)))
-            im.alpha_composite(s, (int(W / 2 - s.width / 2), 1330))
+            im.alpha_composite(s, (int(W / 2 - s.width / 2), SUB_Y))
             return
 
 
@@ -1163,6 +1168,8 @@ def render_frame(i):
     fn, t0, t1 = shot_at(t)
     SHOT_T0[0] = t0
     lt, d = t - t0, t1 - t0
+    global SUB_Y
+    SUB_Y = 1330
     im, look, cm = fn(lt, d)
     if cm:
         z, fx, fy = cm
