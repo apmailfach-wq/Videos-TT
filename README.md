@@ -77,3 +77,21 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## sauna-witz-video.mp4 (Cartoon-Witz)
+
+**Thema:** Ein alter russischer Witz („Анекдот: мужик в женской бане“), ins Deutsche übersetzt und als eigener
+Cartoon umgesetzt: Mann will am Damentag in die Sauna → lauscht → spielt Statue → „Der ist sogar ein Shampoo-Spender!“
+Länge ca. 73 s · 1080×1920 · 30 fps · 5 edge-tts-Stimmen (Erzähler, Mann, Kassiererin, Helga, Gabi)
+
+Hook-Titel ab dem ersten Bild, Lippenbewegungen nach Wortzeiten, Wort-für-Wort-Untertitel, Comic-Effekte
+(ZACK!, Zensurbalken, Schaum-Explosion, Emoji-Regen), Comedy-Musik + synthetische Soundeffekte (Boing, Quietschen,
+Pfeife vor der Pointe), Teilen-Aufruf am Ende („Schick das deinem Kumpel, der immer zu lange duscht!“).
+
+```bash
+cd src/sauna
+python3 tts.py                  # Stimmen je Zeile (script.py: VOICES / LINES) -> build/sauna/
+python3 render.py               # rendert ../../sauna-witz-video.mp4
+python3 render.py times         # Schnittliste
+python3 render.py preview 5 30  # Standbilder
+```
