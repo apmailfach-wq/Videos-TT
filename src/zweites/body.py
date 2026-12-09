@@ -220,40 +220,31 @@ def collar(d, P, kind, oc, skin, who):
 
 
 def _grip(d, E, s, S, skin, sleeve, elbow):
-    """One hand gripping a photo's side edge E (s=-1 left edge, +1 right edge). S = hand size in px."""
-    sk_d, sk_dd = shade(skin, 0.8), shade(skin, 0.62)
+    """One hand holding a photo's side edge E (s=-1 left edge, +1 right edge), seen from the front.
+    Fingers are hidden behind the photo; visible: the side of the hand wrapping the edge and a short thumb
+    lying flat on the front, pointing inwards. S = hand size in px."""
+    sk_d, sk_dd = shade(skin, 0.82), shade(skin, 0.58)
+    lw = max(1, int(0.045 * S))
     ex, ey = E
-    wr = (ex + s * 0.46 * S, ey + 0.42 * S)
-    # forearm sleeve up to the wrist
-    _cap(d, elbow, wr, 0.7 * S, 0.6 * S, shade(sleeve, 0.66))
-    _cap(d, elbow, wr, 0.62 * S, 0.52 * S, sleeve)
-    _cap(d, (wr[0] - s * 0.04 * S, wr[1] - 0.03 * S), wr, 0.6 * S, 0.56 * S, shade(sleeve, 0.85))
-    # curled fingers wrapping round the back of the photo (seen from the side of the hand)
+    wr = (ex + s * 0.36 * S, ey + 0.4 * S)
+    # forearm sleeve up to the wrist + cuff
+    _cap(d, elbow, wr, 0.74 * S, 0.56 * S, shade(sleeve, 0.66))
+    _cap(d, elbow, wr, 0.67 * S, 0.49 * S, sleeve)
+    _cap(d, (wr[0] + s * 0.06 * S, wr[1] + 0.06 * S), wr, 0.52 * S, 0.5 * S, shade(sleeve, 0.8))
+    # wrist
+    hc = (ex + s * 0.17 * S, ey + 0.05 * S)
+    _cap(d, wr, hc, 0.4 * S, 0.44 * S, sk_dd)
+    _cap(d, wr, hc, 0.34 * S, 0.38 * S, skin)
+    # side of the hand wrapping round the edge: compact rounded block
+    bb = [hc[0] - 0.24 * S, hc[1] - 0.3 * S, hc[0] + 0.24 * S, hc[1] + 0.3 * S]
+    d.rounded_rectangle([bb[0] - lw, bb[1] - lw, bb[2] + lw, bb[3] + lw], radius=0.22 * S, fill=sk_dd)
+    d.rounded_rectangle(bb, radius=0.2 * S, fill=skin)
+    # finger joints seen from the side, on the outer edge of the hand
     for i in range(4):
-        fy = ey - 0.34 * S + i * 0.19 * S
-        fx = ex + s * (0.36 + 0.03 * (i == 1 or i == 2)) * S
-        d.ellipse([fx - 0.15 * S, fy - 0.11 * S, fx + 0.15 * S, fy + 0.11 * S], fill=sk_dd)
-        d.ellipse([fx - 0.13 * S, fy - 0.09 * S, fx + 0.13 * S, fy + 0.09 * S], fill=sk_d if s > 0 else skin)
-        d.arc([fx - 0.13 * S, fy - 0.09 * S, fx + 0.13 * S, fy + 0.09 * S], 200 if s < 0 else -20,
-              340 if s < 0 else 160, fill=sk_dd, width=max(1, int(0.025 * S)))
-    # back of the hand / palm side over the edge
-    pc = (ex + s * 0.17 * S, ey + 0.02 * S)
-    d.ellipse([pc[0] - 0.3 * S, pc[1] - 0.44 * S, pc[0] + 0.3 * S, pc[1] + 0.44 * S], fill=sk_dd)
-    d.ellipse([pc[0] - 0.27 * S, pc[1] - 0.41 * S, pc[0] + 0.27 * S, pc[1] + 0.41 * S], fill=skin)
-    d.ellipse([pc[0] + s * 0.02 * S - 0.16 * S, pc[1] - 0.3 * S, pc[0] + s * 0.02 * S + 0.12 * S, pc[1] + 0.25 * S],
-              fill=mix(skin, (255, 240, 228), 0.25) if s < 0 else skin)
-    _cap(d, wr, (pc[0] + s * 0.05 * S, pc[1] + 0.25 * S), 0.46 * S, 0.5 * S, skin)
-    # thumb lying on the front of the photo
-    t0 = (ex + s * 0.04 * S, ey - 0.12 * S)
-    t1 = (ex - s * 0.18 * S, ey - 0.3 * S)
-    t2 = (ex - s * 0.32 * S, ey - 0.38 * S)
-    for w, col in ((0.24, sk_dd), (0.19, skin)):
-        _cap(d, t0, t1, w * S, (w - 0.01) * S, col)
-        _cap(d, t1, t2, (w - 0.01) * S, (w - 0.03) * S, col)
-    nx, ny = t2[0] + s * 0.02 * S, t2[1] + 0.01 * S
-    d.ellipse([nx - 0.07 * S, ny - 0.05 * S, nx + 0.07 * S, ny + 0.05 * S], fill=mix(skin, (255, 232, 226), 0.55))
-    d.line([(t1[0] + s * 0.02 * S, t1[1] + 0.06 * S), (t1[0] - s * 0.05 * S, t1[1] + 0.09 * S)], fill=sk_d,
-           width=max(1, int(0.02 * S)))
+        cy = hc[1] - 0.24 * S + i * 0.155 * S
+        fx = hc[0] + s * 0.2 * S
+        d.ellipse([fx - 0.1 * S, cy - 0.085 * S, fx + 0.1 * S, cy + 0.085 * S], fill=sk_dd)
+        d.ellipse([fx - 0.08 * S, cy - 0.065 * S, fx + 0.08 * S, cy + 0.065 * S], fill=sk_d)
 
 
 def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t=0.0, tremble=0.0):
@@ -261,14 +252,14 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     ph = photo.resize((int(pw), int(pw * photo.height / photo.width)), Image.BICUBIC)
     jx, jy = shake_xy(t, tremble, 5)
     cx, cy = cx + jx, cy + jy
-    S = pw * 0.34
+    S = pw * 0.27
     hw, hh = ph.width / 2, ph.height / 2
     ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
 
     def R(u, v):   # point in photo space -> screen
         return (cx + u * ca + v * sa, cy - u * sa + v * ca)
-    edges = {s: R(s * hw, hh * 0.18) for s in (-1, 1)}
-    elbows = {s: (edges[s][0] + s * 1.05 * S, edges[s][1] + 1.45 * S) for s in (-1, 1)}
+    edges = {s: R(s * hw, hh * 0.28) for s in (-1, 1)}
+    elbows = {s: (edges[s][0] + s * 0.95 * S, edges[s][1] + 0.5 * S) for s in (-1, 1)}
     pts = [(cx - hw, cy - hh), (cx + hw, cy + hh)] + list(elbows.values()) + list(edges.values())
     if shoulders:
         pts += list(shoulders)
@@ -284,8 +275,8 @@ def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t
     if shoulders:
         for s, sp in zip((-1, 1), shoulders):
             col = sleeve if s < 0 else shade(sleeve, 0.85)
-            _cap(d, L(sp), L(elbows[s]), 0.78 * S * k, 0.7 * S * k, shade(col, 0.66))
-            _cap(d, L(sp), L(elbows[s]), 0.7 * S * k, 0.62 * S * k, col)
+            _cap(d, L(sp), L(elbows[s]), 0.95 * S * k, 0.78 * S * k, shade(col, 0.66))
+            _cap(d, L(sp), L(elbows[s]), 0.87 * S * k, 0.7 * S * k, col)
     # photo with soft drop shadow
     pr = ph.convert("RGBA").resize((ph.width * k, ph.height * k), Image.BICUBIC).rotate(rot, expand=True,
                                                                                           resample=Image.BICUBIC)

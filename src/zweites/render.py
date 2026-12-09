@@ -62,12 +62,13 @@ SEGS = [  # key, ElevenLabs generation id, role, silence before
     ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.35),
     ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.45),
     ("mom2", "AAfrwxGyJoPf2Bnwu52h", "dia", 0.3),
-    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.6),
+    ("bro2", "PZp0FW6ngdUTG5Cfw3YB", "dia", 0.15),
+    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.4),
     ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.25),
 ]
-END_HOLD = 1.3
-DROP = {"n7a": [(8, 12)], "mom": [(14, 17)], "n2": [(9, 15)]}   # clauses that repeat what was already said
-TEMPO_DIA = 1.07
+END_HOLD = 1.1
+DROP = {"n7a": [(3, 3), (8, 12)], "mom": [(14, 17)], "n2": [(9, 15)], "bro": [(13, 19)]}   # clauses that repeat what was already said
+TEMPO_DIA = 1.1
 CAP = {"nar": 0.2, "dia": 0.36}
 
 
@@ -511,7 +512,6 @@ def kids_photo():
     put(ph, 220, 210, who="du23", outfit="hoodie", expr="happy", r=78)
     put(ph, 400, 250, who="teen", outfit="teenhood", expr="happy", r=70)
     q = pen(ph)
-    hand(q, 345, 330, 46, 0.4, (238, 198, 168), rot=0.3)
     ph = Image.blend(ph, Image.new("RGBA", ph.size, (236, 210, 160, 255)), 0.25)
     im.paste(ph, (40, 40))
     return im
@@ -525,8 +525,6 @@ def family_photo():
     put(ph, 160, 160, who="son", outfit="shirt", expr="happy", r=70)
     put(ph, 320, 175, who="gf", outfit="dress", expr="happy", r=64)
     q = pen(ph)
-    q.d.ellipse([280, 300, 400, 400], fill=(196, 150, 160))
-    hand(q, 335, 320, 40, 0.15, (240, 204, 178), rot=1.2)
     im.paste(ph, (24, 24))
     return im
 
@@ -835,7 +833,7 @@ def S_du_shock(t, d):
 def S_bro_speak(t, d):
     im = BGI("stair_t", 3).copy()
     ta = t + SHOT_T0[0]
-    look_up = ta > T("bro", "du", 1) - 0.2
+    look_up = ta > T("bro", "sag") - 0.2
     jx, jy = shake(t, 1.2)
     put(im, 540 + jx, 860 + jy, who="bro", outfit="wool", expr="despair", r=215,
         look=(0, -0.05) if look_up else (0.3, 0.8), tilt=0.0 if look_up else 0.4, pale=1,
@@ -868,7 +866,7 @@ def S_du_down(t, d):
 
 def mom_with_photo(im, x, y, r, t, **kw):
     put(im, x, y, who="mom", outfit="cardigan", r=r, **kw)
-    photo_hold(im, x, y + 3.35 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
+    photo_hold(im, x, y + 3.15 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
                ((x - 1.62 * r, y + 1.9 * r), (x + 1.62 * r, y + 1.9 * r)), rot=4, t=t, tremble=1.0)
 
 
@@ -923,6 +921,18 @@ def S_bro_final(t, d):
     put(im, 540 + jx, 860 + jy, who="bro", outfit="wool", expr="despair", r=205, look=(0, 0), pale=1, tears=3,
         red_eyes=1, flush=1, mouth=0.15, blink=blink(t, 3.0), rim=(170, 230, 210))
     return im, "cold", cam(t, d, 1.0, 1.15, (0.55, 0.46), (0.5, 0.43))
+
+
+def S_bro_plea(t, d):
+    """The surgeon breaks down: 'Hilf mir ein letztes Mal, Großer … ich flehe dich an!'"""
+    im = BGI("stair_t", 3).copy()
+    ta = t + SHOT_T0[0]
+    sob = 1.0 + 1.5 * clamp01((ta - T("bro2", "ich") + 0.15) / 0.3)
+    jx, jy = shake(t, 1.3 * sob)
+    hy = 860 + jy + 6 * math.sin(t * 2 * math.pi * 2.2) * (sob - 1)      # sobbing shoulders
+    put(im, 540 + jx, hy, who="bro", outfit="wool", expr="despair", r=215, look=(0, -0.08), tilt=0.15, pale=1,
+        tears=3, red_eyes=1, flush=1, mouth=mouth_at(ta), blink=blink(t, 2.6, 0.4), rim=(170, 230, 210))
+    return im, "cold", cam(t, d, 1.02, 1.28, (0.5, 0.46), (0.5, 0.4))
 
 
 def S_mom_final(t, d):
@@ -1019,7 +1029,8 @@ def build_shots():
     add(T("mom", "seine") - 0.08, S_photo_chest)
     add(T("mom", "bitte") - 0.15, S_mom_speak)
     add(T("mom2", "nur") - 0.1, S_du_speechless)
-    add(T("n7a") - 0.05, S_bro_final)
+    add(T("bro2") - 0.15, S_bro_plea)
+    add(T("n7a") - 0.05, S_bars)
     add(T("n7a", "jetzt") - 0.1, S_mom_final)
     add(T("n7a", "familie") - 0.05, S_du_tears)
     add(T("n7b") - 0.1, S_alone)
@@ -1309,7 +1320,7 @@ def build_audio():
         put_(add(tone(90, 0.25, 0.05, (1, 0.6, 0.3)), bandnoise(int(0.1 * SR), 100, 1500, rng) * env(int(0.1 * SR), 0.0005, 0.02)),
              shot_t["S_door"] - 0.55 + k * 0.17, 0.5)
     # heartbeat under the final montage
-    hb = shot_t["S_bro_final"]
+    hb = shot_t["S_bro_plea"]
     k = 0
     while hb + k * 0.82 < total - END_HOLD - 0.3:
         b = hb + k * 0.82
