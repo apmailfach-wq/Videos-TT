@@ -82,9 +82,9 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
             kstand = (s * 0.68 + s * 0.1 * lift, hip + 1.75 - lift * 0.55)
             ksit = (s * 0.8, hip + 0.35)
             knee = (kstand[0] + (ksit[0] - kstand[0]) * sit, kstand[1] + (ksit[1] - kstand[1]) * sit)
-        col = pants if s < 0 or dir else shade(pants, 0.82)
+        col = pants
         if dir and s == -dir:
-            col = shade(pants, 0.75)
+            col = shade(pants, 0.9)
         tw = 0.82 + 0.25 * sit
         _cap(d, P(*root), P(*knee), tw * k, (0.66 + 0.18 * sit) * k, col)
         _cap(d, P(*knee), P(foot[0], foot[1] - 0.05), 0.64 * k, 0.5 * k, col)
