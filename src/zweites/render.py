@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from chars import U, bez, mix, portrait, put, shade  # noqa: E402
 import bgs as B  # noqa: E402
 import chars as _chars  # noqa: E402
-from body import figure  # noqa: E402
+from body import figure, photo_hold  # noqa: E402
 
 
 def place(cam_, X, Z, scale=1.0):
@@ -867,15 +867,8 @@ def S_du_down(t, d):
 
 def mom_with_photo(im, x, y, r, t, **kw):
     put(im, x, y, who="mom", outfit="cardigan", r=r, **kw)
-    fp = family_photo()
-    s = r / 150 * 0.62
-    fp2 = fp.resize((int(fp.width * s), int(fp.height * s)), Image.BILINEAR).rotate(4, expand=True,
-                                                                                     resample=Image.BICUBIC)
-    im.alpha_composite(fp2, (int(x - fp2.width / 2), int(y + 1.75 * r)))
-    p = pen(im)
-    for sx in (-1, 1):
-        hand(p, x + sx * fp2.width * 0.45, y + 1.75 * r + fp2.height * 0.55, 0.5 * r, 0.55, (226, 190, 166),
-             rot=-sx * 1.2, side=-sx, sleeve=(178, 156, 128))
+    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
+               ((x - 1.62 * r, y + 1.9 * r), (x + 1.62 * r, y + 1.9 * r)), rot=4, t=t, tremble=1.0)
 
 
 def S_wait(t, d):
@@ -911,15 +904,7 @@ def S_photo_chest(t, d):
     p.d.rectangle([0, 0, W, H], fill=(178, 156, 128))
     p.d.polygon([(380, 0), (700, 0), (540, 700)], fill=(236, 230, 220))
     glow(im, 300, 300, 900, (255, 240, 210), 0.3)
-    fp = family_photo()
-    jx, jy = shake(t, 3)
-    s = 1.55
-    fp2 = fp.resize((int(fp.width * s), int(fp.height * s)), Image.BICUBIC).rotate(3, expand=True,
-                                                                                    resample=Image.BICUBIC)
-    im.alpha_composite(fp2, (int(540 - fp2.width / 2 + jx), int(800 - fp2.height / 2 + jy)))
-    for sx in (-1, 1):
-        hand(p, 540 + sx * fp2.width * 0.47 + jx, 880 + jy, 170, 0.55, (226, 190, 166), rot=-sx * 1.25, side=-sx,
-             sleeve=(178, 156, 128))
+    photo_hold(im, 540, 780, family_photo(), 780, (232, 192, 166), (178, 156, 128), rot=3, t=t, tremble=2.0)
     return im, "clinic", cam(t, d, 1.0, 1.12, (0.5, 0.42))
 
 

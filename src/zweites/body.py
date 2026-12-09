@@ -119,7 +119,9 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
             else:
                 a1 = s * 0.2 + 0.1 * walk * math.sin(p) * s
                 a2 = s * 0.05 - 0.25 * walk * max(0.0, math.sin(p)) * s
-        elif arms in ("photo", "wring", "knees"):
+        elif arms == "photo":
+            continue
+        elif arms in ("wring", "knees"):
             a1 = s * 0.06
             a2 = -s * (1.25 if arms != "knees" else 0.45)
         elif arms == "cuffed":
@@ -146,13 +148,7 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
     tx, ty = shake_xy(t, tremble * 0.5, 3)
     lay.alpha_composite(img, (int(ox * k - ax + tx * k * 0.02), int(oy * k - ay + ty * k * 0.02)))
     collar(d, P, kind, oc, skin, spec.get("who"))
-    if photo is not None and arms == "photo":
-        cx = sum(h[1][0] for h in hands) / 2
-        cy = sum(h[1][1] for h in hands) / 2 - 0.35
-        pw = 2.3 * k
-        ph = photo.resize((int(pw), int(pw * photo.height / photo.width)), Image.BILINEAR)
-        lay.alpha_composite(ph, (int((cx + ox) * k - ph.width / 2), int((cy + oy) * k - ph.height / 2)))
-    if arms != "cuffed":
+    if arms != "cuffed" and arms != "photo":
         for s, hd in hands:
             hc = skin if s < 0 else shade(skin, 0.86)
             d.ellipse([*P(hd[0] - 0.27, hd[1] - 0.22), *P(hd[0] + 0.27, hd[1] + 0.3)], fill=hc)
@@ -160,6 +156,10 @@ def figure(base, x, feet_y, r, walk=0.0, phase=0.0, dir=0, sit=0.0, arms="hang",
                       fill=hc)
     out = lay.resize((int(LW * r), int(LH * r)), Image.LANCZOS)
     base.alpha_composite(out, (int(x - ox * r), int(hy - oy * r)))
+    if photo is not None and arms == "photo":
+        shs = ((x - 1.2 * r, hy + 1.85 * r), (x + 1.2 * r, hy + 1.85 * r))
+        photo_hold(base, x, hy + (3.55 if sit < 0.5 else 3.85) * r, photo, 2.1 * r, skin, oc["base"], shs, rot=3,
+                   t=t, tremble=tremble)
     return hy
 
 
@@ -217,6 +217,89 @@ def collar(d, P, kind, oc, skin, who):
         d.polygon([P(*q) for q in [(-0.4, 1.34), (0.4, 1.34), (0.0, 2.2)]], fill=(236, 230, 220))
     elif kind == "shirt":
         d.polygon([P(*q) for q in [(-0.4, 1.34), (0.4, 1.34), (0.2, 1.7), (-0.2, 1.7)]], fill=dark)
+
+
+def _grip(d, E, s, S, skin, sleeve, elbow):
+    """One hand gripping a photo's side edge E (s=-1 left edge, +1 right edge). S = hand size in px."""
+    sk_d, sk_dd = shade(skin, 0.8), shade(skin, 0.62)
+    ex, ey = E
+    wr = (ex + s * 0.46 * S, ey + 0.42 * S)
+    # forearm sleeve up to the wrist
+    _cap(d, elbow, wr, 0.7 * S, 0.6 * S, shade(sleeve, 0.66))
+    _cap(d, elbow, wr, 0.62 * S, 0.52 * S, sleeve)
+    _cap(d, (wr[0] - s * 0.04 * S, wr[1] - 0.03 * S), wr, 0.6 * S, 0.56 * S, shade(sleeve, 0.85))
+    # curled fingers wrapping round the back of the photo (seen from the side of the hand)
+    for i in range(4):
+        fy = ey - 0.34 * S + i * 0.19 * S
+        fx = ex + s * (0.36 + 0.03 * (i == 1 or i == 2)) * S
+        d.ellipse([fx - 0.15 * S, fy - 0.11 * S, fx + 0.15 * S, fy + 0.11 * S], fill=sk_dd)
+        d.ellipse([fx - 0.13 * S, fy - 0.09 * S, fx + 0.13 * S, fy + 0.09 * S], fill=sk_d if s > 0 else skin)
+        d.arc([fx - 0.13 * S, fy - 0.09 * S, fx + 0.13 * S, fy + 0.09 * S], 200 if s < 0 else -20,
+              340 if s < 0 else 160, fill=sk_dd, width=max(1, int(0.025 * S)))
+    # back of the hand / palm side over the edge
+    pc = (ex + s * 0.17 * S, ey + 0.02 * S)
+    d.ellipse([pc[0] - 0.3 * S, pc[1] - 0.44 * S, pc[0] + 0.3 * S, pc[1] + 0.44 * S], fill=sk_dd)
+    d.ellipse([pc[0] - 0.27 * S, pc[1] - 0.41 * S, pc[0] + 0.27 * S, pc[1] + 0.41 * S], fill=skin)
+    d.ellipse([pc[0] + s * 0.02 * S - 0.16 * S, pc[1] - 0.3 * S, pc[0] + s * 0.02 * S + 0.12 * S, pc[1] + 0.25 * S],
+              fill=mix(skin, (255, 240, 228), 0.25) if s < 0 else skin)
+    _cap(d, wr, (pc[0] + s * 0.05 * S, pc[1] + 0.25 * S), 0.46 * S, 0.5 * S, skin)
+    # thumb lying on the front of the photo
+    t0 = (ex + s * 0.04 * S, ey - 0.12 * S)
+    t1 = (ex - s * 0.18 * S, ey - 0.3 * S)
+    t2 = (ex - s * 0.32 * S, ey - 0.38 * S)
+    for w, col in ((0.24, sk_dd), (0.19, skin)):
+        _cap(d, t0, t1, w * S, (w - 0.01) * S, col)
+        _cap(d, t1, t2, (w - 0.01) * S, (w - 0.03) * S, col)
+    nx, ny = t2[0] + s * 0.02 * S, t2[1] + 0.01 * S
+    d.ellipse([nx - 0.07 * S, ny - 0.05 * S, nx + 0.07 * S, ny + 0.05 * S], fill=mix(skin, (255, 232, 226), 0.55))
+    d.line([(t1[0] + s * 0.02 * S, t1[1] + 0.06 * S), (t1[0] - s * 0.05 * S, t1[1] + 0.09 * S)], fill=sk_d,
+           width=max(1, int(0.02 * S)))
+
+
+def photo_hold(base, cx, cy, photo, pw, skin, sleeve, shoulders=None, rot=0.0, t=0.0, tremble=0.0):
+    """Two real hands holding a photo (centre cx, cy, width pw px). shoulders = ((lx, ly), (rx, ry)) or None."""
+    ph = photo.resize((int(pw), int(pw * photo.height / photo.width)), Image.BICUBIC)
+    jx, jy = shake_xy(t, tremble, 5)
+    cx, cy = cx + jx, cy + jy
+    S = pw * 0.34
+    hw, hh = ph.width / 2, ph.height / 2
+    ca, sa = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+
+    def R(u, v):   # point in photo space -> screen
+        return (cx + u * ca + v * sa, cy - u * sa + v * ca)
+    edges = {s: R(s * hw, hh * 0.18) for s in (-1, 1)}
+    elbows = {s: (edges[s][0] + s * 1.05 * S, edges[s][1] + 1.45 * S) for s in (-1, 1)}
+    pts = [(cx - hw, cy - hh), (cx + hw, cy + hh)] + list(elbows.values()) + list(edges.values())
+    if shoulders:
+        pts += list(shoulders)
+    m = 0.8 * S
+    x0, y0 = min(p[0] for p in pts) - m, min(p[1] for p in pts) - m
+    x1, y1 = max(p[0] for p in pts) + m, max(p[1] for p in pts) + m
+    k = SS
+    lay = Image.new("RGBA", (int((x1 - x0) * k), int((y1 - y0) * k)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+
+    def L(p):
+        return ((p[0] - x0) * k, (p[1] - y0) * k)
+    if shoulders:
+        for s, sp in zip((-1, 1), shoulders):
+            col = sleeve if s < 0 else shade(sleeve, 0.85)
+            _cap(d, L(sp), L(elbows[s]), 0.78 * S * k, 0.7 * S * k, shade(col, 0.66))
+            _cap(d, L(sp), L(elbows[s]), 0.7 * S * k, 0.62 * S * k, col)
+    # photo with soft drop shadow
+    pr = ph.convert("RGBA").resize((ph.width * k, ph.height * k), Image.BICUBIC).rotate(rot, expand=True,
+                                                                                          resample=Image.BICUBIC)
+    shd = Image.new("RGBA", pr.size, (0, 0, 0, 0))
+    shd.putalpha(pr.getchannel("A").point(lambda v: int(v * 0.35)))
+    shd = shd.filter(ImageFilter.GaussianBlur(6 * k))
+    px, py = int((cx - x0) * k - pr.width / 2), int((cy - y0) * k - pr.height / 2)
+    lay.alpha_composite(shd, (px + 4 * k, py + 8 * k))
+    lay.alpha_composite(pr, (px, py))
+    for s in (-1, 1):
+        col = sleeve if s < 0 else shade(sleeve, 0.85)
+        _grip(d, L(edges[s]), s, S * k, skin if s < 0 else shade(skin, 0.92), col, L(elbows[s]))
+    out = lay.resize((int(x1 - x0), int(y1 - y0)), Image.LANCZOS)
+    base.alpha_composite(out, (int(x0), int(y0)))
 
 
 def shake_xy(t, amp, seed=1):
