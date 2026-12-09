@@ -56,17 +56,18 @@ SEGS = [  # key, ElevenLabs generation id, role, silence before
     ("n1", "rn7f8XnkCcIjB1ktghs2", "nar", 0.35),
     ("n2", "6oZ5Vk7aXZ3gxnJGmcOw", "nar", 0.2),
     ("n3", "Bwwx0PiW1yvazL4Mifof", "nar", 0.15),
+    ("n3b", "FWTTMPHCRI9FfoYtNHsZ", "nar", 0.15),
     ("n4", "HnNnTOJHYUCvfBRFKBXf", "nar", 0.2),
     ("bro", "aRy8pkBzXqm3jNJnRIAd", "dia", 0.25),
-    ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.45),
-    ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.6),
-    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.85),
+    ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.35),
+    ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.45),
+    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.6),
     ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.25),
 ]
-END_HOLD = 1.4
+END_HOLD = 1.3
 DROP = {"n7a": [(8, 12)]}   # ", um deinen Bruder zu retten" (already said in the hook)
 TEMPO_DIA = 1.04
-CAP = {"nar": 0.26, "dia": 0.42}
+CAP = {"nar": 0.2, "dia": 0.36}
 
 
 @lru_cache(None)
@@ -578,7 +579,7 @@ def hook_frame(k, t):
     """Flash-forward cold open: the three faces of the dilemma, hard cuts."""
     if k == 0:
         im = BGI("stair_t", 4).copy()
-        jx, jy = shake(t, 4)
+        jx, jy = shake(t, 1.5)
         put(im, 540 + jx, 930 + jy, who="bro", outfit="wool", expr="despair", r=220, pale=1, tears=3, red_eyes=1,
             flush=1, mouth=0.35, look=(0, -0.05), rim=(170, 230, 210))
         return im, "cold"
@@ -660,10 +661,28 @@ def S_wheel(t, d):
         blink=0, rim=(255, 170, 90))
     p.d.rectangle([0, 1250, W, H], fill=(16, 18, 24))
     glow(im, 540, 1360, 400, (60, 140, 255), 0.35)
-    p.d.arc([200 + jx, 1130 + jy, 880 + jx, 1700 + jy], 190, 350, fill=(26, 26, 30), width=62)
-    for hx, rot in ((320, -0.4), (760, 0.4)):
-        hand(p, hx + jx, 1230 + jy, 115, 0.8, (238, 198, 168), rot=rot, side=1 if hx < 540 else -1,
-             sleeve=(150, 46, 44))
+    cx_, cy_, R_ = 540 + jx, 1440 + jy, 330
+    p.d.arc([cx_ - R_, cy_ - R_, cx_ + R_, cy_ + R_], 180, 360, fill=(26, 26, 30), width=58)
+    p.d.arc([cx_ - R_ + 20, cy_ - R_ + 20, cx_ + R_ - 20, cy_ + R_ - 20], 200, 340, fill=(54, 54, 60), width=6)
+    p.d.rectangle([cx_ - 30, cy_ - R_ + 20, cx_ + 30, cy_], fill=(22, 22, 26))
+    from body import _cap
+    sleeve, sl_d = (150, 46, 44), (104, 30, 30)
+    skin = (238, 198, 168)
+    for s in (-1, 1):                      # hands at "10 and 2", elbows wide apart
+        a = math.radians(150 if s < 0 else 30)
+        gx, gy = cx_ + math.cos(a) * R_, cy_ - math.sin(a) * R_
+        shx, shy = 540 + s * 300 + jx, 1170 + jy
+        ex, ey = 540 + s * 500 + jx, 1400 + jy
+        col = sleeve if s < 0 else sl_d
+        _cap(p.d, (shx, shy), (ex, ey), 150, 130, shade(col, 0.7))
+        _cap(p.d, (shx, shy), (ex, ey), 136, 116, col)
+        _cap(p.d, (ex, ey), (gx + s * 20, gy + 30), 128, 104, shade(col, 0.7))
+        _cap(p.d, (ex, ey), (gx + s * 20, gy + 30), 114, 92, col)
+        p.d.ellipse([gx - 62, gy - 52, gx + 62, gy + 62], fill=skin if s < 0 else shade(skin, 0.88))
+        for f in range(4):                 # knuckles wrapped over the rim
+            fx_ = gx - 42 + f * 28
+            p.d.ellipse([fx_ - 16, gy - 58, fx_ + 16, gy - 26], fill=shade(skin, 0.95 - 0.04 * f))
+            p.d.line([(fx_ + 14, gy - 50), (fx_ + 14, gy - 30)], fill=shade(skin, 0.72), width=3)
     if t > d * 0.6:
         glow(im, 1080, 300, 700, (40, 90, 255), 0.6 * (0.5 + 0.5 * math.sin(t * 30)))
     return im, "flash", cam(t, d, 1.0, 1.1, (0.5, 0.45))
@@ -754,6 +773,20 @@ def S_watch(t, d):
     return im, "cold", cam(t, d, 1.0, 1.1, (0.62, 0.45), (0.58, 0.45))
 
 
+def S_job(t, d):
+    """The younger brother takes the older one into his clinic as a scrub nurse."""
+    im = BGI("lobby").copy()
+    vc = B.VIEWS["lobby"]["wide"]
+    x, fy, r = place(vc, -0.15 - 0.25 * ease(clamp01(t / 1.2)), 2.4)
+    figure(im, x, fy, r, who="bro", outfit="coat", expr="happy", look=(0.8, 0.0), turn=0.35,
+           blink=blink(t, 3.4), t=t)
+    wk = clamp01(1 - (t - 1.0) / 0.25)
+    x2, fy2, r2 = place(vc, 1.35 - 0.45 * ease(clamp01(t / 1.2)), 2.4)
+    figure(im, x2, fy2, r2, walk=wk, phase=t * 6.2, dir=-1 if wk > 0.3 else 0, who="du", outfit="scrubs",
+           expr="happy" if t > 1.2 else "neutral", look=(-0.8, 0.0), turn=-0.4, blink=blink(t, 3.1, 0.6), t=t)
+    return im, "clinic", cam(t, d, 1.12, 1.25, (0.5, 0.48), (0.52, 0.45))
+
+
 def S_door(t, d):
     im = BGI("stair", 1).copy()
     pf = pen(im)
@@ -766,9 +799,9 @@ def S_door(t, d):
     glow(im, 540, 110, 600, (210, 255, 230), 0.25 * flick)
     ta = t + SHOT_T0[0]
     tremble = 1.0 + 2.5 * clamp01((ta - T("n4", "zitternd") + 0.2) / 0.4)
-    jx, jy = shake(t, 1.2 * tremble)
+    jx, jy = shake(t, 0.4 * tremble)
     x, fy, r = place(B.VIEWS["stair"]["wide"], -0.05, 1.9)
-    figure(im, x + jx, fy, r, arms="wring", tremble=6 * tremble, who="bro", outfit="wool",
+    figure(im, x + jx, fy, r, arms="wring", tremble=1.6 * tremble, who="bro", outfit="wool",
            expr="fear" if ta > T("n4", "kreidebleich") - 0.1 else "despair", look=(0.1, 0.4), tilt=0.3, pale=1,
            tears=1, red_eyes=1, blink=blink(t, 2.8), rim=(170, 230, 210), t=t)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -783,7 +816,7 @@ def S_two_door(t, d):
     im = BGI("stair").copy()
     vc = B.VIEWS["stair"]["wide"]
     x, fy, r = place(vc, -0.5, 2.1)
-    figure(im, x, fy, r, arms="wring", tremble=4, who="bro", outfit="wool", expr="shame", look=(0.6, 0.6),
+    figure(im, x, fy, r, arms="wring", tremble=1.5, who="bro", outfit="wool", expr="shame", look=(0.6, 0.6),
            tilt=0.5, turn=0.35, pale=1, tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210), t=t)
     x, fy, r = place(vc, 0.62, 1.45)
     figure(im, x, fy, r, who="du", outfit="hoodie", expr="serious", look=(-0.9, 0.1), turn=-0.5,
@@ -987,6 +1020,7 @@ def build_shots():
     add(T("n2", "zerstörte") - 0.05, S_bars)
     add(T("n3") - 0.15, S_lobby_bro)
     add(T("n3", "neurochirurg") + 0.15, S_watch)
+    add(T("n3b") - 0.1, S_job)
     add(T("n4") - 0.2, S_door)
     add(T("n4", "bei") - 0.1, S_two_door)
     add(T("n4", "patient") - 0.35, S_du_shock)
@@ -1070,7 +1104,7 @@ def draw_subs(im, t):
 
 HOOKS = [  # (start, end, lines) – big kicker text over the cold open
     (0.0, 3.3, [("5 JAHRE KNAST", (235, 40, 46)), ("FÜR SEINEN BRUDER.", (255, 255, 255))]),
-    (3.3, 6.0, [("JETZT VERLANGT ER", (255, 255, 255)), ("ES NOCHMAL.", (235, 40, 46))]),
+    (3.3, 5.5, [("JETZT VERLANGT ER", (255, 255, 255)), ("ES NOCHMAL.", (235, 40, 46))]),
 ]
 
 

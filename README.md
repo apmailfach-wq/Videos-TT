@@ -101,7 +101,7 @@ Max. 58 s · 1080×1920 · 30 fps · erwachsener 2D-Look mit weicher Schattierun
 Filmkorn, Tiefenunschärfe · 7 Szenen / 29 Einstellungen, schnelle Schnitte, Nahaufnahmen auf Augen und Gesichter.
 
 Stimmen: **ElevenLabs** (Modell eleven_v3, mit Emotions-Tags) – Thomas (Erzähler), Jakob (jüngerer Bruder),
-Sabine (Mutter). Die Takes liegen in `build/zweites/el/` (mp3 + Wort-Zeitstempel). Untertitel, Schnitte und
+Sabine (Mutter); neue Erzählerzeile „Nach deiner Haft holte er dich als OP-Pfleger in seine Klinik.“ Die Takes liegen in `build/zweites/el/` (mp3 + Wort-Zeitstempel). Untertitel, Schnitte und
 Mundbewegungen hängen an diesen Zeitstempeln; Pausen werden automatisch gekürzt, damit es unter 58 s bleibt.
 
 Hintergründe (`src/zweites/bgs.py`): kleine Perspektiv-Engine (Fluchtpunkt, Meter-Koordinaten) mit nassen/
