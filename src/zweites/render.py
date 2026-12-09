@@ -1300,7 +1300,7 @@ def main():
     out = ROOT / os.environ.get("VIDEO_OUT", "ein-zweites-mal.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-i", str(BUILD / "mix.wav"), "-c:v", "libx264", "-preset",
-                           "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a",
+                           "slow", "-crf", "23", "-maxrate", "7M", "-bufsize", "14M", "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a",
                            "192k", "-movflags", "+faststart", "-t", f"{nfr / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
     with Pool(os.cpu_count(), initializer=init) as pool:
         for i, buf in enumerate(pool.imap(render_frame, range(nfr), chunksize=8)):
