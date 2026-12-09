@@ -139,7 +139,7 @@ def body_shape(kind):
             (-2.0, 5.2), (-1.95, 3.4), (-1.85, 2.4), (-1.62, 1.75), (-1.15, 1.48)]
 
 
-def eye_shape(cx, cy, open_, side, w=0.155, h=0.075):
+def eye_shape(cx, cy, open_, side, w=0.235, h=0.16):
     """Almond: inner corner -> outer corner (upper lid), back along lower lid."""
     xi, xo = cx - side * w, cx + side * w
     up = bez((xi, cy + 0.005), (cx - side * 0.01, cy - h * 1.9 * open_), (xo, cy - 0.012), 14)
@@ -263,8 +263,8 @@ def _portrait(sp):
     sh = ImageChops.subtract(shadow.im, lit.im).filter(ImageFilter.GaussianBlur(0.05 * k))
     head.paste(Image.new("RGBA", (W, H), sk_d + (255,)), (0, 0), sh)
     soft = mask()
-    soft.ell(-0.28 + fx, 0.25 + fy, 0.18, 0.12, 120)           # eye socket shadows
-    soft.ell(0.34 + fx, 0.25 + fy, 0.18, 0.12, 150)
+    soft.ell(-0.32 + fx, 0.2 + fy, 0.27, 0.17, 100)           # eye socket shadows
+    soft.ell(0.37 + fx, 0.2 + fy, 0.27, 0.17, 130)
     soft.ell(0.02 + fx, 0.62 + fy, 0.17, 0.05, 140)            # under nose
     soft.ell(0.0 + fx, 0.98, 0.3, 0.07, 150)                    # under lip/chin
     soft.ell(-0.52 + fx, 0.5 + fy, 0.18, 0.12, 60)            # cheek
@@ -312,16 +312,16 @@ def _portrait(sp):
 
     # ---------------- eyes
     F = layer()
-    ey = 0.1 + fy
-    lid = ex["lid"] * (1 - blink)
+    ey = 0.07 + fy
+    lid = (0.35 + 0.65 * ex["lid"]) * (1 - blink)
     bi, bo, bq = ex["brow"]
     for s in (-1, 1):
-        cx = s * 0.3 + fx * (1.15 if s > 0 else 0.85)
+        cx = s * 0.325 + fx * (1.15 if s > 0 else 0.85)
         if who["bags"] > 0:
-            F.line(bez((cx - 0.12, ey + 0.085), (cx, ey + 0.13), (cx + 0.12, ey + 0.085), 10),
+            F.line(bez((cx - 0.17, ey + 0.17), (cx, ey + 0.23), (cx + 0.17, ey + 0.17), 10),
                    sk_dd + (int(130 * who["bags"]),), 0.012)
         if lid < 0.12:
-            F.line(bez((cx - s * 0.155, ey + 0.01), (cx, ey + 0.045), (cx + s * 0.155, ey - 0.005), 12), INK, 0.022)
+            F.line(bez((cx - s * 0.215, ey + 0.01), (cx, ey + 0.06), (cx + s * 0.215, ey - 0.005), 12), INK, 0.028)
             continue
         up, lo = eye_shape(cx, ey, lid, s)
         sclera = (244, 240, 234) if not sp.get("red_eyes") else (240, 214, 210)
@@ -330,33 +330,34 @@ def _portrait(sp):
         em = U((W, H), k, ox, oy, "L")
         em.poly(up + lo, 255)
         ir = U((W, H), k, ox, oy)
-        ix, iy = cx + look[0] * 0.07, ey + look[1] * 0.04
-        ir.ell(ix, iy, 0.068, 0.068, shade(who["iris"], 0.75))
-        ir.ell(ix, iy, 0.058, 0.058, who["iris"])
-        ir.ell(ix, iy, 0.03 * sp.get("pupil", 1.0), 0.03 * sp.get("pupil", 1.0), (12, 10, 12))
+        ix, iy = cx + look[0] * 0.1, ey + look[1] * 0.06
+        ir.ell(ix, iy, 0.125, 0.125, shade(who["iris"], 0.7))
+        ir.ell(ix, iy, 0.112, 0.112, who["iris"])
+        ir.ell(ix + 0.015, iy + 0.025, 0.075, 0.075, mix(who["iris"], (255, 255, 255), 0.18))
+        ir.ell(ix, iy, 0.056 * sp.get("pupil", 1.0), 0.056 * sp.get("pupil", 1.0), (12, 10, 12))
         ir.poly(up + [(up[-1][0], up[-1][1] - 0.2), (up[0][0], up[0][1] - 0.2)], (0, 0, 0, 70))  # lid shadow
         F.im.paste(ir.im, (0, 0), ImageChops.multiply(em.im, ir.im.getchannel("A")))
-        F.ell(ix - 0.022, iy - 0.026, 0.017 * (1.5 if sp.get("tears") else 1), 0.017 * (1.5 if sp.get("tears") else 1),
+        F.ell(ix - 0.042, iy - 0.05, 0.032 * (1.4 if sp.get("tears") else 1), 0.032 * (1.4 if sp.get("tears") else 1),
               (255, 255, 255))
         if sp.get("tears"):
-            F.line(bez((cx - 0.1, ey + 0.035), (cx, ey + 0.06), (cx + 0.1, ey + 0.035), 8), (255, 255, 255, 170), 0.01)
-        F.ell(ix + 0.026, iy + 0.02, 0.007, 0.007, (255, 255, 255, 200))
+            F.line(bez((cx - 0.14, ey + 0.055), (cx, ey + 0.09), (cx + 0.14, ey + 0.055), 8), (255, 255, 255, 170), 0.013)
+        F.ell(ix + 0.04, iy + 0.03, 0.011, 0.011, (255, 255, 255, 200))
         # lids
-        F.line(up, INK, 0.026)
+        F.line(up, INK, 0.032)
         F.line([up[-1], (up[-1][0] + s * 0.035, up[-1][1] - 0.025)], INK, 0.016)
         F.line(lo[3:-2], shade(sk_dd, 0.85) if not sp.get("red_eyes") else (200, 110, 110), 0.011)
-        crease = bez((cx - s * 0.13, ey - 0.06), (cx, ey - 0.07 - 0.11 * min(1.1, lid)), (cx + s * 0.15, ey - 0.05), 12)
+        crease = bez((cx - s * 0.18, ey - 0.08), (cx, ey - 0.13 - 0.2 * min(1.1, lid)), (cx + s * 0.21, ey - 0.07), 12)
         F.line(crease, shade(sk_dd, 0.9) + (190,), 0.011)
         if sp.get("tears", 0) > 0:
             F.line(lo[2:-2], (210, 236, 255, 230), 0.016)
-            F.ell(cx + s * 0.05, ey + 0.07, 0.02, 0.012, (235, 248, 255, 230))
+            F.ell(cx + s * 0.07, ey + 0.105, 0.028, 0.016, (235, 248, 255, 230))
     # brows
     for s in (-1, 1):
-        cx = s * 0.3 + fx * (1.15 if s > 0 else 0.85)
-        yb = ey - 0.2
-        inner = (cx - s * (0.15 - bq), yb - bi + 0.005)
+        cx = s * 0.325 + fx * (1.15 if s > 0 else 0.85)
+        yb = ey - 0.36
+        inner = (cx - s * (0.2 - bq), yb - bi * 1.3 + 0.005)
         mid = (cx + s * 0.02, yb - 0.035 - (bi + bo) * 0.4)
-        outer = (cx + s * 0.19, yb + 0.03 - bo)
+        outer = (cx + s * 0.25, yb + 0.03 - bo)
         top = bez(inner, mid, outer, 12)
         bot = [(x, y + 0.045 * (1 - i / 11) + 0.012) for i, (x, y) in enumerate(top)]
         F.poly(top + list(reversed(bot)), who["brow_col"])
@@ -403,8 +404,8 @@ def _portrait(sp):
     if sp.get("tears", 0) > 1:
         T = layer()
         for s in (-1, 1) if sp.get("tears") > 2 else (1,):
-            cx = s * 0.3 + fx
-            T.line(bez((cx + s * 0.04, ey + 0.09), (cx + s * 0.1, ey + 0.35), (cx + s * 0.06, ey + 0.62), 12),
+            cx = s * 0.325 + fx
+            T.line(bez((cx + s * 0.06, ey + 0.13), (cx + s * 0.12, ey + 0.38), (cx + s * 0.08, ey + 0.64), 12),
                    (220, 240, 255, 150), 0.02)
             T.ell(cx + s * 0.06, ey + 0.64, 0.02, 0.03, (230, 246, 255, 220))
         out.alpha_composite(T.im)
