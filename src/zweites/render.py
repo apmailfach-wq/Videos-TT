@@ -61,12 +61,13 @@ SEGS = [  # key, ElevenLabs generation id, role, silence before
     ("bro", "aRy8pkBzXqm3jNJnRIAd", "dia", 0.25),
     ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.35),
     ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.45),
+    ("mom2", "AAfrwxGyJoPf2Bnwu52h", "dia", 0.3),
     ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.6),
     ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.25),
 ]
 END_HOLD = 1.3
-DROP = {"n7a": [(8, 12)]}   # ", um deinen Bruder zu retten" (already said in the hook)
-TEMPO_DIA = 1.04
+DROP = {"n7a": [(8, 12)], "mom": [(14, 17)], "n2": [(9, 15)]}   # clauses that repeat what was already said
+TEMPO_DIA = 1.07
 CAP = {"nar": 0.2, "dia": 0.36}
 
 
@@ -867,7 +868,7 @@ def S_du_down(t, d):
 
 def mom_with_photo(im, x, y, r, t, **kw):
     put(im, x, y, who="mom", outfit="cardigan", r=r, **kw)
-    photo_hold(im, x, y + 2.75 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
+    photo_hold(im, x, y + 3.35 * r, family_photo(), 2.15 * r, (232, 192, 166), (178, 156, 128),
                ((x - 1.62 * r, y + 1.9 * r), (x + 1.62 * r, y + 1.9 * r)), rot=4, t=t, tremble=1.0)
 
 
@@ -910,8 +911,9 @@ def S_photo_chest(t, d):
 
 def S_du_speechless(t, d):
     im = BGI("icu_r", 3).copy()
-    put(im, 540, 880 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=205, look=(0.7, 0.05), turn=0.25,
-        tears=2, red_eyes=1, mouth=0.12, blink=blink(t, 4.5, 2.0))
+    put(im, 540, 880 + breathe(t, 2), who="du", outfit="scrubs", expr="shock" if t < 1.4 else "torn", r=205,
+        look=(0.7, 0.05), turn=0.25, pupil=0.75 if t < 1.4 else 1.0, tears=2, red_eyes=1, mouth=0.12,
+        blink=blink(t, 4.5, 2.0))
     return im, "clinic", cam(t, d, 1.0, 1.1, (0.48, 0.45))
 
 
@@ -1016,7 +1018,7 @@ def build_shots():
     add(T("n5", end=True) + 0.1, S_wait)
     add(T("mom", "seine") - 0.08, S_photo_chest)
     add(T("mom", "bitte") - 0.15, S_mom_speak)
-    add(T("mom", end=True) + 0.1, S_du_speechless)
+    add(T("mom2", "nur") - 0.1, S_du_speechless)
     add(T("n7a") - 0.05, S_bro_final)
     add(T("n7a", "jetzt") - 0.1, S_mom_final)
     add(T("n7a", "familie") - 0.05, S_du_tears)
