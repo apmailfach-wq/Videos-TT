@@ -26,8 +26,8 @@ CAST = {
     "du23": dict(skin=(230, 188, 156), hair=(58, 40, 30), hair_hi=(104, 76, 58), iris=(96, 72, 46), style="short",
                  jaw="male", stubble=0.0, brow_col=(50, 36, 28), bags=0.0, age=23),
     # mother of the patient
-    "mom": dict(skin=(232, 192, 166), hair=(128, 112, 100), hair_hi=(176, 164, 152), iris=(90, 96, 80), style="bun",
-                jaw="female", stubble=0.0, brow_col=(100, 84, 72), bags=0.7, age=56, lips=(176, 110, 104)),
+    "mom": dict(skin=(230, 194, 172), hair=(196, 192, 188), hair_hi=(236, 234, 230), iris=(90, 96, 80), style="bun",
+                jaw="female", stubble=0.0, brow_col=(150, 140, 132), bags=1.0, age=70, lips=(166, 112, 108)),
     # the patient (photo only)
     "son": dict(skin=(230, 186, 152), hair=(40, 30, 24), hair_hi=(90, 70, 56), iris=(70, 50, 30), style="short",
                 jaw="male", stubble=0.2, brow_col=(36, 26, 20), bags=0.0, age=27),
@@ -307,6 +307,21 @@ def _portrait(sp):
                     sk_dd + (80,), 0.01)
             W2.line([(s * 0.5 + fx, 0.13 + fy), (s * 0.56 + fx, 0.16 + fy)], sk_dd + (140,), 0.01)
         W2.line([(-0.25 + fx, -0.42), (0.25 + fx, -0.42)], sk_dd + (90,), 0.01)
+        if who["age"] > 60:   # old age: forehead furrows, crow's feet, deeper folds, lip lines, sagging jowls
+            for i, yy in enumerate((-0.52, -0.32)):
+                W2.line(bez((-0.3 + fx, yy + 0.02), (fx, yy - 0.03), (0.3 + fx, yy + 0.02), 10), sk_dd + (85,), 0.01)
+            for s in (-1, 1):
+                ox_ = s * 0.56 + fx
+                for a in (-0.06, 0.0, 0.06):
+                    W2.line([(ox_, 0.07 + fy + a * 0.6), (ox_ + s * 0.09, 0.07 + fy + a * 1.6)], sk_dd + (120,), 0.009)
+                W2.line(bez((s * 0.2 + fx, 0.58 + fy), (s * 0.33 + fx, 0.74 + fy), (s * 0.3 + fx, 0.92 + fy), 8),
+                        sk_dd + (110,), 0.014)
+                W2.line(bez((s * 0.3 + fx, 0.86 + fy), (s * 0.36 + fx, 0.98 + fy), (s * 0.3 + fx, 1.08 + fy), 8),
+                        sk_dd + (90,), 0.012)
+                W2.line(bez((s * 0.2 + fx, 0.28 + fy), (s * 0.33 + fx, 0.33 + fy), (s * 0.45 + fx, 0.3 + fy), 8),
+                        sk_dd + (90,), 0.01)
+                for dx in (0.05, 0.11):
+                    W2.line([(s * dx + fx, 0.66 + fy), (s * dx + fx, 0.71 + fy)], sk_dd + (70,), 0.006)
         head.alpha_composite(W2.im)
     out.paste(head, (0, 0), hm.im)
 
