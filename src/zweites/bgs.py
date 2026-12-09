@@ -333,7 +333,7 @@ def night_city(w, h, seed=3, warm=True):
 
 
 VIEWS = {
-    "cell": {"wide": dict(f=780, cx=540, cy=840, eye=1.45), "tele": dict(f=1500, cx=540, cy=820, eye=1.45, camx=-0.5)},
+    "cell": {"wide": dict(f=780, cx=540, cy=840, eye=1.45), "wide_l": dict(f=780, cx=540, cy=840, eye=1.45, camx=-0.75), "tele": dict(f=1500, cx=540, cy=820, eye=1.45, camx=-0.5)},
     "street": {"wide": dict(f=900, cx=540, cy=860, eye=1.4), "tele": dict(f=1600, cx=540, cy=820, eye=1.4, camx=0.6)},
     "lobby": {"wide": dict(f=860, cx=540, cy=820, eye=1.65), "tele": dict(f=1500, cx=540, cy=900, eye=1.65, camx=-1.0)},
     "stair": {"wide": dict(f=760, cx=540, cy=820, eye=1.6), "tele": dict(f=1450, cx=540, cy=880, eye=1.6, camx=-0.35)},

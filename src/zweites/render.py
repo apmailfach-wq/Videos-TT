@@ -17,6 +17,21 @@ sys.path.insert(0, str(Path(__file__).parent))
 from chars import U, bez, mix, portrait, put, shade  # noqa: E402
 import bgs as B  # noqa: E402
 import chars as _chars  # noqa: E402
+from body import figure  # noqa: E402
+
+
+def place(cam_, X, Z, scale=1.0):
+    """Screen x, floor y and head radius for a figure standing at world (X, Z) in a bgs camera."""
+    f = cam_["f"]
+    return (cam_["cx"] + f * (X - cam_.get("camx", 0.0)) / Z, cam_["cy"] + f * cam_["eye"] / Z,
+            0.25 * f / Z * scale)
+
+
+def chairs(im, view, xs, z, col=(30, 92, 176)):
+    cs = B.Scene(ss=1, **view)
+    cs.im, cs.d = im, ImageDraw.Draw(im)
+    for x0 in xs:
+        B.chair(cs, x0, z, col)
 
 
 def put(base, x, y, **spec):
@@ -386,7 +401,7 @@ def shake(t, amp, seed=1):
 BG_VER = "v3"
 BG_SPECS = {
     "prison": ("prison", "wide"), "prison_t": ("prison", "tele"), "cell_t": ("cell", "tele"),
-    "cell": ("cell", "wide"), "street": ("street", "wide"), "street_t": ("street", "tele"), "table": ("table",),
+    "cell": ("cell", "wide"), "cell_l": ("cell", "wide_l"), "street": ("street", "wide"), "street_t": ("street", "tele"), "table": ("table",),
     "lobby": ("lobby", False, "wide"), "lobby_dt": ("lobby", True, "tele"),
     "stair": ("stairwell", "wide"), "stair_t": ("stairwell", "tele"), "apt_t": ("apartment", "tele"),
     "icu": ("icu", "wide"), "icu_t": ("icu", "tele"), "icu_l": ("icu", "tele_l"), "icu_r": ("icu", "tele_r"),
@@ -574,7 +589,9 @@ def hook_frame(k, t):
     if k == 2:
         im = BGI("prison").copy()
         B.prison_gate(im, 0.0)
-        put(im, 540, 1010, who="du", outfit="jacket", expr="serious", r=135, look=(0, -0.1), rim=(170, 200, 255))
+        x, fy, r = place(B.PRISON_CAMS["wide"], 0.0, 2.6, 1.25)
+        figure(im, x, fy, r, walk=1, phase=t * 6.5, who="du", outfit="jacket", expr="serious", look=(0, -0.1),
+               rim=(170, 200, 255), t=t)
         rain(im, t, 160, 80)
         return im, "night"
     im = BGI("icu_n", 5).copy()
@@ -599,8 +616,10 @@ def S_gate_wide(t, d):
     im = BGI("prison").copy()
     gap = 2.4 * (1 - ease(t / 0.45))
     B.prison_gate(im, gap)
-    put(im, 540, 1010 + breathe(t, 2), who="du", outfit="jacket", expr="serious", r=135, look=(0, -0.1),
-        blink=blink(t, 3.3), rim=(170, 200, 255))
+    Z = 5.0 - 1.15 * t                        # walks out of the gate towards the camera
+    x, fy, r = place(B.PRISON_CAMS["wide"], 0.15 * math.sin(t * 1.3), Z, 1.25)
+    figure(im, x, fy, r, walk=1, phase=t * 6.5, who="du", outfit="jacket", expr="serious", look=(0, -0.1),
+           blink=blink(t, 3.3), rim=(170, 200, 255), t=t)
     rain(im, t, 160, 80)
     jx, jy = shake(t, 10 * max(0, 1 - t / 0.35))
     z, fx, fy = cam(t, d, 1.0, 1.14, (0.5, 0.5), (0.5, 0.47))
@@ -679,23 +698,29 @@ def S_photo(t, d):
 
 def S_cuffs(t, d):
     im = BGI("street_t", 3).copy()
+    vc = B.VIEWS["street"]["tele"]
     back = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    put(back, 170, 760, who="teen", outfit="teenhood", expr="shame", r=80, look=(0.8, 0.3), blink=blink(t, 2.9))
+    x, fy, r = place(vc, -0.9, 9.0)
+    figure(back, x, fy, r, who="teen", outfit="teenhood", expr="shame", look=(0.8, 0.3), blink=blink(t, 2.9),
+           arms="wring", tremble=2, t=t)
     back = ImageChops.multiply(back, Image.new("RGBA", (W, H), (120, 120, 150, 255)))
-    im.alpha_composite(blur(back, 4))
-    put(im, 790, 840, who="cop", outfit="police", expr="serious", r=165, look=(-0.8, 0.3), turn=-0.4)
-    put(im, 400, 900 + breathe(t, 2), who="du23", outfit="hoodie", expr="shame", r=185, look=(0, 0.9), tilt=0.6,
-        blink=blink(t, 2.6, 0.7), rim=(90, 140, 255))
-    hand(pen(im), 600, 1160, 105, 0.35, (222, 180, 148), rot=2.5, side=-1, sleeve=(40, 56, 86))
+    im.alpha_composite(blur(back, 3))
+    X = 1.5 - 0.55 * t                                   # walked to the police car, cuffed
+    x, fy, r = place(vc, X + 0.85, 5.4)
+    figure(im, x, fy, r, walk=0.8, phase=t * 6 + 1.5, dir=-1, who="cop", outfit="police", expr="serious", t=t)
+    x, fy, r = place(vc, X, 5.0)
+    figure(im, x, fy, r, walk=0.8, phase=t * 6, dir=-1, arms="cuffed", who="du23", outfit="hoodie", expr="shame",
+           look=(-0.6, 0.9), tilt=0.6, blink=blink(t, 2.6, 0.7), rim=(90, 140, 255), t=t)
     on = math.sin(t * 18) > 0
     glow(im, W if on else 0, 500, 900, (40, 90, 255) if on else (255, 40, 50), 0.45)
-    return im, "flash", cam(t, d, 1.05, 1.15, (0.6, 0.45), (0.42, 0.47))
+    return im, "flash", cam(t, d, 1.12, 1.2, (0.6, 0.5), (0.5, 0.5))
 
 
 def S_bars(t, d):
-    im = BGI("cell", 2).copy()
-    put(im, 560, 1000, who="du23", outfit="hoodie", expr="sad", r=170, look=(0, 0.1), blink=blink(t, 3.5, 2.0),
-        tears=1)
+    im = BGI("cell_l").copy()
+    x, fy, r = place(B.VIEWS["cell"]["wide_l"], -1.12, 1.85)
+    figure(im, x, fy, r * 0.95, sit=1, arms="knees", who="du23", outfit="hoodie", expr="sad", look=(0.2, 0.6),
+           tilt=0.5, blink=blink(t, 3.5, 2.0), tears=1, t=t)
     k = ease(t / 0.32)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
@@ -706,14 +731,19 @@ def S_bars(t, d):
         ld.rectangle([x + 6, 0, x + 14, H], fill=(140, 144, 150, 255))
     ld.rectangle([off, 380, W + off, 420], fill=(48, 50, 56, 255))
     im.alpha_composite(lay)
-    return im, "flash", cam(t, d, 1.0, 1.1, (0.5, 0.5))
+    return im, "flash", cam(t, d, 1.05, 1.15, (0.45, 0.5))
 
 
 def S_lobby_bro(t, d):
-    im = BGI("lobby", 1).copy()
-    put(im, 540, 960 + breathe(t, 2), who="bro", outfit="coat", expr="confident", r=165, look=(-0.2, 0),
-        blink=blink(t, 3.4))
-    return im, "clinic", cam(t, d, 1.0, 1.12, (0.4, 0.45), (0.55, 0.47))
+    im = BGI("lobby").copy()
+    vc = B.VIEWS["lobby"]["wide"]
+    x, fy, r = place(vc, 2.6 - 0.9 * t, 6.0)               # colleague in the background
+    figure(im, x, fy, r, walk=1, phase=t * 6.2 + 2, dir=-1, who="mom", outfit="scrubs", expr="neutral",
+           skin=(214, 170, 140), t=t)
+    x, fy, r = place(vc, -1.5 + 0.85 * t, 2.7)
+    figure(im, x, fy, r, walk=1, phase=t * 6.5, dir=1, who="bro", outfit="coat", expr="confident",
+           blink=blink(t, 3.4), t=t)
+    return im, "clinic", cam(t, d, 1.1, 1.18, (0.38, 0.5), (0.6, 0.5))
 
 
 def S_watch(t, d):
@@ -736,26 +766,29 @@ def S_door(t, d):
     glow(im, 540, 110, 600, (210, 255, 230), 0.25 * flick)
     ta = t + SHOT_T0[0]
     tremble = 1.0 + 2.5 * clamp01((ta - T("n4", "zitternd") + 0.2) / 0.4)
-    jx, jy = shake(t, 2.0 * tremble)
-    put(im, 520 + jx, 800 + jy, who="bro", outfit="wool", expr="fear" if ta > T("n4", "kreidebleich") - 0.1 else
-        "despair", r=175, look=(0.1, 0.4), tilt=0.3, pale=1, tears=1, red_eyes=1, blink=blink(t, 2.8),
-        rim=(170, 230, 210))
+    jx, jy = shake(t, 1.2 * tremble)
+    x, fy, r = place(B.VIEWS["stair"]["wide"], -0.05, 1.9)
+    figure(im, x + jx, fy, r, arms="wring", tremble=6 * tremble, who="bro", outfit="wool",
+           expr="fear" if ta > T("n4", "kreidebleich") - 0.1 else "despair", look=(0.1, 0.4), tilt=0.3, pale=1,
+           tears=1, red_eyes=1, blink=blink(t, 2.8), rim=(170, 230, 210), t=t)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     lp = pen(lay)
     lp.d.ellipse([780, 860, 1240, 1400], fill=(30, 22, 18, 255))
     lp.d.polygon([(640, H), (720, 1440), (900, 1320), (1300, 1320), (1300, H)], fill=(34, 40, 42, 255))
     im.alpha_composite(blur(lay, 14))
-    return im, "cold", cam(t, d, 1.0, 1.22, (0.5, 0.45), (0.48, 0.42))
+    return im, "cold", cam(t, d, 1.0, 1.3, (0.5, 0.5), (0.5, 0.4))
 
 
 def S_two_door(t, d):
-    im = BGI("stair", 2).copy()
-    jx, jy = shake(t, 1.5)
-    put(im, 350 + jx, 900 + jy, who="bro", outfit="wool", expr="shame", r=165, look=(0.6, 0.6), tilt=0.5,
-        turn=0.35, pale=1, tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210))
-    put(im, 800, 880 + breathe(t, 2), who="du", outfit="hoodie", expr="serious", r=175, look=(-0.9, 0.1),
-        turn=-0.5, blink=blink(t, 3.6, 0.8))
-    return im, "cold", cam(t, d, 1.05, 1.12, (0.45, 0.47), (0.55, 0.46))
+    im = BGI("stair").copy()
+    vc = B.VIEWS["stair"]["wide"]
+    x, fy, r = place(vc, -0.5, 2.1)
+    figure(im, x, fy, r, arms="wring", tremble=4, who="bro", outfit="wool", expr="shame", look=(0.6, 0.6),
+           tilt=0.5, turn=0.35, pale=1, tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210), t=t)
+    x, fy, r = place(vc, 0.62, 1.45)
+    figure(im, x, fy, r, who="du", outfit="hoodie", expr="serious", look=(-0.9, 0.1), turn=-0.5,
+           blink=blink(t, 3.6, 0.8), t=t)
+    return im, "cold", cam(t, d, 1.1, 1.2, (0.48, 0.5), (0.52, 0.48))
 
 
 def S_du_shock(t, d):
@@ -814,14 +847,20 @@ def mom_with_photo(im, x, y, r, t, **kw):
 
 def S_wait(t, d):
     im = BGI("icu").copy()
+    vc = B.VIEWS["icu"]["wide"]
     ta = t + SHOT_T0[0]
     turned = ta > T("mom") - 0.6
-    put(im, 300, 900 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=150, look=(0.9, 0.1), turn=0.4,
-        blink=blink(t, 3.4))
-    mom_with_photo(im, 750, 880 + breathe(t + 1, 2), 150, t, expr="grief", tears=3, red_eyes=1, flush=1,
-                   turn=-0.5 if turned else 0, look=(-0.9, 0) if turned else (0, 0.9), tilt=0 if turned else 0.5,
-                   blink=blink(t, 2.9, 1.1), mouth=mouth_at(ta))
-    return im, "clinic", cam(t, d, 1.0, 1.2, (0.5, 0.47), (0.6, 0.47))
+    chairs(im, vc, (-1.48, -0.9, -0.32), 2.35)
+    x, fy, r = place(vc, -0.62, 2.2)
+    figure(im, x, fy, r, sit=1, arms="photo", photo=family_photo(), who="mom", outfit="cardigan", expr="grief",
+           tears=3, red_eyes=1, flush=1, turn=0.45 if turned else 0, look=(0.9, -0.2) if turned else (0, 0.9),
+           tilt=0 if turned else 0.5, blink=blink(t, 2.9, 1.1), mouth=mouth_at(ta), t=t)
+    wk = clamp01(1 - (t - 1.3) / 0.25)                      # DU walks in from the right and stops
+    X = 2.3 - 1.6 * ease(clamp01(t / 1.5))
+    x, fy, r = place(vc, X, 2.45)
+    figure(im, x, fy, r, walk=wk, phase=t * 6.2, dir=-1 if wk > 0.3 else 0, who="du", outfit="scrubs",
+           expr="torn", look=(-0.9, 0.3), turn=-0.45, blink=blink(t, 3.4), t=t)
+    return im, "clinic", cam(t, d, 1.08, 1.25, (0.55, 0.5), (0.5, 0.47))
 
 
 def S_mom_speak(t, d):
@@ -882,11 +921,16 @@ def S_du_tears(t, d):
 
 
 def S_alone(t, d):
-    im = BGI("icu", 1).copy()
+    im = BGI("icu").copy()
+    vc = B.VIEWS["icu"]["wide"]
     im = Image.blend(im, canvas((40, 52, 70)), 0.35)
-    put(im, 540, 1000 + breathe(t, 1.5), who="du", outfit="scrubs", expr="torn", r=130, look=(0, 0.3), tilt=0.3,
-        tears=2, red_eyes=1, blink=blink(t, 3.4, 0.5), rim=(140, 180, 230))
-    return im, "cold", cam(t, d, 1.0, 1.22, (0.5, 0.5), (0.5, 0.47))
+    chairs(im, vc, (-0.86, -0.28, 0.3), 2.65, (26, 74, 140))
+    sit = ease(clamp01((t - 0.35) / 0.9))
+    x, fy, r = place(vc, 0.0, 2.5)
+    figure(im, x, fy, r, sit=sit, arms="knees" if sit > 0.5 else "hang", who="du", outfit="scrubs", expr="torn",
+           look=(0, 0.3 + 0.4 * sit), tilt=0.3 + 0.4 * sit, tears=2, red_eyes=1, blink=blink(t, 3.4, 0.5),
+           rim=(140, 180, 230), t=t)
+    return im, "cold", cam(t, d, 1.0, 1.25, (0.5, 0.52), (0.5, 0.5))
 
 
 def S_du_ecu(t, d):
