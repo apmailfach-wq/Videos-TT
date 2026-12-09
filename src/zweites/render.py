@@ -46,30 +46,30 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "zweites"
 EL = BUILD / "el"
 W, H, FPS, SR = 1080, 1920, 30, 48000
-MAXLEN = 57.8
+MAXLEN = 51.5
 F_SUB = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 F_SUB_I = "/usr/share/fonts/opentype/inter/Inter-BoldItalic.otf"
 F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 F_HAND = str(ROOT / "fonts" / "Caveat_700Bold.ttf")
 
 SEGS = [  # key, ElevenLabs generation id, role, silence before
-    ("n1", "rn7f8XnkCcIjB1ktghs2", "nar", 0.35),
-    ("n2", "6oZ5Vk7aXZ3gxnJGmcOw", "nar", 0.2),
-    ("n3", "Bwwx0PiW1yvazL4Mifof", "nar", 0.15),
-    ("n3b", "FWTTMPHCRI9FfoYtNHsZ", "nar", 0.15),
-    ("n4", "HnNnTOJHYUCvfBRFKBXf", "nar", 0.2),
-    ("bro", "aRy8pkBzXqm3jNJnRIAd", "dia", 0.25),
-    ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.35),
-    ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.45),
-    ("mom2", "AAfrwxGyJoPf2Bnwu52h", "dia", 0.3),
-    ("bro2", "PZp0FW6ngdUTG5Cfw3YB", "dia", 0.15),
-    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.4),
-    ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.25),
+    ("n1", "rn7f8XnkCcIjB1ktghs2", "nar", 0.17),
+    ("n2", "6oZ5Vk7aXZ3gxnJGmcOw", "nar", 0.1),
+    ("n3", "Bwwx0PiW1yvazL4Mifof", "nar", 0.07),
+    ("n3b", "FWTTMPHCRI9FfoYtNHsZ", "nar", 0.07),
+    ("n4", "HnNnTOJHYUCvfBRFKBXf", "nar", 0.1),
+    ("bro", "aRy8pkBzXqm3jNJnRIAd", "dia", 0.12),
+    ("n5", "81yNXzmc03Jix26y9E7s", "nar", 0.17),
+    ("mom", "0olPo1REp9sDclkYnPCa", "dia", 0.23),
+    ("mom2", "AAfrwxGyJoPf2Bnwu52h", "dia", 0.15),
+    ("bro2", "PZp0FW6ngdUTG5Cfw3YB", "dia", 0.07),
+    ("n7a", "jL5j1iSB2n6lLDV7cvKw", "nar", 0.2),
+    ("n7b", "hCsa6EZYExM6UW9PWoVV", "nar", 0.12),
 ]
-END_HOLD = 1.1
+END_HOLD = 1.0
 DROP = {"n7a": [(3, 3), (8, 12)], "mom": [(14, 17)], "n2": [(9, 15)], "bro": [(13, 19)]}   # clauses that repeat what was already said
-TEMPO_DIA = 1.1
-CAP = {"nar": 0.2, "dia": 0.36}
+TEMPO_DIA = 1.18
+CAP = {"nar": 0.12, "dia": 0.22}
 
 
 @lru_cache(None)
@@ -192,7 +192,7 @@ def prep_audio():
     nar = sum(len(raw[k][0]) / SR for k, _, r, _ in SEGS if r == "nar")
     dia = sum(len(raw[k][0]) / SR for k, _, r, _ in SEGS if r == "dia")
     fixed = sum(p for *_, p in SEGS) + END_HOLD
-    tn = max(1.0, min(1.3, nar / (MAXLEN - fixed - dia / TEMPO_DIA)))
+    tn = max(1.0, min(1.4, nar / (MAXLEN - fixed - dia / TEMPO_DIA)))
     track, segs, t = [], [], 0.0
     for k, g, r, pre in SEGS:
         x, words = raw[k]
@@ -1101,8 +1101,8 @@ def draw_subs(im, t):
 
 
 HOOKS = [  # (start, end, lines) – big kicker text over the cold open
-    (0.0, 3.3, [("5 JAHRE KNAST", (235, 40, 46)), ("FÜR SEINEN BRUDER.", (255, 255, 255))]),
-    (3.3, 5.5, [("JETZT VERLANGT ER", (255, 255, 255)), ("ES NOCHMAL.", (235, 40, 46))]),
+    (0.0, 2.6, [("5 JAHRE KNAST", (235, 40, 46)), ("FÜR SEINEN BRUDER.", (255, 255, 255))]),
+    (2.6, 4.65, [("JETZT VERLANGT ER", (255, 255, 255)), ("ES NOCHMAL.", (235, 40, 46))]),
 ]
 
 
