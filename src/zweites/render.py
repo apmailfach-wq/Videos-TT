@@ -15,6 +15,17 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, str(Path(__file__).parent))
 from chars import U, bez, mix, portrait, put, shade  # noqa: E402
+import bgs as B  # noqa: E402
+import chars as _chars  # noqa: E402
+
+
+def put(base, x, y, **spec):
+    """chars.put, but the torso always reaches the bottom frame edge (no floating busts)."""
+    r = spec.get("r", 150)
+    ext = list(spec.get("ext", (2.3, 1.5, 2.3, 4.2)))
+    ext[3] = max(ext[3], min(9.4, (base.height - y) / r + 0.1))
+    spec["ext"] = tuple(round(v, 2) for v in ext)
+    return _chars.put(base, x, y, **spec)
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "build" / "zweites"
@@ -372,51 +383,37 @@ def shake(t, amp, seed=1):
 
 
 # ====================================================================== backgrounds
-@lru_cache(1)
-def bg_gate():
-    im = vgrad((8, 12, 20), (28, 34, 46))
-    p = pen(im)
-    p.d.rectangle([0, 330, W, 1520], fill=(54, 58, 64))
-    rng = np.random.default_rng(1)
-    st = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ds = ImageDraw.Draw(st)
-    for _ in range(40):
-        x, y = rng.uniform(0, W), rng.uniform(340, 1500)
-        ds.ellipse([x - 60, y, x + 60, y + rng.uniform(80, 300)], fill=(20, 22, 26, 60))
-    im.alpha_composite(blur(st, 14))
-    for x in range(0, W, 180):
-        p.d.line([(x, 330), (x, 1520)], fill=(44, 48, 54), width=4)
-    for i in range(14):  # barbed wire coils
-        cx = i * 82 + 20
-        p.d.ellipse([cx - 52, 250, cx + 52, 350], outline=(90, 94, 100), width=4)
-    p.d.line([(0, 300), (W, 300)], fill=(70, 74, 80), width=5)
-    p.d.rectangle([120, 520, 960, 1520], fill=(26, 28, 32))  # gate opening (dark interior)
-    p.d.rectangle([0, 1520, W, H], fill=(16, 18, 22))
-    sl = Image.new("RGBA", im.size, (0, 0, 0, 0))  # floodlight cone
-    ImageDraw.Draw(sl).polygon([(170, 220), (230, 220), (900, 1920), (-200, 1920)], fill=(200, 220, 255, 34))
-    im.alpha_composite(blur(sl, 30))
-    glow(im, 200, 215, 260, (220, 235, 255), 0.9, 2.2)
-    p.d.rectangle([160, 200, 240, 232], fill=(230, 240, 255))
-    ref = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(ref).rectangle([150, 1540, 260, 1920], fill=(180, 200, 240, 60))
-    im.alpha_composite(blur(ref, 18))
-    return im
+BG_VER = "v3"
+BG_SPECS = {
+    "prison": ("prison", "wide"), "prison_t": ("prison", "tele"), "cell_t": ("cell", "tele"),
+    "street": ("street", "wide"), "street_t": ("street", "tele"), "table": ("table",),
+    "lobby": ("lobby", False, "wide"), "lobby_dt": ("lobby", True, "tele"),
+    "stair": ("stairwell", "wide"), "stair_t": ("stairwell", "tele"), "apt_t": ("apartment", "tele"),
+    "icu": ("icu", "wide"), "icu_t": ("icu", "tele"), "icu_l": ("icu", "tele_l"), "icu_r": ("icu", "tele_r"),
+    "icu_n": ("icu", "tele", True),
+}
 
 
-def gate_leaves(im, gap):
-    p = pen(im)
-    lw = (840 - gap) / 2
-    for x0, x1 in ((120, 120 + lw), (960 - lw, 960)):
-        p.d.rectangle([x0, 520, x1, 1520], fill=(60, 64, 70))
-        for x in np.arange(x0 + 40, x1, 70):
-            p.d.line([(x, 520), (x, 1520)], fill=(44, 48, 54), width=6)
-        for y in (640, 1000, 1360):
-            p.d.rectangle([x0, y, x1, y + 26], fill=(70, 74, 80))
-    if gap > 2:
-        p.d.rectangle([540 - gap / 2, 520, 540 + gap / 2, 1520], fill=(150, 170, 190))
-    p.d.rectangle([470, 560, 610, 610], fill=(200, 200, 190))
-    p.d.text((540, 585), "JVA", font=font(F_BLACK, 34), fill=(40, 40, 44), anchor="mm")
+def bg_path(key):
+    return BUILD / "bgs" / f"{key}_{BG_VER}.png"
 
+
+def make_bg(key):
+    path = bg_path(key)
+    if not path.exists():
+        fn, *args = BG_SPECS[key]
+        im = getattr(B, fn)(*args).copy()
+        if key == "prison_t":
+            B.prison_gate(im, 0.0, "tele")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        im.convert("RGB").save(path)
+    return key
+
+
+@lru_cache(None)
+def BGI(key, r=0):
+    im = Image.open(bg_path(make_bg(key))).convert("RGBA")
+    return blur(im, r) if r else im
 
 @lru_cache(8)
 def rain_layer(i, n=140, alpha=90, slant=12, ln=70):
@@ -431,22 +428,6 @@ def rain_layer(i, n=140, alpha=90, slant=12, ln=70):
 
 def rain(im, t, n=140, alpha=90):
     im.alpha_composite(rain_layer(int(t * FPS) % 6, n, alpha))
-
-
-@lru_cache(1)
-def bg_night_street():
-    im = vgrad((6, 8, 16), (24, 26, 36))
-    p = pen(im)
-    p.d.rectangle([0, 1180, W, H], fill=(22, 24, 30))
-    for x in (120, 520, 900):
-        p.d.rectangle([x, 380, x + 140, 1180], fill=(16, 18, 26))
-        for wy in range(420, 1150, 90):
-            for wx in (x + 20, x + 80):
-                if (wx * wy) % 7 < 3:
-                    p.d.rectangle([wx, wy, wx + 30, wy + 40], fill=(90, 80, 50))
-    rng = np.random.default_rng(5)
-    bokeh(im, rng, 18, [(255, 170, 80), (255, 210, 140)], 12, 28, (0, 300, W, 1150), 90)
-    return blur(im, 6)
 
 
 @lru_cache(1)
@@ -472,24 +453,6 @@ def car_crash_img():
 
 
 @lru_cache(1)
-def bg_table():
-    im = Image.new("RGBA", (W, H), (70, 44, 28, 255))
-    p = pen(im)
-    for y in range(-40, H, 150):
-        p.d.rectangle([0, y, W, y + 6], fill=(52, 32, 20))
-    rng = np.random.default_rng(2)
-    for _ in range(120):
-        y = rng.uniform(0, H)
-        p.d.line([(0, y), (W, y + rng.uniform(-20, 20))], fill=(80, 52, 34), width=2)
-    glow(im, 540, 820, 900, (255, 200, 130), 0.55, 1.6)
-    # stethoscope
-    p.d.line(bez((80, 1380), (300, 1700), (620, 1560), 30), fill=(40, 40, 46), width=22, joint="curve")
-    p.d.ellipse([600, 1520, 700, 1610], fill=(170, 176, 186))
-    p.d.ellipse([620, 1540, 680, 1590], fill=(120, 126, 136))
-    return im
-
-
-@lru_cache(1)
 def polaroid():
     pw, ph = 640, 760
     im = Image.new("RGBA", (pw, ph), (244, 240, 228, 255))
@@ -511,28 +474,6 @@ def polaroid():
     return sh.rotate(-5, expand=True, resample=Image.BICUBIC)
 
 
-@lru_cache(2)
-def bg_lobby(dark=False):
-    im = vgrad((214, 228, 236), (172, 190, 204)) if not dark else vgrad((60, 74, 84), (30, 38, 46))
-    p = pen(im)
-    col = (240, 248, 252) if not dark else (90, 110, 120)
-    for x in range(-40, W, 230):
-        p.d.rectangle([x, 120, x + 200, 980], fill=col)
-    p.d.rectangle([0, 1100, W, H], fill=(196, 204, 210) if not dark else (40, 48, 56))
-    rng = np.random.default_rng(8)
-    bokeh(im, rng, 14, [(255, 255, 255), (200, 230, 255)], 20, 46, (0, 100, 1080, 900), 120)
-    if dark:
-        p.d.ellipse([80, 520, 330, 1500], fill=(220, 226, 232))  # far white coat silhouette
-        p.d.ellipse([150, 380, 260, 500], fill=(190, 160, 120))
-    im = blur(im, 16)
-    if not dark:
-        p = pen(im)
-        p.d.rectangle([500, 150, 1050, 250], fill=(40, 70, 110))
-        p.d.text((775, 200), "NEUROCHIRURGIE", font=font(F_BLACK, 46), fill=(240, 246, 250), anchor="mm")
-        im = blur(im, 2)
-    return im
-
-
 @lru_cache(1)
 def glass_layer():
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -541,32 +482,6 @@ def glass_layer():
         d.polygon([(x0, H), (x0 + w_, H), (x0 + w_ + 700, 0), (x0 + 700, 0)], fill=(220, 236, 255, 26))
     d.rectangle([0, 0, 40, H], fill=(30, 36, 40, 200))
     return blur(lay, 3)
-
-
-@lru_cache(2)
-def bg_hall(cold=True):
-    im = vgrad((70, 84, 80), (30, 36, 36)) if cold else vgrad((104, 78, 58), (40, 30, 24))
-    p = pen(im)
-    if cold:
-        p.d.rectangle([380, 90, 700, 130], fill=(220, 240, 230))
-        glow(im, 540, 110, 700, (200, 240, 220), 0.35, 1.5)
-        p.d.rectangle([0, 1250, W, H], fill=(36, 34, 32))
-        p.d.rectangle([820, 300, 1000, 1250], fill=(58, 48, 40))
-    else:
-        glow(im, 200, 500, 900, (255, 190, 120), 0.45, 1.5)
-        p.d.rectangle([700, 300, 1080, 1300], fill=(80, 60, 46))
-    return blur(im, 18)
-
-
-@lru_cache(1)
-def bg_door_frame():
-    im = bg_hall(True).copy()
-    p = pen(im)
-    p.d.rectangle([0, 0, 170, H], fill=(36, 26, 20))
-    p.d.rectangle([910, 0, W, H], fill=(36, 26, 20))
-    p.d.rectangle([150, 0, 190, H], fill=(70, 52, 40))
-    p.d.rectangle([890, 0, 930, H], fill=(70, 52, 40))
-    return im
 
 
 @lru_cache(1)
@@ -583,25 +498,6 @@ def kids_photo():
     ph = Image.blend(ph, Image.new("RGBA", ph.size, (236, 210, 160, 255)), 0.25)
     im.paste(ph, (40, 40))
     return im
-
-
-@lru_cache(1)
-def bg_wait():
-    im = vgrad((176, 192, 186), (128, 142, 138))
-    p = pen(im)
-    p.d.rectangle([600, 120, 1040, 640], fill=(230, 230, 214))
-    for i in range(11):
-        p.d.rectangle([600, 140 + i * 46, 1040, 162 + i * 46], fill=(200, 196, 180))
-    p.d.rectangle([0, 1320, W, H], fill=(110, 114, 112))
-    for x in range(-60, W, 260):
-        p.d.rounded_rectangle([x, 1060, x + 230, 1400], 40, fill=(52, 92, 120))
-    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lay)
-    for i in range(6):
-        ld.polygon([(600, 160 + i * 80), (600, 190 + i * 80), (0, 900 + i * 140), (0, 850 + i * 140)],
-                   fill=(255, 246, 220, 40))
-    im.alpha_composite(blur(lay, 8))
-    return blur(im, 10)
 
 
 @lru_cache(1)
@@ -656,19 +552,17 @@ def grain(i):
 
 # ====================================================================== shots
 def S_gate_wide(t, d):
-    im = bg_gate().copy()
-    gap = 300 * (1 - ease(t / 0.5))
-    gate_leaves(im, gap)
-    if gap > 1:
-        glow(im, 540, 1000, 500, (190, 210, 240), 0.5 * gap / 300)
-    put(im, 540, 980 + breathe(t, 2), who="du", outfit="jacket", expr="serious", r=150, look=(0, -0.1),
+    im = BGI("prison").copy()
+    gap = 2.4 * (1 - ease(t / 0.5))
+    B.prison_gate(im, gap)
+    put(im, 540, 1010 + breathe(t, 2), who="du", outfit="jacket", expr="serious", r=135, look=(0, -0.1),
         blink=blink(t, 3.3), rim=(170, 200, 255))
     rain(im, t, 160, 80)
     return im, "night"
 
 
 def S_gate_cu(t, d):
-    im = blur(bg_gate(), 16)
+    im = BGI("prison_t", 4).copy()
     put(im, 540, 740 + breathe(t), who="du", outfit="jacket", expr="serious", r=360, look=(0.15, -0.15),
         blink=blink(t, 3.1, 1.2), rim=(170, 200, 255), ext=(2.0, 1.4, 2.0, 2.6))
     rain(im, t, 120, 60)
@@ -676,7 +570,17 @@ def S_gate_cu(t, d):
 
 
 def S_wheel(t, d):
-    im = canvas((6, 8, 14))
+    im = canvas((8, 9, 14))
+    st = BGI("street", 7)
+    off = int((t * 900) % 400)
+    win = st.crop((140 + off // 4, 520, 940 + off // 4, 1100)).resize((900, 650))
+    m = Image.new("L", (900, 650), 0)
+    ImageDraw.Draw(m).rounded_rectangle([60, 40, 840, 600], 120, fill=255)
+    im.paste(win, (90, 160), m.filter(ImageFilter.GaussianBlur(10)))
+    pr = pen(im)
+    for hx in (300, 780):   # rear headrests
+        pr.d.rounded_rectangle([hx - 120, 620, hx + 120, 860], 60, fill=(22, 22, 28))
+    pr.d.rectangle([0, 840, W, H], fill=(16, 16, 20))
     rng = np.random.default_rng(int(t * 12))
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
@@ -702,7 +606,7 @@ def S_wheel(t, d):
 
 
 def S_crash(t, d):
-    im = bg_night_street().copy()
+    im = BGI("street").copy()
     jx, jy = shake(t, 22 * max(0, 1 - t / 0.5))
     im.alpha_composite(car_crash_img(), (int(jx), int(jy)))
     for i in range(6):
@@ -722,14 +626,14 @@ def S_crash(t, d):
 
 
 def S_photo(t, d):
-    im = bg_table().copy()
+    im = BGI("table").copy()
     pol = polaroid()
     im.alpha_composite(pol, (int(540 - pol.width / 2), int(840 - pol.height / 2)))
     return im, "warm"
 
 
 def S_cuffs(t, d):
-    im = bg_night_street().copy()
+    im = BGI("street_t", 4).copy()
     back = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     put(back, 220, 600, who="teen", outfit="teenhood", expr="shame", r=90, look=(0.8, 0.3), blink=blink(t, 2.9))
     back = ImageChops.multiply(back, Image.new("RGBA", (W, H), (120, 120, 150, 255)))
@@ -746,8 +650,7 @@ def S_cuffs(t, d):
 
 
 def S_bars(t, d):
-    im = canvas((10, 10, 14))
-    glow(im, 300, 300, 900, (120, 120, 110), 0.4)
+    im = BGI("cell_t", 3).copy()
     put(im, 540, 760, who="du23", outfit="hoodie", expr="sad", r=330, look=(0, 0.1), blink=blink(t, 3.5, 2.0),
         tears=1, ext=(2.0, 1.4, 2.0, 2.6))
     k = ease(t / 0.32)
@@ -764,14 +667,14 @@ def S_bars(t, d):
 
 
 def S_lobby_bro(t, d):
-    im = bg_lobby().copy()
+    im = BGI("lobby", 2).copy()
     put(im, 540, 760 + breathe(t, 2), who="bro", outfit="coat", expr="confident", r=240, look=(-0.2, 0),
         blink=blink(t, 3.4), ext=(2.3, 1.4, 2.3, 3.6))
     return im, "clinic"
 
 
 def S_watch(t, d):
-    im = bg_lobby(True).copy()
+    im = BGI("lobby_dt", 4).copy()
     put(im, 640, 760 + breathe(t, 2), who="du", outfit="scrubs", expr="sad", r=250, look=(-0.9, 0.05),
         turn=-0.4, blink=blink(t, 3.0, 0.4), ext=(2.3, 1.4, 2.3, 3.6))
     im.alpha_composite(glass_layer())
@@ -779,7 +682,13 @@ def S_watch(t, d):
 
 
 def S_door(t, d):
-    im = bg_door_frame().copy()
+    im = BGI("stair", 1).copy()
+    pf = pen(im)
+    pf.d.rectangle([0, 0, 150, H], fill=(58, 40, 28))
+    pf.d.rectangle([930, 0, W, H], fill=(58, 40, 28))
+    pf.d.rectangle([0, 0, W, 90], fill=(58, 40, 28))
+    pf.d.rectangle([130, 90, 175, H], fill=(96, 70, 50))
+    pf.d.rectangle([905, 90, 950, H], fill=(96, 70, 50))
     flick = 1.0 if int(t * 11) % 9 else 0.5
     glow(im, 540, 110, 600, (210, 255, 230), 0.25 * flick)
     jx, jy = shake(t, 2.5)
@@ -795,7 +704,7 @@ def S_door(t, d):
 
 
 def S_bro_pale(t, d):
-    im = bg_hall(True).copy()
+    im = BGI("stair_t", 4).copy()
     jx, jy = shake(t, 1.8)
     put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="fear", r=380, look=(0.1, 0.4), pale=1, tears=1,
         red_eyes=1, blink=blink(t, 2.6), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
@@ -803,13 +712,11 @@ def S_bro_pale(t, d):
 
 
 def S_hands(t, d):
-    im = canvas((40, 44, 52))
+    im = BGI("stair_t", 14).copy()
     p = pen(im)
-    glow(im, 540, 300, 1000, (150, 200, 185), 0.3)
-    p.d.rectangle([0, 0, W, H], fill=(44, 48, 56, 0))
-    p.d.polygon([(0, 0), (380, 0), (470, H), (0, H)], fill=(58, 62, 72))
-    p.d.polygon([(W, 0), (700, 0), (610, H), (W, H)], fill=(52, 56, 66))
-    p.d.line([(540, 0), (540, H)], fill=(30, 32, 38), width=10)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).polygon([(240, H), (330, 700), (750, 700), (840, H)], fill=(40, 44, 52, 255))
+    im.alpha_composite(blur(lay, 30))
     skin = (226, 206, 186)
     jx, jy = shake(t, 6, 3)
     hand(p, 470 + jx, 900 + jy, 250, 0.25, skin, rot=0.55, side=1, sleeve=(62, 66, 74))
@@ -819,7 +726,7 @@ def S_hands(t, d):
 
 
 def S_bro_shame(t, d):
-    im = bg_hall(True).copy()
+    im = BGI("stair_t", 4).copy()
     jx, jy = shake(t, 1.5)
     put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="shame", r=380, look=(0.4, 0.95), tilt=0.7, pale=1,
         tears=2, red_eyes=1, blink=blink(t, 2.3), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
@@ -827,14 +734,14 @@ def S_bro_shame(t, d):
 
 
 def S_du_shock(t, d):
-    im = bg_hall(False).copy()
+    im = BGI("apt_t", 4).copy()
     put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="shock", r=380, look=(-0.3, 0.1),
         pupil=0.72, blink=blink(t, 4.0, 1.0), ext=(2.0, 1.4, 2.0, 2.6))
     return im, "warm"
 
 
 def S_bro_speak(t, d):
-    im = bg_hall(True).copy()
+    im = BGI("stair_t", 4).copy()
     ta = t + SHOT_T0[0]
     look_up = ta > T("bro", "du", 1) - 0.2
     jx, jy = shake(t, 1.2)
@@ -846,18 +753,14 @@ def S_bro_speak(t, d):
 
 
 def S_du_silent(t, d):
-    im = bg_hall(False).copy()
+    im = BGI("apt_t", 4).copy()
     put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=380, look=(0.85, 0.05), turn=0.2,
         tears=1, red_eyes=1, blink=blink(t, 3.6, 1.7), ext=(2.0, 1.4, 2.0, 2.6))
     return im, "warm"
 
 
 def S_kids(t, d):
-    im = bg_hall(False).copy()
-    p = pen(im)
-    p.d.rectangle([0, 0, W, H], fill=(70, 50, 40))
-    glow(im, 300, 400, 1000, (255, 190, 120), 0.4)
-    p.d.rectangle([0, 1220, W, 1300], fill=(60, 40, 28))
+    im = BGI("apt_t", 12).copy()
     kp = kids_photo()
     z = 1.0 + 0.05 * ease(t / d)
     kp2 = kp.resize((int(kp.width * z * 1.25), int(kp.height * z * 1.25)), Image.BILINEAR)
@@ -866,7 +769,7 @@ def S_kids(t, d):
 
 
 def S_du_down(t, d):
-    im = bg_hall(False).copy()
+    im = BGI("apt_t", 4).copy()
     put(im, 540, 730 + breathe(t, 2), who="du", outfit="hoodie", expr="torn", r=380, look=(0.2, 0.9), tilt=0.5,
         tears=1, red_eyes=1, blink=blink(t, 3.2, 0.3), ext=(2.0, 1.4, 2.0, 2.6))
     return im, "warm"
@@ -886,7 +789,7 @@ def mom_with_photo(im, x, y, r, t, **kw):
 
 
 def S_wait(t, d):
-    im = bg_wait().copy()
+    im = BGI("icu").copy()
     ta = t + SHOT_T0[0]
     turned = ta > T("mom") - 0.6
     put(im, 290, 760 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=150, look=(0.9, 0.1), turn=0.4,
@@ -898,7 +801,7 @@ def S_wait(t, d):
 
 
 def S_mom_speak(t, d):
-    im = bg_wait().copy()
+    im = BGI("icu_l", 4).copy()
     ta = t + SHOT_T0[0]
     jx, jy = shake(t, 1.0)
     put(im, 540 + jx, 730 + jy, who="mom", outfit="cardigan", expr="grief", r=380, look=(-0.55, -0.05), turn=-0.3,
@@ -925,14 +828,14 @@ def S_photo_chest(t, d):
 
 
 def S_du_speechless(t, d):
-    im = bg_wait().copy()
+    im = BGI("icu_r", 4).copy()
     put(im, 540, 730 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=380, look=(0.7, 0.05), turn=0.25,
         tears=2, red_eyes=1, mouth=0.12, blink=blink(t, 4.5, 2.0), ext=(2.0, 1.4, 2.0, 2.6))
     return im, "clinic"
 
 
 def S_bro_final(t, d):
-    im = bg_hall(True).copy()
+    im = BGI("stair_t", 4).copy()
     jx, jy = shake(t, 1.6)
     put(im, 540 + jx, 730 + jy, who="bro", outfit="wool", expr="despair", r=380, look=(0, 0), pale=1, tears=3,
         red_eyes=1, flush=1, mouth=0.15, blink=blink(t, 3.0), rim=(170, 230, 210), ext=(2.0, 1.4, 2.0, 2.6))
@@ -940,7 +843,7 @@ def S_bro_final(t, d):
 
 
 def S_mom_final(t, d):
-    im = bg_wait().copy()
+    im = BGI("icu_l", 4).copy()
     jx, jy = shake(t, 1.0)
     put(im, 540 + jx, 700 + jy, who="mom", outfit="cardigan", expr="grief", r=330, look=(0.2, 0.85), tilt=0.5,
         tears=3, red_eyes=1, flush=1, blink=blink(t, 2.7), ext=(2.0, 1.4, 2.0, 3.0))
@@ -951,19 +854,18 @@ def S_mom_final(t, d):
 
 
 def S_du_tears(t, d):
-    im = bg_wait().copy()
+    im = BGI("icu_r", 4).copy()
     put(im, 540, 730 + breathe(t, 2), who="du", outfit="scrubs", expr="torn", r=380, look=(0.05, 0.1), tears=3,
         red_eyes=1, flush=1, blink=blink(t, 3.8, 0.9), ext=(2.0, 1.4, 2.0, 2.6))
     return im, "clinic"
 
 
 def S_fist(t, d):
-    im = canvas((52, 104, 112))
+    im = BGI("icu_t", 10).copy()
     p = pen(im)
-    p.d.rectangle([0, 0, W, H], fill=(46, 92, 100))
-    glow(im, 400, 400, 900, (220, 240, 255), 0.25)
-    p.d.rectangle([0, 1100, W, H], fill=(40, 70, 90))
-    p.d.polygon([(0, 1300), (380, 980), (520, 1080), (160, H), (0, H)], fill=(52, 104, 112))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).polygon([(0, 1250), (330, 900), (560, 1000), (300, H), (0, H)], fill=(52, 104, 112, 255))
+    im.alpha_composite(blur(lay, 6))
     curl = ease(t / (d * 0.8))
     jx, jy = shake(t, 2.5 * curl, 5)
     hand(p, 560 + jx, 860 + jy, 300, curl, (226, 182, 150), rot=0.15, side=1, sleeve=(52, 104, 112))
@@ -971,8 +873,7 @@ def S_fist(t, d):
 
 
 def S_du_ecu(t, d):
-    im = canvas((20, 26, 32))
-    glow(im, 300, 500, 1000, (90, 120, 150), 0.5)
+    im = BGI("icu_n", 6).copy()
     z = 1 + 0.03 * ease(t / d)
     put(im, 540, 640 + breathe(t, 1.5), who="du", outfit="scrubs", expr="torn", r=int(470 * z),
         look=(0, 0), tears=3, red_eyes=1, flush=1, blink=blink(t, 5.0, 2.5), rim=(140, 180, 230),
@@ -1286,6 +1187,8 @@ def main():
     init()
     nfr = int(math.ceil(TL["total"] * FPS))
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    with Pool(min(len(BG_SPECS), os.cpu_count())) as pool:   # pre-build all backgrounds once
+        pool.map(make_bg, list(BG_SPECS))
     if cmd == "times":
         print("tempo narrator", round(TL["tempo_nar"], 3), "total", round(TL["total"], 2))
         for t0, fn in SHOTS:

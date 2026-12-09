@@ -104,8 +104,14 @@ Stimmen: **ElevenLabs** (Modell eleven_v3, mit Emotions-Tags) – Thomas (Erzäh
 Sabine (Mutter). Die Takes liegen in `build/zweites/el/` (mp3 + Wort-Zeitstempel). Untertitel, Schnitte und
 Mundbewegungen hängen an diesen Zeitstempeln; Pausen werden automatisch gekürzt, damit es unter 58 s bleibt.
 
+Hintergründe (`src/zweites/bgs.py`): kleine Perspektiv-Engine (Fluchtpunkt, Meter-Koordinaten) mit nassen/
+glänzenden Böden (gespiegelte Szene), Kantenschatten, Lichtkegeln und Bloom. Schauplätze: JVA-Tor bei Nacht
+(Mauer, NATO-Draht, Wachtürme, Schiebetor, Pfützen), Zelle, Unfallstraße, Klinik-Lobby, Treppenhaus, Wohnungsflur,
+Intensivstation. Jeweils Weitwinkel- und Tele-Kamera für Nahaufnahmen; Cache in `build/zweites/bgs/`.
+
 ```bash
 cd src/zweites
+python3 bgs.py                   # alle Hintergründe als PNG -> build/zweites/bgs/
 python3 chars.py /tmp/cast.png   # Figuren-Testbogen
 python3 render.py times          # Schnittliste + Länge
 python3 render.py preview 5 30   # Standbilder -> build/zweites/stills/
