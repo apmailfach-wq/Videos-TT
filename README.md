@@ -2,6 +2,8 @@
 
 Automatisch generierte TikTok-Videos (1080×1920, 30 fps) – komplett per Code gerendert.
 
+**Stimmen:** immer kostenlose KI-Stimmen (edge-tts / Microsoft Neural Voices) – keine kostenpflichtigen Dienste wie ElevenLabs.
+
 ## notwehr-video.mp4
 
 **Thema:** Strafe nach einer Schlägerei, wenn man selbst angegriffen wurde (Rechtslage in Deutschland)
