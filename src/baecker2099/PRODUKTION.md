@@ -259,3 +259,35 @@ Aufbau, damit sich die restlichen Szenen genauso bauen lassen:
 7. **Sound komplett synthetisch** (`make_sfx`): Sci-Fi-Drone, Auto-Vorbeiflüge, Whoosh, Uhr-Ticken, zweitöniges Glöckchen mit Glocken-Obertönen, Metallschritt – exakt auf die Frames getimt, ohne Lizenzprobleme.
 
 Nächste Schritte: Szenen 2–6 als eigene Funktionen im selben Muster (`scene2.py` …), Figuren `draw_cyborg(pose, t)` und `draw_oma(pose, t)` als wiederverwendbare Zeichenfunktionen, am Ende ein `render_all.py`, das alle Szenen + Dialogspuren zu einem 36-s-Video zusammensetzt.
+
+---
+
+## 5. Kompletter Film als Code (umgesetzt): `film.py` + `voices.py`
+
+```bash
+cd src/baecker2099
+python3 voices.py     # Dialogspuren -> build/baecker2099/voice/*.wav
+python3 film.py       # -> build/baecker2099/baecker2099.mp4 (38 s, ca. 45 s Renderzeit)
+python3 film.py preview 9 16.2 24 31.2 37   # Kontroll-Standbilder
+```
+
+**Stimmen:** `voices.py` nimmt `build/baecker2099/voice/eleven_<id>.mp3`, falls vorhanden, sonst edge-tts
+(Cyborg `de-DE-ConradNeural`, Oma `de-DE-KatjaNeural`). Cyborg-Zeilen werden per ffmpeg tiefer gepitcht,
+mit Vocoder (FFT-Phasen-Nullung) und Metall-Hall versehen.
+Die ElevenLabs-Takes (Cyborg = Stimme „Bastian – Clear, Deep“, Oma = „Elinor – The Gruff Aunt“) liegen im Flow
+„Bäcker 2099 – Stimmen“. Zum Einbauen herunterladen und als `eleven_cyborg1.mp3`, `eleven_oma1.mp3`,
+`eleven_cyborg2.mp3`, `eleven_oma2.mp3` ablegen, dann `voices.py` + `film.py` neu starten.
+
+**Tatsächliche Zeiten im Film** (wegen der echten Dialoglängen 38 s statt 36 s):
+
+| Szene | Zeit | Shots |
+|---|---|---|
+| 1 Hook | 0,0–5,0 | Stadt → Whip-Pan → winzige Bäckerei → Bimm-Bamm + Schatten |
+| 2 Auftritt | 5,0–13,9 | Totale Auftritt (geduckt, Schritte, Kopf an Decke 6,6) · HT Brust raus 6,8 · Nahe Laserfinger 7,5 · Detail Croissant 8,2 · Nahe Dialog ab 8,7 (tippt an den Chip) |
+| 3 Konfrontation | 13,9–21,6 | Nahe Oma kaut · Detail Schild-Tippen 15,1 · Großaufnahme Kaugummiblase, Plopp 16,45 · Dialog ab 16,5, schaut bei „junger Mann“ über die Brille |
+| 4 Eskalation | 21,6–29,2 | Crash-Zoom + Blitz 21,6 · Error-Fenster 22,1/22,5/22,9/23,3 · Dampf + Funken · Ladekringel im Visier · Dialog ab 22,4 |
+| 5 Sparschwein | 29,2–33,8 | Seufzer · Push-in, Klappe 30,0 · Sparschwein + Ting 30,9 · Totale Kopfstand 31,5, Schütteln, 2 Münzen landen 33,1/33,45 |
+| 6 Pointe | 33,8–38,0 | Nahe Oma „Fehlen noch 2 Euro 48“ ab 33,95 · Totale · Freeze 36,5 + Record-Scratch + Wah-wah-wah-waaah + Sticker „FEHLT: 2,48 €“ |
+
+Untertitel werden automatisch eingeblendet und auf die gesprochenen Abschnitte getimt (Pausen werden erkannt);
+Mund (Oma) und Visier-Equalizer (Cyborg) bewegen sich zur Lautstärke der Stimme. Alle SFX sind synthetisch erzeugt.
