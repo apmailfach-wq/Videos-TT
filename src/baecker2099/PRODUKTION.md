@@ -291,3 +291,29 @@ Die ElevenLabs-Takes (Cyborg = Stimme „Bastian – Clear, Deep“, Oma = „El
 
 Untertitel werden automatisch eingeblendet und auf die gesprochenen Abschnitte getimt (Pausen werden erkannt);
 Mund (Oma) und Visier-Equalizer (Cyborg) bewegen sich zur Lautstärke der Stimme. Alle SFX sind synthetisch erzeugt.
+
+### Look-Upgrade (alles per Code, keine KI-Bilder)
+
+- **Cel-Shading automatisch:** Jede Fläche bekommt einen harten Schatten unten rechts und eine Glanzkante oben links
+  (`Pen._cel`, über eine verschobene Formmaske). Das Licht kommt immer von oben links, auch im Kopfstand.
+- **Tiefenunschärfe** auf dem Raum in Nah- und Großaufnahmen, **Bloom** auf Visier, Neon und Laser,
+  warmes **Grading** mit Vignette, leichtes **Filmkorn**.
+- **Effekte:** Speedlines (Crash-Zoom, Kanonenschuss, Sparschwein), invertierter **Impact-Frame** beim BONK,
+  Comic-Lautschrift (BONK!, WUMMS!, …pling., PLOPP!, ZISCH!, TING!, KLING!), Staubwolken bei den Schritten,
+  Lichtstrahl aus dem Fenster mit Staubpartikeln.
+- **Figuren neu:** Der Cyborg hat Warnstreifen auf den Schultern, Ventilräder als Ohren (drehen sich beim Dampf), Hydraulik-Kolben und Profilsohlen.
+  Die Oma ist rundlich, mit Doppelkinn, Tränensäcken, schweren Lidern, Rosenbluse und Spitzenschürze.
+
+### Gags
+
+| Zeit (Film) | Gag |
+|---|---|
+| 5,0–6,6 | Visier „böse Augen“ beim Reinstampfen, nach dem BONK drehen sich Spiralen im Visier |
+| 7,5–8,7 | **Herzaugen** im Visier beim Anblick des Croissants |
+| ab ~10,5 | Arm verwandelt sich in eine riesige **Karten-Kanone**, lädt auf … WUMMS! … heraus kommt eine **winzige Karte** („…pling.“), Visier zeigt „^ ^“, dann „?“ |
+| 13,4 | Die Mini-Karte liegt vor der Oma, sie schaut kurz drauf: null Reaktion |
+| Hintergrund | „Mitarbeiterin des Monats“ (immer sie), Kalender **1987**, Kasse zeigt **„0,00 DM“**, Schild „KEIN WLAN. Redet miteinander!“, unter „NUR BARGELD!“ steht „(auch kein Krypto)“ |
+| 20,7–21,9 | Error-Fenster: „1 Croissant = 0,00004 BTC“, „UPDATE 99 % – noch 3 Jahre“, Visier zeigt „404“ / Ladekringel |
+| 28,4–29,0 | Sparschwein-Reveal mit Speedlines, Herzaugen beim Cyborg |
+| 29,5–31,6 | Kopfstand: Visier „T_T“, die **Tränen laufen nach oben** |
+| 32,9 | Das Sparschwein hält ein **„PLEITE“**-Schild hoch |
