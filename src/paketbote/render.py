@@ -940,6 +940,31 @@ def pov_banner(ctx, lines, top=250, maxw=780):
     ctx.restore()
 
 
+def pov_line(ctx, parts, top=252, maxw=800):
+    """Same red POV style, one line with coloured segments (stays on top during the video)."""
+    ctx.save()
+    ctx.select_font_face('Inter Display Black', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(60)
+    w = sum(ctx.text_extents(t).x_advance for t, _ in parts)
+    size = min(60, 60 * maxw / w)
+    ctx.set_font_size(size)
+    w = sum(ctx.text_extents(t).x_advance for t, _ in parts)
+    bw, bh = w + 60, size * 1.0 + 40
+    rrect(ctx, W / 2 - bw / 2 + 5, top + 6, bw, bh, 24)
+    src(ctx, (0, 0, 0, 0.25))
+    ctx.fill()
+    rrect(ctx, W / 2 - bw / 2, top, bw, bh, 24)
+    src(ctx, C('#d23f34'))
+    ctx.fill()
+    x = W / 2 - w / 2
+    for t, col in parts:
+        ctx.move_to(x, top + 20 + size * 0.84)
+        src(ctx, C(col))
+        ctx.show_text(t)
+        x += ctx.text_extents(t).x_advance
+    ctx.restore()
+
+
 def title_text(ctx, t):
     if t >= BLACK:
         return
@@ -954,7 +979,7 @@ def title_text(ctx, t):
                          ('DIREKT AN DER TÜR', '#ffd84a')])
         ctx.restore()
     else:
-        pill(ctx, ['Pakete in Deutschland:'], 330)
+        pov_banner(ctx, [('POV: DEIN PAKET', '#ffffff'), ('IN DEUTSCHLAND', '#ffd84a')], maxw=600)
     if HOME2 <= t < DING + 0.2:
         a = clamp((t - HOME2) / 0.12) * (1 - ss(DING, DING + 0.2, t))
         rrect(ctx, W / 2 - 330, 1290, 660, 84, 30)
@@ -1366,7 +1391,7 @@ def shot_sms(F, t):
     lt = t - PHONE
     k = back_out(clamp(lt / 0.25))
     ctx.save()
-    ctx.translate(W / 2, 400)
+    ctx.translate(W / 2, 455)
     ctx.scale(max(k, 0.01), max(k, 0.01))
     ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
     msg = 'Leider konnten wir Sie nicht antreffen. Ihr Paket geht zurück an den Absender.'
