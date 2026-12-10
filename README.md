@@ -4,7 +4,7 @@ Automatisch generierte TikTok-Videos (1080×1920, 30 fps) – komplett per Code 
 
 ## paket-zugestellt.mp4
 
-**PAKET ZUGESTELLT – NERVEN VERLOREN!** (Alltagklar1) · Cartoon-Sketch, ca. 50 s, 1080×1920
+**PAKET ZUGESTELLT – NERVEN VERLOREN!** (Alltagklar1) · Cartoon-Sketch, ca. 43 s, 1080×1920
 Stimmen: ElevenLabs eleven_v4 – Kevin (Synchro Sam), Paketbote (Reinhardt Ego), Mann mit Campingstuhl (Ken Guru)
 
 | Szene | Zeit | Inhalt |

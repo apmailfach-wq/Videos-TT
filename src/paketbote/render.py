@@ -101,6 +101,15 @@ _ORDER = ['K1', 'STAIR', 'BOTE_STOP', 'SLURP', 'BELL_A', 'BELL_B', 'STICK', 'NOT
 for _from, _d in (('NOTE_CU_END', 1.1), ('WATCH', 0.9), ('PHONE_END', 0.75), ('FACE_CU_END', 0.95)):
     for _n in _ORDER[_ORDER.index(_from):]:
         globals()[_n] += _d
+# Tighter cut: shorter holds, queue dialogue dropped, short CTA ending.
+for _from, _d in (('NOTE_CU_END', -0.4), ('GRAB', -0.4), ('WATCH', -0.6), ('PHONE_END', -0.5), ('BLACK', -0.8)):
+    for _n in _ORDER[_ORDER.index(_from):]:
+        globals()[_n] += _d
+_CUT = SKEL_SHOT - (SHOP + 1.5)
+K3 = M1 = GULP = 1e6
+for _n in _ORDER[_ORDER.index('SKEL_SHOT'):]:
+    globals()[_n] -= _CUT
+END = BLACK + 3.8
 
 VOICES = [('k1', 'kevin', 'k1_a.mp3', K1), ('b1', 'bote', 'b1_b.mp3', B1), ('k2', 'kevin', 'k2_a.mp3', K2),
           ('k3', 'kevin', 'k3_a.mp3', K3), ('m1', 'mann', 'm1_a.mp3', M1), ('k4', 'kevin', 'k4_a.mp3', K4),
@@ -907,13 +916,16 @@ def title_text(ctx, t):
     if t >= BLACK:
         return
     if t < STAIR:
-        a = clamp(t / 0.12)
+        a = 1.0
         pop = 1 + 0.18 * math.exp(-t * 9) * math.sin(t * 30)
         ctx.save()
         ctx.translate(W / 2, 0)
         ctx.scale(pop, pop)
         ctx.translate(-W / 2, 0)
-        pill(ctx, ['Wenn dein Paket', 'heute kommen soll …'], 330, a)
+        if t < 2.3:
+            pill(ctx, ['Mein Paket kommt HEUTE.', 'Ich warte DIREKT an der Tür!'], 330, a, size=50)
+        else:
+            pill(ctx, ['Mal sehen, ob der Bote', 'diesmal klingelt …'], 330, a, size=50)
         ctx.restore()
     else:
         pill(ctx, ['Pakete in Deutschland:'], 330)
@@ -926,7 +938,7 @@ def title_text(ctx, t):
 
 # ------------------------------------------------------------------ shots
 def chair_x(t):
-    return kf(t, [(0.0, -1100.0), (0.45, -20.0), (0.62, 10.0), (0.8, -5.0)], ease=lambda k: eo(k))
+    return kf(t, [(0.0, -180.0), (0.3, -20.0), (0.5, 10.0), (0.65, -5.0)], ease=lambda k: eo(k))
 
 
 def shot_flur(F, t):
@@ -1528,27 +1540,96 @@ def shot_frozen(F, t):
     finale(F, t, Cam(160, -390, 0.86))
 
 
+TAP = 1.9          # (relative to BLACK) finger taps the follow "+"
+
+
 def shot_black(F, t):
+    """End card: question for the comments + follow button with a tapping finger."""
     ctx = F.ctx
     ctx.set_source_rgb(0.02, 0.02, 0.03)
     ctx.paint()
-    lt = t - BLACK - 0.25
+    lt = t - BLACK - 0.15
     if lt < 0:
         return
     k = max(0.01, back_out(clamp(lt / 0.3), 2.2))
     ctx.save()
-    ctx.translate(W / 2, 800)
+    ctx.translate(W / 2, 560)
     ctx.scale(k, k)
-    text(ctx, 'WEM IST DAS', 0, -60, 92, C('#ffffff'), outline=C('#e2392f'), ow=10)
-    text(ctx, 'SCHON PASSIERT?!', 0, 64, 72, C('#ffe14d'), outline=C('#e2392f'), ow=10)
+    text(ctx, 'WEM IST DAS', 0, -50, 92, C('#ffffff'), outline=C('#e2392f'), ow=10)
+    text(ctx, 'SCHON PASSIERT?!', 0, 70, 74, C('#ffe14d'), outline=C('#e2392f'), ow=10)
     ctx.restore()
-    a = clamp((lt - 0.6) / 0.25)
-    text(ctx, 'Schreibt’s in die Kommentare', W / 2, 1060, 48, C('#ffffff', a))
-    by = 1150 + 14 * math.sin(lt * 6)
-    ctx.new_path()
-    poly(ctx, [(W / 2 - 34, by), (W / 2 + 34, by), (W / 2 + 34, by + 60), (W / 2 + 70, by + 60), (W / 2, by + 130),
-               (W / 2 - 70, by + 60), (W / 2 - 34, by + 60)])
-    fs(ctx, C('#ffe14d', a), 6, out=(0, 0, 0, a))
+    # comment prompt with speech-bubble icon
+    a = clamp((lt - 0.45) / 0.25)
+    if a > 0:
+        bx, by = W / 2 - 360, 790
+        rrect(ctx, bx - 38, by - 34, 76, 60, 18)
+        fs(ctx, C('#ffffff', a), 4)
+        poly(ctx, [(bx - 14, by + 24), (bx - 26, by + 46), (bx + 6, by + 24)])
+        fs(ctx, C('#ffffff', a), 4)
+        for d in (-18, 0, 18):
+            ell(ctx, bx + d, by - 4, 5, 5)
+            src(ctx, (0.1, 0.1, 0.1, a))
+            ctx.fill()
+        text(ctx, 'Schreib’s in die Kommentare!', W / 2 + 50, 806, 42, C('#ffffff', a), outline=(0, 0, 0, a), ow=6)
+    # follow button
+    f = clamp((lt - 0.9) / 0.3)
+    if f > 0:
+        sc = back_out(f)
+        tapped = lt >= TAP
+        squish = 1 - 0.12 * math.exp(-max(0, lt - TAP) * 14) * (lt >= TAP)
+        cx, cy = W / 2, 1060
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.scale(sc * squish, sc * squish)
+        ell(ctx, 0, 0, 104, 104)
+        fs(ctx, C('#ffffff'), 6)
+        ell(ctx, 0, 0, 92, 92)
+        fs(ctx, C('#f28c28'), 4)
+        parcel(ctx, None, 0.42)                     # little parcel as avatar
+        ell(ctx, 0, 104, 40, 40)
+        fs(ctx, C('#ffffff') if tapped else C('#fe2c55'), 5)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.set_line_width(10)
+        if tapped:
+            ctx.move_to(-17, 104)
+            ctx.line_to(-4, 117)
+            ctx.line_to(19, 90)
+            src(ctx, C('#fe2c55'))
+        else:
+            ctx.move_to(-18, 104)
+            ctx.line_to(18, 104)
+            ctx.move_to(0, 86)
+            ctx.line_to(0, 122)
+            src(ctx, C('#ffffff'))
+        ctx.stroke()
+        ctx.restore()
+        # pulsing ring before the tap
+        if not tapped:
+            pr = (lt * 1.6) % 1.0
+            ell(ctx, cx, cy + 104, 40 + 50 * pr, 40 + 50 * pr)
+            src(ctx, (1, 0.17, 0.33, 0.6 * (1 - pr)))
+            ctx.set_line_width(6)
+            ctx.stroke()
+        # finger: comes in from below right, taps, stays
+        fk = ss(TAP - 0.5, TAP - 0.05, lt) * (1 - ss(TAP + 0.35, TAP + 0.75, lt))
+        if fk > 0:
+            fx = lerp(cx + 300, cx + 14, fk)
+            fy = lerp(cy + 480, cy + 128, fk)
+            ctx.save()
+            ctx.translate(fx, fy)
+            ctx.rotate(-0.35)
+            rrect(ctx, -22, -10, 44, 150, 22)          # index finger
+            fs(ctx, KEVIN['skin'], 6)
+            rrect(ctx, -46, 90, 96, 120, 40)           # fist
+            fs(ctx, KEVIN['skin'], 6)
+            rrect(ctx, -52, 190, 108, 90, 16)          # orange sleeve
+            fs(ctx, KEVIN['top'], 6)
+            ctx.restore()
+        if tapped and lt < TAP + 0.18:
+            radial_lines(ctx, cx, cy + 104, 1 - (lt - TAP) / 0.18, t, col=(1, 1, 1))
+        ta = clamp((lt - 1.1) / 0.25)
+        label = 'Gefolgt! Danke!' if tapped else 'Drück auf + und folg mir!'
+        text(ctx, label, W / 2, 1400, 60, C('#ffe14d', ta), outline=(0, 0, 0, ta), ow=10)
 
 
 SHOTS = [
@@ -1923,6 +2004,9 @@ def build_audio(path):
     put(slap_snd(), SLAP, 1.0)
     put(crickets(BLACK - FROZEN), FROZEN + 0.3, 0.5)
     put(sad_trombone(), BLACK + 0.3, 0.45)
+    put(ZT.pop(900), BLACK + 0.15 + TAP, 0.8)
+    put(ZT.ding(1760) * 0.5, BLACK + 0.2 + TAP, 0.5)
+    put(ZT.pop(600), BLACK + 1.05, 0.5)
     mix = np.tanh(mix * 1.1) * 0.9
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = (np.clip(mix, -1, 1) * 32767).astype(np.int16)
