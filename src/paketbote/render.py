@@ -914,6 +914,32 @@ def pill(ctx, lines, y, a=1.0, size=57, col=(1, 1, 1)):
         text(ctx, s, W / 2, y + i * lh, size, (*col, a), outline=(0, 0, 0, a), ow=14)
 
 
+def pov_banner(ctx, lines, top=250, maxw=780):
+    """Hook banner: red rounded box, heavy white/yellow caps (TikTok POV style)."""
+    ctx.save()
+    ctx.select_font_face('Inter Display Black', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    size = 84
+    ctx.set_font_size(size)
+    wmax = max(ctx.text_extents(t).x_advance for t, _ in lines)
+    size = min(size, size * maxw / wmax)
+    ctx.set_font_size(size)
+    wmax = max(ctx.text_extents(t).x_advance for t, _ in lines)
+    lh = size * 1.08
+    bw, bh = wmax + 76, lh * len(lines) + 44
+    rrect(ctx, W / 2 - bw / 2 + 6, top + 8, bw, bh, 30)
+    src(ctx, (0, 0, 0, 0.25))
+    ctx.fill()
+    rrect(ctx, W / 2 - bw / 2, top, bw, bh, 30)
+    src(ctx, C('#d23f34'))
+    ctx.fill()
+    for i, (t, col) in enumerate(lines):
+        ext = ctx.text_extents(t)
+        ctx.move_to(W / 2 - ext.x_advance / 2, top + 22 + size * 0.86 + i * lh)
+        src(ctx, C(col))
+        ctx.show_text(t)
+    ctx.restore()
+
+
 def title_text(ctx, t):
     if t >= BLACK:
         return
@@ -924,10 +950,8 @@ def title_text(ctx, t):
         ctx.translate(W / 2, 0)
         ctx.scale(pop, pop)
         ctx.translate(-W / 2, 0)
-        if t < 2.3:
-            pill(ctx, ['Mein Paket kommt HEUTE.', 'Ich warte DIREKT an der Tür!'], 330, a, size=50)
-        else:
-            pill(ctx, ['Mal sehen, ob der Bote', 'diesmal klingelt …'], 330, a, size=50)
+        pov_banner(ctx, [('POV: DU WARTEST', '#ffffff'), ('AUF DEIN PAKET', '#ffd84a'),
+                         ('DIREKT AN DER TÜR', '#ffd84a')])
         ctx.restore()
     else:
         pill(ctx, ['Pakete in Deutschland:'], 330)
