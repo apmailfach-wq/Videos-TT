@@ -23,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'zeit'))
 
 import cairo  # noqa: E402
+import cartoon as _cartoon  # noqa: E402
+_cartoon.shade_path = lambda *a, **k: None      # flat colours: no shadows on faces / clothes
 from cartoon import (upright, C, OUT, KEVIN, TAU, person_style, figure, mix, src, fs, ell, rrect, poly,  # noqa: E402
                      text, shadow, coffee, sunglasses)
 from render import (Cam, Frame, clamp, lerp, ss, eo, back_out, kf, noise1, blink, np_view, boil,  # noqa: E402
@@ -102,7 +104,7 @@ for _from, _d in (('NOTE_CU_END', 1.1), ('WATCH', 0.9), ('PHONE_END', 0.75), ('F
     for _n in _ORDER[_ORDER.index(_from):]:
         globals()[_n] += _d
 # Tighter cut: shorter holds, queue dialogue dropped, short CTA ending.
-for _from, _d in (('NOTE_CU_END', -0.4), ('GRAB', -0.4), ('WATCH', -0.6), ('PHONE_END', -0.5), ('BLACK', -0.8)):
+for _from, _d in (('NOTE_CU_END', -0.4), ('GRAB', -0.4), ('WATCH', -0.6), ('PHONE_END', -0.5), ('BLACK', 0.4)):
     for _n in _ORDER[_ORDER.index(_from):]:
         globals()[_n] += _d
 _CUT = SKEL_SHOT - (SHOP + 1.5)
@@ -981,19 +983,28 @@ def shot_treppe(F, t):
     stick = ss(STICK - 0.3, STICK, t) * (1 - ss(STICK + 0.25, STICK + 0.5, t))
     photo = ss(PHOTO - 0.35, PHOTO - 0.1, t) * (1 - ss(PHOTO + 0.6, PHOTO + 0.9, t))
     flash = clamp(1 - abs(t - PHOTO) / 0.08) if abs(t - PHOTO) < 0.08 else 0.0
-    kw = dict(walk=x / 34 if walking else None, stride=60, lift=30, look=(0.8, 0.0), arm_b=(-sw * 0.3 + 30, 70),
+    sneak = t < BOTE_STOP
+    kw = dict(walk=x / 34 if walking else None, stride=45 if sneak else 60, lift=62 if sneak else 30,
+              lean=12 if sneak else 0, look=(0.8, 0.0), arm_b=(-sw * 0.3 + 30, 70),
               hold_b=lambda c: parcel(c, s=0.75), face=face)
+    if sneak:
+        kw.update(arm_f=(70, 60), hand_f='open')
     if bell > 0:
         kw.update(arm_f=(lerp(10, 82, bell), lerp(18, 4, bell)), hand_f='point', look=(0.9, -0.3))
     elif stick > 0:
         kw.update(arm_f=(lerp(10, 88, stick), lerp(18, 6, stick)), hand_f='open', look=(0.9, -0.1))
     elif photo > 0:
         kw.update(arm_f=(lerp(10, 88, photo), lerp(18, 2, photo)), hold_f=upright(phone_flash(flash)), look=(0.9, -0.1))
-    else:
+    elif not sneak:
         kw.update(arm_f=(sw, 18))
     shades = ss(SHADES, SHADES + 0.25, t)
     F.hero(cam, lambda c: bote(c, t, x, shades=shades, **kw), ga=0.0)
     ctx = F.ctx
+    if STAIR + 0.15 <= t < BOTE_STOP + 0.1:
+        a = clamp((t - STAIR - 0.15) / 0.1)
+        sx, sy = cam.to_screen(x, -860)
+        sx = max(sx, 330)
+        text(ctx, '*schleich* *schleich*', sx, sy + 8 * math.sin(t * 20), 44, C('#ffffff', a), outline=(0, 0, 0, a), ow=8)
     if SLURP <= t < SLURP + 0.9:      # Kevin is right behind the door …
         a = clamp((t - SLURP) / 0.1) * (1 - ss(SLURP + 0.7, SLURP + 0.9, t))
         sx, sy = cam.to_screen(S_DOOR_X + S_DOOR_W * 0.5, -250)
@@ -1480,7 +1491,7 @@ def finale(F, t, cam, blur=0.6):
                       head_extra=lambda *a: (headband(*a), forehead_card(*a)),
                       head_tilt=-7 * (1 - hit) - 2, lean=6 - 8 * (1 - hit), squash=1.0,
                       arm_f=(lerp(62, 12, hit), lerp(30, 8, hit)), arm_b=(lerp(55, 10, hit), lerp(30, 8, hit)),
-                      blink=1.0 if FROZEN + 0.75 < t < FROZEN + 0.85 else 0.0)
+                      blink=1.0 if FROZEN + 0.6 < t < FROZEN + 0.74 else 0.0)
 
         def kdraw(c):
             office_chair(c, -20)
@@ -1489,16 +1500,21 @@ def finale(F, t, cam, blur=0.6):
     card_k = ss(CARD_OUT, CARD_OUT + 0.3, t)
     windup = ss(SLAP - 0.2, SLAP - 0.08, t)
     strike = ss(SLAP - 0.08, SLAP, t) * (1 - ss(SLAP + 0.1, SLAP + 0.28, t))
-    leaving = t > FROZEN + 0.1
+    leaving = t > FROZEN + 1.1
+    snap = ss(FROZEN + 0.1, FROZEN + 0.35, t) * (1 - ss(FROZEN + 0.85, FROZEN + 1.05, t))
+    snap_flash = clamp(1 - abs(t - (FROZEN + 0.6)) / 0.08) if abs(t - (FROZEN + 0.6)) < 0.08 else 0.0
     step = ss(SLAP - 0.3, SLAP - 0.06, t) * (1 - ss(SLAP + 0.12, SLAP + 0.4, t))
     bx = BX2 - 135 * step
     if leaving:
-        bx = kf(t, [(FROZEN + 0.1, BX2), (FROZEN + 1.0, BX2 + 560)], ease=ss)
+        bx = kf(t, [(FROZEN + 1.1, BX2), (FROZEN + 2.0, BX2 + 560)], ease=ss)
     bkw = dict(face=-1, look=(0.9, -0.15), arm_b=(10, 18), mouth=0.0,
                arm_f=(lerp(lerp(10, 45, card_k), 30, windup), lerp(lerp(8, 70, card_k), 110, windup)),
                hold_f=card_in_hand if (card_k > 0.3 and t < SLAP - 0.05) else None)
     if strike > 0:
         bkw.update(arm_f=(lerp(30, 150, strike), lerp(110, 0, strike)), hand_f='open', hold_f=None)
+    if snap > 0 and not leaving:
+        bkw.update(arm_f=(lerp(10, 86, snap), lerp(18, 4, snap)), hold_f=upright(phone_flash(snap_flash)),
+                   look=(-0.9, -0.1))
     if leaving:
         bkw.update(face=1, walk=bx / 30, stride=55, lift=26, arm_f=(10, 18), look=(0.9, 0.0))
 
@@ -1514,7 +1530,15 @@ def finale(F, t, cam, blur=0.6):
     ctx = F.ctx
     if DING <= t < DING + 0.8:
         a = 1 - (t - DING) / 0.8
-        text(ctx, 'DING DONG!', W / 2 + 215, 740 - 30 * (t - DING), 56, C('#ffe14d', a), outline=(0, 0, 0, a), ow=12)
+        text(ctx, 'DING DONG!', W / 2 + 220, 560 - 30 * (t - DING), 56, C('#ffe14d', a), outline=(0, 0, 0, a), ow=12)
+    if snap_flash > 0:
+        ctx.set_source_rgba(1, 1, 1, 0.55 * snap_flash)
+        ctx.paint()
+    if FROZEN + 0.6 <= t < FROZEN + 1.5:
+        a = clamp((t - FROZEN - 0.6) / 0.1) * (1 - ss(FROZEN + 1.3, FROZEN + 1.5, t))
+        rrect(ctx, W / 2 - 300, 470, 600, 92, 30)
+        fs(ctx, C('#2e9d52', a), 6, out=(0, 0, 0, a))
+        text(ctx, 'ZUGESTELLT ✓', W / 2, 536, 58, C('#ffffff', a), outline=(0, 0, 0, a), ow=8)
     if slap and t < SLAP + 0.15:
         hx, hy = cam.to_screen(KX2 + 20, -660)
         radial_lines(ctx, hx, hy, 1 - (t - SLAP) / 0.15, t, col=(1, 1, 1))
@@ -1924,7 +1948,7 @@ def sad_trombone():
 
 def crickets(dur):
     n = int(dur * SR)
-    out = np.zeros(n)
+    out = np.zeros(n + int(0.5 * SR))
     t = np.arange(int(0.12 * SR)) / SR
     chirp = np.sin(2 * np.pi * 4600 * t) * (np.sin(2 * np.pi * 40 * t) > 0) * np.sin(np.pi * t / 0.12)
     for at in np.arange(0.1, dur - 0.2, 0.55):
@@ -2002,6 +2026,7 @@ def build_audio(path):
     put(ZT.whoosh(0.3), JUMP, 0.5)
     put(ZT.whoosh(0.35), OPEN2, 0.6)
     put(slap_snd(), SLAP, 1.0)
+    put(shutter(), FROZEN + 0.58, 0.8)
     put(crickets(BLACK - FROZEN), FROZEN + 0.3, 0.5)
     put(sad_trombone(), BLACK + 0.3, 0.45)
     put(ZT.pop(900), BLACK + 0.15 + TAP, 0.8)
