@@ -77,3 +77,12 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## baecker2099-szene1.mp4
+
+**Comedy-Cartoon „Der Bäcker im Jahr 2099“** – Szene 1 (0–5 s) als Code-Animation: Cyberpunk-Stadt → Whip-Pan → winzige Bäckerei → „Bimm-Bamm“ + Cyborg-Schatten.
+Shot-List, Bild-Prompts und SFX-Liste für alle 6 Szenen: [`src/baecker2099/PRODUKTION.md`](src/baecker2099/PRODUKTION.md)
+
+```bash
+cd src/baecker2099 && python3 scene1.py
+```
