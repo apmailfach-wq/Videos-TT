@@ -589,6 +589,18 @@ def draw_torso(ctx, st, hip_y, sh_y, lw):
     fs(ctx, top, lw)
     shade_path(ctx, path, -sw * 0.35, hip_y, sh_y)
     dark = mix(top, (0, 0, 0, 1), 0.18)
+    if st.get('chest_text'):                    # print on the uniform, always readable (never mirrored)
+        ctx.save()
+        flip = ctx.get_matrix().xx < 0
+        if flip:
+            ctx.scale(-1, 1)
+        ctx.translate(sw * 0.3 if flip else -sw * 0.3, 0)   # on the side away from the front arm
+        n = len(st['chest_text'])
+        rrect(ctx, -54, sh_y + 40, 108, 18 + n * 34, 8)
+        fs(ctx, top, 3, out=st.get('chest_col', C('#ffd23f')))
+        for i, ln in enumerate(st['chest_text']):
+            text(ctx, ln, 0, sh_y + 70 + i * 34, st.get('chest_size', 23), st.get('chest_col', C('#ffd23f')))
+        ctx.restore()
     if kind == 'hoodie':
         # hood collar
         ctx.new_path()

@@ -147,7 +147,7 @@ def mouth(who, t):
 BOTE = person_style(9, hair_style='cap', cap=C('#2c4763'), hair=C('#3a2a20'), top=C('#2c4763'), top_kind='jacket',
                     bottom=C('#252d38'), shoe=C('#222222'), shoe_accent=C('#f2a33a'), skin=C('#e2b08c'),
                     stubble=True, detail=2, head_rx=94, head_ry=110, eye_scale=0.9, torso=215, thigh=138, shin=134,
-                    shoulder_w=76)
+                    shoulder_w=76, chest_text=['PAKET', 'DIENST'])
 MANN = person_style(21, hair_style='cap', cap=C('#2f6b52'), hair=C('#6b4a33'), top=C('#c0442f'), top_kind='jacket',
                     bottom=C('#3a3f4c'), skin=C('#f0c09c'), detail=2, head_rx=96, head_ry=104, eye_scale=0.9)
 CLERK = person_style(5, hair_style='bun', hair=C('#b3452b'), top=C('#8a4f9e'), top_kind='shirt',
