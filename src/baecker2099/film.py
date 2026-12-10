@@ -29,8 +29,19 @@ from scene1 import (CYB_RED, F_BLACK, F_BOLD, F_HAND, INK, NEON_C, NEON_M, NEON_
 ROOT = S1.ROOT
 BUILD = S1.BUILD
 VOICE = BUILD / "voice"
-DUR = 38.0
-NFRAMES = int(DUR * FPS)
+STORY_DUR = 38.0          # Länge der "Erzählzeit", in der alle Cues unten angegeben sind
+# Leerlauf nach den Dialogen wird herausgeschnitten (Erzählzeit-Intervalle) -> 36,0 s Film
+CUTS = [(13.40, 13.90), (20.75, 21.45), (28.40, 29.20)]
+DUR = STORY_DUR - sum(b - a for a, b in CUTS)
+NFRAMES = int(round(DUR * FPS))
+
+
+def story_time(t):
+    """Filmzeit -> Erzählzeit (überspringt die Schnitte)."""
+    for a, b in CUTS:
+        if t >= a:
+            t += b - a
+    return t
 
 # ---- Farben Innenraum / Figuren (Stil-Bibel, siehe PRODUKTION.md) -----------------------
 METAL = (96, 104, 122)
@@ -857,7 +868,7 @@ def freeze_base():
 
 
 def render_frame(i):
-    t = i / FPS
+    t = story_time(i / FPS)
     if t < 5.0:
         return S1.render_frame(i)
     if t >= FREEZE:
@@ -904,7 +915,7 @@ def init():
 # Ton
 # ======================================================================================
 def build_audio(path):
-    n = int(DUR * SR)
+    n = int(STORY_DUR * SR)
     tt = np.arange(n) / SR
     sfx = np.zeros(n)
     rng = np.random.default_rng(42)
@@ -957,8 +968,8 @@ def build_audio(path):
     at(0, s1 * 0.9)
 
     # Raumton + Uhr (ab 5 s)
-    room = lp(noise(DUR - 5), 0.02) * 0.6
-    at(5.0, room * np.minimum(1, seg(DUR - 5) / 0.3))
+    room = lp(noise(STORY_DUR - 5), 0.02) * 0.6
+    at(5.0, room * np.minimum(1, seg(STORY_DUR - 5) / 0.3))
     for tc in np.arange(5.5, FREEZE, 1.0):
         at(tc, metal([3100], 0.05, 80), 0.08)
 
@@ -1053,6 +1064,14 @@ def build_audio(path):
     duck = np.convolve(envv, np.ones(k) / k, mode="same")
     duck = 1 - 0.55 * np.clip(duck / 0.05, 0, 1)
     mix = vox + sfx * 0.55 * duck
+    keep = np.ones(n, dtype=bool)          # gleiche Schnitte wie im Bild, mit 10-ms-Blende
+    for a, b in CUTS:
+        i0, i1 = int(a * SR), int(b * SR)
+        f = int(0.01 * SR)
+        mix[i0 - f:i0] *= np.linspace(1, 0, f)
+        mix[i1:i1 + f] *= np.linspace(0, 1, f)
+        keep[i0:i1] = False
+    mix = mix[keep]
     mix = mix / (np.max(np.abs(mix)) + 1e-9) * 0.95
     raw = BUILD / "_mix_raw.wav"
     with wave.open(str(raw), "wb") as wf:

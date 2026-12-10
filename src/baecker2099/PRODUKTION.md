@@ -278,7 +278,7 @@ Die ElevenLabs-Takes (Cyborg = Stimme „Bastian – Clear, Deep“, Oma = „El
 „Bäcker 2099 – Stimmen“. Zum Einbauen herunterladen und als `eleven_cyborg1.mp3`, `eleven_oma1.mp3`,
 `eleven_cyborg2.mp3`, `eleven_oma2.mp3` ablegen, dann `voices.py` + `film.py` neu starten.
 
-**Tatsächliche Zeiten im Film** (wegen der echten Dialoglängen 38 s statt 36 s):
+**Tatsächliche Zeiten im Film** (Erzählzeit 38 s; `CUTS` in film.py schneidet 2,0 s Leerlauf nach den Dialogen heraus → Film 36,0 s):
 
 | Szene | Zeit | Shots |
 |---|---|---|
