@@ -978,8 +978,6 @@ def title_text(ctx, t):
         pov_banner(ctx, [('POV: DU WARTEST', '#ffffff'), ('AUF DEIN PAKET', '#ffd84a'),
                          ('DIREKT AN DER TÜR', '#ffd84a')])
         ctx.restore()
-    else:
-        pov_banner(ctx, [('POV: DEIN PAKET', '#ffffff'), ('IN DEUTSCHLAND', '#ffd84a')], maxw=600)
     if HOME2 <= t < DING + 0.2:
         a = clamp((t - HOME2) / 0.12) * (1 - ss(DING, DING + 0.2, t))
         rrect(ctx, W / 2 - 330, 1290, 660, 84, 30)
