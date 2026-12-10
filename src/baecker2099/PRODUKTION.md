@@ -271,7 +271,7 @@ python3 film.py       # -> build/baecker2099/baecker2099.mp4 (38 s, ca. 45 s Ren
 python3 film.py preview 9 16.2 24 31.2 37   # Kontroll-Standbilder
 ```
 
-**Stimmen:** `voices.py` nimmt `build/baecker2099/voice/eleven_<id>.mp3`, falls vorhanden, sonst edge-tts
+**Stimmen (aktuell im Film: ElevenLabs):** `voices.py` nimmt `build/baecker2099/voice/eleven_<id>.mp3`, falls vorhanden, sonst edge-tts
 (Cyborg `de-DE-ConradNeural`, Oma `de-DE-KatjaNeural`). Cyborg-Zeilen werden per ffmpeg tiefer gepitcht,
 mit Vocoder (FFT-Phasen-Nullung) und Metall-Hall versehen.
 Die ElevenLabs-Takes (Cyborg = Stimme „Bastian – Clear, Deep“, Oma = „Elinor – The Gruff Aunt“) liegen im Flow
