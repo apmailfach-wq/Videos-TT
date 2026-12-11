@@ -1,0 +1,629 @@
+{
+ "erzaehler": {
+  "voice": "Hendryk – Warm German Narrator",
+  "voice_id": "E24smZIjLKOHpdyhkYjY",
+  "model": "eleven_v4",
+  "chosen": "take2",
+  "file": "erzaehler_take2.mp3",
+  "duration": 42.4,
+  "words": [
+   {
+    "text": "Auf",
+    "start": 0.08,
+    "end": 0.24
+   },
+   {
+    "text": "der",
+    "start": 0.32,
+    "end": 0.4
+   },
+   {
+    "text": "Beerdigung",
+    "start": 0.52,
+    "end": 1.12
+   },
+   {
+    "text": "von",
+    "start": 1.2,
+    "end": 1.28
+   },
+   {
+    "text": "Herrn",
+    "start": 1.32,
+    "end": 1.52
+   },
+   {
+    "text": "Weber",
+    "start": 1.6,
+    "end": 2.0
+   },
+   {
+    "text": "kennst",
+    "start": 2.24,
+    "end": 2.56
+   },
+   {
+    "text": "nur",
+    "start": 2.64,
+    "end": 2.88
+   },
+   {
+    "text": "du",
+    "start": 2.96,
+    "end": 3.04
+   },
+   {
+    "text": "sein",
+    "start": 3.12,
+    "end": 3.36
+   },
+   {
+    "text": "Geheimnis.",
+    "start": 3.44,
+    "end": 4.1
+   },
+   {
+    "text": "Drei",
+    "start": 5.08,
+    "end": 5.36
+   },
+   {
+    "text": "Jahre",
+    "start": 5.52,
+    "end": 5.84
+   },
+   {
+    "text": "warst",
+    "start": 5.92,
+    "end": 6.16
+   },
+   {
+    "text": "du",
+    "start": 6.24,
+    "end": 6.32
+   },
+   {
+    "text": "jeden",
+    "start": 6.4,
+    "end": 6.72
+   },
+   {
+    "text": "Tag",
+    "start": 6.8,
+    "end": 7.04
+   },
+   {
+    "text": "bei",
+    "start": 7.12,
+    "end": 7.2
+   },
+   {
+    "text": "ihm.",
+    "start": 7.28,
+    "end": 7.92
+   },
+   {
+    "text": "Beim",
+    "start": 7.96,
+    "end": 8.08
+   },
+   {
+    "text": "Mau-Mau",
+    "start": 8.16,
+    "end": 8.64
+   },
+   {
+    "text": "hat",
+    "start": 8.72,
+    "end": 8.8
+   },
+   {
+    "text": "er",
+    "start": 8.88,
+    "end": 9.12
+   },
+   {
+    "text": "immer",
+    "start": 9.24,
+    "end": 9.36
+   },
+   {
+    "text": "geschummelt.",
+    "start": 9.44,
+    "end": 10.107
+   },
+   {
+    "text": "Sein",
+    "start": 11.2,
+    "end": 11.36
+   },
+   {
+    "text": "Sohn",
+    "start": 11.52,
+    "end": 11.76
+   },
+   {
+    "text": "kam",
+    "start": 11.84,
+    "end": 12.08
+   },
+   {
+    "text": "nie.",
+    "start": 12.16,
+    "end": 12.8
+   },
+   {
+    "text": "Nicht",
+    "start": 13.12,
+    "end": 13.28
+   },
+   {
+    "text": "an",
+    "start": 13.36,
+    "end": 13.44
+   },
+   {
+    "text": "Weihnachten.",
+    "start": 13.52,
+    "end": 14.52
+   },
+   {
+    "text": "Nicht",
+    "start": 14.88,
+    "end": 15.04
+   },
+   {
+    "text": "an",
+    "start": 15.12,
+    "end": 15.2
+   },
+   {
+    "text": "seinem",
+    "start": 15.28,
+    "end": 15.44
+   },
+   {
+    "text": "Geburtstag.",
+    "start": 15.52,
+    "end": 16.4
+   },
+   {
+    "text": "Eine",
+    "start": 17.44,
+    "end": 17.68
+   },
+   {
+    "text": "Woche",
+    "start": 17.76,
+    "end": 18.0
+   },
+   {
+    "text": "vor",
+    "start": 18.08,
+    "end": 18.16
+   },
+   {
+    "text": "seinem",
+    "start": 18.24,
+    "end": 18.48
+   },
+   {
+    "text": "Tod",
+    "start": 18.64,
+    "end": 18.96
+   },
+   {
+    "text": "gibt",
+    "start": 19.2,
+    "end": 19.36
+   },
+   {
+    "text": "er",
+    "start": 19.4,
+    "end": 19.44
+   },
+   {
+    "text": "dir",
+    "start": 19.52,
+    "end": 19.68
+   },
+   {
+    "text": "einen",
+    "start": 19.76,
+    "end": 19.92
+   },
+   {
+    "text": "Umschlag.",
+    "start": 20.0,
+    "end": 20.685
+   },
+   {
+    "text": "Dann",
+    "start": 21.6,
+    "end": 21.92
+   },
+   {
+    "text": "stirbt",
+    "start": 22.4,
+    "end": 22.8
+   },
+   {
+    "text": "er.",
+    "start": 22.88,
+    "end": 23.28
+   },
+   {
+    "text": "Sein",
+    "start": 24.32,
+    "end": 24.48
+   },
+   {
+    "text": "Sohn",
+    "start": 24.56,
+    "end": 24.8
+   },
+   {
+    "text": "flüstert:",
+    "start": 24.88,
+    "end": 25.52
+   },
+   {
+    "text": "Zu",
+    "start": 26.48,
+    "end": 26.64
+   },
+   {
+    "text": "Hause",
+    "start": 26.68,
+    "end": 27.04
+   },
+   {
+    "text": "öffnest",
+    "start": 27.2,
+    "end": 27.6
+   },
+   {
+    "text": "du",
+    "start": 27.64,
+    "end": 27.68
+   },
+   {
+    "text": "den",
+    "start": 27.76,
+    "end": 27.84
+   },
+   {
+    "text": "Umschlag.",
+    "start": 27.92,
+    "end": 28.64
+   },
+   {
+    "text": "Darin",
+    "start": 29.12,
+    "end": 29.52
+   },
+   {
+    "text": "ein",
+    "start": 29.68,
+    "end": 29.76
+   },
+   {
+    "text": "zweiter",
+    "start": 29.84,
+    "end": 30.24
+   },
+   {
+    "text": "Brief:",
+    "start": 30.32,
+    "end": 30.74
+   },
+   {
+    "text": "Das",
+    "start": 31.52,
+    "end": 31.6
+   },
+   {
+    "text": "Testament",
+    "start": 31.68,
+    "end": 32.24
+   },
+   {
+    "text": "ist",
+    "start": 32.32,
+    "end": 32.48
+   },
+   {
+    "text": "gültig.",
+    "start": 32.56,
+    "end": 33.12
+   },
+   {
+    "text": "Das",
+    "start": 33.44,
+    "end": 33.6
+   },
+   {
+    "text": "Haus",
+    "start": 33.68,
+    "end": 33.92
+   },
+   {
+    "text": "gehört",
+    "start": 34.0,
+    "end": 34.32
+   },
+   {
+    "text": "dir.",
+    "start": 34.4,
+    "end": 34.96
+   },
+   {
+    "text": "Du",
+    "start": 35.2,
+    "end": 35.28
+   },
+   {
+    "text": "hast",
+    "start": 35.36,
+    "end": 35.52
+   },
+   {
+    "text": "sechs",
+    "start": 35.6,
+    "end": 35.84
+   },
+   {
+    "text": "Wochen,",
+    "start": 35.92,
+    "end": 36.32
+   },
+   {
+    "text": "um",
+    "start": 36.36,
+    "end": 36.4
+   },
+   {
+    "text": "das",
+    "start": 36.48,
+    "end": 36.64
+   },
+   {
+    "text": "Erbe",
+    "start": 36.72,
+    "end": 36.96
+   },
+   {
+    "text": "auszuschlagen.",
+    "start": 37.04,
+    "end": 37.92
+   },
+   {
+    "text": "Behältst",
+    "start": 38.8,
+    "end": 39.12
+   },
+   {
+    "text": "du",
+    "start": 39.2,
+    "end": 39.24
+   },
+   {
+    "text": "das",
+    "start": 39.28,
+    "end": 39.44
+   },
+   {
+    "text": "Haus",
+    "start": 39.52,
+    "end": 39.92
+   },
+   {
+    "text": "oder",
+    "start": 40.56,
+    "end": 40.64
+   },
+   {
+    "text": "schlägst",
+    "start": 40.72,
+    "end": 41.04
+   },
+   {
+    "text": "du",
+    "start": 41.08,
+    "end": 41.12
+   },
+   {
+    "text": "das",
+    "start": 41.2,
+    "end": 41.28
+   },
+   {
+    "text": "Erbe",
+    "start": 41.36,
+    "end": 41.68
+   },
+   {
+    "text": "aus?",
+    "start": 41.76,
+    "end": 42.48
+   }
+  ],
+  "takes": {
+   "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/U1oGI83UgMvtNPAUtnxK/XKtmGyiQjLmvNHRaC15q/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=mQno3zwEbnH5kMRoI5lzLEyVhjg=",
+   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ANVA92MtOLEwv7dVums9/Z6z5tfJN2O8O2Rl5c4sZ/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=cXZZR9TtCFpUmFJsWyy4R-FcMhM="
+  }
+ },
+ "weber": {
+  "voice": "Reinhardt Ego",
+  "voice_id": "xTKpeAf5MDgnOmAFEywI",
+  "model": "eleven_v4",
+  "chosen": "take2",
+  "file": "weber_take2.mp3",
+  "duration": 12.96,
+  "words": [
+   {
+    "text": "Ich",
+    "start": 1.04,
+    "end": 1.2
+   },
+   {
+    "text": "bin",
+    "start": 1.32,
+    "end": 1.44
+   },
+   {
+    "text": "91,",
+    "start": 1.56,
+    "end": 2.64
+   },
+   {
+    "text": "ich",
+    "start": 2.76,
+    "end": 2.88
+   },
+   {
+    "text": "darf",
+    "start": 2.96,
+    "end": 3.2
+   },
+   {
+    "text": "das.",
+    "start": 3.36,
+    "end": 3.547
+   },
+   {
+    "text": "Das",
+    "start": 6.21,
+    "end": 6.24
+   },
+   {
+    "text": "Haus",
+    "start": 6.32,
+    "end": 6.56
+   },
+   {
+    "text": "gehört",
+    "start": 6.64,
+    "end": 6.96
+   },
+   {
+    "text": "dir.",
+    "start": 7.12,
+    "end": 7.36
+   },
+   {
+    "text": "Du",
+    "start": 8.0,
+    "end": 8.08
+   },
+   {
+    "text": "warst",
+    "start": 8.16,
+    "end": 8.4
+   },
+   {
+    "text": "meine",
+    "start": 8.44,
+    "end": 8.56
+   },
+   {
+    "text": "Familie.",
+    "start": 8.64,
+    "end": 9.3
+   },
+   {
+    "text": "Für",
+    "start": 10.48,
+    "end": 10.56
+   },
+   {
+    "text": "Thomas.",
+    "start": 10.72,
+    "end": 11.52
+   },
+   {
+    "text": "Falls",
+    "start": 11.76,
+    "end": 12.0
+   },
+   {
+    "text": "er",
+    "start": 12.08,
+    "end": 12.16
+   },
+   {
+    "text": "doch",
+    "start": 12.24,
+    "end": 12.32
+   },
+   {
+    "text": "kommt.",
+    "start": 12.4,
+    "end": 12.96
+   }
+  ],
+  "takes": {
+   "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/Y1nkWNtK2byT6J9tJHch/cGVDXgIydXoRBvB6fptS/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=Z6kw5UAmsHhrYKybaH2zX8g9Iec=",
+   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ax8Dy9UIkqw8cVXGqJdL/LbDamxowHqWdEcSgJZsa/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=eQ2HtLAtlcRInSVrh65FZIRsC0g="
+  }
+ },
+ "thomas": {
+  "voice": "Robin – Warm German Narrator",
+  "voice_id": "Gvd9RXquQXWjTYwBivjq",
+  "model": "eleven_v4",
+  "chosen": "take2",
+  "file": "thomas_take2.mp3",
+  "duration": 5.84,
+  "words": [
+   {
+    "text": "Ich",
+    "start": 1.28,
+    "end": 1.36
+   },
+   {
+    "text": "habe",
+    "start": 1.4,
+    "end": 1.68
+   },
+   {
+    "text": "jeden",
+    "start": 1.76,
+    "end": 2.08
+   },
+   {
+    "text": "Sonntag",
+    "start": 2.16,
+    "end": 2.56
+   },
+   {
+    "text": "angerufen.",
+    "start": 2.64,
+    "end": 3.84
+   },
+   {
+    "text": "Er",
+    "start": 4.297,
+    "end": 4.32
+   },
+   {
+    "text": "ist",
+    "start": 4.44,
+    "end": 4.56
+   },
+   {
+    "text": "nie",
+    "start": 4.64,
+    "end": 4.8
+   },
+   {
+    "text": "rangegangen.",
+    "start": 4.92,
+    "end": 5.84
+   }
+  ],
+  "takes": {
+   "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/kbNeu0av1HIk5GQRnXGW/IQ4HaMEay02UBOKjsmBB/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=zHuNj8dV7Y-zfc1hENBp92szkkM=",
+   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NhCE0quWjDOaclYZLq7o/NDtgoTWZLt7mkrcIGeyE/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=tQ6L2y5VBAGHeaccP7isl8JToyQ="
+  }
+ }
+}

@@ -1,12 +1,16 @@
-"""Render pflege-erbe-video.mp4 (1080x1920, 30 fps) as a flat 2D cartoon.
+"""Render pflege-erbe-video.mp4 (1080x1920, 30 fps): "Das Erbe von Herrn Weber".
 
-Flat colours, thick dark outlines, calm camera moves. Frames are drawn with
-Pillow at 2x and downscaled; audio (voice + synthetic piano + clock ticks) is
-mixed with numpy and muxed with ffmpeg.
+Flat 2D cartoon with thick outlines. Production rules:
+  * safe zone x 108–972, y 230–1536; camera target = centre of the safe area (y 883)
+  * static shots + hard cuts; standard framing = full figures head to toe, details only briefly
+  * captions word by word (small pop), current word yellow, speaker colour per figure,
+    punch words bigger + yellow, translucent dark box, bottom line at SAFE_Y1 - 150,
+    DejaVu Sans Bold 62 px; title pill at y ≈ 320
+  * voices: ElevenLabs eleven_v4 takes in assets/pflege/voice/ (see takes.json)
 
-    python3 tts.py                  # voice -> build/pflege/
-    python3 render.py               # -> ../../pflege-erbe-video.mp4
-    python3 render.py preview 2 10  # stills -> build/pflege/stills/
+    python3 render.py                  # -> ../../pflege-erbe-video.mp4
+    python3 render.py info             # timeline + caption blocks
+    python3 render.py preview 2 10     # stills -> build/pflege/stills/
 """
 import json
 import math
@@ -14,6 +18,7 @@ import os
 import random
 import subprocess
 import sys
+import wave
 from functools import lru_cache
 from multiprocessing import Pool
 from pathlib import Path
@@ -24,42 +29,48 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BUILD = ROOT / "build" / "pflege"
+VOICE = ROOT / "assets" / "pflege" / "voice"
 FONTS = ROOT / "fonts"
 OUTFILE = ROOT / os.environ.get("VIDEO_OUT", "pflege-erbe-video.mp4")
 W, H, FPS, SS = 1080, 1920, 30, 2
 SR = 44100
 
-F_SUB = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-F_BOLD = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 108, 972, 230, 1536
+SAFE_CX, SAFE_CY = (SAFE_X0 + SAFE_X1) / 2, (SAFE_Y0 + SAFE_Y1) / 2      # 540, 883
+SUB_Y = SAFE_Y1 - 150                                                     # bottom caption line
+TITLE_Y = 320
+FIG_Y0, FIG_Y1 = 420, 1240        # screen band for full figures (between title and captions)
+
+F_DV = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 F_HAND = str(FONTS / "Caveat_700Bold.ttf")
 F_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-F_SYM = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 OL = (40, 31, 38)
 OW = 8
-SKIN_Y = (240, 196, 160)
-SKIN_W = (238, 203, 180)
-SKIN_T = (226, 182, 150)
+SKIN = {"you": (240, 196, 160), "weber": (238, 203, 180), "thomas": (226, 182, 150)}
 HAIR_Y = (52, 40, 40)
-GREEN = (62, 146, 96)
-GREEN_D = (44, 112, 72)
-SWEAT = (152, 154, 160)
-SWEAT_D = (120, 122, 130)
+GREEN, GREEN_D = (62, 146, 96), (44, 112, 72)
+SWEAT, SWEAT_D = (152, 154, 160), (120, 122, 130)
 COAT = (40, 40, 48)
+PANTS = {"you": (58, 70, 112), "weber": (112, 92, 72), "thomas": (30, 30, 36)}
+SHOE = (46, 38, 40)
 GOLD = (226, 178, 62)
 WHITE = (255, 255, 255)
 PAPER = (252, 248, 236)
+INKB = (34, 46, 96)
 RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
+YELLOW = (255, 214, 50)
+SPEAKER_COL = {"erzaehler": (255, 255, 255), "weber": (160, 214, 255), "thomas": (255, 190, 140)}
 
 sys.path.insert(0, str(HERE))
-from script import SCENES  # noqa: E402
+from script import SCENES, PUNCH, TITLE  # noqa: E402
 
 
 @lru_cache(maxsize=None)
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    return ImageFont.truetype(path, max(1, int(size)))
 
 
 def clamp01(x):
@@ -85,50 +96,63 @@ def lerpc(a, b, t):
 
 
 # ================================================================ timeline
-TIM = json.loads((BUILD / "timings.json").read_text())
-KEYS = [s["key"] for s in SCENES]
-VIS0, AUD0, AUDLEN = [], [], []
+TAKES = json.loads((VOICE / "takes.json").read_text())
+KEYS = [k for k, _ in SCENES]
+SEGS, VIS0 = [], []
 _c = 0.0
-for s, tm in zip(SCENES, TIM):
+for key, segs in SCENES:
     VIS0.append(_c)
-    _c += s["pause"]
-    AUD0.append(_c)
-    ln = min(tm["duration"], tm["words"][-1]["end"] + 0.32)
-    AUDLEN.append(ln)
-    _c += ln
-Q_END = _c                     # end of the last spoken word
-TOTAL = Q_END + 3.3
+    for spk, cs, ce, pause in segs:
+        _c += pause
+        words = [(w["start"] - cs + _c, w["end"] - cs + _c, w["text"])
+                 for w in TAKES[spk]["words"] if cs <= w["start"] and w["end"] <= ce + 0.12]
+        SEGS.append({"scene": key, "spk": spk, "g0": _c, "g1": _c + ce - cs, "cs": cs, "ce": ce,
+                     "words": words})
+        _c += ce - cs
+Q_END = SEGS[-1]["words"][-1][1]
+TOTAL = SEGS[-1]["g1"] + 3.0
 NFRAMES = int(math.ceil(TOTAL * FPS))
 VIS0.append(TOTAL)
 
 
-def wt(key, word, occ=0, lead=0.04):
-    i = KEYS.index(key)
+def wt(scene, word, occ=0, lead=0.04):
     n = 0
-    for w in TIM[i]["words"]:
-        if w["text"].strip(".,:!?„“").startswith(word):
-            if n == occ:
-                return AUD0[i] + w["start"] - lead
-            n += 1
-    raise KeyError((key, word, occ))
+    for s in SEGS:
+        if s["scene"] != scene:
+            continue
+        for w in s["words"]:
+            if w[2].strip(".,:!?").startswith(word):
+                if n == occ:
+                    return w[0] - lead
+                n += 1
+    raise KeyError((scene, word, occ))
+
+
+def seg_of(scene, spk, occ=0):
+    return [s for s in SEGS if s["scene"] == scene and s["spk"] == spk][occ]
 
 
 def sstart(key):
     return VIS0[KEYS.index(key)]
 
 
-def astart(key):
-    return AUD0[KEYS.index(key)]
+def talk(T, spk):
+    """Mouth opening 0..1 for lip sync from the word timings of `spk`."""
+    for s in SEGS:
+        if s["spk"] == spk and s["g0"] - 0.05 <= T <= s["g1"]:
+            for w0, w1, _ in s["words"]:
+                if w0 - 0.03 <= T <= w1:
+                    return 0.45 + 0.55 * abs(math.sin((T - w0) * 17))
+    return 0.0
 
 
-# clock ticks: regular from ~18 s, slowing down, stopping before "Dann stirbt er"
-T_STOP = astart("uhr") - 0.7
+# clock ticks: regular, then slowing down, stopping before "Dann stirbt er"
+T_STOP = seg_of("uhr", "erzaehler")["g0"] - 0.7
 _ticks = [T_STOP]
 for gap in (1.7, 1.4, 1.2, 1.05):
     _ticks.append(_ticks[-1] - gap)
 _t = _ticks[-1] - 1.0
-_t0 = sstart("umschlag") + 0.7
-while _t > _t0:
+while _t > sstart("umschlag") + 0.6:
     _ticks.append(_t)
     _t -= 1.0
 TICKS = sorted(_ticks)
@@ -138,185 +162,212 @@ def tick_index(t):
     return sum(1 for x in TICKS if x <= t)
 
 
-# ================================================================ subtitles
-DISPLAY = {"einundneunzig,": "91,"}
+# ================================================================ captions
+SUB_SIZE = 62
+SUB_MAXW = SAFE_X1 - SAFE_X0 - 60
 
 
-def build_chunks():
-    """2–4 words per caption: split at punctuation, then into balanced pieces."""
-    chunks = []
-    for i, s in enumerate(SCENES):
-        toks = [DISPLAY.get(x, x) for x in s["text"].split()]
-        timed, k = [], 0
-        dash_after = set()
-        clean = []
-        for x in toks:
-            if x in ("–", "-"):
-                dash_after.add(len(clean) - 1)
-            else:
-                clean.append(x)
-        for w in TIM[i]["words"]:
-            n = len(w["text"].split())
-            dur = (w["end"] - w["start"]) / n
-            for j in range(n):
-                if k < len(clean):
-                    timed.append((AUD0[i] + w["start"] + j * dur, clean[k]))
-                    k += 1
-        clauses, cur = [], []
-        for idx, it in enumerate(timed):
-            cur.append(it)
-            if it[1].rstrip("“”\"").endswith((".", ",", "!", "?", ":")) or idx in dash_after:
-                clauses.append(cur)
+def build_blocks():
+    """Caption blocks per clause (max 6 words, max 2 lines) – shown word by word."""
+    blocks = []
+    for s in SEGS:
+        cur = []
+        ws = s["words"]
+        for i, w in enumerate(ws):
+            cur.append(w)
+            end = w[2].endswith((".", ",", "!", "?", ":"))
+            last = i == len(ws) - 1
+            gap = ws[i + 1][0] - w[1] if not last else 0
+            rest = 0  # words left until the clause ends
+            for w2 in ws[i + 1:]:
+                rest += 1
+                if w2[2].endswith((".", ",", "!", "?", ":")):
+                    break
+            brk = ((end and len(cur) >= 2) or (gap > 0.22 and len(cur) >= 3 and rest >= 2)
+                   or (len(cur) >= 6 and rest >= 3) or len(cur) >= 8 or last)
+            if brk:
+                if len(cur) == 1 and blocks and blocks[-1]["seg"] is s:
+                    blocks[-1]["words"].append(w)
+                else:
+                    blocks.append({"spk": s["spk"], "seg": s, "words": cur})
                 cur = []
-        if cur:
-            clauses.append(cur)
-        merged = []
-        for c in clauses:  # never leave a single word alone
-            if len(c) == 1 and merged and len(merged[-1]) < 4:
-                merged[-1] = merged[-1] + c
-            else:
-                merged.append(c)
-        if len(merged) > 1 and len(merged[0]) == 1:
-            merged[1] = merged[0] + merged[1]
-            merged.pop(0)
-        for c in merged:
-            m = math.ceil(len(c) / 4)
-            size = math.ceil(len(c) / m)
-            for q in range(0, len(c), size):
-                part = c[q:q + size]
-                chunks.append([part[0][0], " ".join(x[1] for x in part)])
-        chunks.append([AUD0[i] + AUDLEN[i] + 0.05, None])
-    out = []
-    for a, b in zip(chunks, chunks[1:] + [[TOTAL, None]]):
-        if a[1]:
-            out.append((a[0] - 0.05, b[0] - 0.05, a[1]))
-    return out
+    for b in blocks:
+        b["t0"] = b["words"][0][0] - 0.06
+    for i, b in enumerate(blocks):
+        nxt = blocks[i + 1]["t0"] if i + 1 < len(blocks) else TOTAL
+        b["t1"] = min(nxt, b["words"][-1][1] + 0.7) if i + 1 < len(blocks) else TOTAL
+        b["layout"] = layout_block(b["words"])
+    return blocks
 
 
-CHUNKS = build_chunks()
+def layout_block(words):
+    """Positions of each word (relative to the box), wrapping inside the safe width."""
+    sp = font(F_DV, SUB_SIZE).getlength(" ")
+    lines, cur, cw = [], [], 0
+    for w in words:
+        big = w[2] in PUNCH
+        f = font(F_DV, SUB_SIZE * (1.2 if big else 1))
+        wl = f.getlength(w[2])
+        if cur and cw + sp + wl > SUB_MAXW:
+            lines.append((cur, cw))
+            cur, cw = [], 0
+        cur.append((w, wl, big))
+        cw += (sp if cw else 0) + wl
+    lines.append((cur, cw))
+    return lines
 
 
-# ================================================================ pen
+BLOCKS = build_blocks()
+LH = int(SUB_SIZE * 1.42)
+
+
+def draw_captions(im, T):
+    blk = next((b for b in BLOCKS if b["t0"] <= T < b["t1"]), None)
+    if blk is None:
+        return
+    lines = blk["layout"]
+    bw = max(cw for _, cw in lines) + 64
+    bh = LH * len(lines) + 30
+    by1 = SUB_Y + LH / 2 + 15
+    by0 = by1 - bh
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rounded_rectangle((SAFE_CX - bw / 2, by0, SAFE_CX + bw / 2, by1), radius=26, fill=(0, 0, 0, 150))
+    im.alpha_composite(ov)
+    d = ImageDraw.Draw(im)
+    sp = font(F_DV, SUB_SIZE).getlength(" ")
+    base = SPEAKER_COL[blk["spk"]]
+    for li, (ws, cw) in enumerate(lines):
+        y = SUB_Y - (len(lines) - 1 - li) * LH
+        x = SAFE_CX - cw / 2
+        for w, wl, big in ws:
+            w0, w1, txt = w
+            if T >= w0 - 0.02:
+                p = ease_out((T - w0 + 0.02) / 0.1)
+                size = SUB_SIZE * (1.2 if big else 1) * (0.75 + 0.25 * p)
+                cur = w0 - 0.02 <= T < w1 + 0.05
+                col = YELLOW if (cur or big) else base
+                d.text((x + wl / 2, y), txt, font=font(F_DV, size), fill=col, anchor="mm",
+                       stroke_width=4, stroke_fill=(0, 0, 0))
+            x += wl + sp
+
+
+def pill(im, text, y, size=52, fill=WHITE):
+    f = font(F_DV, size)
+    while f.getlength(text) > SAFE_X1 - SAFE_X0 - 70:
+        size -= 2
+        f = font(F_DV, size)
+    tw = f.getlength(text)
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    h = size * 1.55
+    d.rounded_rectangle((SAFE_CX - tw / 2 - 34, y - h / 2, SAFE_CX + tw / 2 + 34, y + h / 2),
+                        radius=h / 2, fill=(18, 16, 22, 200))
+    im.alpha_composite(ov)
+    ImageDraw.Draw(im).text((SAFE_CX, y), text, font=f, fill=fill, anchor="mm")
+
+
+# ================================================================ pen with camera
 class Pen:
-    """Draws on a SS-times canvas using 1x coordinates."""
+    """Draws world coordinates through a static camera onto a SS-times canvas.
+    cam = (cx, cy, z): world point (cx, cy) lands on the anchor (ax, ay)."""
 
-    def __init__(self, im):
+    def __init__(self, im, cam, anchor=(SAFE_CX, SAFE_CY)):
         self.im = im
         self.d = ImageDraw.Draw(im)
+        self.cx, self.cy, self.z = cam
+        self.ax, self.ay = anchor
 
-    @staticmethod
-    def p(pts):
-        return [(x * SS, y * SS) for x, y in pts]
+    def X(self, x):
+        return ((x - self.cx) * self.z + self.ax) * SS
 
-    @staticmethod
-    def b(box):
-        return [v * SS for v in box]
+    def Y(self, y):
+        return ((y - self.cy) * self.z + self.ay) * SS
+
+    def p(self, pts):
+        return [(self.X(x), self.Y(y)) for x, y in pts]
+
+    def b(self, box):
+        x0, y0, x1, y1 = box
+        return [self.X(min(x0, x1)), self.Y(min(y0, y1)), self.X(max(x0, x1)), self.Y(max(y0, y1))]
+
+    def wd(self, w):
+        return max(1, int(round(w * self.z * SS)))
 
     def ellipse(self, box, fill, ol=OL, w=OW):
-        self.d.ellipse(self.b(box), fill=fill, outline=ol if w else None, width=int(w * SS))
+        self.d.ellipse(self.b(box), fill=fill, outline=ol if w else None, width=self.wd(w) if w else 0)
 
     def poly(self, pts, fill, ol=OL, w=OW):
-        self.d.polygon(self.p(pts), fill=fill, outline=ol if w else None, width=int(w * SS))
+        self.d.polygon(self.p(pts), fill=fill, outline=ol if w else None, width=self.wd(w) if w else 0)
 
     def rect(self, box, fill, r=0, ol=OL, w=OW):
-        self.d.rounded_rectangle(self.b(box), radius=r * SS, fill=fill,
-                                 outline=ol if w else None, width=int(w * SS))
+        self.d.rounded_rectangle(self.b(box), radius=r * self.z * SS, fill=fill,
+                                 outline=ol if w else None, width=self.wd(w) if w else 0)
 
     def chord(self, box, a0, a1, fill, ol=OL, w=OW):
-        self.d.chord(self.b(box), a0, a1, fill=fill, outline=ol if w else None, width=int(w * SS))
-
-    def pie(self, box, a0, a1, fill, ol=OL, w=OW):
-        self.d.pieslice(self.b(box), a0, a1, fill=fill, outline=ol if w else None, width=int(w * SS))
+        self.d.chord(self.b(box), a0, a1, fill=fill, outline=ol if w else None, width=self.wd(w) if w else 0)
 
     def arc(self, box, a0, a1, fill=OL, w=OW):
-        self.d.arc(self.b(box), a0, a1, fill=fill, width=max(1, int(w * SS)))
+        self.d.arc(self.b(box), a0, a1, fill=fill, width=self.wd(w))
 
     def line(self, pts, fill=OL, w=OW):
-        self.d.line(self.p(pts), fill=fill, width=max(1, int(w * SS)), joint="curve")
+        self.d.line(self.p(pts), fill=fill, width=self.wd(w), joint="curve")
         r = w / 2
         for x, y in (pts[0], pts[-1]):
-            self.d.ellipse(self.b((x - r + .5, y - r + .5, x + r - .5, y + r - .5)), fill=fill)
+            self.d.ellipse(self.b((x - r, y - r, x + r, y + r)), fill=fill)
 
     def stroke(self, pts, fill, w, ol=OL, ow=OW):
-        """Thick line with dark outline (limbs, branches)."""
         self.line(pts, ol, w + 2 * ow)
         self.line(pts, fill, w)
 
-    def text(self, xy, s, path, size, fill, anchor="mm", stroke=0, sfill=OL):
-        self.d.text((xy[0] * SS, xy[1] * SS), s, font=font(path, int(size * SS)), fill=fill,
-                    anchor=anchor, stroke_width=int(stroke * SS), stroke_fill=sfill)
+    def text(self, xy, s, path, size, fill, anchor="mm"):
+        self.d.text((self.X(xy[0]), self.Y(xy[1])), s, font=font(path, size * self.z * SS), fill=fill,
+                    anchor=anchor)
+
+    def fill(self, col):
+        self.d.rectangle((0, 0, self.im.width, self.im.height), fill=col)
+
+    def vgrad(self, y0, y1, c0, c1):
+        """Vertical gradient between world y0..y1 across the whole canvas width."""
+        a, b = int(max(0, self.Y(y0))), int(min(self.im.height, self.Y(y1)))
+        for y in range(a, b):
+            t = (y - self.Y(y0)) / max(1, self.Y(y1) - self.Y(y0))
+            self.d.line([(0, y), (self.im.width, y)], fill=lerpc(c0, c1, t))
+        if b < self.im.height and y1 > y0:
+            pass
 
     def paste(self, layer, xy, angle=0):
-        """Paste a 2x RGBA layer centred at 1x xy, optionally rotated."""
         if angle:
             layer = layer.rotate(angle, resample=Image.BICUBIC, expand=True)
-        x, y = int(xy[0] * SS - layer.width / 2), int(xy[1] * SS - layer.height / 2)
-        self.im.alpha_composite(layer, (max(x, 0), max(y, 0)),
-                                (max(-x, 0), max(-y, 0)))
+        x, y = int(self.X(xy[0]) - layer.width / 2), int(self.Y(xy[1]) - layer.height / 2)
+        self.im.alpha_composite(layer, (max(x, 0), max(y, 0)), (max(-x, 0), max(-y, 0)))
 
 
-def new_layer(w, h):
-    im = Image.new("RGBA", (int(w * SS), int(h * SS)), (0, 0, 0, 0))
-    return im, Pen(im)
-
-
-def vgrad(P, y0, y1, c0, c1, x0=0, x1=W):
-    for y in range(int(y0 * SS), int(y1 * SS)):
-        t = (y / SS - y0) / max(1, (y1 - y0))
-        P.d.line([(x0 * SS, y), (x1 * SS, y)], fill=lerpc(c0, c1, t))
+def fit(top, bottom, xmid, y0=FIG_Y0, y1=FIG_Y1):
+    """Camera that puts world top..bottom into screen y0..y1, centred on xmid."""
+    z = (y1 - y0) / (bottom - top)
+    cy = (top + bottom) / 2 - ((y0 + y1) / 2 - SAFE_CY) / z
+    return (xmid, cy, z)
 
 
 # ================================================================ characters
-def person(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal",
-           look=(0, 0), talk=0.0, tears=(), red_eyes=False, body=True, blink=False):
-    o = OW * max(0.85, s * 0.9)
-    skin = {"you": SKIN_Y, "weber": SKIN_W, "thomas": SKIN_T}[who]
+FLOOR = 1700
+
+
+def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look=(0, 0),
+         talk_amt=0.0, tears=(), red_eyes=False, blink=False):
+    o = OW
+    skin = SKIN[who]
     S = lambda v: v * s  # noqa: E731
-    if body:
-        P.rect((cx - S(38), cy + S(60), cx + S(38), cy + S(170)), skin, r=S(10), w=o)
-        cloth = {"you": GREEN, "weber": SWEAT, "thomas": COAT}[who]
-        torso = [(cx - S(110), cy + S(140)), (cx + S(110), cy + S(140)), (cx + S(205), cy + S(215)),
-                 (cx + S(228), cy + S(760)), (cx - S(228), cy + S(760)), (cx - S(205), cy + S(215))]
-        P.poly(torso, cloth, w=o)
-        if who == "you":
-            P.poly([(cx - S(52), cy + S(140)), (cx + S(52), cy + S(140)), (cx, cy + S(250))], WHITE, w=o)
-            P.poly([(cx - S(110), cy + S(140)), (cx - S(50), cy + S(140)), (cx - S(8), cy + S(300)),
-                    (cx - S(80), cy + S(230))], GREEN_D, w=o)
-            P.poly([(cx + S(110), cy + S(140)), (cx + S(50), cy + S(140)), (cx + S(8), cy + S(300)),
-                    (cx + S(80), cy + S(230))], GREEN_D, w=o)
-            P.line([(cx, cy + S(300)), (cx, cy + S(760))], OL, o * 0.7)
-            P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(358)), WHITE, r=S(8), w=o * 0.7)
-            P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(318)), (70, 120, 200), r=S(6), w=0)
-            P.line([(cx + S(64), cy + S(338)), (cx + S(140), cy + S(338))], (120, 120, 130), S(6))
-        elif who == "weber":
-            P.poly([(cx - S(50), cy + S(140)), (cx + S(50), cy + S(140)), (cx + S(36), cy + S(205)),
-                    (cx, cy + S(176)), (cx - S(36), cy + S(205))], (236, 236, 228), w=o * 0.8)
-            for k in range(4):
-                yy = cy + S(300 + k * 110)
-                pts = []
-                for j in range(9):
-                    xx = cx - S(200) + j * S(50)
-                    pts.append((xx, yy + (S(18) if j % 2 else 0)))
-                P.line(pts, SWEAT_D, S(7))
-        else:
-            P.poly([(cx - S(55), cy + S(140)), (cx + S(55), cy + S(140)), (cx, cy + S(320))], WHITE, w=o)
-            P.poly([(cx - S(14), cy + S(165)), (cx + S(14), cy + S(165)), (cx + S(20), cy + S(300)),
-                    (cx, cy + S(330)), (cx - S(20), cy + S(300))], (30, 30, 34), w=o * 0.6)
-            P.poly([(cx - S(110), cy + S(140)), (cx - S(55), cy + S(140)), (cx - S(8), cy + S(330)),
-                    (cx - S(120), cy + S(260))], (28, 28, 34), w=o)
-            P.poly([(cx + S(110), cy + S(140)), (cx + S(55), cy + S(140)), (cx + S(8), cy + S(330)),
-                    (cx + S(120), cy + S(260))], (28, 28, 34), w=o)
-    # ears + head
     for sx in (-1, 1):
         P.ellipse((cx + sx * S(96) - S(24), cy - S(22), cx + sx * S(96) + S(24), cy + S(34)), skin, w=o)
     P.ellipse((cx - S(98), cy - S(114), cx + S(98), cy + S(112)), skin, w=o)
-    # hair
     if who == "you":
         P.chord((cx - S(106), cy - S(130), cx + S(106), cy + S(60)), 180, 360, HAIR_Y, w=o)
         P.poly([(cx - S(100), cy - S(36)), (cx - S(40), cy - S(70)), (cx + S(30), cy - S(52)),
                 (cx + S(96), cy - S(78)), (cx + S(100), cy - S(36))], HAIR_Y, w=0)
-        P.poly([(cx - S(104), cy - S(36)), (cx - S(84), cy + S(10)), (cx - S(80), cy - S(36))], HAIR_Y, w=0)
-        P.poly([(cx + S(104), cy - S(36)), (cx + S(84), cy + S(10)), (cx + S(80), cy - S(36))], HAIR_Y, w=0)
+        for sx in (-1, 1):
+            P.poly([(cx + sx * S(104), cy - S(36)), (cx + sx * S(84), cy + S(10)), (cx + sx * S(80), cy - S(36))], HAIR_Y, w=0)
     elif who == "weber":
         for sx in (-1, 1):
             P.ellipse((cx + sx * S(92) - S(30), cy - S(70), cx + sx * S(92) + S(30), cy + S(4)), (246, 246, 246), w=o * 0.8)
@@ -326,18 +377,17 @@ def person(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal",
     else:
         P.chord((cx - S(104), cy - S(126), cx + S(104), cy + S(40)), 180, 360, (88, 80, 78), w=o)
         P.chord((cx - S(60), cy - S(110), cx + S(60), cy - S(40)), 180, 360, skin, w=0)
-    # eyes
     ex = [cx - S(40) + look[0] * S(10), cx + S(40) + look[0] * S(10)]
     ey = cy - S(4) + look[1] * S(8)
     if red_eyes:
         for x in ex:
             P.ellipse((x - S(26), ey - S(20), x + S(26), ey + S(26)), (236, 150, 152), w=0)
     for k, x in enumerate(ex):
-        e = eyes if not (blink and eyes == "open") else "shut"
-        if eyes == "wink" and k == 1:
-            e = "happy"
-        elif eyes == "wink":
-            e = "open"
+        e = eyes
+        if blink and eyes in ("open", "wet"):
+            e = "shut"
+        if eyes == "wink":
+            e = "happy" if k == 1 else "open"
         if e in ("open", "wet"):
             P.ellipse((x - S(13), ey - S(19), x + S(13), ey + S(19)), OL, w=0)
             P.ellipse((x - S(6), ey - S(14), x + S(3), ey - S(5)), WHITE, w=0)
@@ -355,9 +405,7 @@ def person(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal",
         for x, sx in zip(ex, (-1, 1)):
             P.line([(x + sx * S(26), ey + S(4)), (x + sx * S(36), ey - S(2))], (190, 150, 135), S(4))
             P.line([(x + sx * S(26), ey + S(12)), (x + sx * S(36), ey + S(14))], (190, 150, 135), S(4))
-    # brows
     bc = (240, 240, 240) if who == "weber" else (HAIR_Y if who == "you" else (70, 62, 60))
-    bw = o * ((1.6 if s < 2 else 0.9) if who == "weber" else 1.0)
     for x, sx in zip(ex, (-1, 1)):
         if brows == "sad":
             pts = [(x + sx * S(22), ey - S(30)), (x - sx * S(12), ey - S(44))]
@@ -368,21 +416,19 @@ def person(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal",
         else:
             pts = [(x + sx * S(22), ey - S(34)), (x - sx * S(14), ey - S(38))]
         if who == "weber":
-            P.stroke(pts, bc, bw, ow=o * 0.5)
+            P.stroke(pts, bc, o * 1.5, ow=o * 0.5)
         else:
-            P.line(pts, bc, bw)
-    # nose + cheeks
+            P.line(pts, bc, o)
     P.arc((cx - S(14), cy + S(6), cx + S(16), cy + S(40)), 300, 120, (180, 120, 100), o * 0.7)
     blush = tuple(max(0, c - d) for c, d in zip(skin, (0, 40, 40)))
     for sx in (-1, 1):
         P.ellipse((cx + sx * S(62) - S(16), cy + S(30), cx + sx * S(62) + S(16), cy + S(46)), blush, w=0)
-    # mouth
     my = cy + S(60)
     if who == "weber":
         P.chord((cx - S(36), my - S(30), cx + S(36), my - S(2)), 180, 360, (246, 246, 246), w=o * 0.7)
         my += S(10)
-    if talk > 0.05:
-        h = S(8 + 26 * talk)
+    if talk_amt > 0.05:
+        h = S(8 + 26 * talk_amt)
         P.ellipse((cx - S(20), my - h / 2 + S(6), cx + S(20), my + h / 2 + S(8)), (110, 40, 46), w=o * 0.8)
     elif mouth == "smile":
         P.arc((cx - S(32), my - S(22), cx + S(32), my + S(16)), 25, 155, OL, o * 0.85)
@@ -398,24 +444,108 @@ def person(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal",
         P.ellipse((cx - S(12), my + S(2), cx + S(12), my + S(26)), (110, 40, 46), w=o * 0.8)
     else:
         P.line([(cx - S(18), my + S(14)), (cx + S(18), my + S(14))], OL, o * 0.85)
-    for tp in tears:  # tear drops, tp in 0..1 = progress down the cheek
+    for tp in tears:
         for x in (ex[0] - S(6), ex[1] + S(6)):
             y = ey + S(22) + tp * S(80)
             P.ellipse((x - S(8), y - S(8), x + S(8), y + S(12)), TEAR, w=o * 0.5)
 
 
-def hand(P, x, y, r, skin, angle=0, thumb=True, o=OW):
-    if thumb:
-        a = math.radians(angle)
-        tx, ty = x + math.cos(a) * r * 0.9, y - math.sin(a) * r * 0.9
-        P.ellipse((tx - r * 0.45, ty - r * 0.45, tx + r * 0.45, ty + r * 0.45), skin, w=o)
+def torso(P, who, cx, cy, s, bottom):
+    S = lambda v: v * s  # noqa: E731
+    o = OW
+    skin = SKIN[who]
+    P.rect((cx - S(38), cy + S(60), cx + S(38), cy + S(170)), skin, r=S(10), w=o)
+    cloth = {"you": GREEN, "weber": SWEAT, "thomas": COAT}[who]
+    P.poly([(cx - S(110), cy + S(140)), (cx + S(110), cy + S(140)), (cx + S(205), cy + S(215)),
+            (cx + S(220), bottom), (cx - S(220), bottom), (cx - S(205), cy + S(215))], cloth, w=o)
+    if who == "you":
+        P.poly([(cx - S(52), cy + S(140)), (cx + S(52), cy + S(140)), (cx, cy + S(250))], WHITE, w=o)
+        for sx in (-1, 1):
+            P.poly([(cx + sx * S(110), cy + S(140)), (cx + sx * S(50), cy + S(140)), (cx + sx * S(8), cy + S(300)),
+                    (cx + sx * S(80), cy + S(230))], GREEN_D, w=o)
+        P.line([(cx, cy + S(300)), (cx, bottom)], OL, o * 0.7)
+        P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(358)), WHITE, r=S(8), w=o * 0.7)
+        P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(318)), (70, 120, 200), r=S(6), w=0)
+        P.line([(cx + S(64), cy + S(338)), (cx + S(140), cy + S(338))], (120, 120, 130), S(6))
+    elif who == "weber":
+        P.poly([(cx - S(50), cy + S(140)), (cx + S(50), cy + S(140)), (cx + S(36), cy + S(205)),
+                (cx, cy + S(176)), (cx - S(36), cy + S(205))], (236, 236, 228), w=o * 0.8)
+        yy = cy + S(300)
+        while yy < bottom - S(40):
+            P.line([(cx - S(200) + j * S(50), yy + (S(18) if j % 2 else 0)) for j in range(9)], SWEAT_D, S(7))
+            yy += S(110)
+    else:
+        P.poly([(cx - S(55), cy + S(140)), (cx + S(55), cy + S(140)), (cx, cy + S(320))], WHITE, w=o)
+        P.poly([(cx - S(14), cy + S(165)), (cx + S(14), cy + S(165)), (cx + S(20), cy + S(300)),
+                (cx, cy + S(330)), (cx - S(20), cy + S(300))], (30, 30, 34), w=o * 0.6)
+        for sx in (-1, 1):
+            P.poly([(cx + sx * S(110), cy + S(140)), (cx + sx * S(55), cy + S(140)), (cx + sx * S(8), cy + S(330)),
+                    (cx + sx * S(120), cy + S(260))], (28, 28, 34), w=o)
+        P.line([(cx, cy + S(330)), (cx, bottom)], (20, 20, 24), o * 0.7)
+
+
+def legs_stand(P, who, x, s, hip, floor=FLOOR):
+    S = lambda v: v * s  # noqa: E731
+    for sx in (-1, 1):
+        lx = x + sx * S(72)
+        P.rect((lx - S(46), hip - S(30), lx + S(46), floor - S(30)), PANTS[who], r=S(14))
+        P.ellipse((lx - S(56) + sx * S(10), floor - S(52), lx + S(56) + sx * S(10), floor + S(4)), SHOE)
+
+
+def legs_sit(P, who, x, s, seat, dirn, floor=FLOOR):
+    S = lambda v: v * s  # noqa: E731
+    for k in (1, 0):
+        off = k * S(26)
+        kx = x + dirn * S(250) + off * dirn
+        P.rect((x - S(60), seat - S(70) + off * 0.3, kx + dirn * S(40), seat + S(20) + off * 0.3), PANTS[who], r=S(30))
+        P.rect((kx - S(44), seat - S(30), kx + S(44), floor - S(30)), PANTS[who], r=S(14))
+        P.ellipse((kx - S(50) + dirn * S(14), floor - S(52), kx + S(62) * 1 + dirn * S(14), floor + S(4)), SHOE)
+
+
+def hand(P, x, y, r, skin, angle=0, o=OW):
+    a = math.radians(angle)
+    tx, ty = x + math.cos(a) * r * 0.9, y - math.sin(a) * r * 0.9
+    P.ellipse((tx - r * 0.45, ty - r * 0.45, tx + r * 0.45, ty + r * 0.45), skin, w=o)
     P.ellipse((x - r, y - r, x + r, y + r), skin, w=o)
+
+
+def arm(P, who, pts, s=1.0, hand_angle=90, watch_on=False):
+    sleeve = {"you": GREEN, "weber": SWEAT, "thomas": COAT}[who]
+    P.stroke(pts, sleeve, 66 * s)
+    if watch_on:
+        (x0, y0), (x1, y1) = pts[-2], pts[-1]
+        t = 0.78
+        watch(P, lerp(x0, x1, t), lerp(y0, y1, t), 20 * s)
+    hand(P, pts[-1][0], pts[-1][1], 34 * s, SKIN[who], angle=hand_angle)
+
+
+def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **face):
+    """Full figure. Returns key points for custom arms."""
+    S = lambda v: v * s  # noqa: E731
+    if pose == "stand":
+        cy = floor - S(900)
+        hip = cy + S(540)
+        legs_stand(P, who, x, s, hip, floor)
+        bottom = cy + (S(720) if who == "thomas" else S(560))
+    else:
+        seat = floor - S(330)
+        cy = seat - S(560)
+        legs_sit(P, who, x, s, seat, dirn, floor)
+        bottom = seat + S(10)
+    torso(P, who, x, cy, s, bottom)
+    head(P, who, x, cy, s, **face)
+    sh = ((x - S(190), cy + S(215)), (x + S(190), cy + S(215)))
+    if arms == "hang":
+        for k, sx in enumerate((-1, 1)):
+            arm(P, who, [sh[k], (x + sx * S(215), cy + S(400)), (x + sx * S(205), cy + S(560))], s,
+                hand_angle=90 - sx * 40, watch_on=(who == "weber" and sx == -1))
+    return {"cy": cy, "sh": sh}
 
 
 def watch(P, x, y, r):
     P.rect((x - r * 0.7, y - r * 1.5, x + r * 0.7, y + r * 1.5), (110, 70, 40), r=r * 0.3, w=OW * 0.6)
     P.ellipse((x - r, y - r, x + r, y + r), GOLD, w=OW * 0.6)
-    P.ellipse((x - r * 0.65, y - r * 0.65, x + r * 0.65, y + r * 0.65), (250, 244, 226), w=0)
+    P.ellipse((x - r * 0.62, y - r * 0.62, x + r * 0.62, y + r * 0.62), (250, 244, 226), w=0)
 
 
 def rot(pts, cx, cy, deg):
@@ -424,39 +554,34 @@ def rot(pts, cx, cy, deg):
     return [(cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c) for x, y in pts]
 
 
-def card(P, x, y, ang, suit="♥", back=False):
-    w, h = 70, 100
+def card(P, x, y, ang, suit="♥", back=False, sc=1.0):
+    w, h = 70 * sc, 100 * sc
     pts = rot([(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x + w / 2, y + h / 2), (x - w / 2, y + h / 2)], x, y, ang)
     P.poly(pts, (190, 60, 70) if back else WHITE, w=5)
     if not back:
-        P.text((x, y), suit, F_SYM, 44, RED if suit in "♥♦" else OL)
+        P.text((x, y), suit, F_DV, 44 * sc, RED if suit in "♥♦" else OL)
 
 
-def envelope(P, cx, cy, w, h, flap_open=0.0, seal=False, label=None, fill=WHITE):
+def envelope(P, cx, cy, w, h, flap_open=0.0, seal=False, fill=WHITE):
     P.rect((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), fill, r=6)
     P.line([(cx - w / 2 + 6, cy + h / 2 - 6), (cx, cy + h * 0.05), (cx + w / 2 - 6, cy + h / 2 - 6)], (200, 196, 186), 5)
     fy = cy - h / 2 + h * 0.55 * (1 - 2 * flap_open)
     P.poly([(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx, fy)], (244, 240, 230), w=6)
     if seal:
-        P.ellipse((cx - h * 0.13, fy - h * 0.15, cx + h * 0.13, fy + h * 0.11), (170, 30, 40), w=5)
-    if label:
-        P.text((cx, cy + h * 0.22), label, F_HAND, h * 0.2, (40, 50, 90))
+        r = h * 0.12
+        P.ellipse((cx - r, fy - r * 1.1, cx + r, fy + r * 0.9), (170, 30, 40), w=5)
 
 
-def snowfall(P, t, n=110, seed=3, area=(0, 0, W, H), big=1.0):
+def snowfall(P, t, n=110, seed=3, box=(-700, -200, 1800, 2300), big=1.0):
     rnd = random.Random(seed)
-    x0, y0, x1, y1 = area
+    x0, y0, x1, y1 = box
     for _ in range(n):
         x = rnd.uniform(x0, x1)
         sp = rnd.uniform(40, 110)
         y = (rnd.uniform(0, y1 - y0) + sp * t) % (y1 - y0) + y0
         x += math.sin(t * rnd.uniform(0.5, 1.2) + rnd.uniform(0, 6)) * 18
-        r = rnd.uniform(3, 8) * big
+        r = rnd.uniform(4, 9) * big
         P.ellipse((x - r, y - r, x + r, y + r), WHITE, w=0)
-
-
-# ================================================================ backgrounds
-_BG = {}
 
 
 def tree(P, x, y, ln, ang, depth, rnd, col):
@@ -469,21 +594,24 @@ def tree(P, x, y, ln, ang, depth, rnd, col):
         tree(P, x2, y2, ln * rnd.uniform(0.62, 0.78), ang + d * rnd.uniform(18, 38), depth - 1, rnd, col)
 
 
-def bg_cemetery():
-    im = Image.new("RGBA", (W * SS, H * SS))
-    P = Pen(im)
-    vgrad(P, 0, 1100, (122, 138, 166), (206, 212, 224))
-    P.ellipse((-300, 880, 700, 1240), (214, 222, 236), w=0)
-    P.ellipse((380, 900, 1400, 1260), (222, 228, 240), w=0)
+def blinking(t, seed=0):
+    return (t + seed * 1.7) % 3.7 < 0.12
+
+
+# ================================================================ sets (backgrounds)
+def set_cemetery(P):
+    P.fill((122, 138, 166))
+    P.vgrad(300, 1450, (122, 138, 166), (206, 212, 224))
+    P.ellipse((-900, 1330, 700, 1620), (214, 222, 236), w=0)
+    P.ellipse((300, 1340, 1900, 1640), (222, 228, 240), w=0)
     rnd = random.Random(7)
-    for x, y, ln in ((120, 1010, 210), (960, 1000, 240), (700, 980, 120)):
+    for x, y, ln in ((-60, 1450, 230), (1120, 1440, 250), (160, 1440, 130), (880, 1440, 140)):
         tree(P, x, y, ln, 90 + rnd.uniform(-4, 4), 7, rnd, (88, 82, 92))
-    for x in (90, 250, 520, 820):  # distant graves
-        P.rect((x - 34, 1000, x + 34, 1080), (150, 154, 166), r=28, w=5)
-        P.ellipse((x - 36, 994, x + 36, 1014), SNOW, w=0)
-    vgrad(P, 1060, H, (226, 233, 244), (244, 247, 252))
-    P.line([(0, 1060), (W, 1060)], (196, 206, 222), 6)
-    return im
+    for x in (-200, 40, 620, 1000, 1280):
+        P.rect((x - 34, 1380, x + 34, 1460), (150, 154, 166), r=28, w=5)
+        P.ellipse((x - 36, 1374, x + 36, 1394), SNOW, w=0)
+    P.rect((-2000, 1450, 3000, 3000), (232, 238, 247), w=0)
+    P.line([(-2000, 1450), (3000, 1450)], (196, 206, 222), 6)
 
 
 def grave(P, x0, y0, x1, y1, text=True):
@@ -491,345 +619,296 @@ def grave(P, x0, y0, x1, y1, text=True):
     P.ellipse((x0 - 10, y0 - 22, x1 + 10, y0 + 40), SNOW, w=OW * 0.8)
     cx = (x0 + x1) / 2
     if text:
-        P.line([(cx, y0 + 70), (cx, y0 + 150)], (92, 94, 106), 10)
-        P.line([(cx - 28, y0 + 96), (cx + 28, y0 + 96)], (92, 94, 106), 10)
-        P.text((cx, y0 + 205), "Heinrich", F_SERIF, 34, (70, 72, 84))
-        P.text((cx, y0 + 250), "WEBER", F_SERIF, 44, (70, 72, 84))
-        P.text((cx, y0 + 300), "1935 – 2026", F_SERIF, 26, (70, 72, 84))
-    # wreath + candle
-    P.ellipse((cx - 90, y1 - 40, cx + 90, y1 + 40), (60, 110, 70), w=OW * 0.8)
-    P.ellipse((cx - 50, y1 - 18, cx + 50, y1 + 18), (146, 148, 160), w=OW * 0.6)
-    for a in range(0, 360, 60):
-        P.ellipse((cx + math.cos(math.radians(a)) * 70 - 12, y1 + math.sin(math.radians(a)) * 30 - 12,
-                   cx + math.cos(math.radians(a)) * 70 + 12, y1 + math.sin(math.radians(a)) * 30 + 12), WHITE, w=4)
+        P.line([(cx, y0 + 60), (cx, y0 + 130)], (92, 94, 106), 10)
+        P.line([(cx - 26, y0 + 84), (cx + 26, y0 + 84)], (92, 94, 106), 10)
+        P.text((cx, y0 + 180), "Heinrich", F_SERIF, 30, (70, 72, 84))
+        P.text((cx, y0 + 222), "WEBER", F_SERIF, 40, (70, 72, 84))
+        P.text((cx, y0 + 266), "1935 – 2026", F_SERIF, 24, (70, 72, 84))
+    P.ellipse((cx - 90, y1 - 30, cx + 90, y1 + 40), (60, 110, 70), w=OW * 0.8)
+    P.ellipse((cx - 50, y1 - 10, cx + 50, y1 + 20), (146, 148, 160), w=OW * 0.6)
 
 
-def bg_kitchen():
-    im = Image.new("RGBA", (W * SS, H * SS))
-    P = Pen(im)
-    vgrad(P, 0, H, (252, 198, 128), (236, 146, 78))
-    for x in range(40, W, 110):
-        P.rect((x, 0, x + 40, 1100), (246, 184, 112), w=0)
-    # window with evening sun
-    P.rect((610, 150, 960, 560), (255, 224, 150), r=10)
-    P.ellipse((700, 330, 860, 490), (255, 246, 200), w=0)
-    P.line([(785, 150), (785, 560)], OL, 10)
-    P.line([(610, 355), (960, 355)], OL, 10)
-    # family photo
-    P.rect((120, 190, 360, 400), (150, 96, 60), r=8)
-    P.rect((142, 212, 338, 378), (255, 236, 200), r=4, w=5)
-    P.ellipse((180, 250, 230, 300), SKIN_W, w=4)
-    P.rect((172, 296, 238, 378), (120, 120, 160), r=10, w=4)
-    P.ellipse((262, 288, 298, 324), SKIN_T, w=4)
-    P.rect((256, 320, 304, 378), (220, 120, 90), r=10, w=4)
-    # pendant lamp
-    P.line([(540, 0), (540, 120)], OL, 6)
-    P.chord((440, 100, 640, 260), 180, 360, (214, 98, 64))
-    return im
+def set_kitchen(P, dim=False):
+    P.fill((246, 186, 112))
+    P.vgrad(300, 1550, (252, 198, 128), (236, 150, 82))
+    for x in range(-700, 1800, 110):
+        P.rect((x, 300, x + 40, 1550), (246, 184, 112), w=0)
+    P.rect((640, 700, 940, 1000), (255, 224, 150), r=10)
+    P.ellipse((720, 820, 860, 960), (255, 246, 200), w=0)
+    P.line([(790, 700), (790, 1000)], OL, 10)
+    P.line([(640, 850), (940, 850)], OL, 10)
+    P.rect((380, 700, 560, 860), (150, 96, 60), r=8)          # family photo: father + little boy
+    P.rect((398, 718, 542, 842), (255, 236, 200), r=4, w=5)
+    P.ellipse((420, 742, 460, 782), SKIN["weber"], w=4)
+    P.rect((414, 780, 466, 842), (120, 120, 160), r=10, w=4)
+    P.ellipse((488, 772, 516, 800), SKIN["thomas"], w=4)
+    P.rect((482, 798, 522, 842), (220, 120, 90), r=10, w=4)
+    P.rect((-2000, 1550, 3000, 3000), (176, 112, 70), w=0)
+    P.line([(-2000, 1550), (3000, 1550)], OL, OW)
+    for x in range(-700, 1800, 160):
+        P.line([(x, 1550), (x - 120, 2300)], (156, 98, 60), 6)
 
 
-def kitchen_table(P, cloth=(255, 232, 196), check=(240, 170, 110)):
-    P.poly([(-20, 1040), (W + 20, 1040), (W + 20, H + 20), (-20, H + 20)], cloth)
-    for k in range(-6, 14):
-        x = k * 120
-        P.line([(x, 1046), (x - 300, H)], check, 22)
-    P.line([(-20, 1040), (W + 20, 1040)], OL, OW)
+def chair(P, x, seat, back=True, col=(140, 90, 56)):
+    if back:
+        P.rect((x - 150, seat - 430, x + 150, seat - 10), col, r=20)
+        for k in range(3):
+            P.rect((x - 115 + k * 85, seat - 390, x - 65 + k * 85, seat - 40), (172, 116, 74), r=8, w=5)
+    P.rect((x - 170, seat - 10, x + 170, seat + 30), col, r=10)
+    for sx in (-1, 1):
+        P.rect((x + sx * 140 - 14, seat + 30, x + sx * 140 + 14, FLOOR), col, r=6, w=6)
 
 
-def bg_bedroom():
-    im = Image.new("RGBA", (W * SS, H * SS))
-    P = Pen(im)
-    vgrad(P, 0, H, (106, 96, 140), (70, 62, 98))
-    P.rect((660, 120, 1000, 520), (40, 44, 80), r=10)
-    P.ellipse((820, 190, 900, 270), (250, 240, 200), w=0)
-    for (x, y) in ((720, 200), (760, 400), (950, 330), (700, 460)):
+def table(P, x0, x1, top, cloth=(255, 232, 196)):
+    P.poly([(x0 - 20, top - 50), (x1 + 20, top - 50), (x1 + 40, top), (x0 - 40, top)], cloth)
+    P.rect((x0 - 40, top, x1 + 40, top + 40), (150, 96, 60), r=6)
+    for x in (x0, x1 - 30):
+        P.rect((x, top + 40, x + 30, FLOOR), (130, 82, 50), r=6, w=6)
+
+
+def set_bedroom(P):
+    P.fill((96, 88, 132))
+    P.vgrad(300, 1560, (110, 100, 146), (76, 68, 104))
+    P.rect((360, 720, 620, 1000), (40, 44, 80), r=10)
+    P.ellipse((470, 770, 540, 840), (250, 240, 200), w=0)
+    for (x, y) in ((400, 780), (590, 900), (420, 950)):
         P.ellipse((x - 5, y - 5, x + 5, y + 5), WHITE, w=0)
-    P.line([(830, 120), (830, 520)], OL, 10)
-    # headboard
-    P.rect((60, 540, 720, 1500), (150, 100, 70), r=40)
-    return im
+    P.line([(490, 720), (490, 1000)], OL, 10)
+    P.rect((-2000, 1560, 3000, 3000), (120, 92, 80), w=0)
+    P.line([(-2000, 1560), (3000, 1560)], OL, OW)
+    P.ellipse((880, 760, 1060, 900), (255, 226, 150), w=0)    # wall lamp glow
+    P.rect((950, 800, 990, 860), (200, 160, 90), r=6, w=5)
 
 
-def bg_home():
-    im = Image.new("RGBA", (W * SS, H * SS))
-    P = Pen(im)
-    vgrad(P, 0, H, (88, 112, 132), (56, 72, 92))
-    P.ellipse((700, 60, 1300, 660), (120, 136, 140), w=0)
-    P.line([(860, 0), (860, 200)], OL, 6)
-    P.chord((770, 180, 950, 330), 180, 360, (240, 200, 110))
-    P.rect((80, 220, 380, 640), (64, 82, 102), r=8, w=6)
-    for k in range(4):
-        P.rect((100, 250 + k * 95, 360, 320 + k * 95), (100, 120, 140), r=4, w=4)
-    return im
+def set_home(P):
+    P.fill((70, 90, 112))
+    P.vgrad(300, 1560, (92, 116, 136), (60, 76, 96))
+    P.rect((-2000, 1560, 3000, 3000), (110, 86, 70), w=0)
+    P.line([(-2000, 1560), (3000, 1560)], OL, OW)
+    P.rect((40, 760, 250, 1140), (64, 82, 102), r=8, w=6)       # shelf
+    for k in range(3):
+        P.rect((58, 790 + k * 115, 232, 870 + k * 115), (100, 120, 140), r=4, w=4)
+    P.ellipse((620, 660, 980, 900), (130, 140, 140), w=0)
+    P.line([(800, 300), (800, 720)], OL, 6)
+    P.chord((710, 700, 890, 830), 180, 360, (240, 200, 110))
 
 
-def get_bg(name):
-    if name not in _BG:
-        _BG[name] = {"cemetery": bg_cemetery, "kitchen": bg_kitchen,
-                     "bedroom": bg_bedroom, "home": bg_home}[name]()
-    return _BG[name].copy()
+# ================================================================ shots
+def you_with_envelope(P, x, T, look=(0.8, 0.6), mouth="sad", brows="sad", s=1.0):
+    k = figure(P, "you", x, s, arms=None, mouth=mouth, brows=brows, look=look, blink=blinking(T))
+    cy = k["cy"]
+    br = math.sin(T * 1.6) * 3
+    envelope(P, x + 10, cy + 380 + br, 230, 150)
+    arm(P, "you", [k["sh"][0], (x - 220, cy + 440), (x - 100, cy + 400 + br)], hand_angle=60)
+    arm(P, "you", [k["sh"][1], (x + 220, cy + 440), (x + 120, cy + 385 + br)], hand_angle=120)
 
 
-# ================================================================ scenes
-def blinking(t, seed=0):
-    p = (t + seed * 1.7) % 3.7
-    return p < 0.12
+CAM_STAND = fit(FLOOR - 920, FLOOR + 10, 540)
+CAM_SIT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 
-def talk_amp(t, t0, t1):
-    if not (t0 <= t <= t1):
-        return 0.0
-    return 0.5 + 0.5 * math.sin(t * 26) * math.sin(t * 7.3 + 1)
-
-
-def you_holding_envelope(P, cx, cy, s, t, eyes="open", look=(0.6, 0.8), mouth="sad", brows="sad"):
-    person(P, "you", cx, cy, s, mouth=mouth, eyes=eyes, brows=brows, look=look, blink=blinking(t))
-    S = lambda v: v * s  # noqa: E731
-    br = math.sin(t * 1.6) * S(4)
-    envelope(P, cx + S(10), cy + S(410) + br, S(250), S(165))
-    P.stroke([(cx - S(195), cy + S(240)), (cx - S(215), cy + S(500)), (cx - S(110), cy + S(440) + br)], GREEN, S(70), ow=OW * s * 0.9)
-    P.stroke([(cx + S(195), cy + S(240)), (cx + S(215), cy + S(500)), (cx + S(130), cy + S(420) + br)], GREEN, S(70), ow=OW * s * 0.9)
-    hand(P, cx - S(110), cy + S(430) + br, S(36), SKIN_Y, angle=60, o=OW * s * 0.9)
-    hand(P, cx + S(130), cy + S(412) + br, S(36), SKIN_Y, angle=120, o=OW * s * 0.9)
-
-
-def sc_hook(P, t, T):
-    grave(P, 640, 560, 960, 1110)
-    you_holding_envelope(P, 330, 560, 1.12, t, look=(0.8, 0.6))
-    vgrad(P, 1330, H, (236, 241, 250), (248, 250, 254))
-    P.ellipse((-200, 1270, 700, 1420), (236, 241, 250), w=0)
-    P.ellipse((400, 1290, 1300, 1430), (240, 244, 251), w=0)
+def sh_hook(P, T):
+    set_cemetery(P)
+    grave(P, 700, 1180, 920, 1590)
+    you_with_envelope(P, 340, T, look=(0.9, 0.6))
     snowfall(P, T)
-    return (520, 820), 1.0 + 0.07 * ease(t / 4.2)
 
 
-def sc_karten(P, t, T):
+def sh_karten(P, T):
+    set_kitchen(P)
     cheat = wt("karten", "Beim")
     laugh = wt("karten", "geschummelt")
-    say0, say1 = wt("karten", "Ich"), astart("karten") + AUDLEN[KEYS.index("karten")]
-    bob = math.sin(T * 9) * 6 if T > laugh else 0
-    wx, wy = 300, 600
-    person(P, "weber", wx, wy, 1.0,
-           mouth="grin" if T > cheat else "smile",
-           eyes="wink" if cheat + 0.4 < T < laugh + 0.4 else ("happy" if T > say1 - 0.2 else "open"),
-           brows="cheeky" if T > cheat else "normal", look=(0.6, 0.2),
-           talk=talk_amp(T, say0, say1) * 0.8, blink=blinking(t, 1))
-    yx, yy = 790, 620
-    person(P, "you", yx, yy + bob, 1.0, mouth="laugh" if T > laugh else "smile",
-           eyes="happy" if T > laugh else "open", look=(-0.6, 0.3), blink=blinking(t, 2))
-    # Weber's arms: fan of cards in his left hand, right hand pulls a card out of his sleeve
-    P.stroke([(wx + 190, wy + 250), (wx + 210, wy + 470), (wx + 120, wy + 420)], SWEAT, 66)
-    for k, a in enumerate((-25, -10, 5, 20)):
-        card(P, wx + 110 + k * 12, wy + 350, a, "♠♥♣♦"[k])
-    hand(P, wx + 120, wy + 420, 34, SKIN_W, angle=100)
+    ws = seg_of("karten", "weber")
+    seat = FLOOR - 330
+    chair(P, 260, seat)
+    chair(P, 820, seat)
+    k = figure(P, "weber", 260, pose="sit", dirn=1, arms=None,
+               mouth="grin" if T > cheat else "smile",
+               eyes="wink" if cheat + 0.4 < T < laugh + 0.4 else ("happy" if T > ws["g1"] - 0.3 else "open"),
+               brows="cheeky" if T > cheat else "normal", look=(0.7, 0.2),
+               talk_amt=talk(T, "weber") * 0.8, blink=blinking(T, 1))
+    bob = math.sin(T * 9) * 5 if laugh < T < ws["g0"] else 0
+    y = figure(P, "you", 820, pose="sit", dirn=-1, arms=None,
+               mouth="laugh" if laugh < T < ws["g0"] + 0.2 else "smile",
+               eyes="happy" if laugh < T < ws["g0"] + 0.2 else "open", look=(-0.7, 0.3), blink=blinking(T, 2))
+    _ = bob
+    top = seat - 140
+    table(P, 440, 650, top)
+    for i, (x, a) in enumerate(((500, 8), (560, -10), (610, 16))):
+        card(P, x, top - 26, a, "♦♣♥"[i], back=(i == 2), sc=0.7)
+    P.rect((450, top - 110, 520, top - 40), (250, 250, 246), r=10)
+    # Weber: fan of cards in his right hand, card out of the left sleeve
+    cy = k["cy"]
+    arm(P, "weber", [k["sh"][1], (470, cy + 420), (430, cy + 330)], hand_angle=100)
+    for i, a in enumerate((-25, -10, 5, 20)):
+        card(P, 425 + i * 12, cy + 280, a, "♠♥♣♦"[i], sc=0.9)
     pull = ease_out((T - cheat) / 1.4)
-    cuff = (wx - 70, wy + 455)
+    cuff = (190, cy + 380)
     if T > cheat - 0.2:
-        card(P, cuff[0] + 10 * pull, cuff[1] - 120 * pull, -14, "♥")
-    P.stroke([(wx - 190, wy + 250), (wx - 225, wy + 500), cuff], SWEAT, 66)
-    watch(P, cuff[0] - 26, cuff[1] + 10, 22)
-    hand(P, cuff[0] + 30, cuff[1] - 6, 34, SKIN_W, angle=40)
-    # your arms resting on the table
-    P.stroke([(yx - 190, yy + 260), (yx - 210, yy + 440), (yx - 120, yy + 470)], GREEN, 66)
-    P.stroke([(yx + 190, yy + 260), (yx + 210, yy + 440), (yx + 120, yy + 470)], GREEN, 66)
-    for k, a in enumerate((-12, 0, 12)):
-        card(P, yx - 120 + k * 16, yy + 400, a, back=True)
-    hand(P, yx - 120, yy + 470, 34, SKIN_Y, angle=60)
-    hand(P, yx + 120, yy + 470, 34, SKIN_Y, angle=120)
-    kitchen_table(P)
-    for k, (x, y, a) in enumerate(((470, 1120, 8), (560, 1150, -12), (520, 1240, 20))):
-        card(P, x, y, a, "♦♣♥"[k], back=k == 2)
-    P.rect((170, 1140, 290, 1240), (250, 250, 246), r=14)
-    P.arc((270, 1160, 320, 1220), 270, 90, OL, OW)
-    P.rect((800, 1150, 920, 1250), (90, 140, 200), r=14)
-    return (560, 820), 1.0 + 0.06 * ease(t / 7.5)
+        card(P, cuff[0] + 30 + 12 * pull, cuff[1] - 20 - 110 * pull, -14, "♥", sc=0.9)
+    arm(P, "weber", [k["sh"][0], (30, cy + 460), cuff], hand_angle=40, watch_on=True)
+    # you: cards in both hands over the table
+    cy = y["cy"]
+    arm(P, "you", [y["sh"][0], (590, cy + 450), (650, cy + 360)], hand_angle=60)
+    for i, a in enumerate((-12, 0, 12)):
+        card(P, 680 + i * 16, cy + 320, a, back=True, sc=0.9)
+    arm(P, "you", [y["sh"][1], (1050, cy + 450), (720, cy + 380)], hand_angle=120)
 
 
-def sc_allein(P, t, T):
+def sh_allein(P, T):
+    set_kitchen(P)
     weih, geb = wt("allein", "Weihnachten"), wt("allein", "Geburtstag")
+    seat = FLOOR - 330
     # wall calendar
-    P.rect((150, 470, 360, 690), WHITE, r=10)
-    P.rect((150, 470, 360, 530), RED, r=10)
+    P.rect((120, 720, 330, 940), WHITE, r=10)
+    P.rect((120, 720, 330, 780), RED, r=10)
     page = "24" if T < geb - 0.15 else "12"
-    mon = "DEZ" if page == "24" else "MÄR"
-    P.text((255, 502), mon, F_BOLD, 38, WHITE)
-    flip = clamp01((T - (geb - 0.15)) / 0.25)
-    if 0 < flip < 1:
-        P.poly([(150, 530), (360, 530), (360, 530 + 160 * (1 - flip)), (150, 530 + 160 * (1 - flip))], (236, 236, 236), w=4)
-    P.text((255, 615), page, F_BOLD, 96, OL)
+    P.text((225, 752), "DEZ" if page == "24" else "MÄR", F_DV, 36, WHITE)
+    P.text((225, 865), page, F_DV, 92, OL)
     if T > weih - 0.1 and page == "24":
-        P.poly([(400, 520), (440, 600), (360, 600)], (60, 130, 80), w=5)
-    # empty chair (left), behind table
-    P.rect((150, 760, 420, 1060), (140, 90, 56), r=20)
-    for k in range(3):
-        P.rect((185 + k * 75, 800, 235 + k * 75, 1040), (172, 116, 74), r=8, w=5)
-    wx, wy = 740, 610
-    person(P, "weber", wx, wy, 1.0, mouth="sad", eyes="sleepy" if (T % 4) < 3.1 else "open",
-           brows="sad", look=(-0.7, 0.9))
-    P.stroke([(wx - 190, wy + 250), (wx - 215, wy + 440), (wx - 120, wy + 480)], SWEAT, 66)
-    P.stroke([(wx + 190, wy + 250), (wx + 215, wy + 440), (wx + 120, wy + 480)], SWEAT, 66)
-    watch(P, wx - 150, wy + 470, 20)
-    hand(P, wx - 120, wy + 480, 34, SKIN_W, angle=60)
-    hand(P, wx + 120, wy + 480, 34, SKIN_W, angle=120)
-    kitchen_table(P, (232, 220, 200), (214, 196, 170))
-    # cake with candle
-    cx, cy = 360, 1130
-    P.rect((cx - 120, cy - 40, cx + 120, cy + 60), (250, 236, 220), r=20)
-    P.rect((cx - 120, cy - 40, cx + 120, cy - 5), (236, 120, 150), r=16)
-    P.rect((cx - 8, cy - 120, cx + 8, cy - 40), (120, 170, 230), r=4, w=5)
+        P.poly([(345, 780), (380, 850), (310, 850)], (60, 130, 80), w=5)
+    chair(P, 260, seat)                                     # empty chair
+    chair(P, 820, seat)
+    k = figure(P, "weber", 820, pose="sit", dirn=-1, arms=None, mouth="sad",
+               eyes="sleepy" if (T % 4) < 3.1 else "open", brows="sad", look=(-0.9, 0.9))
+    top = seat - 140
+    table(P, 400, 680, top, cloth=(232, 220, 200))
+    cx, cy = 480, top - 60                                  # cake
+    P.rect((cx - 70, cy - 20, cx + 70, cy + 40), (250, 236, 220), r=14)
+    P.rect((cx - 70, cy - 20, cx + 70, cy + 2), (236, 120, 150), r=12)
+    P.rect((cx - 6, cy - 80, cx + 6, cy - 20), (120, 170, 230), r=4, w=4)
     fl = 1 + 0.15 * math.sin(T * 17) + 0.08 * math.sin(T * 31)
-    P.ellipse((cx - 34 * fl, cy - 120 - 80 * fl, cx + 34 * fl, cy - 106), (255, 236, 150), w=0)
-    P.ellipse((cx - 13, cy - 124 - 46 * fl, cx + 13, cy - 118), (255, 170, 60), w=4)
-    # old phone, silent
-    px, py = 700, 1160
-    P.rect((px - 120, py - 40, px + 120, py + 70), (198, 186, 160), r=24)
-    P.rect((px - 140, py - 90, px + 140, py - 40), (176, 164, 140), r=24)
-    P.ellipse((px - 50, py - 30, px + 50, py + 60), (236, 230, 214), w=6)
-    return (640, 860), 1.0 + 0.07 * ease(t / 6.0)
+    P.ellipse((cx - 24 * fl, cy - 84 - 60 * fl, cx + 24 * fl, cy - 74), (255, 236, 150), w=0)
+    P.ellipse((cx - 10, cy - 86 - 34 * fl, cx + 10, cy - 80), (255, 170, 60), w=4)
+    px, py = 610, top - 50                                  # silent phone
+    P.rect((px - 70, py - 20, px + 70, py + 40), (198, 186, 160), r=16)
+    P.rect((px - 82, py - 52, px + 82, py - 20), (176, 164, 140), r=16)
+    P.ellipse((px - 28, py - 14, px + 28, py + 36), (236, 230, 214), w=5)
+    cy = k["cy"]
+    arm(P, "weber", [k["sh"][0], (560, cy + 470), (650, cy + 420)], hand_angle=60, watch_on=True)
+    arm(P, "weber", [k["sh"][1], (1040, cy + 470), (720, cy + 440)], hand_angle=120)
 
 
-def sc_umschlag(P, t, T):
-    close = wt("umschlag", "Das")
-    if T < close - 0.05:
-        # propped up in bed
-        wx, wy = 330, 700
-        P.rect((70, 860, 600, 1040), (236, 236, 244), r=60)  # pillow
-        person(P, "weber", wx, wy, 1.0, mouth="smile", eyes="sleepy", brows="sad", look=(0.8, 0.3))
-        trem = math.sin(T * 38) * 4 + math.sin(T * 23) * 3
-        give = ease((T - (astart("umschlag") + 0.3)) / 1.6)
-        hx, hy = lerp(560, 700, give), lerp(1040, 960, give) + trem
-        # blanket
-        P.poly([(0, 1060), (W, 1000), (W, H), (0, H)], (88, 130, 170))
-        for k in range(5):
-            P.line([(0, 1160 + k * 140), (W, 1100 + k * 140)], (70, 110, 150), 14)
-        P.stroke([(wx + 180, 1080), (hx - 40, hy + 30)], SWEAT, 64)
-        watch(P, hx - 60, hy + 30, 20)
-        envelope(P, hx + 80, hy - 40, 240, 160)
-        hand(P, hx, hy, 34, SKIN_W, angle=70)
-        take = ease((T - wt("umschlag", "Umschlag") + 0.4) / 0.8)
-        yx, yy = lerp(1200, hx + 175, take), lerp(1150, hy - 20, take)
-        P.stroke([(1200, 1300), (yx, yy)], GREEN, 70)
-        hand(P, yx, yy, 36, SKIN_Y, angle=110)
-        # night table + lamp
-        P.rect((820, 760, 1080, 1000), (130, 86, 60), r=14)
-        P.ellipse((860, 470, 1060, 750), (255, 220, 140), w=0)
-        P.rect((935, 620, 965, 760), (90, 70, 50), r=6, w=5)
-        P.poly([(880, 530), (1020, 530), (1050, 640), (850, 640)], (240, 200, 120))
-        P.rect((860, 700, 910, 760), (200, 230, 250), r=6, w=5)
-        return (560, 900), 1.0 + 0.05 * ease(t / 3.0)
-    # close-up of his eyes
-    lt = T - close
-    P.rect((-10, -10, W + 10, H + 10), (78, 70, 110), w=0)
-    shine = 0.5 + 0.5 * math.sin(T * 2)
-    person(P, "weber", 540, 820, 3.4, mouth="smile", eyes="wet", brows="sad",
-           look=(0, 0.1 * shine), body=False, tears=(ease(lt / 3.0),) if lt > 1.0 else ())
-    return (540, 760), 1.0 + 0.06 * ease(lt / 3.5)
+def sh_umschlag(P, T):
+    set_bedroom(P)
+    s5, s6 = seg_of("umschlag", "erzaehler"), seg_of("umschlag", "weber")
+    # bed (side view), Weber propped up on pillows
+    P.rect((40, 1000, 110, 1700), (150, 100, 70), r=20)                 # headboard
+    P.rect((100, 1060, 380, 1300), (236, 236, 244), r=60)               # pillow
+    wx, wcy = 250, 1090
+    torso(P, "weber", wx, wcy, 0.9, 1420)
+    head(P, "weber", wx, wcy, 0.9, mouth="smile", eyes="sleepy" if T < s6["g0"] else "wet", brows="sad",
+         look=(0.9, -0.4), talk_amt=talk(T, "weber") * 0.6)
+    P.rect((80, 1300, 700, 1480), (88, 130, 170), r=40)                 # blanket
+    for k in range(2):
+        P.line([(110, 1350 + k * 60), (680, 1350 + k * 60)], (70, 110, 150), 10)
+    P.rect((60, 1470, 720, 1540), (150, 100, 70), r=12)                 # bed frame
+    for x in (70, 670):
+        P.rect((x, 1540, x + 40, 1700), (130, 86, 60), r=6, w=6)
+    give = ease((T - s5["g0"] - 0.3) / 1.4)
+    take = ease((T - wt("umschlag", "Umschlag") + 0.3) / 0.7)
+    back = ease((T - s6["g0"] + 0.2) / 0.8)
+    trem = (math.sin(T * 38) * 3 + math.sin(T * 23) * 2) * (1 - back)
+    hx, hy = lerp(lerp(430, 560, give), 470, back), lerp(lerp(1330, 1220, give), 1330, back) + trem
+    # you, standing at the bedside
+    yx = 860
+    k = figure(P, "you", yx, arms=None, mouth="smile" if T > s6["g1"] - 0.5 else "sad",
+               eyes="wet" if T > s6["g0"] else "open", brows="sad", look=(-0.9, 0.5), blink=blinking(T, 2))
+    cy = k["cy"]
+    arm(P, "you", [k["sh"][1], (yx + 215, cy + 400), (yx + 205, cy + 560)], hand_angle=50)
+    if take < 1 or back == 0:
+        envelope(P, hx + 80, hy - 20, 150, 100)
+    ex, ey = lerp(yx - 205, hx + 150, take), lerp(cy + 560, hy - 10, take)
+    if back > 0:
+        ex, ey = lerp(hx + 150, yx - 60, back), lerp(hy - 10, cy + 390, back)
+        envelope(P, ex - 50, ey + 10, 150, 100)
+    arm(P, "weber", [(wx + 150, 1340), (hx, hy)], 0.9, hand_angle=70, watch_on=True)
+    arm(P, "you", [k["sh"][0], (yx - 240, cy + 420), (ex, ey)], hand_angle=110)
 
 
-def sc_uhr(P, t, T):
-    P.rect((-10, -10, W + 10, H + 10), (120, 122, 132), w=0)
-    for y in range(-200, H + 200, 70):  # knit
-        for x in range(0, W + 70, 70):
+def sh_uhr(P, T):
+    P.fill((120, 122, 132))
+    for y in range(-200, 2300, 70):
+        for x in range(-200, 1300, 70):
             P.line([(x, y), (x + 35, y + 35), (x + 70, y)], (104, 106, 116), 10)
-    P.poly([(-20, 620), (W + 20, 520), (W + 20, 1260), (-20, 1360)], SKIN_W)
-    for k in range(5):
-        P.arc((100 + k * 160, 1080, 220 + k * 160, 1140), 200, 340, (200, 160, 140), 4)
-    cx, cy, r = 540, 930, 300
-    P.poly([(cx - 170, 400), (cx + 170, 400), (cx + 150, 1460), (cx - 150, 1460)], (112, 70, 42))
-    P.ellipse((cx - r - 30, cy - r - 30, cx + r + 30, cy + r + 30), GOLD, w=OW * 1.4)
-    P.rect((cx + r + 10, cy - 30, cx + r + 60, cy + 30), GOLD, r=8)
+    P.poly([(-60, 640), (1140, 560), (1140, 1240), (-60, 1320)], SKIN["weber"])
+    cx, cy, r = 540, 883, 270
+    P.poly([(cx - 150, 420), (cx + 150, 420), (cx + 135, 1350), (cx - 135, 1350)], (112, 70, 42))
+    P.ellipse((cx - r - 28, cy - r - 28, cx + r + 28, cy + r + 28), GOLD, w=OW * 1.4)
+    P.rect((cx + r + 10, cy - 28, cx + r + 56, cy + 28), GOLD, r=8)
     P.ellipse((cx - r, cy - r, cx + r, cy + r), (252, 246, 226), w=OW)
     for k in range(60):
         a = math.radians(k * 6)
-        r0 = r - (46 if k % 5 == 0 else 24)
+        r0 = r - (42 if k % 5 == 0 else 22)
         P.line([(cx + math.sin(a) * r0, cy - math.cos(a) * r0),
-                (cx + math.sin(a) * (r - 14), cy - math.cos(a) * (r - 14))], OL, 10 if k % 5 == 0 else 4)
+                (cx + math.sin(a) * (r - 12), cy - math.cos(a) * (r - 12))], OL, 9 if k % 5 == 0 else 4)
     for k, n in ((0, "XII"), (3, "III"), (6, "VI"), (9, "IX")):
         a = math.radians(k * 30)
-        P.text((cx + math.sin(a) * (r - 95), cy - math.cos(a) * (r - 95)), n, F_SERIF, 54, OL)
-    ti = tick_index(T)
-    sec = 40 + ti
-    if TICKS[0] <= T and ti < len(TICKS):
-        nxt = TICKS[ti] if ti < len(TICKS) else T
-        _ = nxt
-    jitter = 0
-    if T > T_STOP and T < T_STOP + 0.5:
-        jitter = math.sin((T - T_STOP) * 50) * 2 * (1 - (T - T_STOP) / 0.5)
-    for ang, ln, wdt, col in ((10 * 30 + 9.5, 150, 22, OL), (9.5 * 6 * 1.0 + 0, 230, 14, OL)):
+        P.text((cx + math.sin(a) * (r - 88), cy - math.cos(a) * (r - 88)), n, F_SERIF, 50, OL)
+    for ang, ln, wdt in ((309.5, 140, 20), (57, 210, 13)):
         a = math.radians(ang)
-        P.line([(cx, cy), (cx + math.sin(a) * ln, cy - math.cos(a) * ln)], col, wdt)
-    a = math.radians(sec * 6 + jitter)
-    P.line([(cx - math.sin(a) * 50, cy + math.cos(a) * 50), (cx + math.sin(a) * 260, cy - math.cos(a) * 260)], RED, 7)
-    P.ellipse((cx - 18, cy - 18, cx + 18, cy + 18), RED, w=5)
-    P.arc((cx - r + 30, cy - r + 30, cx + r - 30, cy + r - 30), 200, 250, WHITE, 14)
-    return (540, 930), 1.0 + 0.12 * ease(t / 5.0)
+        P.line([(cx, cy), (cx + math.sin(a) * ln, cy - math.cos(a) * ln)], OL, wdt)
+    a = math.radians((40 + tick_index(T)) * 6)
+    P.line([(cx - math.sin(a) * 46, cy + math.cos(a) * 46), (cx + math.sin(a) * 236, cy - math.cos(a) * 236)], RED, 7)
+    P.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), RED, w=5)
 
 
-def sc_sohn(P, t, T):
-    grave(P, 860, 560, 1170, 1110, text=False)
-    surp = wt("sohn", "rangegangen") + 0.3
-    say0 = wt("sohn", "Ich")
-    say1 = astart("sohn") + AUDLEN[KEYS.index("sohn")] - 0.2
-    you_holding_envelope(P, 280, 600, 1.0, t, look=(0.9, 0.0) if T > say0 else (0.6, 0.6),
-                         mouth="o" if T > surp else "sad", brows="up" if T > surp else "sad")
-    tx, ty = 690, 520
-    person(P, "thomas", tx, ty, 1.12, mouth="sad", eyes="open", brows="sad", look=(-0.6, 0.7),
-           red_eyes=True, talk=talk_amp(T, say0, say1) * 0.5,
-           tears=((t * 0.45) % 1, (t * 0.45 + 0.5) % 1), blink=blinking(t, 3))
-    P.stroke([(tx - 220, ty + 290), (tx - 250, ty + 600)], COAT, 74)
-    P.stroke([(tx + 220, ty + 290), (tx + 250, ty + 600)], COAT, 74)
-    vgrad(P, 1330, H, (236, 241, 250), (248, 250, 254))
-    P.ellipse((-200, 1270, 700, 1420), (236, 241, 250), w=0)
-    P.ellipse((400, 1290, 1300, 1430), (240, 244, 251), w=0)
+def sh_sohn(P, T):
+    set_cemetery(P)
+    s8, s9 = seg_of("sohn", "erzaehler"), seg_of("sohn", "thomas")
+    surp = s9["g1"] - 0.4
+    you_with_envelope(P, 320, T, look=(0.9, 0.0) if T > s9["g0"] else (0.6, 0.6),
+                      mouth="o" if T > surp else "sad", brows="up" if T > surp else "sad")
+    lt = T - sstart("sohn")
+    k = figure(P, "thomas", 760, 1.03, arms=None, mouth="sad", eyes="open", brows="sad", look=(-0.7, 0.6),
+               red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
+               tears=((lt * 0.45) % 1, (lt * 0.45 + 0.5) % 1), blink=blinking(T, 3))
+    cy = k["cy"]
+    arm(P, "thomas", [k["sh"][0], (760 - 230, cy + 420), (760 - 140, cy + 330)], 1.03, hand_angle=70)
+    arm(P, "thomas", [k["sh"][1], (760 + 225, cy + 420), (760 + 215, cy + 580)], 1.03, hand_angle=50)
     snowfall(P, T, seed=5)
-    return (540, 760), 1.0 + 0.06 * ease(t / 6.0)
 
 
-def P_TW(txt, size):
-    return font(F_HAND, int(size)).getlength(txt)
+def sh_brief(P, T, detail=False):
+    set_home(P)
+    seat = FLOOR - 330
+    chair(P, 330, seat, col=(110, 80, 60))
+    k = figure(P, "you", 330, pose="sit", dirn=1, arms=None, mouth="o" if T > wt("brief", "zweiter") else "neutral",
+               brows="up" if T > wt("brief", "zweiter") else "sad", look=(0.8, 0.9), blink=blinking(T))
+    top = seat - 140
+    table(P, 470, 860, top, cloth=(200, 170, 140))
+    cy = k["cy"]
+    op = ease((T - wt("brief", "öffnest")) / 0.9)
+    pull = ease((T - wt("brief", "Darin")) / 0.8)
+    if not detail:
+        envelope(P, 660, top - 70, 230, 140, flap_open=op)
+        if op > 0.5:
+            P.rect((570, top - 150, 750, top - 70), PAPER, r=6)
+            P.text((660, top - 120), "Testament", F_HAND, 34, INKB)
+        if pull > 0:
+            ly = lerp(top - 70, top - 230, pull)
+            envelope(P, 690, ly, 160, 105, seal=True, fill=(250, 244, 228))
+        envelope(P, 660, top - 50, 230, 100, flap_open=1)
+        arm(P, "you", [k["sh"][1], (640, cy + 440), (560, top - 70)], hand_angle=60)
+        arm(P, "you", [k["sh"][0], (110, cy + 440), (770, top - 60)], hand_angle=120)
+        return
+    # detail: the second letter held up in both hands, Weber's handwriting appears
+    w1 = seg_of("brief_det", "weber")
+    lx, ly, lw, lh = 650, 1040, 330, 220
+    envelope(P, lx, ly, lw, lh, seal=True, fill=(250, 244, 228))
+    for txt, t0, yo, size in (("Für Thomas.", wt("brief_det", "Für"), 0.18, 36),
+                              ("Falls er doch kommt.", wt("brief_det", "Falls"), 0.36, 26)):
+        p = clamp01((T - t0) / 0.8)
+        n = int(len(txt) * p)
+        if n:
+            f = font(F_HAND, size)
+            P.text((lx - f.getlength(txt) / 2, ly + lh * yo), txt[:n], F_HAND, size, INKB, anchor="lm")
+    _ = w1
+    arm(P, "you", [k["sh"][1], (620, cy + 430), (lx - lw / 2 - 6, ly + 40)], hand_angle=60)
+    arm(P, "you", [k["sh"][0], (90, cy + 470), (lx + lw / 2 + 6, ly + 40)], hand_angle=120)
 
 
-def letter_closeup(P, T, write0=None, write1=None, cx=540, cy=760, s=1.0):
-    w, h = 640 * s, 420 * s
-    envelope(P, cx, cy, w, h, seal=True, fill=(250, 244, 228))
-    if write0 is not None:
-        for txt, t0, yo in (("Für Thomas.", write0, 0.10), ("Falls er doch kommt.", write1, 0.27)):
-            p = clamp01((T - t0) / 0.9)
-            n = int(len(txt) * p)
-            if n:
-                P.text((cx - P_TW(txt, h * (0.17 if yo < 0.2 else 0.12)) / 2, cy + h * yo + h * 0.12), txt[:n],
-                       F_HAND, h * (0.17 if yo < 0.2 else 0.12), (34, 46, 96), anchor="lm")
-
-
-def sc_brief(P, t, T):
-    cut = wt("brief", "Darin")
-    if T < cut - 0.05:
-        yx, yy = 540, 560
-        person(P, "you", yx, yy, 1.0, mouth="neutral", eyes="open", brows="sad", look=(0, 1), blink=blinking(t))
-        op = ease((T - wt("brief", "öffnest")) / 0.9)
-        P.stroke([(yx - 190, yy + 250), (yx - 230, yy + 460), (yx - 190, yy + 540)], GREEN, 66)
-        P.stroke([(yx + 190, yy + 250), (yx + 230, yy + 460), (yx + 190, yy + 540)], GREEN, 66)
-        P.poly([(-20, 1040), (W + 20, 1040), (W + 20, H + 20), (-20, H + 20)], (120, 86, 64))
-        P.line([(-20, 1040), (W + 20, 1040)], OL, OW)
-        envelope(P, 540, 1140, 420, 270, flap_open=op)
-        if op > 0.6:
-            pull = ease((T - wt("brief", "öffnest") - 0.6) / 0.8)
-            P.rect((390, 1120 - 160 * pull, 690, 1130), PAPER, r=6)
-            P.text((540, 1080 - 160 * pull), "Testament", F_HAND, 54, (34, 46, 96))
-            envelope(P, 540, 1140 + 30, 420, 210, flap_open=1)
-        hand(P, 340, 1090, 38, SKIN_Y, angle=60)
-        hand(P, 740, 1090, 38, SKIN_Y, angle=120)
-        return (540, 1000), 1.0 + 0.06 * ease(t / 3.0)
-    lt = T - cut
-    P.rect((-10, -10, W + 10, H + 10), (66, 54, 46), w=0)
-    P.ellipse((-200, 200, 1280, 1500), (92, 74, 60), w=0)
-    rise = ease_out(lt / 0.7)
-    cy = lerp(1150, 760, rise)
-    letter_closeup(P, T, wt("brief", "Für"), wt("brief", "Falls"), cy=cy)
-    for sx in (-1, 1):
-        P.stroke([(540 + sx * 640, cy + 520), (540 + sx * 350, cy + 230)], GREEN, 100)
-        hand(P, 540 + sx * 330, cy + 200, 56, SKIN_Y, angle=90 - sx * 40)
-    return (540, 800), 1.0 + 0.05 * ease(lt / 3.0)
+CAM_BRIEF_DET = (650, 1030, 2.3)
 
 
 def testament_paper(P, cx, cy, w, h, T, stamp_t=None):
@@ -838,83 +917,93 @@ def testament_paper(P, cx, cy, w, h, T, stamp_t=None):
              "", "Heinrich Weber"]
     for k, ln in enumerate(lines):
         if ln:
-            P.text((cx - w / 2 + 50, cy - h / 2 + 70 + k * 62), ln, F_HAND, 66 if k == 0 else 46,
-                   (34, 46, 96), anchor="lm")
-    P.line([(cx - w / 2 + 50, cy - h / 2 + 470), (cx + 40, cy - h / 2 + 470)], (34, 46, 96), 3)
+            P.text((cx - w / 2 + 44, cy - h / 2 + 56 + k * 48), ln, F_HAND, 54 if k == 0 else 38, INKB, anchor="lm")
     if stamp_t is not None and T > stamp_t:
-        p = clamp01((T - stamp_t) / 0.18)
-        sz = lerp(1.6, 1.0, p)
-        lay, LP = new_layer(380, 150)
-        LP.rect((10, 10, 370, 140), None, r=16, ol=(200, 40, 50), w=10)
-        LP.text((190, 77), "GÜLTIG", F_SUB, 76, (200, 40, 50))
-        if sz != 1.0:
-            lay = lay.resize((int(lay.width * sz), int(lay.height * sz)))
-        P.paste(lay, (cx + w / 2 - 190, cy + h / 2 - 130), angle=12)
+        p = clamp01((T - stamp_t) / 0.15)
+        sz = lerp(1.5, 1.0, p)
+        sx, sy = cx + w / 2 - 150, cy + h / 2 - 90
+        pts = rot([(sx - 130 * sz, sy - 46 * sz), (sx + 130 * sz, sy - 46 * sz), (sx + 130 * sz, sy + 46 * sz),
+                   (sx - 130 * sz, sy + 46 * sz)], sx, sy, -10)
+        P.poly(pts, None, ol=(200, 40, 50), w=9)
+        lay = Image.new("RGBA", (int(300 * sz * P.z * SS), int(110 * sz * P.z * SS)), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).text((lay.width / 2, lay.height / 2), "GÜLTIG",
+                                 font=font(F_DV, 62 * sz * P.z * SS), fill=(200, 40, 50), anchor="mm")
+        P.paste(lay, (sx, sy), angle=10)
 
 
-def sc_testament(P, t, T):
-    # top half: testament in your hands
-    P.rect((-10, -10, W + 10, 960), (84, 70, 60), w=0)
-    testament_paper(P, 540, 470, 760, 640, T, stamp_t=wt("testament", "gültig"))
+PANEL_A = (SAFE_X0, 400, SAFE_X1, 800)
+PANEL_B = (SAFE_X0, 818, SAFE_X1, 1240)
+
+
+def panel_testament(P, T):
+    P.fill((84, 70, 60))
+    testament_paper(P, 540, 600, 560, 370, T, stamp_t=wt("testament", "gültig"))
     for sx in (-1, 1):
-        P.stroke([(540 + sx * 640, 980), (540 + sx * 390, 760)], GREEN, 90)
-        hand(P, 540 + sx * 380, 740, 50, SKIN_Y, angle=90 - sx * 40)
-    # bottom half: Thomas alone in front of his parents' house
-    vgrad(P, 960, H, (70, 84, 120), (150, 160, 190), 0, W)
-    hx, hy = 690, 1250
-    P.rect((hx - 230, hy, hx + 230, hy + 330), (214, 190, 160))
-    P.poly([(hx - 280, hy + 10), (hx, hy - 220), (hx + 280, hy + 10)], (160, 64, 60))
-    P.poly([(hx - 290, hy + 10), (hx, hy - 232), (hx + 290, hy + 10), (hx + 250, hy - 10), (hx, hy - 196), (hx - 250, hy - 10)], SNOW, w=5)
-    for x in (hx - 150, hx + 90):
-        P.rect((x, hy + 70, x + 70, hy + 150), (60, 70, 100), r=4)
-    P.rect((hx - 40, hy + 190, hx + 40, hy + 330), (120, 76, 52), r=6)
-    P.rect((-10, hy + 330, W + 10, H + 10), SNOW, w=0)
-    P.line([(-10, hy + 330), (W + 10, hy + 330)], (196, 206, 222), 6)
-    person(P, "thomas", 250, 1380, 0.55, mouth="sad", eyes="sleepy", brows="sad", look=(0.8, -0.3))
-    snowfall(P, T, n=60, seed=9, area=(0, 960, W, H), big=0.7)
-    P.rect((-10, 950, W + 10, 970), WHITE, w=0)
-    # 6-week badge
+        P.stroke([(540 + sx * 520, 900), (540 + sx * 300, 760)], GREEN, 80)
+        hand(P, 540 + sx * 290, 745, 44, SKIN["you"], angle=90 - sx * 40)
     b = wt("testament", "sechs")
     if T > b:
-        p = ease_out((T - b) / 0.3)
-        lay, LP = new_layer(330, 110)
-        LP.rect((6, 6, 324, 104), (255, 214, 60), r=50)
-        LP.text((165, 56), "⏳ 6 WOCHEN", F_SYM, 46, OL)
-        lay = lay.resize((max(2, int(lay.width * p)), max(2, int(lay.height * p))))
-        P.paste(lay, (880, 1030))
-    return (540, 960), 1.0 + 0.03 * ease(t / 8.0)
+        p = ease_out((T - b) / 0.25)
+        bx, by = 830, 455
+        P.rect((bx - 120 * p, by - 40 * p, bx + 120 * p, by + 40 * p), (255, 214, 60), r=40 * p)
+        if p > 0.6:
+            P.text((bx, by + 2), "6 WOCHEN", F_DV, 36 * p, OL)
 
 
-def sc_ende(P, t, T):
-    P.rect((-10, -10, W + 10, H + 10), (58, 46, 40), w=0)
-    P.ellipse((-300, 300, 1380, 1600), (82, 64, 52), w=0)
-    # left hand: testament, right hand: letter for Thomas
-    lay, LP = new_layer(420, 560)
-    LP.rect((10, 10, 410, 550), PAPER, r=8)
-    LP.text((210, 80), "Testament", F_HAND, 66, (34, 46, 96))
-    for k in range(6):
-        LP.line([(50, 160 + k * 60), (370 - (k % 2) * 60, 160 + k * 60)], (150, 160, 190), 5)
-    LP.text((240, 510), "H. Weber", F_HAND, 44, (34, 46, 96))
-    P.paste(lay, (300, 900), angle=8)
-    lay, LP = new_layer(440, 300)
-    envelope(LP, 220, 150, 420, 280, seal=True, fill=(250, 244, 228), label=None)
-    LP.text((220, 205), "Für Thomas", F_HAND, 62, (34, 46, 96))
-    P.paste(lay, (790, 950), angle=-8)
-    P.stroke([(-80, 1560), (240, 1180)], GREEN, 110)
-    hand(P, 250, 1160, 62, SKIN_Y, angle=60)
-    P.stroke([(1160, 1560), (840, 1130)], GREEN, 110)
-    hand(P, 830, 1120, 62, SKIN_Y, angle=120)
-    return (540, 900), 1.04  # freeze frame: no camera motion
+def panel_house(P, T):
+    P.fill((70, 84, 120))
+    P.vgrad(0, 1500, (70, 84, 120), (150, 160, 190))
+    hx = 820
+    P.rect((hx - 300, 1180, hx + 300, 1700), (214, 190, 160))
+    P.poly([(hx - 360, 1190), (hx, 880), (hx + 360, 1190)], (160, 64, 60))
+    P.poly([(hx - 372, 1192), (hx, 866), (hx + 372, 1192), (hx + 330, 1170), (hx, 910), (hx - 330, 1170)], SNOW, w=6)
+    for x in (hx - 210, hx + 110):
+        P.rect((x, 1280, x + 100, 1400), (60, 70, 100), r=6)
+    P.rect((hx - 60, 1480, hx + 60, 1700), (120, 76, 52), r=8)
+    P.rect((-3000, 1700, 4000, 3000), SNOW, w=0)
+    P.line([(-3000, 1700), (4000, 1700)], (196, 206, 222), 6)
+    figure(P, "thomas", 300, 1.0, mouth="sad", eyes="sleepy", brows="sad", look=(0.9, -0.5))
+    snowfall(P, T, n=80, seed=9, box=(-1200, 0, 2400, 1800), big=2.2)
 
 
-SCENE_FN = {"hook": (sc_hook, "cemetery"), "karten": (sc_karten, "kitchen"),
-            "allein": (sc_allein, "kitchen"), "umschlag": (sc_umschlag, "bedroom"),
-            "uhr": (sc_uhr, None), "sohn": (sc_sohn, "cemetery"), "brief": (sc_brief, "home"),
-            "testament": (sc_testament, None), "ende": (sc_ende, None)}
-TRANS = {"karten": "flash", "allein": "fade", "umschlag": "fade", "uhr": "cut",
-         "sohn": "black", "brief": "fade", "testament": "fade", "ende": "cut"}
-GRADE = {"karten": ((255, 170, 90), 0.22), "allein": ((240, 160, 100), 0.18),
-         "umschlag": ((220, 150, 120), 0.12)}
+CAM_PANEL_A = (540, 600, 1.0)
+CAM_PANEL_B = (600, 1250, 0.36)
+
+
+def sh_ende(P, T):
+    set_home(P)
+    k = figure(P, "you", 540, arms=None, mouth="neutral", brows="sad", look=(0, 0.3))
+    cy = k["cy"]
+    lay = Image.new("RGBA", (int(230 * P.z * SS), int(300 * P.z * SS)), (0, 0, 0, 0))
+    LP = Pen(lay, (115, 150, 1.0 * P.z), (115 * P.z, 150 * P.z))
+    LP.rect((4, 4, 226, 296), PAPER, r=8)
+    LP.text((115, 50), "Testament", F_HAND, 44, INKB)
+    for j in range(5):
+        LP.line([(28, 100 + j * 34), (200 - (j % 2) * 40, 100 + j * 34)], (150, 160, 190), 4)
+    LP.text((140, 272), "H. Weber", F_HAND, 32, INKB)
+    P.paste(lay, (270, cy + 330), angle=6)
+    envelope(P, 820, cy + 360, 260, 175, seal=True, fill=(250, 244, 228))
+    f = font(F_HAND, 38)
+    P.text((820 - f.getlength("Für Thomas") / 2, cy + 410), "Für Thomas", F_HAND, 38, INKB, anchor="lm")
+    arm(P, "you", [k["sh"][0], (300, cy + 460), (300, cy + 440)], hand_angle=60)
+    arm(P, "you", [k["sh"][1], (780, cy + 470), (760, cy + 420)], hand_angle=120)
+
+
+CAM_ENDE = fit(FLOOR - 920, FLOOR + 10, 540, 470, 1236)
+
+# shot table: (draw function, camera, colour grade)
+SHOTS = {
+    "hook": (sh_hook, CAM_STAND, None),
+    "karten": (sh_karten, CAM_SIT, ((255, 170, 90), 0.20)),
+    "allein": (sh_allein, CAM_SIT, ((240, 160, 100), 0.16)),
+    "umschlag": (sh_umschlag, CAM_STAND, ((220, 150, 120), 0.10)),
+    "uhr": (sh_uhr, (540, 883, 1.0), None),
+    "sohn": (sh_sohn, CAM_STAND, None),
+    "brief": (sh_brief, CAM_SIT, None),
+    "brief_det": (lambda P, T: sh_brief(P, T, detail=True), CAM_BRIEF_DET, None),
+    "testament": (None, None, None),
+    "ende": (sh_ende, CAM_ENDE, None),
+}
 
 
 # ================================================================ compositing
@@ -922,51 +1011,40 @@ GRADE = {"karten": ((255, 170, 90), 0.22), "allein": ((240, 160, 100), 0.18),
 def vignette():
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     d = np.sqrt(((x - W / 2) / (W * 0.62)) ** 2 + ((y - H / 2) / (H * 0.6)) ** 2)
-    return (1 - 0.45 * np.clip(d - 0.55, 0, 1) ** 1.4)[..., None]
+    return (1 - 0.4 * np.clip(d - 0.6, 0, 1) ** 1.4)[..., None]
 
 
-def render_scene(i, T):
-    key = KEYS[i]
-    fn, bgname = SCENE_FN[key]
-    im = get_bg(bgname) if bgname else Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255))
-    P = Pen(im)
-    (fx, fy), z = fn(P, T - VIS0[i], T)
-    bw, bh = W * SS / z, H * SS / z
-    cx = min(max(W * SS / 2 + (fx * SS - W * SS / 2) * (1 - 1 / z), bw / 2), W * SS - bw / 2)
-    cy = min(max(H * SS / 2 + (fy * SS - H * SS / 2) * (1 - 1 / z), bh / 2), H * SS - bh / 2)
-    im = im.convert("RGB").resize((W, H), Image.LANCZOS, box=(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2))
+def render_view(fn, cam, size, anchor, T):
+    im = Image.new("RGBA", (int(size[0] * SS), int(size[1] * SS)), (0, 0, 0, 255))
+    fn(Pen(im, cam, anchor), T)
+    return im.convert("RGB").resize((int(size[0]), int(size[1])), Image.LANCZOS)
+
+
+def render_scene(key, T):
+    if key == "testament":
+        im = Image.new("RGB", (W, H), (34, 30, 36))
+        for box, fn, cam in ((PANEL_A, panel_testament, CAM_PANEL_A), (PANEL_B, panel_house, CAM_PANEL_B)):
+            w, h = box[2] - box[0], box[3] - box[1]
+            v = render_view(fn, cam, (w, h), (w / 2, h / 2), T)
+            mask = Image.new("L", (w, h), 0)
+            ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=28, fill=255)
+            im.paste(v, (box[0], box[1]), mask)
+            ImageDraw.Draw(im).rounded_rectangle(box, radius=28, outline=WHITE, width=6)
+        return np.asarray(im).astype(np.float32)
+    fn, cam, grade = SHOTS[key]
+    im = render_view(fn, cam, (W, H), (SAFE_CX, SAFE_CY), T)
     a = np.asarray(im).astype(np.float32)
-    if key in GRADE:
-        col, k = GRADE[key]
-        a = a * (1 - k) + (a * np.array(col, np.float32) / 255) * k + np.array(col, np.float32) * k * 0.35
+    if grade:
+        col, k = grade
+        c = np.array(col, np.float32)
+        a = a * (1 - k) + (a * c / 255) * k + c * k * 0.35
     if key == "uhr" and T > T_STOP:
         g = a.mean(axis=2, keepdims=True)
         p = clamp01((T - T_STOP) / 0.8) * 0.75
         a = a * (1 - p) + g * p
-    if key == "ende" and T >= astart("ende") - 0.05:
-        g = a.mean(axis=2, keepdims=True)
-        a = a * 0.7 + g * 0.3
+    if key == "ende" and T >= SEGS[-1]["g0"] - 0.05:
+        a = a * 0.75 + a.mean(axis=2, keepdims=True) * 0.25
     return a * vignette()
-
-
-def sub_layer(text, size=84, maxw=980, fill=WHITE):
-    f = font(F_SUB, size)
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        test = (cur + " " + w).strip()
-        if f.getlength(test.replace(" ", " \u200a")) > maxw and cur:
-            lines.append(cur)
-            cur = w
-        else:
-            cur = test
-    lines.append(cur)
-    lh = int(size * 1.18)
-    im = Image.new("RGBA", (W, lh * len(lines) + 40), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    for k, ln in enumerate(lines):
-        d.text((W / 2, 20 + lh * k + lh / 2), ln.replace(" ", " \u200a"), font=f, fill=fill, anchor="mm",
-               stroke_width=max(6, size // 9), stroke_fill=(0, 0, 0))
-    return im
 
 
 def icon_house(d, x, y, s):
@@ -988,55 +1066,30 @@ def icon_heart(d, x, y, s):
 
 
 def overlays(im, T):
-    # subtitles: centred, 2–4 words, synced to the voice
-    for t0, t1, txt in CHUNKS:
-        if t0 <= T < t1:
-            p = ease_out((T - t0) / 0.12)
-            lay = sub_layer(txt)
-            if p < 1:
-                sz = 0.86 + 0.14 * p
-                lay = lay.resize((int(lay.width * sz), int(lay.height * sz)), Image.LANCZOS)
-            im.alpha_composite(lay, (int((W - lay.width) / 2), int(1300 - lay.height / 2)))
-            break
-    if T >= Q_END - 0.1:
-        p = ease_out((T - Q_END + 0.1) / 0.35)
-        lay = sub_layer("Behältst du das Haus – oder schlägst du das Erbe aus?", 78, 900)
-        im.alpha_composite(lay, (0, int(250 - 40 * (1 - p))))
-        # vote bar
-        lay = Image.new("RGBA", (W, 170), (0, 0, 0, 0))
-        d = ImageDraw.Draw(lay)
-        d.rounded_rectangle((60, 10, W - 60, 160), radius=40, fill=(0, 0, 0, 170))
-        icon_house(d, 140, 85, 1.3)
-        f = font(F_SUB, 50)
-        d.text((190, 85), "= annehmen", font=f, fill=WHITE, anchor="lm")
-        d.text((W / 2 + 40, 85), "|", font=f, fill=(200, 200, 200), anchor="mm")
-        icon_heart(d, 640, 88, 1.25)
-        d.text((690, 85), "= ausschlagen", font=font(F_SUB, 46), fill=WHITE, anchor="lm")
-        im.alpha_composite(lay, (0, 1440))
-    if T >= Q_END + 1.1:
-        p = ease_out((T - Q_END - 1.1) / 0.3)
-        lay = sub_layer("Was im Brief steht → Teil\u00a02", 64, 1000, fill=(255, 222, 70))
-        sz = 0.7 + 0.3 * p
-        lay = lay.resize((int(lay.width * sz), int(lay.height * sz)), Image.LANCZOS)
-        im.alpha_composite(lay, (int((W - lay.width) / 2), 1660))
+    if T < Q_END + 0.6:
+        pill(im, TITLE, TITLE_Y)
+    else:
+        pill(im, "Was im Brief steht → Teil 2", TITLE_Y, fill=YELLOW)
+    draw_captions(im, T)
+    if T >= Q_END + 0.1:
+        ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        y0 = SUB_Y + 62
+        d.rounded_rectangle((SAFE_X0 + 20, y0, SAFE_X1 - 20, y0 + 84), radius=40, fill=(0, 0, 0, 170))
+        im.alpha_composite(ov)
+        d = ImageDraw.Draw(im)
+        f = font(F_DV, 40)
+        icon_house(d, SAFE_X0 + 80, y0 + 44, 0.95)
+        d.text((SAFE_X0 + 120, y0 + 42), "= annehmen", font=f, fill=WHITE, anchor="lm")
+        d.text((SAFE_CX + 20, y0 + 42), "|", font=f, fill=(200, 200, 200), anchor="mm")
+        icon_heart(d, SAFE_CX + 80, y0 + 44, 0.9)
+        d.text((SAFE_CX + 120, y0 + 42), "= ausschlagen", font=f, fill=WHITE, anchor="lm")
 
 
 def frame(n):
     T = n / FPS
     i = max(k for k in range(len(KEYS)) if VIS0[k] <= T)
-    a = render_scene(i, T)
-    lt = T - VIS0[i]
-    tr = TRANS.get(KEYS[i])
-    if i > 0 and tr == "fade" and lt < 0.35:
-        b = render_scene(i - 1, T)
-        k = ease(lt / 0.35)
-        a = b * (1 - k) + a * k
-    elif tr == "black":
-        a = a * ease(lt / 0.8)
-    elif tr == "flash" and lt < 0.4:
-        a = a + (255 - a) * (1 - ease(lt / 0.4)) * 0.85
-    if T < 0.25:
-        a = a * ease(T / 0.25)
+    a = render_scene(KEYS[i], T)
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
     overlays(im, T)
     return im.convert("RGB").tobytes()
@@ -1044,12 +1097,12 @@ def frame(n):
 
 # ================================================================ audio
 def load_mp3(path):
-    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1",
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1",
                                    "-ar", str(SR), "-"])
     return np.frombuffer(raw, np.float32).copy()
 
 
-def piano_note(f, dur=3.2, amp=1.0):
+def piano_note(f, dur=3.4, amp=1.0):
     t = np.arange(int(dur * SR)) / SR
     env = (np.exp(-t * 2.4) * 0.65 + np.exp(-t * 0.55) * 0.35) * np.minimum(1, t / 0.004)
     env *= np.minimum(1, (dur - t) / 0.3)
@@ -1065,12 +1118,18 @@ def midi(m):
 def make_audio():
     n = int(TOTAL * SR) + SR
     voice = np.zeros(n, np.float32)
-    for i in range(len(KEYS)):
-        v = load_mp3(TIM[i]["audio"])[: int(AUDLEN[i] * SR)]
-        fade = np.minimum(1, np.arange(len(v))[::-1] / (0.04 * SR))
-        s = int(AUD0[i] * SR)
-        voice[s:s + len(v)] += v * fade
-    # piano: Am – F – C – G, broken chords, slowly growing
+    cache = {}
+    for s in SEGS:
+        f = VOICE / TAKES[s["spk"]]["file"]
+        if not f.exists():
+            sys.exit(f"missing voice take {f} – download it first (see assets/pflege/voice/takes.json)")
+        if f not in cache:
+            cache[f] = load_mp3(f)
+        v = cache[f][int(s["cs"] * SR):int(s["ce"] * SR)]
+        env = np.minimum(1, np.minimum(np.arange(len(v)), np.arange(len(v))[::-1]) / (0.03 * SR))
+        a = int(s["g0"] * SR)
+        voice[a:a + len(v)] += v * env
+    voice /= max(1e-6, np.sqrt((voice ** 2).mean()) / 0.09)
     music = np.zeros(n, np.float32)
     prog = [(57, [60, 64, 69, 72]), (53, [60, 65, 69, 72]), (48, [60, 64, 67, 72]), (55, [59, 62, 67, 71])]
     bar = 2.6
@@ -1084,77 +1143,71 @@ def make_audio():
         if b in melody:
             notes.append((0, melody[b], 0.45 * grow))
         for off, m, amp in notes:
-            s = int((t0 + off) * SR)
+            a = int((t0 + off) * SR)
             nt = piano_note(midi(m), 3.4, amp * grow)
-            e = min(n, s + len(nt))
-            music[s:e] += nt[: e - s]
+            e = min(n, a + len(nt))
+            music[a:e] += nt[:e - a]
         b += 1
-    # final soft chord after the question
     for m, amp in ((45, 0.35), (57, 0.25), (64, 0.2), (69, 0.2), (72, 0.18)):
-        s = int((Q_END + 0.15) * SR)
+        a = int((Q_END + 0.15) * SR)
         nt = piano_note(midi(m), 3.4, amp)
-        e = min(n, s + len(nt))
-        music[s:e] += nt[: e - s]
-    # simple reverb
+        e = min(n, a + len(nt))
+        music[a:e] += nt[:e - a]
     ir_t = np.arange(int(1.6 * SR)) / SR
     ir = (np.random.default_rng(1).standard_normal(len(ir_t)) * np.exp(-ir_t * 3.2)).astype(np.float32) * 0.035
     ir[0] = 1.0
     L = 1 << int(np.ceil(np.log2(n + len(ir))))
     music = np.fft.irfft(np.fft.rfft(music, L) * np.fft.rfft(ir, L), L)[:n].astype(np.float32)
-    # music gain: cut to silence when the watch stops, back for the funeral, 1 s silence before the question
     tt = np.arange(n) / SR
-    g = np.ones(n, np.float32)
-    g *= np.clip((T_STOP - 0.3 - tt) / 0.6, 0, 1) + np.clip((tt - (sstart("sohn") + 0.3)) / 1.5, 0, 1)
+    g = np.clip((T_STOP - 0.3 - tt) / 0.6, 0, 1) + np.clip((tt - (sstart("sohn") + 0.3)) / 1.5, 0, 1)
     g *= np.clip((sstart("ende") - tt) / 0.25, 0, 1) + np.clip((tt - (Q_END + 0.1)) / 0.05, 0, 1)
-    g = np.clip(g, 0, 1)
-    music *= g * 0.16
-    # clock ticks
+    music *= np.clip(g, 0, 1).astype(np.float32) * 0.16
     tick = np.zeros(n, np.float32)
     rng = np.random.default_rng(2)
     for k, tk in enumerate(TICKS):
         ln = int(0.05 * SR)
-        tt2 = np.arange(ln) / SR
+        t2 = np.arange(ln) / SR
         f = 3100 if k % 2 else 2500
-        clk = (np.sin(2 * np.pi * f * tt2) * 0.6 + rng.standard_normal(ln) * 0.4) * np.exp(-tt2 * 160)
-        clk += np.sin(2 * np.pi * 900 * tt2) * np.exp(-tt2 * 90) * 0.5
-        s = int(tk * SR)
-        tick[s:s + ln] += clk.astype(np.float32) * (0.09 if tk < T_STOP else 0.12)
-    mix = voice * 0.95 + music + tick
+        clk = (np.sin(2 * np.pi * f * t2) * 0.6 + rng.standard_normal(ln) * 0.4) * np.exp(-t2 * 160)
+        clk += np.sin(2 * np.pi * 900 * t2) * np.exp(-t2 * 90) * 0.5
+        a = int(tk * SR)
+        tick[a:a + ln] += clk.astype(np.float32) * 0.1
+    mix = voice + music + tick
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix /= max(1e-6, np.abs(mix).max()) / 0.89
+    BUILD.mkdir(parents=True, exist_ok=True)
     wav = BUILD / "mix.wav"
-    pcm = (mix * 32767).astype(np.int16)
-    import wave
     with wave.open(str(wav), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(SR)
-        wf.writeframes(pcm.tobytes())
+        wf.writeframes((mix * 32767).astype(np.int16).tobytes())
     return wav
 
 
 # ================================================================ main
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "info":
+        for k, v in zip(KEYS, VIS0):
+            print(f"{k:10s} {v:6.2f}")
+        for s in SEGS:
+            print(f"  {s['scene']:10s} {s['spk']:10s} {s['g0']:6.2f}-{s['g1']:6.2f}  {' '.join(w[2] for w in s['words'])}")
+        print("ticks", [round(x, 2) for x in TICKS], "stop", round(T_STOP, 2))
+        for b in BLOCKS:
+            print(f"  {b['t0']:6.2f}-{b['t1']:6.2f} [{b['spk']}] {' '.join(w[2] for w in b['words'])}")
+        print("total", round(TOTAL, 2))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         out = BUILD / "stills"
         out.mkdir(parents=True, exist_ok=True)
         for s in sys.argv[2:]:
-            n = int(float(s) * FPS)
-            Image.frombytes("RGB", (W, H), frame(n)).save(out / f"t{float(s):05.1f}.png")
+            Image.frombytes("RGB", (W, H), frame(int(float(s) * FPS))).save(out / f"t{float(s):05.1f}.png")
         print("stills ->", out)
-        return
-    if len(sys.argv) > 1 and sys.argv[1] == "info":
-        for k, v0, a0, ln in zip(KEYS, VIS0, AUD0, AUDLEN):
-            print(f"{k:10s} vis {v0:6.2f}  voice {a0:6.2f}-{a0 + ln:6.2f}")
-        print("ticks", [round(x, 2) for x in TICKS])
-        print("total", round(TOTAL, 2))
-        for c in CHUNKS:
-            print(round(c[0], 2), round(c[1], 2), c[2])
         return
     wav = make_audio()
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
+           "-r", str(FPS), "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
            str(OUTFILE)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(os.cpu_count()) as pool:

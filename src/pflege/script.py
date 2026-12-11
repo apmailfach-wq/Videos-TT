@@ -1,25 +1,26 @@
-VOICE = "de-DE-ConradNeural"
-RATE = "+22%"
-PITCH = "-3Hz"
+"""Herr Weber – Das Erbe. Segment list: who speaks which clip of which take.
 
-# "pause" = Stille (s) VOR dem Sprechertext der Szene
+Voices (ElevenLabs eleven_v4, 2 takes each, best take in assets/pflege/voice/takes.json):
+  erzaehler – Hendryk (warm narrator), weber – Reinhardt Ego, thomas – Robin ([crying] [whispers]).
+
+Each scene is a list of segments (speaker, clip_start, clip_end, pause_before).
+"""
+TITLE = "Das Erbe von Herrn Weber"
+
 SCENES = [
-    {"key": "hook", "pause": 0.0,
-     "text": "Auf der Beerdigung von Herrn Weber kennst nur du sein Geheimnis."},
-    {"key": "karten", "pause": 0.25,
-     "text": "Drei Jahre warst du jeden Tag bei ihm. Beim Mau-Mau hat er immer geschummelt. „Ich bin einundneunzig, ich darf das.“"},
-    {"key": "allein", "pause": 0.2,
-     "text": "Sein Sohn kam nie. Nicht an Weihnachten. Nicht an seinem Geburtstag."},
-    {"key": "umschlag", "pause": 0.25,
-     "text": "Eine Woche vor seinem Tod gibt er dir einen Umschlag. „Das Haus gehört dir. Du warst meine Familie.“"},
-    {"key": "uhr", "pause": 2.3,
-     "text": "Dann stirbt er."},
-    {"key": "sohn", "pause": 1.0,
-     "text": "Sein Sohn flüstert: „Ich habe jeden Sonntag angerufen. Er ist nie rangegangen.“"},
-    {"key": "brief", "pause": 0.25,
-     "text": "Zu Hause öffnest du den Umschlag. Darin ein zweiter Brief: „Für Thomas. Falls er doch kommt.“"},
-    {"key": "testament", "pause": 0.25,
-     "text": "Das Testament ist gültig. Das Haus gehört dir. Du hast sechs Wochen, um das Erbe auszuschlagen."},
-    {"key": "ende", "pause": 1.1,
-     "text": "Behältst du das Haus – oder schlägst du das Erbe aus?"},
+    ("hook",      [("erzaehler", 0.00, 4.30, 0.20)]),
+    ("karten",    [("erzaehler", 4.95, 10.30, 0.30), ("weber", 0.00, 3.75, 0.15)]),
+    ("allein",    [("erzaehler", 11.05, 16.60, 0.30)]),
+    ("umschlag",  [("erzaehler", 17.30, 20.85, 0.30), ("weber", 6.05, 9.50, 0.25)]),
+    ("uhr",       [("erzaehler", 21.45, 23.45, 2.30)]),
+    ("sohn",      [("erzaehler", 24.20, 25.70, 1.00), ("thomas", 0.00, 5.84, 0.15)]),
+    ("brief",     [("erzaehler", 26.35, 30.90, 0.30)]),
+    ("brief_det", [("weber", 10.35, 12.96, 0.20)]),
+    ("testament", [("erzaehler", 31.40, 38.10, 0.30)]),
+    ("ende",      [("erzaehler", 38.70, 42.40, 1.10)]),
 ]
+
+# words shown bigger + yellow in the captions
+PUNCH = {"Geheimnis.", "geschummelt.", "91,", "nie.", "Tod", "Familie.", "stirbt", "Sonntag",
+         "rangegangen.", "zweiter", "Thomas.", "gültig.", "sechs", "Wochen,", "auszuschlagen.",
+         "Haus", "Erbe"}
