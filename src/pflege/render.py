@@ -1172,7 +1172,7 @@ def overlays(im, T):
     if T < Q_END + 0.6:
         pill(im, TITLE, TITLE_Y)
     else:
-        pill(im, "Was im Brief steht → Teil 2", TITLE_Y, fill=YELLOW)
+        pill(im, "Drück + zum Folgen & kommentiere!", TITLE_Y, fill=YELLOW)
     draw_captions(im, T)
     if T >= Q_END + 0.1:
         ov = Image.new("RGBA", im.size, (0, 0, 0, 0))

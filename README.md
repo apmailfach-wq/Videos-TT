@@ -93,7 +93,7 @@ harten Schnitten, Figuren von Kopf bis Fuß in der Safe Zone (x 108–972, y 230
 
 **Untertitel:** wortweise mit Pop, aktuelles Wort gelb, Sprecherfarbe (Erzähler weiß, Weber hellblau,
 Thomas orange), Pointen-Wörter größer + gelb, dunkle Box, unterste Zeile bei y 1386, DejaVu Sans Bold 62.
-Titelpille „Das Erbe von Herrn Weber“ bei y 320, am Ende „Was im Brief steht → Teil 2“.
+Titelpille „Das Erbe von Herrn Weber“ bei y 320, am Ende „Drück + zum Folgen & kommentiere!“.
 
 Ablauf: Friedhof (Hook) → Mau-Mau-Rückblende → leerer Stuhl/Kuchen/Telefon → Umschlag am Bett →
 Uhr bleibt stehen („Dann stirbt er.“) → Thomas am Grab → zweiter Brief → Split-Screen Testament/Haus →
