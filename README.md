@@ -84,14 +84,16 @@ python3 render.py preview 5 30 # Standbilder
 Zeichentrick-Look (flache Formen, dunkle Konturen, warme Farben), 1080×1920, 30 fps.
 Hauptfigur: Alltagsbegleiter in grüner Jacke mit Namensschild (ohne echten Namen).
 Große, mittige Einblendungen (max. 8–10 Wörter) ab 0:00, erstes Bild immer in Bewegung,
-Wendung kurz vor Schluss, Ende = Frage auf schwarzem Grund. **Kein Ton im Video**
-(stille Tonspur) – das leise Klavier ohne Gesang wird in TikTok aus der Bibliothek ergänzt.
+Wendung kurz vor Schluss, Ende = Frage auf schwarzem Grund. **Erzählstimme von ElevenLabs**
+(Stimme „Chris Beck – Warm Stories“, Modell eleven_v4, Audio-Tags wie [softly]/[angry]/[sad]); das Bild ist
+per Zeitverzerrung auf die Satzanfänge der Aufnahme getimt (Wort-Zeitstempel von ElevenLabs).
+Das leise Klavier ohne Gesang wird in TikTok aus der Bibliothek ergänzt (Lautstärke niedrig, ca. 10–20 %).
 Alle Namen und Details sind erfunden.
 
 **Beschreibung (alle Videos):** Ich bin selbst Alltagsbegleiter. Solche Momente gibt es wirklich. Was würdest DU tun? 💔
 **Hashtags:** #alltagsbegleiter #pflege #altenpflege #einsamkeit #fyp
 
-### alltag-01-sonntag-am-fenster.mp4 (38 s)
+### alltag-01-sonntag-am-fenster.mp4 (38,4 s, Stimme: `assets/voice/v1_sonntag.mp3`)
 
 | Zeit | Bild | Text |
 |---|---|---|
@@ -112,5 +114,7 @@ python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
 
 - `src/alltag/engine.py` – gemeinsame Engine für alle 5 Videos: Figuren (Oma, Begleiter), Requisiten
   (Tassen, Kuchen, Teekanne, Fenster, Vorhänge, Fotos), Kamera (Zoom/Schwenk/Wackeln auf 2×-Welt),
-  Einblendungen (`*Wort*` = gelb hervorgehoben), Vignette, Überblendungen, ffmpeg-Ausgabe.
+  Einblendungen (`*Wort*` = gelb hervorgehoben), Vignette, Überblendungen, ffmpeg-Ausgabe mit Stimme.
+  Arme: verjüngt, Ellbogen hängt automatisch nach unten/außen, Hände drehen mit dem Unterarm,
+  Bewegungen auf Bogenbahnen mit weichem Ausschwingen (`move`), Ruhebewegung (`idle`), Schulter hebt sich mit.
 - `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1.

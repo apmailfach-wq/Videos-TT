@@ -176,27 +176,117 @@ def ik(shoulder, hand, a, b, bend=1):
     return (shoulder[0] + a * math.cos(ang + off), shoulder[1] + a * math.sin(ang + off))
 
 
-def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, hand_r=22, hand_kind="open"):
-    hx, hy = hand
-    el = ik(shoulder, hand, length[0], length[1], bend)
-    p.stroke([shoulder, el, (hx, hy)], sleeve, w)
-    draw_hand(p, hx, hy, hand_r, skin, hand_kind)
+def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, hand_r=22, hand_kind="open",
+        thumb_side=None):
+    """Tapered two-bone arm (upper arm wider than forearm), sleeve cuff, short wrist and a hand
+    that turns with the forearm. `hand` is the wrist point."""
+    # pick the elbow side that hangs down and outward, like a relaxed real arm
+    cands = [ik(shoulder, hand, length[0], length[1], b_) for b_ in (1, -1)]
+    el = max(cands, key=lambda e: e[1] + 0.6 * (e[0] - shoulder[0]) * bend)
+    wf = w * 0.8
+    # cuff a little before the wrist so a bit of skin shows
+    cuff = lerp_pt(el, hand, 0.86)
+    ow = 5
+    # outlines first (one pass for the whole limb, so no seam at the elbow), then fills
+    p.line([shoulder, el], OUT, w + 2 * ow)
+    p.line([el, hand], OUT, wf * 0.62 + 2 * ow)
+    p.line([el, cuff], OUT, wf + 2 * ow)
+    p.line([el, hand], skin, wf * 0.62)
+    p.line([shoulder, el], sleeve, w)
+    p.line([el, cuff], sleeve, wf)
+    # soft fold at the elbow
+    fx, fy = el
+    dxu, dyu = el[0] - shoulder[0], el[1] - shoulder[1]
+    lu = math.hypot(dxu, dyu) or 1
+    nx, ny = -dyu / lu, dxu / lu
+    p.line([(fx - nx * w * 0.25 - dxu / lu * 8, fy - ny * w * 0.25 - dyu / lu * 8),
+            (fx + nx * w * 0.05, fy + ny * w * 0.05)], lerp_col(sleeve, OUT, 0.35), 3, caps=False)
+    ang = math.atan2(hand[1] - el[1], hand[0] - el[0])
+    if thumb_side is None:
+        thumb_side = -bend
+    draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, thumb_side)
     return el
 
 
-def draw_hand(p, x, y, r, skin, kind="open"):
-    if kind == "fist":
-        p.ell(x, y, r * 1.08, r * 0.98, skin)
-        for i in range(3):
-            p.arc(x - r * 0.5 + i * r * 0.5, y - r * 0.35, r * 0.28, r * 0.22, 200, 340, OUT, 3)
-    elif kind == "none":
+def _rot_ellipse(cx, cy, rx, ry, ang, n=28):
+    ca, sa = math.cos(ang), math.sin(ang)
+    return [(cx + rx * math.cos(u) * ca - ry * math.sin(u) * sa, cy + rx * math.cos(u) * sa + ry * math.sin(u) * ca)
+            for u in (i / n * math.pi * 2 for i in range(n))]
+
+
+def draw_hand(p, x, y, r, skin, kind="open", ang=math.pi / 2, thumb_side=1):
+    """Hand at the wrist point (x, y), pointing along `ang` (radians)."""
+    if kind == "none":
         return
+    ca, sa = math.cos(ang), math.sin(ang)
+    nx, ny = -sa * thumb_side, ca * thumb_side             # thumb side normal
+    if kind == "fist":
+        cx, cy = x + ca * r * 0.75, y + sa * r * 0.75
+        p.poly(_rot_ellipse(cx, cy, r * 0.95, r * 1.0, ang), skin)
+        for i in range(3):
+            k = (i - 1) * r * 0.42
+            bx, by = cx + ca * r * 0.55 + nx * k, cy + sa * r * 0.55 + ny * k
+            p.line([(bx - ca * r * 0.28, by - sa * r * 0.28), (bx, by)], OUT, 3, caps=False)
+        tx, ty = cx + nx * r * 0.7, cy + ny * r * 0.7
+        p.poly(_rot_ellipse(tx, ty, r * 0.5, r * 0.3, ang + 0.4 * thumb_side), skin, w=4)
     else:
-        p.ell(x, y, r, r * 1.05, skin)
-        p.ell(x - r * 0.85, y - r * 0.2, r * 0.42, r * 0.28, skin, w=4)
+        cx, cy = x + ca * r * 0.95, y + sa * r * 0.95
+        p.poly(_rot_ellipse(cx, cy, r * 1.15, r * 0.88, ang), skin)
+        # finger separations
+        for i in (-1, 1):
+            k = i * r * 0.3
+            bx, by = cx + ca * r * 1.05 + nx * k, cy + sa * r * 1.05 + ny * k
+            p.line([(bx - ca * r * 0.45, by - sa * r * 0.45), (bx, by)], SKIN_D, 3, caps=False)
+        tx, ty = x + ca * r * 0.65 + nx * r * 0.85, y + sa * r * 0.65 + ny * r * 0.85
+        p.poly(_rot_ellipse(tx, ty, r * 0.55, r * 0.3, ang + 0.6 * thumb_side), skin, w=4)
+
+
+# ------------------------------------------------------------- motion
+def ease_settle(x, s=0.9):
+    """Ease-in-out with a small overshoot at the end (follow-through)."""
+    x = clamp01(x)
+    if x < 0.5:
+        return 4 * x ** 3
+    return ease_back((x - 0.5) * 2, s) * 0.5 + 0.5
+
+
+def move(t, ks, bow=0.18, ease=ease_settle):
+    """Hand path through keyframes [(time, (x, y)), ...]. Between keys the hand travels on an arc
+    that sags downward (like a real arm swinging), with soft acceleration and a little settle."""
+    if t <= ks[0][0]:
+        return ks[0][1]
+    for (t0, a), (t1, b) in zip(ks, ks[1:]):
+        if t <= t1:
+            u = ease((t - t0) / (t1 - t0)) if t1 > t0 else 1.0
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            d = math.hypot(dx, dy)
+            if d < 1:
+                return (lerp(a[0], b[0], u), lerp(a[1], b[1], u))
+            nx, ny = -dy / d, dx / d
+            if ny < 0:
+                nx, ny = -nx, -ny
+            c = ((a[0] + b[0]) / 2 + nx * d * bow, (a[1] + b[1]) / 2 + ny * d * bow)
+            return ((1 - u) ** 2 * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0],
+                    (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1])
+    return ks[-1][1]
+
+
+def idle(t, seed=0.0, amp=6.0):
+    """Small breathing / life motion offset for a hand at rest."""
+    return (math.sin(t * 1.3 + seed) * amp * 0.6 + math.sin(t * 2.9 + seed * 3) * amp * 0.25,
+            math.sin(t * 1.7 + seed * 2) * amp)
+
+
+def add(a, b):
+    return (a[0] + b[0], a[1] + b[1])
 
 
 # ---------------------------------------------------------------- figures
+def _lift(shoulder, hand, sc):
+    """Shoulder rises a little when the hand is raised high."""
+    k = clamp01((shoulder[1] + 230 * sc - hand[1]) / (220 * sc))
+    return (shoulder[0], shoulder[1] - k * 9 * sc)
+
 def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92, 72, 132),
         brooch=None, tilt=0.0, blink=False):
     """Old woman, front view. (x, y) = base of the neck. hands = (left_hand, right_hand)
@@ -208,6 +298,7 @@ def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92
     shL, shR = L(-100, 42), L(100, 42)
     if hands is None:
         hands = (L(-128, 300), L(128, 300))
+    shL, shR = _lift(shL, hands[0], sc), _lift(shR, hands[1], sc)
     # neck
     p.rect(*L(-24, -34), *L(24, 12), SKIN_D, w=4)
     # torso
@@ -315,6 +406,7 @@ def begleiter(p, x, y, sc=1.0, brow=0.0, mouth="neutral", eyes="open", hands=Non
     shL, shR = L(-112, 46), L(112, 46)
     if hands is None:
         hands = (L(-140, 310), L(140, 310))
+    shL, shR = _lift(shL, hands[0], sc), _lift(shR, hands[1], sc)
     p.rect(*L(-28, -36), *L(28, 14), SKIN_D, w=4)
     # jacket
     p.poly([L(-74, 0), L(74, 0), L(120, 26), L(142, 84), L(160, 760), L(-160, 760), L(-142, 84), L(-120, 26)], JACKET)
@@ -617,7 +709,7 @@ class Video:
     captions: [(start, end, text)], fade: crossfade seconds at scene starts."""
 
     def __init__(self, scenes, captions, duration, caption_y=600, fade=0.25, hard_cuts=(), caption_ys=None,
-                 vignette_strength=110):
+                 vignette_strength=110, audio=None, timewarp=None):
         self.scenes = scenes
         self.captions = captions
         self.duration = duration
@@ -626,12 +718,26 @@ class Video:
         self.fade = fade
         self.hard_cuts = set(hard_cuts)
         self.vig = vignette_strength
+        self.audio = audio                  # voiceover file (None = silent track)
+        self.timewarp = timewarp            # [(t_video, t_story), ...] so the picture follows the voice
+
+    def story_time(self, t):
+        if not self.timewarp:
+            return t
+        ks = self.timewarp
+        if t <= ks[0][0]:
+            return ks[0][1]
+        for (a0, b0), (a1, b1) in zip(ks, ks[1:]):
+            if t <= a1:
+                return b0 + (b1 - b0) * (t - a0) / (a1 - a0)
+        return ks[-1][1]
 
     def scene_frame(self, i, t):
         s, e, fn = self.scenes[i]
         return fn(t - s, t).convert("RGBA")
 
     def frame(self, t):
+        t = self.story_time(t)
         idx = max(i for i, (s, _, _) in enumerate(self.scenes) if t >= s - 1e-9)
         s = self.scenes[idx][0]
         img = self.scene_frame(idx, t)
@@ -658,9 +764,16 @@ class Video:
         n = int(round(self.duration * FPS))
         cmd = ["ffmpeg", "-y", "-loglevel", "error",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-               "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-               "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out)]
+               "-f", "lavfi", "-i", f"anullsrc=channel_layout=stereo:sample_rate=44100:d={self.duration}"]
+        if self.audio:
+            # voice: gentle high-pass, light compression, loudness for TikTok; padded with silence
+            cmd += ["-i", str(self.audio), "-filter_complex",
+                    "[2:a]highpass=f=80,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=120,"
+                    "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=44100,"
+                    "aformat=channel_layouts=stereo[v];[1:a][v]amix=inputs=2:duration=first:normalize=0[a]",
+                    "-map", "0:v", "-map", "[a]"]
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-t", str(self.duration), "-movflags", "+faststart", str(out)]
         ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         _VIDEO[0] = self
         with Pool(workers or os.cpu_count()) as pool:

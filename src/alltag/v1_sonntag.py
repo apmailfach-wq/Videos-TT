@@ -12,7 +12,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
-from engine import (CREAM, F_BOLD, F_HAND, F_MED, H, HAIR_BROWN, JACKET, OUT, SKIN, SKIN_M, SS, W, WHITE, WOOD,
+from engine import (add, idle, move, CREAM, F_BOLD, F_HAND, F_MED, H, HAIR_BROWN, JACKET, OUT, SKIN, SKIN_M, SS, W, WHITE, WOOD,
                     WOOD_D, WOOD_L, YELLOW, Pen, ROOT, Video, begleiter, bezier, cake, camera, clamp01, cup,
                     curtain, draw_brooch, ease_back, ease_io, ease_out, font, keys, lerp, lerp_col, new_world,
                     oma, oma_back, photo_frame, prog, sparkle, steam, teapot, wallpaper, window)
@@ -100,9 +100,11 @@ def scene_mirror(tl, tg):
     L = lambda dx, dy: (nx + dx * sc, ny + dy * sc)
     brooch_pt = L(-46, 62)
     u = ease_io(prog(tl, 0.0, 1.5))
-    hand_l = keys(tl, [(0.0, L(-120, 250)), (1.5, (brooch_pt[0] - 8, brooch_pt[1] + 14)), (2.3, (brooch_pt[0] - 8, brooch_pt[1] + 14)),
+    hand_l = move(tl, [(0.0, L(-120, 250)), (1.5, (brooch_pt[0] - 8, brooch_pt[1] + 14)), (2.3, (brooch_pt[0] - 8, brooch_pt[1] + 14)),
                        (3.2, L(-110, 240))])
-    hand_r = keys(tl, [(0.0, L(126, 290)), (1.6, L(30, 150)), (2.3, L(30, 150)), (3.2, L(110, 260))])
+    hand_r = move(tl, [(0.0, L(126, 290)), (0.25, L(118, 282)), (1.7, L(30, 150)), (2.3, L(36, 156)), (3.2, L(110, 260))])
+    hand_l = add(hand_l, idle(tg, 0.3, 3))
+    hand_r = add(hand_r, idle(tg, 1.7, 4))
     attached = tl >= 1.55
     glow = math.sin(prog(tl, 1.65, 2.6) * math.pi)
     oma(q, nx, ny, sc, look=-0.15 + 0.15 * u, smile=0.35 + 0.4 * prog(tl, 1.6, 2.2), hands=(hand_l, hand_r),
@@ -190,7 +192,7 @@ def scene_table(tl, tg):
     curtain(p, WIN[2] + 10, 300, 1120, 120, (214, 128, 128), tg, side=1)
     chair_back(p, 800)
     look = keys(tl, [(0, 0.2), (0.8, 1.0)])
-    oma(p, 300, 980, 1.15, look=look, smile=0.55, eyes="open", hands=((250, 1380), (420, 1392)), dress=DRESS,
+    oma(p, 300, 980, 1.15, look=look, smile=0.55, eyes="open", hands=(add((250, 1380), idle(tg, 0.5, 5)), add((420, 1392), idle(tg, 2.1, 5))), dress=DRESS,
         brooch=(300 - 46 * 1.15, 980 + 62 * 1.15, 0), blink=(1.9 < tl < 2.05) or (3.9 < tl < 4.05))
     table(p, False)
     # her own hands back on top of the table edge
@@ -218,8 +220,8 @@ def scene_pour(tl, tg):
     sc = 1.15
     nx, ny = 380, 980
     ang = keys(tl, [(0, 0), (0.7, 34), (3.0, 38), (3.6, 10)])
-    hand_r = keys(tl, [(0, (600, 1250)), (0.7, (636, 1232)), (3.6, (620, 1250))])
-    oma(p, nx, ny, sc, look=0.5, smile=1.0, eyes="happy" if tl > 0.6 else "open", hands=((330, 1400), hand_r),
+    hand_r = add(move(tl, [(0, (590, 1262)), (0.8, (636, 1232)), (3.0, (640, 1236)), (3.7, (612, 1256))]), idle(tg, 0.9, 3))
+    oma(p, nx, ny, sc, look=0.5, smile=1.0, eyes="happy" if tl > 0.6 else "open", hands=(add((330, 1400), idle(tg, 2.4, 4)), hand_r),
         dress=DRESS, brooch=(nx - 46 * sc, ny + 62 * sc, 0))
     table(p, True)
     cup(p, 380, 1470, 1.0)
@@ -344,9 +346,10 @@ def scene_anger(tl, tg):
     L = lambda dx, dy: (nx + dx * sc, ny + dy * sc)
     brow = keys(tl, [(0, 0.2), (0.9, 1.0)])
     trem = math.sin(tg * 60) * 4 * prog(tl, 0.9, 1.1) * (1 - prog(tl, 2.8, 3.1))
-    fist = keys(tl, [(0, L(150, 300)), (1.0, L(70, 170)), (2.8, L(70, 170)), (3.4, L(140, 300))], ease=ease_back)
+    fist = move(tl, [(0, L(146, 300)), (0.35, L(150, 296)), (1.0, L(118, 150)), (2.8, L(122, 156)), (3.5, L(142, 300))])
+    fist = add(fist, idle(tg, 0.4, 3))
     fist = (fist[0] + trem, fist[1] + trem * 0.5)
-    ph = keys(tl, [(0, L(-150, 330)), (3.0, L(-150, 330)), (3.9, L(-40, 140))])
+    ph = add(move(tl, [(0, L(-146, 312)), (2.9, L(-150, 316)), (3.9, L(-78, 176))]), idle(tg, 1.1, 4))
     begleiter(p, nx, ny, sc, brow=brow, mouth="frown" if tl > 0.5 else "tight", eyes="open",
               hands=(ph, fist), hand_kinds=("open", "fist" if tl > 0.7 else "open"), look=-0.2 if tl > 3.4 else 0)
     if tl > 2.9:
@@ -457,8 +460,8 @@ def scene_cupboard(tl, tg):
         certificate_mini(p, 400, lerp(1090, 820, rise), lerp(0.7, 1.15, rise), lerp(-6, 0, rise))
     # card with the phone number appears in the right hand
     card = ease_out(prog(tl, 0.9, 1.6)) * (1 - ease_io(prog(tl, 2.2, 2.6)))
-    rh = keys(tl, [(0, (760, 1500)), (0.9, (700, 1260)), (1.6, (760, 1180)), (2.4, (860, 1440)), (4.2, (880, 1460))])
-    lh = keys(tl, [(0, (320, 1400)), (1.2, (420, 1250)), (2.4, (380, 1250)), (3.6, (400, 1080)), (4.2, (400, 1070))])
+    rh = add(move(tl, [(0, (760, 1500)), (0.9, (700, 1260)), (1.6, (760, 1180)), (2.4, (860, 1440)), (4.2, (880, 1460))], bow=0.12), idle(tg, 0.2, 7))
+    lh = add(move(tl, [(0, (320, 1400)), (1.2, (420, 1250)), (2.4, (380, 1250)), (3.6, (400, 1080)), (4.2, (400, 1070))], bow=0.12), idle(tg, 1.9, 7))
     if card > 0:
         cx, cy = rh[0] - 10, rh[1] - 150
         p.rect(cx - 160, cy - 90, cx + 160, cy + 90, WHITE, r=8)
@@ -570,9 +573,20 @@ SCENES = [
 ]
 
 
+# ElevenLabs voiceover (voice "Chris Beck - Warm Stories", eleven_v4). Each caption start in the
+# story timeline is pinned to the moment its sentence begins in the recording (word timestamps
+# returned by ElevenLabs), slightly ahead so the text appears just before it is spoken.
+VOICE = ROOT / "assets" / "voice" / "v1_sonntag.mp3"
+LINE_STARTS = [0.16, 3.28, 7.41, 9.80, 14.06, 16.29, 18.40, 20.84, 23.68, 26.46, 29.51, 32.88]
+VOICE_END = 36.24
+DUR_VOICE = 38.4
+
+
 def build():
-    return Video(SCENES, CAPTIONS, DUR, caption_y=430, fade=0.3, hard_cuts=(13.0, 25.0, 35.0),
-                 caption_ys={11: 960})
+    warp = [(0.0, 0.0)] + [(max(0.0, s - 0.15), CAPTIONS[i][0]) for i, s in enumerate(LINE_STARTS) if i > 0]
+    warp += [(DUR_VOICE, DUR)]
+    return Video(SCENES, CAPTIONS, DUR_VOICE, caption_y=430, fade=0.3, hard_cuts=(13.0, 25.0, 35.0),
+                 caption_ys={11: 960}, audio=VOICE, timewarp=warp)
 
 
 if __name__ == "__main__":
