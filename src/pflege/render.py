@@ -1321,6 +1321,99 @@ if HOOK2:
     SHOTS["hook"] = (set_kitchen, sh_hook, CAM_STAND, ((255, 180, 110), 0.14), (700, 600, 1100, 0.45, (255, 214, 150)))
 
 
+# ---- re-upload hook: three fast shots in the first 2.2 s (stamp – key – shocked face)
+HOOK_CUTS = (0.0, 0.75, 1.45, HOOK2_END)
+HOOK_WORDS = ("Er hat mir", "alles vererbt.", "Sein Sohn: NICHTS.")
+STAMP_T = 0.28
+
+
+def shake(T, t0, amp=10, dur=0.3):
+    k = clamp01(1 - (T - t0) / dur) if T >= t0 else 0
+    return math.sin(T * 90) * amp * k, math.cos(T * 77) * amp * k
+
+
+def hk_a(P, T):
+    testament_paper(P, 540, 900, 440, 520, T, stamp_t=STAMP_T)
+    for sx in (-1, 1):
+        P.stroke([(540 + sx * 236, 1010), (540 + sx * 470, 1330)], GREEN, 80)
+        hand(P, 540 + sx * 236, 1010, 44, SKIN["you"], angle=90 + sx * 60)
+
+
+def key(P, x, y, ang, k=2.0):
+    """Big house key with a red house key fob (k = scale)."""
+    R = lambda L: rot([(x + (px - x) * k, y + (py - y) * k) for px, py in L], x, y, ang)  # noqa: E731
+    P.poly(R([(x - 10, y), (x + 10, y), (x + 10, y + 230), (x - 10, y + 230)]), GOLD)
+    P.poly(R([(x + 10, y + 170), (x + 50, y + 170), (x + 50, y + 195), (x + 10, y + 195)]), GOLD)
+    P.poly(R([(x + 10, y + 205), (x + 40, y + 205), (x + 40, y + 228), (x + 10, y + 228)]), GOLD)
+    c = R([(x, y - 40)])[0]
+    P.ellipse((c[0] - 50 * k, c[1] - 50 * k, c[0] + 50 * k, c[1] + 50 * k), GOLD)
+    P.ellipse((c[0] - 22 * k, c[1] - 22 * k, c[0] + 22 * k, c[1] + 22 * k), (150, 100, 64), w=OW * 0.7)
+    tx, ty = R([(x - 110, y - 130)])[0]
+    P.line([c, (tx, ty)], (120, 120, 130), 8)
+    P.poly([(tx - 50 * k, ty), (tx, ty - 50 * k), (tx + 50 * k, ty), (tx + 40 * k, ty + 60 * k), (tx - 40 * k, ty + 60 * k)], RED)
+    P.rect((tx - 12 * k, ty + 22 * k, tx + 12 * k, ty + 60 * k), (255, 236, 200), w=4)
+
+
+def hk_b(P, T):
+    t0 = HOOK_CUTS[1]
+    P.rect((-400, 1060, 1500, 2400), (160, 104, 64), w=0)                     # table top
+    P.line([(-400, 1060), (1500, 1060)], OL, OW)
+    for k in range(5):
+        P.line([(-400, 1140 + k * 90), (1500, 1120 + k * 95)], (140, 88, 54), 6)
+    p = clamp01((T - t0) / 0.25) ** 2                                          # falls, bounces
+    land = 1000
+    y = lerp(80, land, p)
+    if T > t0 + 0.25:
+        y = land - abs(math.sin((T - t0 - 0.25) * 14)) * 60 * clamp01(1 - (T - t0 - 0.25) / 0.35)
+        P.shadow((360, 1180, 760, 1240), 150)
+    key(P, 600, y + 30, lerp(-40, 90, ease_out((T - t0) / 0.3)))
+    if T > t0 + 0.25:
+        for k in range(5):
+            a = k * 1.25 + T * 3
+            sparkle(P, 560 + math.cos(a) * 300, 880 + math.sin(a) * 230, 30)
+
+
+def sparkle(P, x, y, r, col=(255, 240, 160)):
+    pts = []
+    for k in range(8):
+        a = math.radians(k * 45)
+        rr = r if k % 2 == 0 else r * 0.32
+        pts.append((x + math.cos(a) * rr, y + math.sin(a) * rr))
+    P.poly(pts, col, w=OW * 0.5)
+
+
+def hk_c(P, T):
+    figure(P, "you", 540, mouth="o", eyes="wide", brows="up", look=(0, 0), blink=False)
+
+
+HK = {"h_a": (hk_a, (540, 900, 1.55)), "h_b": (hk_b, (540, 900, 1.0)),
+      "h_c": (hk_c, (540, (FLOOR - 900) + (SAFE_CY - 800) / 2.5, 2.5))}
+
+
+def hook_fast(T):
+    i = max(k for k in range(3) if HOOK_CUTS[k] <= T)
+    key_ = ("h_a", "h_b", "h_c")[i]
+    fn, cam = HK[key_]
+    dx, dy = shake(T, (STAMP_T, HOOK_CUTS[1] + 0.3, HOOK_CUTS[2])[i], 12 if i != 1 else 6)
+    cam = (cam[0] + dx / cam[2], cam[1] + dy / cam[2], cam[2])
+    bg = render_set(key_, set_kitchen, HK[key_][1])
+    return composite(bg, render_fg(fn, cam, T), (540, 700, 1100, 0.5, (255, 214, 150)), ((255, 180, 110), 0.14))
+
+
+def hook_text(im, T):
+    i = max(k for k in range(3) if HOOK_CUTS[k] <= T)
+    p = ease_out((T - HOOK_CUTS[i]) / 0.12)
+    size = 80 * (0.7 + 0.3 * p)
+    txt = HOOK_WORDS[i]
+    f = font(F_DV, size)
+    while f.getlength(txt) > SAFE_X1 - SAFE_X0 - 60:
+        size -= 2
+        f = font(F_DV, size)
+    d = ImageDraw.Draw(im)
+    d.text((SAFE_CX, 330), txt, font=f, fill=YELLOW if i == 2 else WHITE, anchor="mm", stroke_width=6,
+           stroke_fill=(0, 0, 0))
+
+
 # ================================================================ compositing
 @lru_cache(maxsize=1)
 def vignette():
@@ -1330,7 +1423,7 @@ def vignette():
 
 
 _SET_CACHE = {}
-BLUR = {"brief_det": 4.5}
+BLUR = {"brief_det": 4.5, "h_a": 9, "h_b": 9, "h_c": 8}
 
 
 def render_set(key, set_fn, cam):
@@ -1433,6 +1526,8 @@ def tone(a):
 
 
 def render_scene(key, T):
+    if HOOK2 and key == "hook" and T < HOOK2_END:
+        return hook_fast(T)
     if key == "testament":
         im = Image.new("RGB", (W, H), (34, 30, 36))
         for box, fn, cam in ((PANEL_A, panel_testament, CAM_PANEL_A), (PANEL_B, panel_house, CAM_PANEL_B)):
@@ -1503,7 +1598,7 @@ def big_hook(im, T):
 
 def overlays(im, T):
     if HOOK2 and T < HOOK2_END:
-        big_hook(im, T)
+        hook_text(im, T)
         draw_captions(im, T)
         return
     if T < Q_END + 0.6:
