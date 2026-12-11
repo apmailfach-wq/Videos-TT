@@ -1086,29 +1086,32 @@ def sh_brief(P, T, detail=False):
     top = seat - 140
     P.shadow((200, FLOOR - 26, 910, FLOOR + 30), 120)
     P.poly([(230, top - 50), (880, top - 50), (910, top), (200, top)], (200, 170, 140))
-    P.rect((200, top, 910, FLOOR - 24), (190, 158, 128), r=10)
+    P.rect((200, top, 910, FLOOR - 2), (190, 158, 128), r=10)
     for x in range(260, 910, 90):
         P.line([(x, top + 20), (x - 6, FLOOR - 70)], (172, 140, 112), 6)
     cy = k["cy"]
     op = ease((T - wt("brief", "öffnest")) / 0.9)
     pull = ease((T - wt("brief", "Darin")) / 0.8)
     if not detail:
-        ex0 = 540
-        envelope(P, ex0, top - 70, 230, 140, flap_open=op)
-        if op > 0.5:
-            P.rect((ex0 - 90, top - 150, ex0 + 90, top - 70), PAPER, r=6)
-            P.text((ex0, top - 120), "Testament", F_HAND, 34, INKB)
-        ly = lerp(top - 70, top - 210, pull)
-        if pull > 0:
-            envelope(P, ex0 + 30, ly, 160, 105, seal=True, fill=(250, 244, 228))
-        envelope(P, ex0, top - 50, 230, 100, flap_open=1)
+        # holds the big envelope upright in front of the chest with the left hand, opens the flap with
+        # the right hand and pulls the second letter out of it
         br = math.sin(T * 1.6) * 2
-        # left hand holds the big envelope at its left edge, right hand opens the flap and pulls the letter
-        arm(P, "you", [k["sh"][0], (390, cy + 390), (ex0 - 110, top - 50 + br)], hand_angle=30)
-        rx, ry = lerp(ex0 + 20, ex0 + 90, op), lerp(top - 110, top - 80, op)
+        ex, ey, w, h = 540, top - 92 + br, 250, 165
+        P.rect((ex - w / 2, ey - h / 2, ex + w / 2, ey + h / 2), (238, 234, 224), r=6)    # back of the envelope
+        tip = ey - h / 2 + h * 0.55 * (1 - 2 * op)
+        if op > 0.5:                                                                   # open flap, behind
+            P.poly([(ex - w / 2, ey - h / 2), (ex + w / 2, ey - h / 2), (ex, tip)], (244, 240, 230), w=6)
+        lw, lh = 180, 115
+        lx, ly = ex, lerp(ey + 10, ey - h / 2 - lh * 0.25, pull)                     # second letter
         if pull > 0:
-            rx, ry = lerp(rx, ex0 + 100, pull), lerp(ry, ly + 20, pull)
-        arm(P, "you", [k["sh"][1], (690, cy + 390), (rx, ry)], hand_angle=lerp(120, 80, op))
+            envelope(P, lx, ly, lw, lh, seal=True, fill=(250, 244, 228))
+        P.poly([(ex - w / 2, ey - h / 2 + h * 0.28), (ex, ey + h * 0.06), (ex + w / 2, ey - h / 2 + h * 0.28),
+                (ex + w / 2, ey + h / 2), (ex - w / 2, ey + h / 2)], WHITE, w=6)              # front pocket
+        if op <= 0.5:
+            P.poly([(ex - w / 2, ey - h / 2), (ex + w / 2, ey - h / 2), (ex, tip)], (244, 240, 230), w=6)
+        # both hands hold the envelope at its left and right sides, arms straight down at the body
+        arm(P, "you", [k["sh"][0], (400, cy + 400), (ex - w / 2 + 12, ey + 30)], hand_angle=20)
+        arm(P, "you", [k["sh"][1], (680, cy + 400), (ex + w / 2 - 12, ey + 30)], hand_angle=160)
         return
     # detail: the second letter held up in both hands, Weber's handwriting appears
     w1 = seg_of("brief_det", "weber")
