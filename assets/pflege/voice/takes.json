@@ -953,156 +953,118 @@
   "voice": "Robin – Warm German Narrator",
   "voice_id": "Gvd9RXquQXWjTYwBivjq",
   "model": "eleven_v4",
-  "chosen": "v2_take2",
-  "file": "thomas2_take2.mp3",
-  "duration": 14.96,
+  "chosen": "v3_take2",
+  "file": "thomas3_take2.mp3",
+  "duration": 7.76,
   "words": [
    {
-    "text": "Ich",
+    "text": "Wir",
+    "start": 0.48,
+    "end": 0.64
+   },
+   {
+    "text": "haben",
+    "start": 0.72,
+    "end": 0.96
+   },
+   {
+    "text": "uns",
+    "start": 1.04,
+    "end": 1.12
+   },
+   {
+    "text": "vor",
     "start": 1.2,
-    "end": 1.28
+    "end": 1.36
    },
    {
-    "text": "habe",
-    "start": 1.36,
-    "end": 1.6
+    "text": "drei",
+    "start": 1.4,
+    "end": 1.68
    },
    {
-    "text": "jeden",
-    "start": 1.68,
-    "end": 2.0
+    "text": "Jahren",
+    "start": 1.76,
+    "end": 2.08
    },
    {
-    "text": "Sonntag",
-    "start": 2.08,
-    "end": 2.48
+    "text": "gestritten.",
+    "start": 2.24,
+    "end": 3.44
    },
    {
-    "text": "angerufen.",
-    "start": 2.64,
-    "end": 3.4
+    "text": "Nächste",
+    "start": 3.52,
+    "end": 3.84
    },
    {
-    "text": "Er",
-    "start": 3.68,
-    "end": 3.76
+    "text": "Woche",
+    "start": 3.88,
+    "end": 4.08
    },
    {
-    "text": "ist",
-    "start": 3.84,
-    "end": 4.0
-   },
-   {
-    "text": "nie",
-    "start": 4.08,
-    "end": 4.24
-   },
-   {
-    "text": "rangegangen.",
-    "start": 4.32,
-    "end": 5.04
-   },
-   {
-    "text": "Ich",
-    "start": 5.977,
-    "end": 6.0
-   },
-   {
-    "text": "dachte,",
-    "start": 6.08,
-    "end": 6.72
-   },
-   {
-    "text": "er",
-    "start": 6.8,
-    "end": 6.88
-   },
-   {
-    "text": "will",
-    "start": 6.96,
-    "end": 7.12
-   },
-   {
-    "text": "mich",
-    "start": 7.173,
-    "end": 7.28
-   },
-   {
-    "text": "nicht",
-    "start": 7.32,
-    "end": 7.52
-   },
-   {
-    "text": "mehr.",
-    "start": 7.56,
-    "end": 7.92
-   },
-   {
-    "text": "Papa,",
-    "start": 9.512,
-    "end": 10.24
+    "text": "wollte",
+    "start": 4.12,
+    "end": 4.32
    },
    {
     "text": "ich",
-    "start": 10.32,
-    "end": 10.4
+    "start": 4.4,
+    "end": 4.48
    },
    {
-    "text": "bin's.",
-    "start": 10.48,
-    "end": 11.16
+    "text": "mich",
+    "start": 4.533,
+    "end": 4.64
    },
    {
-    "text": "Es",
-    "start": 11.44,
-    "end": 11.52
+    "text": "bei",
+    "start": 4.68,
+    "end": 4.72
+   },
+   {
+    "text": "ihm",
+    "start": 4.76,
+    "end": 4.88
+   },
+   {
+    "text": "entschuldigen.",
+    "start": 5.0,
+    "end": 5.68
+   },
+   {
+    "text": "Jetzt",
+    "start": 6.16,
+    "end": 6.4
    },
    {
     "text": "ist",
-    "start": 11.6,
-    "end": 11.68
+    "start": 6.48,
+    "end": 6.64
    },
    {
-    "text": "wieder",
-    "start": 11.76,
-    "end": 11.92
+    "text": "es",
+    "start": 6.72,
+    "end": 6.8
    },
    {
-    "text": "Sonntag.",
-    "start": 12.0,
-    "end": 12.88
+    "text": "zu",
+    "start": 6.88,
+    "end": 6.96
    },
    {
-    "text": "Bitte",
-    "start": 13.36,
-    "end": 13.44
-   },
-   {
-    "text": "geh",
-    "start": 13.52,
-    "end": 13.6
-   },
-   {
-    "text": "doch",
-    "start": 13.72,
-    "end": 13.84
-   },
-   {
-    "text": "einmal",
-    "start": 13.92,
-    "end": 14.32
-   },
-   {
-    "text": "ran.",
-    "start": 14.48,
-    "end": 14.96
+    "text": "spät.",
+    "start": 7.04,
+    "end": 7.84
    }
   ],
   "takes": {
    "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/kbNeu0av1HIk5GQRnXGW/IQ4HaMEay02UBOKjsmBB/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=zHuNj8dV7Y-zfc1hENBp92szkkM=",
    "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NhCE0quWjDOaclYZLq7o/NDtgoTWZLt7mkrcIGeyE/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=tQ6L2y5VBAGHeaccP7isl8JToyQ=",
    "v2_take1": "thomas2_take1.mp3 (82ZRAEZhkAkZdvGgKKOM)",
-   "v2_take2": "thomas2_take2.mp3 (th5wyFmO85WP5iQnKNfb)"
+   "v2_take2": "thomas2_take2.mp3 (th5wyFmO85WP5iQnKNfb)",
+   "v3_take1": "thomas3_take1.mp3 (Z5EZWwahtrV6rEcdFcy6)",
+   "v3_take2": "thomas3_take2.mp3 (dBnzVY9SA9AIYKE1FaWC)"
   }
  },
  "anrufbeantworter": {

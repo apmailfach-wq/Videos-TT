@@ -80,30 +80,27 @@ python3 render.py preview 5 30 # Standbilder
 
 ## pflege-erbe-video.mp4 („Das Erbe von Herrn Weber“)
 
-Pflegekraft erbt das Haus von Herrn Weber; der Sohn Thomas sagt, er habe jeden Sonntag angerufen. Erst ganz
-am Ende kommt die Auflösung (Retention): das Hörgerät mit seit Jahren leerer Batterie und 156 Nachrichten auf
-dem Anrufbeantworter – Weber hat das Klingeln nie gehört. Ca. 106 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k · ca. 14 MB.
+Pflegekraft erbt das Haus von Herrn Weber. Der Sohn Thomas kam nie – erst am Grab erfährt man, dass sie
+sich vor drei Jahren gestritten haben und er sich nächste Woche entschuldigen wollte. Ca. 64 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k · ca. 16 MB.
 
 **Stimmen (ElevenLabs eleven_v4, je 2 Takes):** Erzähler Hendryk – Warm German Narrator, Herr Weber
-Reinhardt Ego, Thomas Robin ([crying] [whispers]), Anrufbeantworter Victoria. Ein einziger Erzähler-Take
-für die ganze Geschichte, damit die Schlussfrage im selben Ton bleibt. Anrufbeantworter und Thomas'
-Nachricht laufen durch einen Telefon-Filter (Bandpass, Sättigung, Bandrauschen). Takes + Wort-Timings: `assets/pflege/voice/`
+Reinhardt Ego, Thomas Robin ([crying] [whispers]). Ein einziger Erzähler-Take
+für die ganze Geschichte, damit die Schlussfrage im selben Ton bleibt. Takes + Wort-Timings: `assets/pflege/voice/`
 (`takes.json`, gewählter Take = `chosen`).
 
-**Look:** 2D-Figuren mit weichen Kontaktschatten und Kantenschattierung vor unscharfen Sets
+**Look:** schlanke 2D-Figuren (Arme mit fester Länge, natürliche Haare mit Strähnen; Herr Weber alt und
+müde mit Brille, Falten, dünnem grauem Haar) mit weichen Kontaktschatten und Kantenschattierung vor unscharfen Sets
 (Tiefenunschärfe), Lichtquelle pro Szene, Bloom, Filmkorn, Farblook. Statische Einstellungen mit
 harten Schnitten, Figuren von Kopf bis Fuß in der Safe Zone (x 108–972, y 230–1536), Kamera-Ziel y 883.
 
 **Untertitel:** wortweise mit Pop, aktuelles Wort gelb, Sprecherfarbe (Erzähler weiß, Weber hellblau,
-Thomas orange, Anrufbeantworter grün), Pointen-Wörter größer + gelb, dunkle Box, unterste Zeile bei y 1386, DejaVu Sans Bold 62.
+Thomas orange), Pointen-Wörter größer + gelb, dunkle Box, unterste Zeile bei y 1386, DejaVu Sans Bold 62.
 Titelpille „Das Erbe von Herrn Weber“ bei y 320, am Ende „Drück + zum Folgen & kommentiere!“.
 
-Ablauf: Friedhof (Hook) → Mau-Mau-Rückblende (Hörgerät hinterm Ohr schon sichtbar) → sonntags allein am
-Telefon („Es hat nie geklingelt.“) → leerer Stuhl/Kuchen → Umschlag am Bett → Uhr bleibt stehen („Dann stirbt
-er.“) → Thomas am Grab („Ich habe jeden Sonntag angerufen …“) → zweiter Brief → Split-Screen Testament/Haus →
-Schublade mit Hörgerät → leere Batterie → blinkender Anrufbeantworter „156“ → Thomas' Nachricht (Rückblende)
-→ Weber neben dem klingelnden Telefon, ohne es zu hören → Frage + 🏠/💔-Abstimmung. Die Musik bleibt bis zum
-Schluss und blendet weich aus (nur beim Stehenbleiben der Uhr ist sie kurz weg).
+Ablauf: Friedhof (Hook) → Mau-Mau-Rückblende → leerer Stuhl/Kuchen → Umschlag am Bett → Uhr bleibt stehen
+(„Dann stirbt er.“) → Thomas am Grab („Wir haben uns vor drei Jahren gestritten …“) → zweiter Brief „Für Thomas.
+Falls er doch kommt.“ → Split-Screen Testament/Haus → Frage + 🏠/💔-Abstimmung. Die Musik bleibt bis zum Schluss
+und blendet weich aus (nur beim Stehenbleiben der Uhr ist sie kurz weg).
 
 ```bash
 cd src/pflege

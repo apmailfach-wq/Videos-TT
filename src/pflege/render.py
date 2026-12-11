@@ -47,10 +47,10 @@ F_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
 OL = (40, 31, 38)
 OW = 6
-SKIN = {"you": (240, 196, 160), "weber": (238, 203, 180), "thomas": (226, 182, 150)}
+SKIN = {"you": (240, 196, 160), "weber": (226, 198, 180), "thomas": (226, 182, 150)}
 HAIR_Y = (52, 40, 40)
 GREEN, GREEN_D = (62, 146, 96), (44, 112, 72)
-SWEAT, SWEAT_D = (152, 154, 160), (120, 122, 130)
+SWEAT, SWEAT_D = (112, 100, 92), (92, 82, 76)
 COAT = (40, 40, 48)
 PANTS = {"you": (58, 70, 112), "weber": (112, 92, 72), "thomas": (30, 30, 36)}
 SHOE = (46, 38, 40)
@@ -111,7 +111,7 @@ for key, segs in SCENES:
                      "words": words, "fx": fx[0] if fx else None})
         _c += ce - cs
 Q_END = SEGS[-1]["words"][-1][1]
-TOTAL = SEGS[-1]["g1"] + 3.6
+TOTAL = SEGS[-1]["g1"] + 2.9
 NFRAMES = int(math.ceil(TOTAL * FPS))
 VIS0.append(TOTAL)
 
@@ -359,32 +359,78 @@ def fit(top, bottom, xmid, y0=FIG_Y0, y1=FIG_Y1):
 FLOOR = 1700
 
 
+HAIR = {"you": ((52, 40, 40), (30, 22, 24), (96, 78, 70)),
+        "thomas": ((92, 82, 78), (62, 54, 52), (150, 146, 146)),
+        "weber": ((206, 206, 210), (168, 168, 176), (236, 236, 240))}
+
+
+def hair(P, who, cx, cy, s):
+    """Natural hair: irregular outline with tufts, uneven fringe, strand lines and a highlight."""
+    S = lambda v: v * s  # noqa: E731
+    base, dark, light = HAIR[who]
+    rnd = random.Random({"you": 11, "thomas": 23, "weber": 37}[who])
+    rx, ry = 88, 114
+    if who == "weber":   # bald top, thin grey hair at the sides and back, a few long strands across
+        for sx in (-1, 1):
+            pts = [(cx + sx * S(rx + 2), cy - S(6))]
+            for k in range(7):
+                a = math.radians(180 + 12 + k * 6) if sx < 0 else math.radians(360 - 12 - k * 6)
+                r = 1.05 + 0.05 * (k % 2)
+                pts.append((cx + math.cos(a) * S(rx) * r, cy + math.sin(a) * S(ry) * r))
+            pts += [(cx + sx * S(66), cy - S(70)), (cx + sx * S(76), cy - S(36))]
+            P.poly(pts, base, ol=dark, w=OW * 0.45)
+            for k in range(4):
+                y0 = cy - S(60) + k * S(14)
+                P.line([(cx + sx * S(72), y0), (cx + sx * S(90), y0 + S(18))], dark, S(3))
+        for k in range(3):
+            y0 = cy - S(104) + k * S(8)
+            P.arc((cx - S(70), y0, cx + S(60), y0 + S(60)), 205 + k * 4, 320 - k * 6, light, S(3))
+        return
+    top = -0.62 if who == "thomas" else -0.38          # hairline height (fraction of ry)
+    vol = 16 if who == "you" else 10
+    outer = []
+    for k in range(25):                                # outer silhouette with small tufts
+        a = math.radians(170 + k * 200 / 24)
+        r = 1 + (vol + rnd.uniform(0, 9) + (7 if k % 3 == 0 else 0)) / rx
+        outer.append((cx + math.cos(a) * S(rx) * r, cy + math.sin(a) * S(ry) * min(r, 1.12)))
+    side = 0 if who == "you" else -24
+    outer[0] = (cx - S(rx + 4), cy + S(side + 12))
+    outer[-1] = (cx + S(rx + 4), cy + S(side + 12))
+    line = [(cx + S(rx - 6), cy + S(side)), (cx + S(rx - 14), cy + S(ry * top + 10))]
+    n = 9
+    for k in range(n + 1):                             # uneven fringe, strands pointing down
+        x = cx + S(rx - 22) - k * S(2 * (rx - 22)) / n
+        dip = rnd.uniform(14, 30) if who == "you" else rnd.uniform(4, 10)
+        y = cy + S(ry * top) - S(8 * math.sin(k * 0.9))
+        line.append((x, y + (S(dip) if k % 2 else -S(4))))
+    line += [(cx - S(rx - 14), cy + S(ry * top + 10)), (cx - S(rx - 6), cy + S(side))]
+    P.poly(outer + line, base, ol=dark, w=OW * 0.6)
+    for k in range(7):                                 # strands
+        x0 = cx - S(60) + k * S(20)
+        P.line([(x0 + S(10), cy - S(ry + 4)), (x0 - S(6), cy - S(ry) * 0.75), (x0 - S(14), cy + S(ry * top + 12))],
+               dark, S(4))
+    P.arc((cx - S(50), cy - S(ry + 8), cx + S(30), cy - S(60)), 200, 290, light, S(6))   # highlight
+    if who == "thomas":                                # grey temples
+        for sx in (-1, 1):
+            P.line([(cx + sx * S(rx - 2), cy - S(40)), (cx + sx * S(rx - 2), cy + S(side + 8))], (176, 172, 172), S(8))
+
+
 def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look=(0, 0),
          talk_amt=0.0, tears=(), red_eyes=False, blink=False):
     o = OW
     skin = SKIN[who]
     S = lambda v: v * s  # noqa: E731
+    if who == "weber":            # old, tired, sad by default – no clown features
+        brows = "sad" if brows in ("normal", "cheeky") else brows
+        mouth = {"grin": "smile", "laugh": "smile"}.get(mouth, mouth)
+        eyes = {"open": "tired", "happy": "tired", "wink": "tired"}.get(eyes, eyes)
     for sx in (-1, 1):
-        P.ellipse((cx + sx * S(96) - S(24), cy - S(22), cx + sx * S(96) + S(24), cy + S(34)), skin, w=o)
-    if who == "weber":   # hearing aid behind the ear: planted early, explained at the end
-        P.stroke([(cx + S(100), cy + S(10)), (cx + S(122), cy - S(30)), (cx + S(108), cy - S(66))],
-                 (226, 196, 170), S(20), ow=o * 0.7)
-    P.ellipse((cx - S(98), cy - S(114), cx + S(98), cy + S(112)), skin, w=o)
-    if who == "you":
-        P.chord((cx - S(106), cy - S(130), cx + S(106), cy + S(60)), 180, 360, HAIR_Y, w=o)
-        P.poly([(cx - S(100), cy - S(36)), (cx - S(40), cy - S(70)), (cx + S(30), cy - S(52)),
-                (cx + S(96), cy - S(78)), (cx + S(100), cy - S(36))], HAIR_Y, w=0)
-        for sx in (-1, 1):
-            P.poly([(cx + sx * S(104), cy - S(36)), (cx + sx * S(84), cy + S(10)), (cx + sx * S(80), cy - S(36))], HAIR_Y, w=0)
-    elif who == "weber":
-        for sx in (-1, 1):
-            P.ellipse((cx + sx * S(92) - S(30), cy - S(70), cx + sx * S(92) + S(30), cy + S(4)), (246, 246, 246), w=o * 0.8)
-        P.ellipse((cx - S(30), cy - S(132), cx + S(18), cy - S(100)), (246, 246, 246), w=o * 0.7)
-        for k in range(3):
-            P.arc((cx - S(48), cy - S(92) + k * S(14), cx + S(48), cy - S(40) + k * S(14)), 200, 340, (196, 156, 140), S(4))
-    else:
-        P.chord((cx - S(104), cy - S(126), cx + S(104), cy + S(40)), 180, 360, (88, 80, 78), w=o)
-        P.chord((cx - S(60), cy - S(110), cx + S(60), cy - S(40)), 180, 360, skin, w=0)
+        P.ellipse((cx + sx * S(86) - S(22), cy - S(22), cx + sx * S(86) + S(22), cy + S(34)), skin, w=o)
+    P.ellipse((cx - S(88), cy - S(114), cx + S(88), cy + S(112)), skin, w=o)
+    hair(P, who, cx, cy, s)
+    if who == "weber":
+        for k in range(3):        # forehead wrinkles
+            P.arc((cx - S(46), cy - S(96) + k * S(15), cx + S(46), cy - S(44) + k * S(15)), 205, 335, (170, 136, 120), S(4))
     ex = [cx - S(40) + look[0] * S(10), cx + S(40) + look[0] * S(10)]
     ey = cy - S(4) + look[1] * S(8)
     if red_eyes:
@@ -405,15 +451,29 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
             P.arc((x - S(18), ey - S(12), x + S(18), ey + S(22)), 200, 340, OL, o * 0.9)
         elif e == "shut":
             P.arc((x - S(18), ey - S(18), x + S(18), ey + S(10)), 20, 160, OL, o * 0.9)
+        elif e == "tired":
+            P.ellipse((x - S(11), ey - S(10), x + S(11), ey + S(16)), OL, w=0)
+            P.ellipse((x - S(5), ey - S(6), x + S(1), ey), WHITE, w=0)
+            P.chord((x - S(18), ey - S(26), x + S(18), ey + S(8)), 180, 360, skin, w=0)
+            P.line([(x - S(18), ey - S(2)), (x + S(16), ey - S(6))], OL, o * 0.8)
         elif e == "sleepy":
             P.ellipse((x - S(13), ey - S(12), x + S(13), ey + S(19)), OL, w=0)
             P.chord((x - S(18), ey - S(24), x + S(18), ey + S(14)), 180, 360, skin, w=0)
             P.line([(x - S(18), ey - S(5)), (x + S(18), ey - S(5))], OL, o * 0.8)
     if who == "weber":
+        wr = (170, 136, 120)
         for x, sx in zip(ex, (-1, 1)):
-            P.line([(x + sx * S(26), ey + S(4)), (x + sx * S(36), ey - S(2))], (190, 150, 135), S(4))
-            P.line([(x + sx * S(26), ey + S(12)), (x + sx * S(36), ey + S(14))], (190, 150, 135), S(4))
-    bc = (240, 240, 240) if who == "weber" else (HAIR_Y if who == "you" else (70, 62, 60))
+            P.line([(x + sx * S(24), ey + S(2)), (x + sx * S(34), ey - S(4))], wr, S(4))      # crow's feet
+            P.line([(x + sx * S(24), ey + S(10)), (x + sx * S(34), ey + S(12))], wr, S(4))
+            P.arc((x - S(16), ey + S(8), x + S(16), ey + S(30)), 20, 160, wr, S(4))           # bags under the eyes
+            a0, a1 = (100, 150) if sx == 1 else (30, 80)                                       # nasolabial folds
+            P.arc((cx + sx * S(22) - S(30), cy + S(30), cx + sx * S(22) + S(30), cy + S(96)), a0, a1, wr, S(4))
+            P.line([(cx + sx * S(48), cy + S(78)), (cx + sx * S(44), cy + S(104))], wr, S(4))  # jowls
+    if who == "weber":
+        for x in ex:
+            P.ellipse((x - S(26), ey - S(24), x + S(26), ey + S(24)), None, ol=(90, 80, 74), w=S(4))
+        P.line([(ex[0] + S(26), ey - S(4)), (ex[1] - S(26), ey - S(4))], (90, 80, 74), S(4))
+    bc = (206, 206, 210) if who == "weber" else (HAIR_Y if who == "you" else (70, 62, 60))
     for x, sx in zip(ex, (-1, 1)):
         if brows == "sad":
             pts = [(x + sx * S(22), ey - S(30)), (x - sx * S(12), ey - S(44))]
@@ -424,17 +484,18 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
         else:
             pts = [(x + sx * S(22), ey - S(34)), (x - sx * S(14), ey - S(38))]
         if who == "weber":
-            P.stroke(pts, bc, o * 1.5, ow=o * 0.5)
+            P.stroke(pts, bc, o * 0.9, ow=o * 0.4)
         else:
             P.line(pts, bc, o)
     P.arc((cx - S(14), cy + S(6), cx + S(16), cy + S(40)), 300, 120, (180, 120, 100), o * 0.7)
     blush = tuple(max(0, c - d) for c, d in zip(skin, (0, 40, 40)))
-    for sx in (-1, 1):
-        P.ellipse((cx + sx * S(62) - S(16), cy + S(30), cx + sx * S(62) + S(16), cy + S(46)), blush, w=0)
+    if who != "weber":
+        for sx in (-1, 1):
+            P.ellipse((cx + sx * S(58) - S(12), cy + S(32), cx + sx * S(58) + S(12), cy + S(42)), blush, w=0)
     my = cy + S(60)
     if who == "weber":
-        P.chord((cx - S(36), my - S(30), cx + S(36), my - S(2)), 180, 360, (246, 246, 246), w=o * 0.7)
-        my += S(10)
+        P.chord((cx - S(28), my - S(22), cx + S(28), my - S(4)), 180, 360, (196, 196, 200), w=o * 0.5)
+        my += S(6)
     if talk_amt > 0.05:
         h = S(8 + 26 * talk_amt)
         P.ellipse((cx - S(20), my - h / 2 + S(6), cx + S(20), my + h / 2 + S(8)), (110, 40, 46), w=o * 0.8)
@@ -464,40 +525,40 @@ def torso(P, who, cx, cy, s, bottom):
     skin = SKIN[who]
     P.rect((cx - S(38), cy + S(60), cx + S(38), cy + S(170)), skin, r=S(10), w=o)
     cloth = {"you": GREEN, "weber": SWEAT, "thomas": COAT}[who]
-    P.poly([(cx - S(110), cy + S(140)), (cx + S(110), cy + S(140)), (cx + S(205), cy + S(215)),
-            (cx + S(220), bottom), (cx - S(220), bottom), (cx - S(205), cy + S(215))], cloth, w=o)
+    P.poly([(cx - S(84), cy + S(140)), (cx + S(84), cy + S(140)), (cx + S(150), cy + S(205)),
+            (cx + S(156), bottom), (cx - S(156), bottom), (cx - S(150), cy + S(205))], cloth, w=o)
     if who == "you":
         P.poly([(cx - S(52), cy + S(140)), (cx + S(52), cy + S(140)), (cx, cy + S(250))], WHITE, w=o)
         for sx in (-1, 1):
-            P.poly([(cx + sx * S(110), cy + S(140)), (cx + sx * S(50), cy + S(140)), (cx + sx * S(8), cy + S(300)),
-                    (cx + sx * S(80), cy + S(230))], GREEN_D, w=o)
+            P.poly([(cx + sx * S(84), cy + S(140)), (cx + sx * S(46), cy + S(140)), (cx + sx * S(8), cy + S(300)),
+                    (cx + sx * S(66), cy + S(230))], GREEN_D, w=o)
         P.line([(cx, cy + S(300)), (cx, bottom)], OL, o * 0.7)
-        P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(358)), WHITE, r=S(8), w=o * 0.7)
-        P.rect((cx + S(48), cy + S(300), cx + S(158), cy + S(318)), (70, 120, 200), r=S(6), w=0)
-        P.line([(cx + S(64), cy + S(338)), (cx + S(140), cy + S(338))], (120, 120, 130), S(6))
+        P.rect((cx + S(36), cy + S(300), cx + S(126), cy + S(350)), WHITE, r=S(8), w=o * 0.7)
+        P.rect((cx + S(36), cy + S(300), cx + S(126), cy + S(316)), (70, 120, 200), r=S(6), w=0)
+        P.line([(cx + S(50), cy + S(334)), (cx + S(112), cy + S(334))], (120, 120, 130), S(6))
     elif who == "weber":
         P.poly([(cx - S(50), cy + S(140)), (cx + S(50), cy + S(140)), (cx + S(36), cy + S(205)),
                 (cx, cy + S(176)), (cx - S(36), cy + S(205))], (236, 236, 228), w=o * 0.8)
         yy = cy + S(300)
         while yy < bottom - S(40):
-            P.line([(cx - S(200) + j * S(50), yy + (S(18) if j % 2 else 0)) for j in range(9)], SWEAT_D, S(7))
+            P.line([(cx - S(140) + j * S(35), yy + (S(14) if j % 2 else 0)) for j in range(9)], SWEAT_D, S(6))
             yy += S(110)
     else:
         P.poly([(cx - S(55), cy + S(140)), (cx + S(55), cy + S(140)), (cx, cy + S(320))], WHITE, w=o)
         P.poly([(cx - S(14), cy + S(165)), (cx + S(14), cy + S(165)), (cx + S(20), cy + S(300)),
                 (cx, cy + S(330)), (cx - S(20), cy + S(300))], (30, 30, 34), w=o * 0.6)
         for sx in (-1, 1):
-            P.poly([(cx + sx * S(110), cy + S(140)), (cx + sx * S(55), cy + S(140)), (cx + sx * S(8), cy + S(330)),
-                    (cx + sx * S(120), cy + S(260))], (28, 28, 34), w=o)
+            P.poly([(cx + sx * S(84), cy + S(140)), (cx + sx * S(50), cy + S(140)), (cx + sx * S(8), cy + S(330)),
+                    (cx + sx * S(96), cy + S(260))], (28, 28, 34), w=o)
         P.line([(cx, cy + S(330)), (cx, bottom)], (20, 20, 24), o * 0.7)
 
 
 def legs_stand(P, who, x, s, hip, floor=FLOOR):
     S = lambda v: v * s  # noqa: E731
     for sx in (-1, 1):
-        lx = x + sx * S(72)
-        P.rect((lx - S(46), hip - S(30), lx + S(46), floor - S(30)), PANTS[who], r=S(14))
-        P.ellipse((lx - S(56) + sx * S(10), floor - S(52), lx + S(56) + sx * S(10), floor + S(4)), SHOE)
+        lx = x + sx * S(56)
+        P.rect((lx - S(40), hip - S(30), lx + S(40), floor - S(30)), PANTS[who], r=S(14))
+        P.ellipse((lx - S(50) + sx * S(10), floor - S(50), lx + S(50) + sx * S(10), floor + S(4)), SHOE)
 
 
 def legs_sit(P, who, x, s, seat, dirn, floor=FLOOR):
@@ -506,7 +567,7 @@ def legs_sit(P, who, x, s, seat, dirn, floor=FLOOR):
         off = k * S(26)
         kx = x + dirn * S(250) + off * dirn
         P.rect((x - S(60), seat - S(70) + off * 0.3, kx + dirn * S(40), seat + S(20) + off * 0.3), PANTS[who], r=S(30))
-        P.rect((kx - S(44), seat - S(30), kx + S(44), floor - S(30)), PANTS[who], r=S(14))
+        P.rect((kx - S(40), seat - S(30), kx + S(40), floor - S(30)), PANTS[who], r=S(14))
         P.ellipse((kx - S(50) + dirn * S(14), floor - S(52), kx + S(62) * 1 + dirn * S(14), floor + S(4)), SHOE)
 
 
@@ -517,20 +578,45 @@ def hand(P, x, y, r, skin, angle=0, o=OW):
     P.ellipse((x - r, y - r, x + r, y + r), skin, w=o)
 
 
+ARM_L1, ARM_L2 = 172, 158   # upper arm, forearm (world px at s=1)
+
+
+def ik_arm(pts, s):
+    """Shoulder -> elbow -> hand with fixed segment lengths. The middle point of `pts` is only a
+    hint which side the elbow bends to; a hand that is too far away is pulled in."""
+    (sx, sy), (tx, ty) = pts[0], pts[-1]
+    hx, hy = pts[1] if len(pts) > 2 else ((sx + tx) / 2, (sy + ty) / 2 + 60)
+    l1, l2 = ARM_L1 * s, ARM_L2 * s
+    dx, dy = tx - sx, ty - sy
+    d = max(1e-3, math.hypot(dx, dy))
+    if d > l1 + l2 - 2:
+        k = (l1 + l2 - 2) / d
+        tx, ty, dx, dy, d = sx + dx * k, sy + dy * k, dx * k, dy * k, l1 + l2 - 2
+    d = max(d, abs(l1 - l2) + 1)
+    a = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+    h = math.sqrt(max(0.0, l1 * l1 - a * a))
+    bx, by = sx + dx * a / d, sy + dy * a / d
+    nx, ny = -dy / d, dx / d
+    e1, e2 = (bx + nx * h, by + ny * h), (bx - nx * h, by - ny * h)
+    e = e1 if math.hypot(e1[0] - hx, e1[1] - hy) < math.hypot(e2[0] - hx, e2[1] - hy) else e2
+    return [(sx, sy), e, (tx, ty)]
+
+
 def arm(P, who, pts, s=1.0, hand_angle=90, watch_on=False):
     sleeve = {"you": GREEN, "weber": SWEAT, "thomas": COAT}[who]
-    P.stroke(pts, sleeve, 66 * s)
+    pts = ik_arm(pts, s)
+    P.stroke(pts, sleeve, 54 * s)
     if watch_on:
         (x0, y0), (x1, y1) = pts[-2], pts[-1]
         t = 0.78
         watch(P, lerp(x0, x1, t), lerp(y0, y1, t), 20 * s)
-    hand(P, pts[-1][0], pts[-1][1], 34 * s, SKIN[who], angle=hand_angle)
+    hand(P, pts[-1][0], pts[-1][1], 30 * s, SKIN[who], angle=hand_angle)
 
 
 def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **face):
     """Full figure. Returns key points for custom arms."""
     S = lambda v: v * s  # noqa: E731
-    P.shadow((x - S(260), floor - S(30), x + S(260) + (dirn * S(200) if pose != "stand" else 0), floor + S(34)))
+    P.shadow((x - S(200), floor - S(30), x + S(200) + (dirn * S(200) if pose != "stand" else 0), floor + S(34)))
     if pose == "stand":
         cy = floor - S(900)
         hip = cy + S(540)
@@ -543,10 +629,10 @@ def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **f
         bottom = seat + S(10)
     torso(P, who, x, cy, s, bottom)
     head(P, who, x, cy, s, **face)
-    sh = ((x - S(190), cy + S(215)), (x + S(190), cy + S(215)))
+    sh = ((x - S(130), cy + S(220)), (x + S(130), cy + S(220)))
     if arms == "hang":
         for k, sx in enumerate((-1, 1)):
-            arm(P, who, [sh[k], (x + sx * S(215), cy + S(400)), (x + sx * S(205), cy + S(560))], s,
+            arm(P, who, [sh[k], (x + sx * S(160), cy + S(400)), (x + sx * S(150), cy + S(560))], s,
                 hand_angle=90 - sx * 40, watch_on=(who == "weber" and sx == -1))
     return {"cy": cy, "sh": sh}
 
@@ -830,7 +916,7 @@ def sh_umschlag(P, T):
     if back > 0:
         ex, ey = lerp(hx + 150, yx - 60, back), lerp(hy - 10, cy + 390, back)
         envelope(P, ex - 50, ey + 10, 150, 100)
-    arm(P, "weber", [(wx + 150, 1340), (hx, hy)], 0.9, hand_angle=70, watch_on=True)
+    arm(P, "weber", [(wx + 105, 1300), (wx + 230, 1400), (hx, hy)], 1.0, hand_angle=70, watch_on=True)
     arm(P, "you", [k["sh"][0], (yx - 240, cy + 420), (ex, ey)], hand_angle=110)
 
 
@@ -871,8 +957,8 @@ def sh_sohn(P, T):
                red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
                tears=((lt * 0.45) % 1, (lt * 0.45 + 0.5) % 1), blink=blinking(T, 3))
     cy = k["cy"]
-    arm(P, "thomas", [k["sh"][0], (760 - 230, cy + 420), (760 - 140, cy + 330)], 1.03, hand_angle=70)
-    arm(P, "thomas", [k["sh"][1], (760 + 225, cy + 420), (760 + 215, cy + 580)], 1.03, hand_angle=50)
+    arm(P, "thomas", [k["sh"][0], (760 - 170, cy + 420), (760 - 40, cy + 400)], 1.03, hand_angle=70)
+    arm(P, "thomas", [k["sh"][1], (760 + 165, cy + 400), (760 + 150, cy + 570)], 1.03, hand_angle=50)
     snowfall(P, T, seed=5)
 
 
@@ -996,203 +1082,6 @@ def sh_ende(P, T):
 
 CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)
 
-# ---------------------------------------------------------------- phone, answering machine, hearing aid
-def ring_on(T, t0):
-    """Telephone ring cadence (1 s ring, 2 s pause) starting at t0."""
-    return T >= t0 and ((T - t0) % 3.0) < 1.0
-
-
-def phone(P, x, y, s=1.0, ring=False, T=0.0):
-    """Old beige rotary phone standing on a surface at height y."""
-    S = lambda v: v * s  # noqa: E731
-    j = math.sin(T * 70) * S(5) if ring else 0
-    P.poly([(x - S(110), y), (x + S(110), y), (x + S(80), y - S(90)), (x - S(80), y - S(90))], (214, 198, 166))
-    P.ellipse((x - S(50), y - S(80), x + S(50), y - S(10)), (236, 228, 208), w=OW * 0.8 * s)
-    for k in range(8):
-        a = math.radians(200 + k * 22)
-        P.ellipse((x + math.cos(a) * S(30) - S(6), y - S(45) + math.sin(a) * S(24) - S(6),
-                   x + math.cos(a) * S(30) + S(6), y - S(45) + math.sin(a) * S(24) + S(6)), (120, 110, 96), w=0)
-    hy = y - S(108) - (abs(j) * 1.6 if ring else 0)
-    P.rect((x - S(120) + j, hy - S(22), x + S(120) + j, hy + S(10)), (200, 184, 152), r=S(14))
-    for sx in (-1, 1):
-        P.rect((x + sx * S(105) - S(26) + j, hy - S(10), x + sx * S(105) + S(26) + j, hy + S(26)), (200, 184, 152), r=S(10))
-    if ring:
-        for k in range(3):
-            r = S(150 + k * 50 + ((T * 160) % 50))
-            for a0, a1 in ((200, 250), (290, 340)):
-                P.arc((x - r, y - S(80) - r, x + r, y - S(80) + r), a0, a1, (255, 250, 225), S(11))
-
-
-def machine(P, x, y, s=1.0, led=False, display=None, pressed=False):
-    """Answering machine standing on a surface at height y."""
-    S = lambda v: v * s  # noqa: E731
-    P.rect((x - S(110), y - S(70), x + S(110), y), (48, 48, 54), r=S(12))
-    P.rect((x - S(90), y - S(56), x + S(10), y - S(18)), (30, 40, 34) if display is None else (60, 20, 20), r=S(6), w=OW * 0.6 * s)
-    if display:
-        P.text((x - S(40), y - S(37)), display, F_DV, S(30), (255, 70, 60))
-    P.ellipse((x + S(30), y - S(52), x + S(54), y - S(28)), (255, 50, 50) if led else (90, 30, 34), w=OW * 0.5 * s)
-    if led:
-        P.ellipse((x + S(18), y - S(64), x + S(66), y - S(16)), (255, 80, 70), w=0)
-        P.ellipse((x + S(30), y - S(52), x + S(54), y - S(28)), (255, 190, 180), w=0)
-    by = y - S(12) + (S(4) if pressed else 0)
-    P.rect((x + S(66), by - S(40), x + S(98), by - S(14)), (90, 150, 90), r=S(6), w=OW * 0.5 * s)
-    for k in range(4):
-        P.line([(x - S(90) + k * S(26), y - S(8)), (x - S(76) + k * S(26), y - S(8))], (90, 90, 100), S(4))
-
-
-def hearing_aid(P, x, y, s=1.0, open_=False):
-    S = lambda v: v * s  # noqa: E731
-    P.stroke([(x - S(30), y + S(40)), (x - S(40), y), (x - S(22), y - S(36)), (x + S(8), y - S(44))],
-             (226, 196, 170), S(30), ow=OW * 0.7 * s)
-    P.stroke([(x + S(8), y - S(44)), (x + S(40), y - S(30)), (x + S(48), y + S(10))], (236, 236, 236), S(6), ow=OW * 0.4 * s)
-    P.ellipse((x + S(36), y + S(4), x + S(62), y + S(30)), (236, 226, 220), w=OW * 0.5 * s)
-    if open_:   # battery door open, dead corroded battery next to it
-        P.rect((x - S(52), y + S(36), x - S(10), y + S(58)), (210, 180, 154), r=S(6), w=OW * 0.5 * s)
-        bx, by = x - S(96), y - S(6)
-        P.ellipse((bx - S(22), by - S(22), bx + S(22), by + S(22)), (150, 146, 140), w=OW * 0.6 * s)
-        P.ellipse((bx - S(14), by - S(14), bx + S(14), by + S(14)), (176, 172, 164), w=0)
-        for dx, dy in ((-8, -6), (6, 4), (-2, 10)):
-            P.ellipse((bx + S(dx) - S(5), by + S(dy) - S(4), bx + S(dx) + S(5), by + S(dy) + S(4)), (110, 160, 120), w=0)
-
-
-def calendar_sunday(P, x, y, T, t0, flip=1.6, day0=3):
-    """Wall calendar flipping from Sunday to Sunday."""
-    k = int(max(0, T - t0) / flip)
-    day = (day0 + 7 * k - 1) % 28 + 1
-    P.rect((x - 105, y, x + 105, y + 220), WHITE, r=10)
-    P.rect((x - 105, y, x + 105, y + 60), RED, r=10)
-    P.text((x, y + 32), "SONNTAG", F_DV, 28, WHITE)
-    P.text((x, y + 145), str(day), F_DV, 92, OL)
-
-
-def sideboard(P, x0, x1, top, drawer=0.0, aid_in=True):
-    P.shadow((x0 - 60, FLOOR - 26, x1 + 60, FLOOR + 30), 120)
-    P.rect((x0, top, x1, FLOOR - 20), (128, 92, 66), r=10)
-    P.rect((x0 - 20, top - 24, x1 + 20, top + 6), (110, 78, 56), r=8)
-    for k in range(2):
-        y = top + 150 + k * 190
-        P.rect((x0 + 30, y, x1 - 30, y + 160), (146, 106, 76), r=8, w=5)
-        P.rect(((x0 + x1) / 2 - 40, y + 70, (x0 + x1) / 2 + 40, y + 88), GOLD, r=8, w=4)
-    for x in (x0 + 10, x1 - 40):
-        P.rect((x, FLOOR - 24, x + 30, FLOOR), (90, 64, 46), r=4, w=4)
-    if drawer > 0:   # top drawer pulled out towards the camera
-        y = top + 150
-        d = 40 * drawer
-        P.rect((x0 + 30, y - 6, x1 - 30, y + 60), (40, 30, 26), r=6, w=5)
-        if aid_in:
-            hearing_aid(P, (x0 + x1) / 2 - 60, y + 26, 0.55)
-        P.rect((x0 + 20 - d / 2, y + 40 + d, x1 - 20 + d / 2, y + 200 + d), (152, 110, 80), r=8, w=5)
-        P.rect(((x0 + x1) / 2 - 40, y + 110 + d, (x0 + x1) / 2 + 40, y + 128 + d), GOLD, r=8, w=4)
-
-
-SB = (560, 1010, 1150)   # sideboard x0, x1, top
-
-
-def sh_sonntag(P, T, ring=False):
-    key = "reveal" if ring else "sonntag"
-    t0 = sstart(key)
-    seat = FLOOR - 330
-    calendar_sunday(P, 225, 690, T, t0 + 0.6, flip=1.3 if ring else 2.2)
-    top = seat - 140
-    table(P, 250, 470, top, cloth=(232, 220, 200))
-    rg = ring and ring_on(T, t0 + 0.3)
-    phone(P, 360, top - 50, 0.9, ring=rg, T=T)
-    chair(P, 760, seat)
-    wait = not ring and T > wt("sonntag", "wartete") - 0.2
-    k = figure(P, "weber", 760, pose="sit", dirn=-1, arms=None, mouth="sad" if (wait or ring) else "neutral",
-               eyes="sleepy" if (wait or ring) else "open", brows="sad",
-               look=(0.4, -0.2) if ring else ((-0.9, 0.9) if wait else (-0.9, 0.5)), blink=blinking(T, 1))
-    cy = k["cy"]
-    arm(P, "weber", [k["sh"][0], (560, cy + 470), (500, cy + 430)], hand_angle=60, watch_on=True)
-    arm(P, "weber", [k["sh"][1], (1000, cy + 470), (700, cy + 470)], hand_angle=120)
-
-
-def sh_fund(P, T):
-    t_open = wt("fund", "Schublade") - 0.3
-    t_take = wt("fund", "Hörgerät") - 0.3
-    op = ease((T - t_open) / 0.5)
-    take = ease((T - t_take) / 0.6)
-    x0, x1, top = SB
-    sideboard(P, x0, x1, top, drawer=op, aid_in=take < 0.3)
-    phone(P, 700, top - 24, 0.75)
-    machine(P, 900, top - 24, 0.8, led=blinking(T * 0.9, 2) or (T * 2.2) % 1 < 0.5)
-    yx = 300
-    k = figure(P, "you", yx, arms=None, mouth="o" if take > 0.8 else "neutral", brows="up" if take > 0.8 else "sad",
-               look=(0.9, 0.7) if take < 0.5 else (0.6, 0.9), blink=blinking(T))
-    cy = k["cy"]
-    arm(P, "you", [k["sh"][0], (yx - 215, cy + 400), (yx - 205, cy + 560)], hand_angle=130)
-    if take < 0.3:
-        hx, hy = lerp(yx + 205, 640, op), lerp(cy + 560, top + 180, op)
-    else:
-        hx, hy = lerp(640, 480, take), lerp(top + 180, cy + 330, take)
-        hearing_aid(P, hx + 10, hy - 50, 0.6)
-    arm(P, "you", [k["sh"][1], (yx + 260, cy + 430), (hx, hy)], hand_angle=60)
-
-
-CAM_FUND_DET = (520, 1110, 2.3)
-
-
-def sh_fund_det(P, T):
-    t = T - sstart("fund_det")
-    x, y = 520, 1130
-    P.stroke([(x + 240, y + 420), (x + 40, y + 90)], GREEN, 90)
-    hand(P, x, y, 92, SKIN["you"], angle=70)
-    hearing_aid(P, x + 10, y - 40, 1.45, open_=t > 0.5)
-
-
-CAM_TEL = (800, 1090, 2.2)
-
-
-def sh_telefon(P, T, ab=False):
-    x0, x1, top = SB
-    sideboard(P, x0, x1, top)
-    phone(P, 700, top - 24, 0.75)
-    t0 = sstart("ab")
-    press = ab and T > t0 + 0.05
-    led = (T * 2.2) % 1 < 0.5
-    disp = "156" if press and T > t0 + 0.3 else None
-    machine(P, 900, top - 24, 0.8, led=led, display=disp, pressed=press and T < t0 + 0.45)
-    if ab:   # your finger presses play
-        p = ease((T - t0 + 0.3) / 0.4) - ease((T - t0 - 0.5) / 0.5)
-        fx, fy = 970, lerp(top + 560, top - 44, p)
-        P.stroke([(fx + 150, fy + 300), (fx + 20, fy + 40)], GREEN, 60)
-        hand(P, fx, fy, 34, SKIN["you"], angle=110)
-
-
-def set_flat(P):
-    P.fill((52, 60, 84))
-    P.vgrad(300, 1560, (66, 74, 100), (40, 46, 66))
-    P.rect((620, 640, 960, 1040), (26, 32, 52), r=8)
-    P.line([(790, 640), (790, 1040)], OL, 10)
-    P.line([(620, 840), (960, 840)], OL, 10)
-    P.rect((-2000, 1560, 3000, 3000), (84, 70, 64), w=0)
-    P.line([(-2000, 1560), (3000, 1560)], OL, OW)
-    P.rect((40, 1080, 240, 1560), (70, 60, 56), r=8)          # side table + lamp
-    P.poly([(90, 1000), (190, 1000), (220, 1080), (60, 1080)], (240, 210, 150))
-    P.line([(140, 1080), (140, 1060)], OL, 8)
-
-
-def sh_nachricht(P, T):
-    t0 = sstart("nachricht")
-    rnd = random.Random(4)
-    for _ in range(26):   # rain on the window
-        x = rnd.uniform(630, 950)
-        y = 640 + (rnd.uniform(0, 400) + T * 520) % 400
-        P.line([(x, y), (x - 6, min(1040, y + 34))], (130, 150, 190), 4)
-    calendar_sunday(P, 220, 690, T, t0, flip=99, day0=17)
-    seat = FLOOR - 330
-    chair(P, 540, seat, col=(90, 70, 60))
-    lt = T - t0
-    k = figure(P, "thomas", 540, pose="sit", dirn=1, arms=None, mouth="sad", eyes="wet", brows="sad",
-               look=(-0.5, 0.6), red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
-               tears=((lt * 0.4) % 1,), blink=blinking(T, 3))
-    cy = k["cy"]
-    P.rect((540 + 84, cy - 60, 540 + 124, cy + 50), (30, 30, 36), r=10)       # mobile at his ear
-    arm(P, "thomas", [k["sh"][1], (540 + 270, cy + 360), (540 + 130, cy + 30)], hand_angle=100)
-    arm(P, "thomas", [k["sh"][0], (540 - 200, cy + 420), (540 - 60, cy + 470)], hand_angle=60)
-
-
-CAM_FLAT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 
 # shot table: (set, draw function, camera, colour grade, light (screen x, y, radius, strength, colour))
@@ -1206,13 +1095,6 @@ SHOTS = {
     "brief": (set_home, sh_brief, CAM_SIT, ((140, 170, 210), 0.08), (760, 620, 800, 0.45, (255, 214, 140))),
     "brief_det": (set_home, lambda P, T: sh_brief(P, T, detail=True), CAM_BRIEF_DET, ((140, 170, 210), 0.06), (700, 420, 1000, 0.40, (255, 214, 140))),
     "testament": (None, None, None, None, None),
-    "sonntag": (set_kitchen, sh_sonntag, CAM_SIT, ((150, 150, 200), 0.16), (360, 1000, 700, 0.30, (255, 200, 130))),
-    "fund": (set_home, sh_fund, CAM_STAND, ((140, 170, 210), 0.10), (760, 620, 900, 0.40, (255, 214, 140))),
-    "fund_det": (set_home, sh_fund_det, CAM_FUND_DET, ((140, 170, 210), 0.06), (700, 500, 1000, 0.40, (255, 214, 140))),
-    "telefon": (set_home, sh_telefon, CAM_TEL, ((140, 160, 210), 0.10), (760, 700, 900, 0.30, (255, 214, 140))),
-    "ab": (set_home, lambda P, T: sh_telefon(P, T, ab=True), CAM_TEL, ((140, 160, 210), 0.10), (760, 700, 900, 0.30, (255, 214, 140))),
-    "nachricht": (set_flat, sh_nachricht, CAM_FLAT, ((210, 180, 130), 0.30), (140, 900, 800, 0.45, (255, 210, 140))),
-    "reveal": (set_kitchen, lambda P, T: sh_sonntag(P, T, ring=True), CAM_SIT, ((150, 150, 200), 0.18), (360, 1000, 700, 0.35, (255, 200, 130))),
     "ende": (set_home, sh_ende, CAM_ENDE, ((140, 170, 210), 0.08), (760, 600, 900, 0.40, (255, 214, 140))),
 }
 
@@ -1226,7 +1108,7 @@ def vignette():
 
 
 _SET_CACHE = {}
-BLUR = {"brief_det": 7, "fund_det": 8, "telefon": 6, "ab": 6}
+BLUR = {"brief_det": 7}
 
 
 def render_set(key, set_fn, cam):
@@ -1446,13 +1328,6 @@ def phone_fx(v):
     return (x + hiss).astype(np.float32)
 
 
-def phone_ring(dur):
-    t = np.arange(int(dur * SR)) / SR
-    sig = (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 480 * t)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 20 * t)))
-    env = np.minimum(1, np.minimum(t, dur - t) / 0.02)
-    return bandpass((sig * env).astype(np.float32), 300, 2500)
-
-
 def make_audio():
     n = int(TOTAL * SR) + SR
     voice = np.zeros(n, np.float32)
@@ -1501,24 +1376,9 @@ def make_audio():
     tt = np.arange(n) / SR
     # music: only the watch-stop silence; otherwise it carries through the question and fades out softly
     g = np.clip((T_STOP - 0.3 - tt) / 0.6, 0, 1) + np.clip((tt - (sstart("sohn") + 0.3)) / 1.5, 0, 1)
-    g *= 1 - 0.45 * np.clip(1 - np.abs(tt - (sstart("ab") + sstart("reveal")) / 2) / ((sstart("reveal") - sstart("ab")) / 2), 0, 1) ** 0.3
     g *= np.clip((TOTAL - tt) / 2.2, 0, 1) ** 1.5
     music *= np.clip(g, 0, 1).astype(np.float32) * 0.16
     fx = np.zeros(n, np.float32)
-    # click + beep of the answering machine, beep before the voicemail
-    for t0, f0, d in ((sstart("ab") + 0.08, 0, 0.03), (sstart("nachricht") + 0.12, 1000, 0.35)):
-        a = int(t0 * SR)
-        t2 = np.arange(int(d * SR)) / SR
-        sig = np.sin(2 * np.pi * f0 * t2) * 0.06 if f0 else np.random.default_rng(3).standard_normal(len(t2)) * np.exp(-t2 * 200) * 0.12
-        fx[a:a + len(t2)] += sig.astype(np.float32)
-    # the phone that rings in the flashback while Weber does not hear it
-    r0 = sstart("reveal") + 0.3
-    k = 0
-    while r0 + k * 3.0 < sstart("ende") - 0.2:
-        a = int((r0 + k * 3.0) * SR)
-        rg = phone_ring(1.0) * 0.035
-        fx[a:a + len(rg)] += rg
-        k += 1
     tick = np.zeros(n, np.float32)
     rng = np.random.default_rng(2)
     for k, tk in enumerate(TICKS):
