@@ -34,7 +34,10 @@ FONTS = ROOT / "fonts"
 OUTFILE = ROOT / os.environ.get("VIDEO_OUT", "pflege-erbe-video.mp4")
 W, H, FPS, SS = 1080, 1920, 30, 2
 SR = 44100
-MUSIC = float(os.environ.get("MUSIC", "0"))   # 0 = no background music (added later in TikTok), 1 = piano
+MUSIC = float(os.environ.get("MUSIC", "0"))
+HOOK2 = os.environ.get("HOOK2", "0") == "1"   # re-upload version: big question in the first 2 s + letter opens
+HOOK2_TXT = ("Würdest du ein Haus von", "einem Fremden annehmen?")
+HOOK2_END = 2.2   # 0 = no background music (added later in TikTok), 1 = piano
 
 SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 108, 972, 230, 1536
 SAFE_CX, SAFE_CY = (SAFE_X0 + SAFE_X1) / 2, (SAFE_Y0 + SAFE_Y1) / 2      # 540, 883
@@ -894,8 +897,32 @@ CAM_SIT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 def sh_hook(P, T):
     grave(P, 700, 1180, 920, 1590)
-    you_with_envelope(P, 340, T, look=(0.9, 0.7), eyes="wet", mouth="tremble", brows="worried")
+    if HOOK2 and T < HOOK2_END + 0.4:
+        hook2_letter(P, T)
+    else:
+        you_with_envelope(P, 340, T, look=(0.9, 0.7), eyes="wet", mouth="tremble", brows="worried")
     snowfall(P, T)
+
+
+def hook2_letter(P, T):
+    """Opening for the re-upload: he tears the envelope open, the testament with the house shoots up."""
+    x = 340
+    k = figure(P, "you", x, arms=None, mouth="o" if T > 0.5 else "sad", eyes="wide" if T > 0.5 else "wet",
+               brows="up" if T > 0.5 else "worried", look=(0.2, 0.9), blink=False)
+    cy = k["cy"]
+    up = ease_out((T - 0.25) / 0.45)
+    shake = math.sin(T * 40) * 4 * (1 - clamp01(T / 0.3))
+    ex, ey = x + 10 + shake, cy + 400
+    px, py = ex, ey - 150 * up                               # paper rises out of the envelope
+    P.rect((px - 110, py - 150, px + 110, py + 150), PAPER, r=8)
+    P.text((px, py - 108), "TESTAMENT", F_DV, 30, INKB)
+    P.poly([(px - 60, py - 10), (px, py - 70), (px + 60, py - 10)], RED, w=5)        # the house
+    P.rect((px - 44, py - 12, px + 44, py + 60), (255, 236, 200), w=5)
+    P.rect((px - 12, py + 20, px + 12, py + 60), (140, 90, 60), w=4)
+    P.text((px, py + 104), "für dich", F_HAND, 40, INKB)
+    envelope(P, ex, ey + 40, 250, 160, flap_open=clamp01(T / 0.25))
+    arm(P, "you", [k["sh"][0], (x - 150, cy + 390), (ex - 112, ey + 40)], hand_angle=60)
+    arm(P, "you", [k["sh"][1], (x + 150, cy + 390), (ex + 122, ey + 40)], hand_angle=120)
 
 
 def sh_karten(P, T):
@@ -1447,7 +1474,28 @@ def icon_heart(d, x, y, s):
            fill=(0, 0, 0), width=int(7 * s))
 
 
+def big_hook(im, T):
+    p = ease_out(T / 0.15)
+    size = int(50 * (0.8 + 0.2 * p))
+    f = font(F_DV, size)
+    lh = size * 1.18
+    tw = max(f.getlength(t) for t in HOOK2_TXT)
+    y = 330
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle((SAFE_CX - tw / 2 - 22, y - lh - 18, SAFE_CX + tw / 2 + 22, y + lh + 18 - lh * 0.0),
+                                         radius=30, fill=(0, 0, 0, 205))
+    im.alpha_composite(ov)
+    d = ImageDraw.Draw(im)
+    for k, t in enumerate(HOOK2_TXT):
+        d.text((SAFE_CX, y + (k - 0.5) * lh), t, font=f, fill=YELLOW if k else WHITE, anchor="mm",
+               stroke_width=3, stroke_fill=(0, 0, 0))
+
+
 def overlays(im, T):
+    if HOOK2 and T < HOOK2_END:
+        big_hook(im, T)
+        draw_captions(im, T)
+        return
     if T < Q_END + 0.6:
         pill(im, TITLE, TITLE_Y)
     else:
