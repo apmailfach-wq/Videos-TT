@@ -1,0 +1,272 @@
+{
+ "kevin": {
+  "voice": "Synchro Sam",
+  "voice_id": "JTpoNHy6INFLV7b5DDwt",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kevin_take1.mp3",
+  "duration": 11.44,
+  "words": [
+   {
+    "text": "Herr",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "Kowalski",
+    "start": 0.2,
+    "end": 0.72
+   },
+   {
+    "text": "hat",
+    "start": 0.8,
+    "end": 0.96
+   },
+   {
+    "text": "Demenz.",
+    "start": 1.12,
+    "end": 1.8
+   },
+   {
+    "text": "Er",
+    "start": 2,
+    "end": 2.08
+   },
+   {
+    "text": "vergisst",
+    "start": 2.16,
+    "end": 2.64
+   },
+   {
+    "text": "alles.",
+    "start": 2.88,
+    "end": 3.32
+   },
+   {
+    "text": "Aber",
+    "start": 3.52,
+    "end": 3.84
+   },
+   {
+    "text": "eins",
+    "start": 3.92,
+    "end": 4.24
+   },
+   {
+    "text": "kann",
+    "start": 4.32,
+    "end": 4.48
+   },
+   {
+    "text": "er",
+    "start": 4.56,
+    "end": 4.64
+   },
+   {
+    "text": "richtig",
+    "start": 4.8,
+    "end": 5.12
+   },
+   {
+    "text": "gut.",
+    "start": 5.2,
+    "end": 5.52
+   },
+   {
+    "text": "Ich",
+    "start": 5.92,
+    "end": 6.08
+   },
+   {
+    "text": "glaub,",
+    "start": 6.12,
+    "end": 6.453
+   },
+   {
+    "text": "der",
+    "start": 6.507,
+    "end": 6.56
+   },
+   {
+    "text": "weiß",
+    "start": 6.64,
+    "end": 6.88
+   },
+   {
+    "text": "mehr,",
+    "start": 6.92,
+    "end": 7.173
+   },
+   {
+    "text": "als",
+    "start": 7.227,
+    "end": 7.28
+   },
+   {
+    "text": "er",
+    "start": 7.36,
+    "end": 7.44
+   },
+   {
+    "text": "zugibt.",
+    "start": 7.52,
+    "end": 8.24
+   },
+   {
+    "text": "Habt",
+    "start": 8.48,
+    "end": 8.667
+   },
+   {
+    "text": "ihr",
+    "start": 8.693,
+    "end": 8.8
+   },
+   {
+    "text": "auch",
+    "start": 8.84,
+    "end": 8.96
+   },
+   {
+    "text": "so",
+    "start": 9.04,
+    "end": 9.12
+   },
+   {
+    "text": "einen",
+    "start": 9.173,
+    "end": 9.28
+   },
+   {
+    "text": "Opa?",
+    "start": 9.36,
+    "end": 10
+   },
+   {
+    "text": "Schreibt's",
+    "start": 10.04,
+    "end": 10.36
+   },
+   {
+    "text": "in",
+    "start": 10.4,
+    "end": 10.48
+   },
+   {
+    "text": "die",
+    "start": 10.52,
+    "end": 10.56
+   },
+   {
+    "text": "Kommentare!",
+    "start": 10.64,
+    "end": 11.52
+   }
+  ]
+ },
+ "doris": {
+  "voice": "DeMandy – Saxonian",
+  "voice_id": "4FAKwoQRvqLfJJP6W6Qp",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "doris_take1.mp3",
+  "duration": 3.52,
+  "words": [
+   {
+    "text": "Herr",
+    "start": 0.56,
+    "end": 0.72
+   },
+   {
+    "text": "Kowalski!",
+    "start": 0.76,
+    "end": 1.64
+   },
+   {
+    "text": "Haben",
+    "start": 1.92,
+    "end": 2.08
+   },
+   {
+    "text": "Sie",
+    "start": 2.16,
+    "end": 2.24
+   },
+   {
+    "text": "mein",
+    "start": 2.28,
+    "end": 2.4
+   },
+   {
+    "text": "Handy",
+    "start": 2.48,
+    "end": 2.72
+   },
+   {
+    "text": "gesehen?!",
+    "start": 2.853,
+    "end": 3.36
+   }
+  ]
+ },
+ "kowalski": {
+  "voice": "Reinhardt Ego",
+  "voice_id": "xTKpeAf5MDgnOmAFEywI",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kowalski_take1.mp3",
+  "duration": 5.6,
+  "words": [
+   {
+    "text": "Handy?",
+    "start": 0.16,
+    "end": 0.88
+   },
+   {
+    "text": "Welches",
+    "start": 1.12,
+    "end": 1.52
+   },
+   {
+    "text": "Handy?",
+    "start": 1.64,
+    "end": 2.12
+   },
+   {
+    "text": "Ich",
+    "start": 2.32,
+    "end": 2.4
+   },
+   {
+    "text": "hab",
+    "start": 2.48,
+    "end": 2.56
+   },
+   {
+    "text": "Demenz.",
+    "start": 2.6,
+    "end": 3.48
+   },
+   {
+    "text": "… Das",
+    "start": 3.867,
+    "end": 3.92
+   },
+   {
+    "text": "ist",
+    "start": 4,
+    "end": 4.08
+   },
+   {
+    "text": "mein",
+    "start": 4.12,
+    "end": 4.24
+   },
+   {
+    "text": "Herzschrittmacher.",
+    "start": 4.32,
+    "end": 5.6
+   }
+  ]
+ }
+}
