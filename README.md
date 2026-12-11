@@ -77,3 +77,29 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## pflege-erbe-video.mp4 (2D-Cartoon-Kurzfilm)
+
+**Thema:** „Auf der Beerdigung von Herrn Weber kennst nur du sein Geheimnis.“ – Pflegekraft erbt das Haus, der Sohn hat doch jeden Sonntag angerufen, im Umschlag liegt ein zweiter Brief „Für Thomas“.
+Länge ca. 51 s · 1080×1920 · 30 fps · flacher 2D-Cartoon (dicke Konturen, ruhige Kamerafahrten) · Stimme edge-tts `de-DE-ConradNeural` (+22 %, −3 Hz)
+
+| Szene | Inhalt |
+|---|---|
+| Hook | Friedhof im Schnee, du mit dem weißen Umschlag am Grab |
+| Mau-Mau | Orange Rückblende: Herr Weber zieht eine Karte aus dem Ärmel, du lachst – „Ich bin 91, ich darf das.“ |
+| Allein | Leerer Stuhl, Kuchen mit einer Kerze, stummes Telefon, Kalender 24. DEZ → Geburtstag |
+| Umschlag | Bett, zitternde Hand übergibt den Umschlag, Nahaufnahme seiner Augen; Uhrticken setzt ein |
+| Uhr | Goldene Armbanduhr, Ticken wird langsamer und bleibt stehen, Stille – „Dann stirbt er.“ |
+| Twist | Thomas weint am Grab („jeden Sonntag angerufen“), zu Hause: zweiter Brief „Für Thomas. Falls er doch kommt.“ |
+| Split-Screen | Testament mit Stempel GÜLTIG / Thomas allein vor seinem Elternhaus, Badge „6 Wochen“ |
+| Ende | 1 s komplette Stille, Standbild beider Hände, Frage, 🏠 = annehmen / 💔 = ausschlagen, „Was im Brief steht → Teil 2“ |
+
+Musik (Klavier Am–F–C–G, wird langsam stärker) und Uhrticken werden in `render.py` mit numpy synthetisiert.
+
+```bash
+cd src/pflege
+python3 tts.py                 # Voiceover + Wort-Timings -> build/pflege/
+python3 render.py              # rendert ../../pflege-erbe-video.mp4
+python3 render.py info         # Zeitplan, Ticks, Untertitel-Blöcke
+python3 render.py preview 2 20 # Standbilder -> build/pflege/stills/
+```
