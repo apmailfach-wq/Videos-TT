@@ -11,17 +11,20 @@ wanted to apologise next week – too late. Then the second letter "Für Thomas.
 TITLE = "Das Erbe von Herrn Weber"
 
 SCENES = [
-    ("hook",      [("erzaehler", 0.00, 4.25, 0.20)]),
-    ("karten",    [("erzaehler", 4.95, 10.60, 0.25), ("weber", 0.00, 3.75, 0.10)]),
-    ("allein",    [("erzaehler", 20.35, 25.60, 0.20)]),
-    ("umschlag",  [("erzaehler", 26.05, 29.40, 0.20), ("weber", 6.05, 9.50, 0.15)]),
-    ("uhr",       [("erzaehler", 29.95, 31.15, 1.80)]),
-    ("sohn",      [("erzaehler", 31.70, 36.20, 0.70), ("thomas", 0.30, 7.76, 0.15)]),
-    ("brief",     [("erzaehler", 41.05, 45.60, 0.25)]),
-    ("brief_det", [("weber", 10.35, 12.96, 0.10)]),
-    ("testament", [("erzaehler", 46.15, 50.95, 0.25)]),
-    ("ende",      [("erzaehler", 68.05, 73.28, 0.35)]),
+    ("hook",      [("erzaehler", 0.00, 4.25, 0.15)]),
+    ("karten",    [("erzaehler", 4.95, 10.60, 0.20)]),
+    ("allein",    [("erzaehler", 20.35, 23.70, 0.15)]),
+    ("umschlag",  [("erzaehler", 26.05, 29.40, 0.15), ("weber", 6.05, 9.50, 0.10)]),
+    ("uhr",       [("erzaehler", 29.95, 31.15, 1.30)]),
+    ("sohn",      [("erzaehler", 31.70, 36.20, 0.50), ("thomas", 0.30, 7.76, 0.10)]),
+    ("brief",     [("erzaehler", 41.05, 45.60, 0.20)]),
+    ("brief_det", [("weber", 10.35, 12.96, 0.05)]),
+    ("testament", [("erzaehler", 46.15, 50.95, 0.20)]),
+    ("ende",      [("erzaehler", 68.05, 73.28, 0.30)]),
 ]
+
+# all voices are played 10 % faster (pitch kept) – tighter pacing
+SPEED = 1.10
 
 # words shown bigger + yellow in the captions
 PUNCH = {"Geheimnis.", "gestritten.", "entschuldigen.", "spät.", "geschummelt.", "91,", "nie.", "Tod", "Familie.", "stirbt", "Sonntag",

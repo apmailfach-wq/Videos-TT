@@ -66,7 +66,7 @@ SPEAKER_COL = {"erzaehler": (255, 255, 255), "weber": (160, 214, 255), "thomas":
                "anrufbeantworter": (170, 240, 170)}
 
 sys.path.insert(0, str(HERE))
-from script import SCENES, PUNCH, TITLE  # noqa: E402
+from script import SCENES, PUNCH, TITLE, SPEED  # noqa: E402
 
 
 @lru_cache(maxsize=None)
@@ -105,11 +105,12 @@ for key, segs in SCENES:
     VIS0.append(_c)
     for spk, cs, ce, pause, *fx in segs:
         _c += pause
-        words = [(w["start"] - cs + _c, w["end"] - cs + _c, w["text"])
+        words = [((w["start"] - cs) / SPEED + _c, (w["end"] - cs) / SPEED + _c, w["text"])
                  for w in TAKES[spk]["words"] if cs <= w["start"] and w["end"] <= ce + 0.12]
-        SEGS.append({"scene": key, "spk": spk, "g0": _c, "g1": _c + ce - cs, "cs": cs, "ce": ce,
+        dur = (ce - cs) / SPEED
+        SEGS.append({"scene": key, "spk": spk, "g0": _c, "g1": _c + dur, "cs": cs, "ce": ce,
                      "words": words, "fx": fx[0] if fx else None})
-        _c += ce - cs
+        _c += dur
 Q_END = SEGS[-1]["words"][-1][1]
 TOTAL = SEGS[-1]["g1"] + 2.9
 NFRAMES = int(math.ceil(TOTAL * FPS))
@@ -623,19 +624,61 @@ def legs_sit(P, who, x, s, seat, dirn, floor=FLOOR):
         P.ellipse((kx - S(50) + dirn * S(14), floor - S(52), kx + S(62) * 1 + dirn * S(14), floor + S(4)), SHOE)
 
 
+def capsule(P, p0, p1, w, fill, o):
+    """Rounded finger segment from p0 to p1."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    d = max(1e-3, math.hypot(dx, dy))
+    nx, ny = -dy / d * w / 2, dx / d * w / 2
+    ang = math.atan2(dy, dx)
+    pts = []
+    for k in range(9):                       # round tip
+        a = ang - math.pi / 2 + math.pi * k / 8
+        pts.append((p1[0] + math.cos(a) * w / 2, p1[1] + math.sin(a) * w / 2))
+    for k in range(9):                       # round base
+        a = ang + math.pi / 2 + math.pi * k / 8
+        pts.append((p0[0] + math.cos(a) * w / 2, p0[1] + math.sin(a) * w / 2))
+    _ = (nx, ny)
+    P.poly(pts, fill, w=o)
+
+
 def hand(P, x, y, r, skin, angle=0, o=OW):
+    """Hand with palm, four slightly curled fingers and a thumb. `angle` = direction the fingers point."""
     a = math.radians(angle)
-    tx, ty = x + math.cos(a) * r * 0.9, y - math.sin(a) * r * 0.9
-    P.ellipse((tx - r * 0.45, ty - r * 0.45, tx + r * 0.45, ty + r * 0.45), skin, w=o)
-    P.ellipse((x - r, y - r, x + r, y + r), skin, w=o)
+    d = (math.cos(a), -math.sin(a))                     # finger direction (screen coordinates)
+    n = (-d[1], d[0])                                   # across the palm
+    side = 1 if math.cos(a) >= 0 else -1                # thumb on the upper side of the hand
+    lo = o * 0.6
+    # thumb
+    tb = (x + n[0] * r * 0.55 * side, y + n[1] * r * 0.55 * side)
+    ta = a + side * math.radians(55)
+    te = (tb[0] + math.cos(ta) * r * 0.75, tb[1] - math.sin(ta) * r * 0.75)
+    capsule(P, tb, te, r * 0.42, skin, lo)
+    # fingers (middle ones longer), slightly fanned
+    for k, (off, ln) in enumerate(((-0.42, 0.62), (-0.14, 0.78), (0.14, 0.74), (0.42, 0.58))):
+        fa = a + math.radians((k - 1.5) * 5)
+        b = (x + d[0] * r * 0.45 + n[0] * r * off, y + d[1] * r * 0.45 + n[1] * r * off)
+        e = (b[0] + math.cos(fa) * r * ln, b[1] - math.sin(fa) * r * ln)
+        capsule(P, b, e, r * 0.34, skin, lo)
+    # palm (covers the bases)
+    pts = []
+    for k in range(20):
+        t = 2 * math.pi * k / 20
+        u, v = math.cos(t) * r * 0.72, math.sin(t) * r * 0.64
+        pts.append((x + d[0] * u + n[0] * v, y + d[1] * u + n[1] * v))
+    P.poly(pts, skin, w=lo)
+    # knuckle crease
+    P.line([(x + d[0] * r * 0.42 + n[0] * r * 0.4, y + d[1] * r * 0.42 + n[1] * r * 0.4),
+            (x + d[0] * r * 0.42 - n[0] * r * 0.4, y + d[1] * r * 0.42 - n[1] * r * 0.4)],
+           tuple(max(0, c - 40) for c in skin), max(2, o * 0.35))
 
 
 ARM_L1, ARM_L2 = 172, 158   # upper arm, forearm (world px at s=1)
 
 
 def ik_arm(pts, s):
-    """Shoulder -> elbow -> hand with fixed segment lengths. The middle point of `pts` is only a
-    hint which side the elbow bends to; a hand that is too far away is pulled in."""
+    """Shoulder -> elbow -> hand. The middle point is where the elbow should be (kept within upper-arm
+    length). A hand closer than the forearm length is fine (forearm points towards the camera =
+    foreshortened, as with elbows at the body). A hand too far away is pulled in; never stretched."""
     (sx, sy), (tx, ty) = pts[0], pts[-1]
     hx, hy = pts[1] if len(pts) > 2 else ((sx + tx) / 2, (sy + ty) / 2 + 60)
     l1, l2 = ARM_L1 * s, ARM_L2 * s
@@ -644,6 +687,13 @@ def ik_arm(pts, s):
     if d > l1 + l2 - 2:
         k = (l1 + l2 - 2) / d
         tx, ty, dx, dy, d = sx + dx * k, sy + dy * k, dx * k, dy * k, l1 + l2 - 2
+    ex_, ey_ = hx - sx, hy - sy
+    de = max(1e-3, math.hypot(ex_, ey_))
+    if de > l1:
+        ex_, ey_ = ex_ * l1 / de, ey_ * l1 / de
+    e = (sx + ex_, sy + ey_)
+    if math.hypot(tx - e[0], ty - e[1]) <= l2:
+        return [(sx, sy), e, (tx, ty)]
     d = max(d, abs(l1 - l2) + 1)
     a = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
     h = math.sqrt(max(0.0, l1 * l1 - a * a))
@@ -660,8 +710,8 @@ def arm(P, who, pts, s=1.0, hand_angle=90, watch_on=False):
     P.stroke(pts, sleeve, 54 * s)
     if watch_on:
         (x0, y0), (x1, y1) = pts[-2], pts[-1]
-        t = 0.78
-        watch(P, lerp(x0, x1, t), lerp(y0, y1, t), 20 * s)
+        t = 0.8
+        watch(P, lerp(x0, x1, t), lerp(y0, y1, t), 20 * s, (x1 - x0, y1 - y0), 54 * s)
     hand(P, pts[-1][0], pts[-1][1], 30 * s, SKIN[who], angle=hand_angle)
 
 
@@ -689,8 +739,15 @@ def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **f
     return {"cy": cy, "sh": sh}
 
 
-def watch(P, x, y, r):
-    P.rect((x - r * 0.7, y - r * 1.5, x + r * 0.7, y + r * 1.5), (110, 70, 40), r=r * 0.3, w=OW * 0.6)
+def watch(P, x, y, r, along=(1.0, 0.0), arm_w=54):
+    """Wrist watch: the strap wraps across the forearm (perpendicular to it), exactly as wide as the arm."""
+    d = math.hypot(*along) or 1
+    ux, uy = along[0] / d, along[1] / d            # along the forearm
+    nx, ny = -uy, ux                               # across the forearm
+    hw, ht = arm_w / 2 + 1, r * 0.62
+    P.poly([(x + nx * hw - ux * ht, y + ny * hw - uy * ht), (x + nx * hw + ux * ht, y + ny * hw + uy * ht),
+            (x - nx * hw + ux * ht, y - ny * hw + uy * ht), (x - nx * hw - ux * ht, y - ny * hw - uy * ht)],
+           (110, 70, 40), w=OW * 0.5)
     P.ellipse((x - r, y - r, x + r, y + r), GOLD, w=OW * 0.6)
     P.ellipse((x - r * 0.62, y - r * 0.62, x + r * 0.62, y + r * 0.62), (250, 244, 226), w=0)
 
@@ -849,8 +906,8 @@ def you_with_envelope(P, x, T, look=(0.8, 0.6), mouth="sad", brows="sad", s=1.0,
     cy = k["cy"]
     br = math.sin(T * 1.6) * 3
     envelope(P, x + 10, cy + 380 + br, 230, 150)
-    arm(P, "you", [k["sh"][0], (x - 220, cy + 440), (x - 100, cy + 400 + br)], hand_angle=60)
-    arm(P, "you", [k["sh"][1], (x + 220, cy + 440), (x + 120, cy + 385 + br)], hand_angle=120)
+    arm(P, "you", [k["sh"][0], (x - 150, cy + 390), (x - 92, cy + 410 + br)], hand_angle=60)
+    arm(P, "you", [k["sh"][1], (x + 150, cy + 390), (x + 112, cy + 400 + br)], hand_angle=120)
 
 
 CAM_STAND = fit(FLOOR - 1050, FLOOR + 10, 540)
@@ -866,7 +923,7 @@ def sh_hook(P, T):
 def sh_karten(P, T):
     cheat = wt("karten", "Beim")
     laugh = wt("karten", "geschummelt")
-    ws = seg_of("karten", "weber")
+    ws = {"g0": laugh + 1.0, "g1": laugh + 1.0}             # end of the shared laugh
     seat = FLOOR - 330
     chair(P, 260, seat)
     chair(P, 820, seat)
@@ -887,24 +944,25 @@ def sh_karten(P, T):
     P.rect((450, top - 110, 520, top - 40), (250, 250, 246), r=10)
     # Weber: fan of cards in his right hand, card out of the left sleeve
     cy = k["cy"]
-    arm(P, "weber", [k["sh"][1], (470, cy + 420), (430, cy + 330)], hand_angle=100)
+    arm(P, "weber", [k["sh"][1], (420, cy + 380), (430, cy + 330)], hand_angle=100)
     for i, a in enumerate((-25, -10, 5, 20)):
         card(P, 425 + i * 12, cy + 280, a, "♠♥♣♦"[i], sc=0.9)
     pull = ease_out((T - cheat) / 1.4)
     cuff = (190, cy + 380)
     if T > cheat - 0.2:
         card(P, cuff[0] + 30 + 12 * pull, cuff[1] - 20 - 110 * pull, -14, "♥", sc=0.9)
-    arm(P, "weber", [k["sh"][0], (30, cy + 460), cuff], hand_angle=40, watch_on=True)
+    arm(P, "weber", [k["sh"][0], (120, cy + 400), cuff], hand_angle=40, watch_on=True)
     # you: cards in both hands over the table
     cy = y["cy"]
-    arm(P, "you", [y["sh"][0], (590, cy + 450), (650, cy + 360)], hand_angle=60)
+    arm(P, "you", [y["sh"][0], (680, cy + 400), (650, cy + 360)], hand_angle=60)
     for i, a in enumerate((-12, 0, 12)):
         card(P, 680 + i * 16, cy + 320, a, back=True, sc=0.9)
-    arm(P, "you", [y["sh"][1], (1050, cy + 450), (720, cy + 380)], hand_angle=120)
+    arm(P, "you", [y["sh"][1], (960, cy + 400), (760, cy + 390)], hand_angle=120)
 
 
 def sh_allein(P, T):
-    weih, geb = wt("allein", "Weihnachten"), wt("allein", "Geburtstag")
+    weih = wt("allein", "Weihnachten")
+    geb = weih + 1.1                                        # calendar keeps turning: birthday in March, nobody
     seat = FLOOR - 330
     # wall calendar
     P.rect((120, 720, 330, 940), WHITE, r=10)
@@ -934,8 +992,8 @@ def sh_allein(P, T):
     P.rect((px - 82, py - 52, px + 82, py - 20), (176, 164, 140), r=16)
     P.ellipse((px - 28, py - 14, px + 28, py + 36), (236, 230, 214), w=5)
     cy = k["cy"]
-    arm(P, "weber", [k["sh"][0], (560, cy + 470), (650, cy + 420)], hand_angle=60, watch_on=True)
-    arm(P, "weber", [k["sh"][1], (1040, cy + 470), (720, cy + 440)], hand_angle=120)
+    arm(P, "weber", [k["sh"][0], (670, cy + 400), (650, cy + 420)], hand_angle=60, watch_on=True)
+    arm(P, "weber", [k["sh"][1], (960, cy + 410), (720, cy + 440)], hand_angle=120)
 
 
 def sh_umschlag(P, T):
@@ -962,8 +1020,8 @@ def sh_umschlag(P, T):
     reach = ease((T - wt("umschlag", "Umschlag") + 0.5) / 0.7)
     lift = ease((T - s6["g0"] + 0.1) / 0.9)
     trem = (math.sin(T * 31) * 1.2 + math.sin(T * 19) * 0.8)
-    bl = 1318                                                     # top of the blanket under the hand
-    hx, hy = lerp(560, 640, slide) - 40 * lift, bl + trem * (1 - lift)
+    bl = 1372                                                     # surface of the blanket where the hand lies
+    hx, hy = lerp(520, 600, slide) - 30 * lift, bl + trem * (1 - lift)
     yx = 860
     k = figure(P, "you", yx, arms=None, mouth="smile" if T > s6["g1"] - 0.2 else ("tremble" if T > s6["g0"] else "sad"),
                eyes="wet" if T > s6["g0"] else "open", brows="worried" if T > s6["g0"] else "sad",
@@ -975,21 +1033,23 @@ def sh_umschlag(P, T):
     env = (lerp(hx + 50, chest[0], lift), lerp(bl - 4, chest[1] - 10, lift))
     ew, eh = lerp(150, 170, lift), lerp(70, 110, lift)            # lying flat on the bed -> held upright
     envelope(P, env[0], env[1], ew, eh)
-    fa0 = (wx + 150, bl + 22)                                     # elbow under the blanket edge
-    P.stroke([fa0, (hx - 20, hy + 6)], SWEAT, 50)
-    watch(P, lerp(fa0[0], hx, 0.8), lerp(fa0[1], hy + 4, 0.8), 18)
-    hand(P, hx, hy, 28, SKIN["weber"], angle=10)
+    shw = (wx + 108, wcy + 192)                                   # his shoulder, above the blanket
+    elb = (wx + 150, bl + 14)                                     # elbow lying on the blanket
+    P.shadow((elb[0] - 30, bl + 10, hx + 40, bl + 44), 120)        # soft shadow of the arm on the blanket
+    P.stroke([shw, elb, (hx - 18, hy + 4)], SWEAT, 44)
+    watch(P, lerp(elb[0], hx, 0.78), lerp(elb[1], hy + 3, 0.78), 17, (hx - elb[0], hy - elb[1]), 44)
+    hand(P, hx, hy, 27, SKIN["weber"], angle=5)
     # your left hand: hangs -> grips the envelope on the bed -> carries it to the chest
     hang = (yx - 150, cy + 560)
     grip = (env[0] + ew / 2 - 10, env[1] + 6)
     lh = (lerp(hang[0], grip[0], reach), lerp(hang[1], grip[1], reach))
     if lift > 0:
         lh = (env[0] - ew / 2 + 8, env[1] + 12)
-    arm(P, "you", [k["sh"][0], (yx - 230, cy + 420), lh], hand_angle=110 if lift > 0.5 else 200)
+    arm(P, "you", [k["sh"][0], (yx - 150, cy + 400), lh], hand_angle=110 if lift > 0.5 else 200)
     # right hand joins at the chest once the envelope is up
     j = ease((T - s6["g0"] - 0.6) / 0.6)
     rh = (lerp(yx + 150, env[0] + ew / 2 - 8, j), lerp(cy + 560, env[1] + 14, j))
-    arm(P, "you", [k["sh"][1], (yx + 200, cy + 420), rh], hand_angle=lerp(50, 70, j))
+    arm(P, "you", [k["sh"][1], (yx + 150, cy + 400), rh], hand_angle=lerp(50, 70, j))
 
 
 def sh_uhr(P, T):
@@ -1034,8 +1094,8 @@ def sh_sohn(P, T):
                red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
                tears=((lt * 0.45) % 1, (lt * 0.45 + 0.5) % 1), blink=blinking(T, 3))
     cy = k["cy"]
-    arm(P, "thomas", [k["sh"][0], (760 - 170, cy + 420), (760 - 40, cy + 400)], 1.03, hand_angle=70)
-    arm(P, "thomas", [k["sh"][1], (760 + 165, cy + 400), (760 + 150, cy + 570)], 1.03, hand_angle=50)
+    arm(P, "thomas", [k["sh"][0], (760 - 150, cy + 390), (760 - 60, cy + 420)], 1.03, hand_angle=70)
+    arm(P, "thomas", [k["sh"][1], (760 + 140, cy + 390), (760 + 145, cy + 560)], 1.03, hand_angle=50)
     snowfall(P, T, seed=5)
 
 
@@ -1067,11 +1127,11 @@ def sh_brief(P, T, detail=False):
         envelope(P, ex0, top - 50, 230, 100, flap_open=1)
         br = math.sin(T * 1.6) * 2
         # left hand holds the big envelope at its left edge, right hand opens the flap and pulls the letter
-        arm(P, "you", [k["sh"][0], (360, cy + 400), (ex0 - 110, top - 50 + br)], hand_angle=30)
+        arm(P, "you", [k["sh"][0], (390, cy + 390), (ex0 - 110, top - 50 + br)], hand_angle=30)
         rx, ry = lerp(ex0 + 20, ex0 + 90, op), lerp(top - 110, top - 80, op)
         if pull > 0:
             rx, ry = lerp(rx, ex0 + 100, pull), lerp(ry, ly + 20, pull)
-        arm(P, "you", [k["sh"][1], (730, cy + 400), (rx, ry)], hand_angle=lerp(120, 80, op))
+        arm(P, "you", [k["sh"][1], (690, cy + 390), (rx, ry)], hand_angle=lerp(120, 80, op))
         return
     # detail: the second letter held up in both hands, Weber's handwriting appears
     w1 = seg_of("brief_det", "weber")
@@ -1167,8 +1227,8 @@ def sh_ende(P, T):
     envelope(P, 660, cy + 420 + br, 220, 150, seal=True, fill=(250, 244, 228))
     f = font(F_HAND, 34)
     P.text((660 - f.getlength("Für Thomas") / 2, cy + 460 + br), "Für Thomas", F_HAND, 34, INKB, anchor="lm")
-    arm(P, "you", [k["sh"][0], (330, cy + 400), (335, cy + 470 + br)], hand_angle=40)
-    arm(P, "you", [k["sh"][1], (750, cy + 400), (765, cy + 460 + br)], hand_angle=140)
+    arm(P, "you", [k["sh"][0], (395, cy + 390), (340, cy + 470 + br)], hand_angle=40)
+    arm(P, "you", [k["sh"][1], (685, cy + 390), (760, cy + 460 + br)], hand_angle=140)
 
 
 CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)
@@ -1384,8 +1444,9 @@ def frame(n):
 
 
 # ================================================================ audio
-def load_mp3(path):
-    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1",
+def load_mp3(path, speed=1.0):
+    af = ["-af", f"atempo={speed}"] if speed != 1.0 else []
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path), *af, "-f", "f32le", "-ac", "1",
                                    "-ar", str(SR), "-"])
     return np.frombuffer(raw, np.float32).copy()
 
@@ -1429,8 +1490,8 @@ def make_audio():
         if not f.exists():
             sys.exit(f"missing voice take {f} – download it first (see assets/pflege/voice/takes.json)")
         if f not in cache:
-            cache[f] = load_mp3(f)
-        v = cache[f][int(s["cs"] * SR):int(s["ce"] * SR)]
+            cache[f] = load_mp3(f, SPEED)
+        v = cache[f][int(s["cs"] / SPEED * SR):int(s["ce"] / SPEED * SR)]
         if s["fx"] == "phone":
             v = phone_fx(v)
         env = np.minimum(1, np.minimum(np.arange(len(v)), np.arange(len(v))[::-1]) / (0.03 * SR))
@@ -1453,7 +1514,8 @@ def make_audio():
             a = int((t0 + off) * SR)
             nt = piano_note(midi(m), 3.4, amp * grow)
             e = min(n, a + len(nt))
-            music[a:e] += nt[:e - a]
+            if e > a:
+                music[a:e] += nt[:e - a]
         b += 1
     for m, amp in ((45, 0.35), (57, 0.25), (64, 0.2), (69, 0.2), (72, 0.18)):
         a = int((Q_END + 0.15) * SR)
