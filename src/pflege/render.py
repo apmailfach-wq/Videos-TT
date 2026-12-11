@@ -896,9 +896,12 @@ CAM_SIT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 
 def sh_hook(P, T):
-    grave(P, 700, 1180, 920, 1590)
-    if HOOK2 and T < HOOK2_END + 0.4:
+    if HOOK2:   # re-upload: no cemetery at the start (it scares viewers away) – warm kitchen, testament pops out
         hook2_letter(P, T)
+        return
+    grave(P, 700, 1180, 920, 1590)
+    if False:
+        pass
     else:
         you_with_envelope(P, 340, T, look=(0.9, 0.7), eyes="wet", mouth="tremble", brows="worried")
     snowfall(P, T)
@@ -907,8 +910,11 @@ def sh_hook(P, T):
 def hook2_letter(P, T):
     """Opening for the re-upload: he tears the envelope open, the testament with the house shoots up."""
     x = 340
-    k = figure(P, "you", x, arms=None, mouth="o" if T > 0.5 else "sad", eyes="wide" if T > 0.5 else "wet",
-               brows="up" if T > 0.5 else "worried", look=(0.2, 0.9), blink=False)
+    late = T > HOOK2_END + 0.3
+    k = figure(P, "you", x, arms=None, mouth="tremble" if late else ("o" if T > 0.5 else "sad"),
+               eyes="wet" if late else ("wide" if T > 0.5 else "wet"),
+               brows="worried" if late else ("up" if T > 0.5 else "worried"), look=(0.2, 0.9),
+               blink=blinking(T) if late else False)
     cy = k["cy"]
     up = ease_out((T - 0.25) / 0.45)
     shake = math.sin(T * 40) * 4 * (1 - clamp01(T / 0.3))
@@ -1311,6 +1317,10 @@ SHOTS = {
 }
 
 
+if HOOK2:
+    SHOTS["hook"] = (set_kitchen, sh_hook, CAM_STAND, ((255, 180, 110), 0.14), (700, 600, 1100, 0.45, (255, 214, 150)))
+
+
 # ================================================================ compositing
 @lru_cache(maxsize=1)
 def vignette():
@@ -1684,3 +1694,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
