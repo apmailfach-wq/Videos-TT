@@ -63,7 +63,7 @@ SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
 SPEAKER_COL = {"erzaehler": (255, 255, 255), "weber": (160, 214, 255), "thomas": (255, 190, 140),
-               "anrufbeantworter": (170, 240, 170)}
+               "anrufbeantworter": (170, 240, 170), "erzaehler_weihnachten": (255, 255, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED  # noqa: E402
@@ -409,8 +409,8 @@ def hair(P, who, cx, cy, s):
         line.append((x, y + (S(dip) if k % 2 else -S(4))))
     line += [(cx - S(rx - 14), cy + S(ry * top + 10)), (cx - S(rx - 6), cy + S(side))]
     P.poly(outer + line, base, ol=dark, w=OW * 0.6)
-    for k in range(7):                                 # strands
-        x0 = cx - S(60) + k * S(20)
+    for k in range(4):                                 # strands
+        x0 = cx - S(48) + k * S(30)
         P.line([(x0 + S(8), cy - S(ry - 8)), (x0 - S(6), cy - S(ry) * 0.72), (x0 - S(14), cy + S(ry * top + 12))],
                dark, S(4))
     P.arc((cx - S(50), cy - S(ry + 8), cx + S(30), cy - S(60)), 200, 290, light, S(6))   # highlight
@@ -937,19 +937,66 @@ def sh_karten(P, T):
     arm(P, "you", [y["sh"][1], (960, cy + 400), (760, cy + 390)], hand_angle=120)
 
 
+def xmas_tree(P, x, base, T):
+    """Big decorated Christmas tree: pot, three tiers, baubles, garland, twinkling lights, star."""
+    P.shadow((x - 150, base - 20, x + 150, base + 26), 120)
+    P.rect((x - 60, base - 110, x + 60, base), (170, 70, 60), r=10)                 # pot
+    P.rect((x - 16, base - 170, x + 16, base - 100), (110, 70, 44), r=4, w=5)        # trunk
+    tiers = [(base - 150, 190, 230), (base - 340, 155, 210), (base - 510, 115, 190)]
+    for yb, hw, ht in tiers:
+        P.poly([(x - hw, yb), (x + hw, yb), (x, yb - ht)], (52, 128, 72))
+        P.poly([(x - hw * 0.55, yb), (x + hw * 0.1, yb), (x - hw * 0.2, yb - ht * 0.55)], (44, 110, 62), w=0)
+    top = tiers[-1][0] - tiers[-1][2]
+    for yb, hw, ht in tiers:                                                         # garland
+        P.arc((x - hw * 0.85, yb - ht * 0.55, x + hw * 0.85, yb - ht * 0.05), 20, 160, GOLD, 6)
+    rnd = random.Random(12)
+    cols = [(214, 58, 64), GOLD, (70, 120, 210), (230, 230, 240)]
+    for k in range(18):                                                              # baubles
+        tier = k % 3
+        yb, hw, ht = tiers[tier]
+        v = rnd.uniform(0.15, 0.9)
+        yy = yb - ht * (1 - v) * 0.9 - 12
+        xx = x + rnd.uniform(-1, 1) * hw * v * 0.85
+        r = 13
+        P.ellipse((xx - r, yy - r, xx + r, yy + r), cols[k % 4], w=4)
+        P.ellipse((xx - 6, yy - 7, xx - 1, yy - 2), WHITE, w=0)
+    for k in range(22):                                                              # twinkling lights
+        tier = k % 3
+        yb, hw, ht = tiers[tier]
+        v = rnd.uniform(0.1, 0.95)
+        yy = yb - ht * (1 - v) * 0.95 - 4
+        xx = x + rnd.uniform(-1, 1) * hw * v * 0.9
+        on = math.sin(T * 4 + k * 1.7) > -0.2
+        if on:
+            P.ellipse((xx - 9, yy - 9, xx + 9, yy + 9), (255, 236, 150), w=0)
+        P.ellipse((xx - 4, yy - 4, xx + 4, yy + 4), (255, 250, 220) if on else (150, 130, 90), w=0)
+    pts = []
+    for k in range(10):                                                              # star
+        a = math.radians(-90 + k * 36)
+        r = 36 if k % 2 == 0 else 15
+        pts.append((x + math.cos(a) * r, top - 6 + math.sin(a) * r))
+    P.ellipse((x - 46, top - 52, x + 46, top + 40), (255, 236, 150), w=0)
+    P.poly(pts, (255, 214, 60), w=5)
+    for k, gx in enumerate((x - 90, x + 40)):                                        # presents nobody opens
+        P.rect((gx, base - 70, gx + 70, base), (200, 60, 70) if k else (70, 120, 200), r=6)
+        P.rect((gx + 30, base - 70, gx + 40, base), GOLD, w=0)
+
+
 def sh_allein(P, T):
     weih = wt("allein", "Weihnachten")
     geb = weih + 1.1                                        # calendar keeps turning: birthday in March, nobody
     seat = FLOOR - 330
+    page0 = "24" if T < geb - 0.15 else "12"
+    if page0 == "24":                                       # Christmas Eve: the decorated tree, nobody comes
+        xmas_tree(P, 30, FLOOR - 10, T)
     # wall calendar
     P.rect((120, 720, 330, 940), WHITE, r=10)
     P.rect((120, 720, 330, 780), RED, r=10)
     page = "24" if T < geb - 0.15 else "12"
     P.text((225, 752), "DEZ" if page == "24" else "MÄR", F_DV, 36, WHITE)
     P.text((225, 865), page, F_DV, 92, OL)
-    if T > weih - 0.1 and page == "24":
-        P.poly([(345, 780), (380, 850), (310, 850)], (60, 130, 80), w=5)
-    chair(P, 260, seat)                                     # empty chair
+
+    chair(P, 340, seat)                                     # empty chair
     chair(P, 820, seat)
     tear = ((T - geb) * 0.45 % 1,) if T > geb else ()
     k = figure(P, "weber", 820, pose="sit", dirn=-1, arms=None, mouth="tremble" if T > weih else "sad",
@@ -1113,23 +1160,23 @@ def sh_brief(P, T, detail=False):
         arm(P, "you", [k["sh"][0], (400, cy + 400), (ex - w / 2 + 12, ey + 30)], hand_angle=20)
         arm(P, "you", [k["sh"][1], (680, cy + 400), (ex + w / 2 - 12, ey + 30)], hand_angle=160)
         return
-    # detail: the second letter held up in both hands, Weber's handwriting appears
-    w1 = seg_of("brief_det", "weber")
-    lx, ly, lw, lh = 650, 1040, 330, 220
+    # closer shot: he holds the second letter up in front of his chest with both hands at its sides,
+    # arms from his own shoulders; Weber's handwriting appears while we hear him
+    br = math.sin(T * 1.6) * 2
+    lx, ly, lw, lh = 540, top - 110 + br, 290, 185
     envelope(P, lx, ly, lw, lh, seal=True, fill=(250, 244, 228))
-    for txt, t0, yo, size in (("Für Thomas.", wt("brief_det", "Für"), 0.18, 36),
-                              ("Falls er doch kommt.", wt("brief_det", "Falls"), 0.36, 26)):
+    for txt, t0, yo, size in (("Für Thomas.", wt("brief_det", "Für"), 0.24, 36),
+                              ("Falls er doch kommt.", wt("brief_det", "Falls"), 0.40, 27)):
         p = clamp01((T - t0) / 0.8)
         n = int(len(txt) * p)
         if n:
             f = font(F_HAND, size)
             P.text((lx - f.getlength(txt) / 2, ly + lh * yo), txt[:n], F_HAND, size, INKB, anchor="lm")
-    _ = w1
-    arm(P, "you", [(lx - 330, ly + 330), (lx - lw / 2 - 10, ly + 70)], hand_angle=60)
-    arm(P, "you", [(lx + 330, ly + 330), (lx + lw / 2 + 10, ly + 70)], hand_angle=120)
+    arm(P, "you", [k["sh"][0], (400, cy + 400), (lx - lw / 2 + 12, ly + 30)], hand_angle=20)
+    arm(P, "you", [k["sh"][1], (680, cy + 400), (lx + lw / 2 - 12, ly + 30)], hand_angle=160)
 
 
-CAM_BRIEF_DET = (650, 1030, 2.3)
+CAM_BRIEF_DET = (540, 1010, 1.38)
 
 
 def testament_paper(P, cx, cy, w, h, T, stamp_t=None):
@@ -1245,7 +1292,7 @@ def vignette():
 
 
 _SET_CACHE = {}
-BLUR = {"brief_det": 7}
+BLUR = {"brief_det": 4.5}
 
 
 def render_set(key, set_fn, cam):

@@ -1105,5 +1105,59 @@
    "take1": "ab_take1.mp3 (GMAHRflhZkg16OxvBRyN)",
    "take2": "ab_take2.mp3 (lAK9IyJKHQvT4s23p8tH)"
   }
+ },
+ "erzaehler_weihnachten": {
+  "voice": "Hendryk – Warm German Narrator",
+  "voice_id": "E24smZIjLKOHpdyhkYjY",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "erzaehler3_take1.mp3",
+  "duration": 3.6,
+  "takes": {
+   "take1": "erzaehler3_take1.mp3 (FY2hi62XKYzBhFaefrBK)",
+   "take2": "erzaehler3_take2.mp3 (JTWjD2DtaNfqMyxaObyq)"
+  },
+  "words": [
+   {
+    "text": "Sein",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "Sohn",
+    "start": 0.4,
+    "end": 0.64
+   },
+   {
+    "text": "kam",
+    "start": 0.72,
+    "end": 1.04
+   },
+   {
+    "text": "nie.",
+    "start": 1.12,
+    "end": 1.72
+   },
+   {
+    "text": "Nicht",
+    "start": 2.0,
+    "end": 2.24
+   },
+   {
+    "text": "mal",
+    "start": 2.32,
+    "end": 2.48
+   },
+   {
+    "text": "an",
+    "start": 2.56,
+    "end": 2.64
+   },
+   {
+    "text": "Weihnachten.",
+    "start": 2.72,
+    "end": 3.6
+   }
+  ]
  }
 }

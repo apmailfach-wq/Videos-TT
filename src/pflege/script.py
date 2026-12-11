@@ -13,7 +13,7 @@ TITLE = "Das Erbe von Herrn Weber"
 SCENES = [
     ("hook",      [("erzaehler", 0.00, 4.25, 0.15)]),
     ("karten",    [("erzaehler", 4.95, 10.60, 0.20)]),
-    ("allein",    [("erzaehler", 20.35, 23.70, 0.15)]),
+    ("allein",    [("erzaehler_weihnachten", 0.00, 3.60, 0.15)]),
     ("umschlag",  [("erzaehler", 26.05, 29.40, 0.15), ("weber", 6.05, 9.50, 0.10)]),
     ("uhr",       [("erzaehler", 29.95, 31.15, 1.30)]),
     ("sohn",      [("erzaehler", 31.70, 36.20, 0.50), ("thomas", 0.30, 7.76, 0.10)]),
