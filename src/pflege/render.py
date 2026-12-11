@@ -34,6 +34,7 @@ FONTS = ROOT / "fonts"
 OUTFILE = ROOT / os.environ.get("VIDEO_OUT", "pflege-erbe-video.mp4")
 W, H, FPS, SS = 1080, 1920, 30, 2
 SR = 44100
+MUSIC = float(os.environ.get("MUSIC", "0"))   # 0 = no background music (added later in TikTok), 1 = piano
 
 SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 108, 972, 230, 1536
 SAFE_CX, SAFE_CY = (SAFE_X0 + SAFE_X1) / 2, (SAFE_Y0 + SAFE_Y1) / 2      # 540, 883
@@ -1564,7 +1565,7 @@ def make_audio():
     # music: only the watch-stop silence; otherwise it carries through the question and fades out softly
     g = np.clip((T_STOP - 0.3 - tt) / 0.6, 0, 1) + np.clip((tt - (sstart("sohn") + 0.3)) / 1.5, 0, 1)
     g *= np.clip((TOTAL - tt) / 2.2, 0, 1) ** 1.5
-    music *= np.clip(g, 0, 1).astype(np.float32) * 0.16
+    music *= np.clip(g, 0, 1).astype(np.float32) * 0.16 * MUSIC   # music is added in TikTok
     fx = np.zeros(n, np.float32)
     tick = np.zeros(n, np.float32)
     rng = np.random.default_rng(2)
@@ -1600,6 +1601,15 @@ def main():
         for b in BLOCKS:
             print(f"  {b['t0']:6.2f}-{b['t1']:6.2f} [{b['spk']}] {' '.join(w[2] for w in b['words'])}")
         print("total", round(TOTAL, 2))
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "audio":   # only rebuild the sound track, keep the picture
+        wav = make_audio()
+        tmp = OUTFILE.with_suffix(".tmp.mp4")
+        subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", str(OUTFILE), "-i", str(wav), "-map", "0:v",
+                               "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                               "-movflags", "+faststart", str(tmp)])
+        tmp.replace(OUTFILE)
+        print("audio replaced ->", OUTFILE)
         return
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         out = BUILD / "stills"

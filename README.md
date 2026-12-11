@@ -100,8 +100,8 @@ Titelpille „Das Erbe von Herrn Weber“ bei y 320, am Ende „Drück + zum Fol
 
 Ablauf: Friedhof (Hook) → Mau-Mau-Rückblende → leerer Stuhl/Kuchen → Umschlag am Bett → Uhr bleibt stehen
 („Dann stirbt er.“) → Thomas am Grab („Wir haben uns vor drei Jahren gestritten …“) → zweiter Brief „Für Thomas.
-Falls er doch kommt.“ → Split-Screen Testament/Haus → Frage + 🏠/💔-Abstimmung. Die Musik bleibt bis zum Schluss
-und blendet weich aus (nur beim Stehenbleiben der Uhr ist sie kurz weg).
+Falls er doch kommt.“ → Split-Screen Testament/Haus → Frage + 🏠/💔-Abstimmung. Ohne Hintergrundmusik (die kommt in TikTok
+dazu); `MUSIC=1 python3 render.py` legt das Klavier wieder darunter. Nur den Ton neu bauen: `python3 render.py audio`.
 
 ```bash
 cd src/pflege
