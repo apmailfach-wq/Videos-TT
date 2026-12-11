@@ -899,25 +899,39 @@ def sh_umschlag(P, T):
     P.rect((60, 1470, 720, 1540), (150, 100, 70), r=12)                 # bed frame
     for x in (70, 670):
         P.rect((x, 1540, x + 40, 1700), (130, 86, 60), r=6, w=6)
-    give = ease((T - s5["g0"] - 0.3) / 1.4)
-    take = ease((T - wt("umschlag", "Umschlag") + 0.3) / 0.7)
-    back = ease((T - s6["g0"] + 0.2) / 0.8)
-    trem = (math.sin(T * 38) * 3 + math.sin(T * 23) * 2) * (1 - back)
-    hx, hy = lerp(lerp(430, 560, give), 470, back), lerp(lerp(1330, 1220, give), 1330, back) + trem
-    # you, standing at the bedside
+    # Weber's hand rests on the blanket the whole time; he only slides the envelope a little towards you.
+    # You reach down, take it and hold it in front of your chest with both hands.
+    slide = ease((T - s5["g0"] - 0.4) / 1.3)
+    reach = ease((T - wt("umschlag", "Umschlag") + 0.5) / 0.7)
+    lift = ease((T - s6["g0"] + 0.1) / 0.9)
+    trem = (math.sin(T * 31) * 1.2 + math.sin(T * 19) * 0.8)
+    bl = 1318                                                     # top of the blanket under the hand
+    hx, hy = lerp(560, 640, slide) - 40 * lift, bl + trem * (1 - lift)
     yx = 860
     k = figure(P, "you", yx, arms=None, mouth="smile" if T > s6["g1"] - 0.5 else "sad",
-               eyes="wet" if T > s6["g0"] else "open", brows="sad", look=(-0.9, 0.5), blink=blinking(T, 2))
+               eyes="wet" if T > s6["g0"] else "open", brows="sad",
+               look=(-0.9, 0.8) if lift < 0.5 else (-0.8, 0.2), blink=blinking(T, 2))
     cy = k["cy"]
-    arm(P, "you", [k["sh"][1], (yx + 215, cy + 400), (yx + 205, cy + 560)], hand_angle=50)
-    if take < 1 or back == 0:
-        envelope(P, hx + 80, hy - 20, 150, 100)
-    ex, ey = lerp(yx - 205, hx + 150, take), lerp(cy + 560, hy - 10, take)
-    if back > 0:
-        ex, ey = lerp(hx + 150, yx - 60, back), lerp(hy - 10, cy + 390, back)
-        envelope(P, ex - 50, ey + 10, 150, 100)
-    arm(P, "weber", [(wx + 105, 1300), (wx + 230, 1400), (hx, hy)], 1.0, hand_angle=70, watch_on=True)
-    arm(P, "you", [k["sh"][0], (yx - 240, cy + 420), (ex, ey)], hand_angle=110)
+    br = math.sin(T * 1.6) * 3 * lift                              # breathing while holding it
+    chest = (yx - 20, cy + 400 + br)
+    env = (lerp(hx + 50, chest[0], lift), lerp(bl - 4, chest[1] - 10, lift))
+    ew, eh = lerp(150, 170, lift), lerp(70, 110, lift)            # lying flat on the bed -> held upright
+    envelope(P, env[0], env[1], ew, eh)
+    fa0 = (wx + 150, bl + 22)                                     # elbow under the blanket edge
+    P.stroke([fa0, (hx - 20, hy + 6)], SWEAT, 50)
+    watch(P, lerp(fa0[0], hx, 0.8), lerp(fa0[1], hy + 4, 0.8), 18)
+    hand(P, hx, hy, 28, SKIN["weber"], angle=10)
+    # your left hand: hangs -> grips the envelope on the bed -> carries it to the chest
+    hang = (yx - 150, cy + 560)
+    grip = (env[0] + ew / 2 - 10, env[1] + 6)
+    lh = (lerp(hang[0], grip[0], reach), lerp(hang[1], grip[1], reach))
+    if lift > 0:
+        lh = (env[0] - ew / 2 + 8, env[1] + 12)
+    arm(P, "you", [k["sh"][0], (yx - 230, cy + 420), lh], hand_angle=110 if lift > 0.5 else 200)
+    # right hand joins at the chest once the envelope is up
+    j = ease((T - s6["g0"] - 0.6) / 0.6)
+    rh = (lerp(yx + 150, env[0] + ew / 2 - 8, j), lerp(cy + 560, env[1] + 14, j))
+    arm(P, "you", [k["sh"][1], (yx + 200, cy + 420), rh], hand_angle=lerp(50, 70, j))
 
 
 def sh_uhr(P, T):
@@ -964,25 +978,36 @@ def sh_sohn(P, T):
 
 def sh_brief(P, T, detail=False):
     seat = FLOOR - 330
-    chair(P, 330, seat, col=(110, 80, 60))
-    k = figure(P, "you", 330, pose="sit", dirn=1, arms=None, mouth="o" if T > wt("brief", "zweiter") else "neutral",
-               brows="up" if T > wt("brief", "zweiter") else "sad", look=(0.8, 0.9), blink=blinking(T))
+    # you sit behind the table, facing the camera; a long tablecloth hides the legs
+    chair(P, 540, seat, col=(110, 80, 60))
+    k = figure(P, "you", 540, pose="sit", dirn=1, arms=None, mouth="o" if T > wt("brief", "zweiter") else "neutral",
+               brows="up" if T > wt("brief", "zweiter") else "sad", look=(0.0, 0.9), blink=blinking(T))
     top = seat - 140
-    table(P, 470, 860, top, cloth=(200, 170, 140))
+    P.shadow((200, FLOOR - 26, 910, FLOOR + 30), 120)
+    P.poly([(230, top - 50), (880, top - 50), (910, top), (200, top)], (200, 170, 140))
+    P.rect((200, top, 910, FLOOR - 24), (190, 158, 128), r=10)
+    for x in range(260, 910, 90):
+        P.line([(x, top + 20), (x - 6, FLOOR - 70)], (172, 140, 112), 6)
     cy = k["cy"]
     op = ease((T - wt("brief", "öffnest")) / 0.9)
     pull = ease((T - wt("brief", "Darin")) / 0.8)
     if not detail:
-        envelope(P, 660, top - 70, 230, 140, flap_open=op)
+        ex0 = 540
+        envelope(P, ex0, top - 70, 230, 140, flap_open=op)
         if op > 0.5:
-            P.rect((570, top - 150, 750, top - 70), PAPER, r=6)
-            P.text((660, top - 120), "Testament", F_HAND, 34, INKB)
+            P.rect((ex0 - 90, top - 150, ex0 + 90, top - 70), PAPER, r=6)
+            P.text((ex0, top - 120), "Testament", F_HAND, 34, INKB)
+        ly = lerp(top - 70, top - 210, pull)
         if pull > 0:
-            ly = lerp(top - 70, top - 230, pull)
-            envelope(P, 690, ly, 160, 105, seal=True, fill=(250, 244, 228))
-        envelope(P, 660, top - 50, 230, 100, flap_open=1)
-        arm(P, "you", [k["sh"][1], (640, cy + 440), (560, top - 70)], hand_angle=60)
-        arm(P, "you", [k["sh"][0], (110, cy + 440), (770, top - 60)], hand_angle=120)
+            envelope(P, ex0 + 30, ly, 160, 105, seal=True, fill=(250, 244, 228))
+        envelope(P, ex0, top - 50, 230, 100, flap_open=1)
+        br = math.sin(T * 1.6) * 2
+        # left hand holds the big envelope at its left edge, right hand opens the flap and pulls the letter
+        arm(P, "you", [k["sh"][0], (360, cy + 400), (ex0 - 110, top - 50 + br)], hand_angle=30)
+        rx, ry = lerp(ex0 + 20, ex0 + 90, op), lerp(top - 110, top - 80, op)
+        if pull > 0:
+            rx, ry = lerp(rx, ex0 + 100, pull), lerp(ry, ly + 20, pull)
+        arm(P, "you", [k["sh"][1], (730, cy + 400), (rx, ry)], hand_angle=lerp(120, 80, op))
         return
     # detail: the second letter held up in both hands, Weber's handwriting appears
     w1 = seg_of("brief_det", "weber")
@@ -1063,7 +1088,8 @@ CAM_PANEL_B = (600, 1250, 0.36)
 
 
 def sh_ende(P, T):
-    k = figure(P, "you", 540, arms=None, mouth="neutral", brows="sad", look=(0, 0.3))
+    look = (-0.5, 0.8) if T < wt("ende", "Thomas") - 0.2 else (0.5, 0.8)   # looks from testament to letter
+    k = figure(P, "you", 540, arms=None, mouth="neutral", brows="sad", look=look, blink=blinking(T))
     cy = k["cy"]
     lay = Image.new("RGBA", (int(230 * P.z * SS), int(300 * P.z * SS)), (0, 0, 0, 0))
     LP = Pen(lay, (115, 150, 1.0 * P.z), (115 * P.z, 150 * P.z))
@@ -1072,12 +1098,13 @@ def sh_ende(P, T):
     for j in range(5):
         LP.line([(28, 100 + j * 34), (200 - (j % 2) * 40, 100 + j * 34)], (150, 160, 190), 4)
     LP.text((140, 272), "H. Weber", F_HAND, 32, INKB)
-    P.paste(lay, (270, cy + 330), angle=6)
-    envelope(P, 820, cy + 360, 260, 175, seal=True, fill=(250, 244, 228))
-    f = font(F_HAND, 38)
-    P.text((820 - f.getlength("Für Thomas") / 2, cy + 410), "Für Thomas", F_HAND, 38, INKB, anchor="lm")
-    arm(P, "you", [k["sh"][0], (300, cy + 460), (300, cy + 440)], hand_angle=60)
-    arm(P, "you", [k["sh"][1], (780, cy + 470), (760, cy + 420)], hand_angle=120)
+    br = math.sin(T * 1.6) * 3
+    P.paste(lay, (430, cy + 400 + br), angle=4)
+    envelope(P, 660, cy + 420 + br, 220, 150, seal=True, fill=(250, 244, 228))
+    f = font(F_HAND, 34)
+    P.text((660 - f.getlength("Für Thomas") / 2, cy + 460 + br), "Für Thomas", F_HAND, 34, INKB, anchor="lm")
+    arm(P, "you", [k["sh"][0], (330, cy + 400), (335, cy + 470 + br)], hand_angle=40)
+    arm(P, "you", [k["sh"][1], (750, cy + 400), (765, cy + 460 + br)], hand_angle=140)
 
 
 CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)
