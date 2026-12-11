@@ -309,38 +309,44 @@
   "voice_id": "xTKpeAf5MDgnOmAFEywI",
   "model": "eleven_v4",
   "chosen": "take1",
-  "file": "kowalski_brauch_take1.mp3",
-  "duration": 3.2,
+  "file": "kowalski_weiss_take1.mp3",
+  "duration": 3.36,
+  "note": "line now: Handy? Welches Handy? Ich weiß davon nichts!",
   "words": [
    {
     "text": "Handy?",
     "start": 0.16,
-    "end": 0.8
+    "end": 0.84
    },
    {
     "text": "Welches",
     "start": 1.04,
-    "end": 1.44
+    "end": 1.36
    },
    {
     "text": "Handy?",
-    "start": 1.56,
-    "end": 1.84
+    "start": 1.44,
+    "end": 1.92
    },
    {
-    "text": "Brauch",
+    "text": "Ich",
+    "start": 2.08,
+    "end": 2.16
+   },
+   {
+    "text": "weiß",
     "start": 2.24,
-    "end": 2.48
+    "end": 2.4
    },
    {
-    "text": "ich",
-    "start": 2.56,
-    "end": 2.64
+    "text": "davon",
+    "start": 2.44,
+    "end": 2.72
    },
    {
-    "text": "nicht …",
-    "start": 2.72,
-    "end": 3.1
+    "text": "nichts!",
+    "start": 2.76,
+    "end": 3.36
    }
   ]
  }

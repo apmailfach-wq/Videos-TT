@@ -477,7 +477,8 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
         e = eyes
         if e == "wink":
             e = "happy" if k == 1 else "open"
-        rx, ry = S(21), S(25)
+        ef = 0.7 if who == "kowa" else 1.0   # Kowalski: smaller, older eyes under heavy lids
+        rx, ry = S(21 * ef), S(25 * ef * (0.9 if who == "kowa" else 1.0))
         if e in ("happy", "shut"):
             if e == "happy":   # smiling eyes: closed upward arcs, cheeks pushed up
                 P.arc((x - S(20), ey - S(10), x + S(20), ey + S(24)), 200, 340, OL, OW * 0.9)
@@ -485,21 +486,21 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
                 P.arc((x - S(20), ey - S(22), x + S(20), ey + S(12)), 20, 160, OL, OW * 0.9)
             continue
         P.ellipse((x - rx, ey - ry, x + rx, ey + ry), (252, 250, 246), ol=OL, w=OW * 0.55)
-        ir = S(13.5) if e != "wide" else S(12)
-        ix, iy = x + look[0] * S(7), ey + S(2) + look[1] * S(7)
+        ir = (S(13.5) if e != "wide" else S(12)) * ef
+        ix, iy = x + look[0] * S(7) * ef, ey + S(2) * ef + look[1] * S(7) * ef
         P.ellipse((ix - ir, iy - ir, ix + ir, iy + ir), iris, w=0)
         P.ellipse((ix - ir * 0.55, iy - ir * 0.55, ix + ir * 0.55, iy + ir * 0.55),
                   tuple(int(c * 0.6) for c in iris), w=0)
         pr = ir * (0.42 if e != "wide" else 0.32)
         P.ellipse((ix - pr, iy - pr, ix + pr, iy + pr), (16, 12, 14), w=0)
         sh = 0.5 + 0.5 * math.sin(t * 5 + k) if moved else 0.0
-        P.ellipse((ix - S(9), iy - S(10), ix - S(1), iy - S(2)), WHITE, w=0)
-        P.ellipse((ix + S(3), iy + S(3), ix + S(7), iy + S(7)), WHITE, w=0)
+        P.ellipse((ix - S(9) * ef, iy - S(10) * ef, ix - S(1) * ef, iy - S(2) * ef), WHITE, w=0)
+        P.ellipse((ix + S(3) * ef, iy + S(3) * ef, ix + S(7) * ef, iy + S(7) * ef), WHITE, w=0)
         if moved:   # watery eyes: a band of tears on the lower lid that glistens
             P.chord((x - rx + S(2), ey - S(2), x + rx - S(2), ey + ry - S(1)), 20, 160, (150, 205, 240), w=0)
             P.ellipse((x - S(9) + S(6) * sh, ey + S(13), x - S(2) + S(6) * sh, ey + S(19)), WHITE, w=0)
         # upper lid: covers part of the eye; sad = outer corner droops, worried = inner corner lifts
-        lid = ey - ry + 2 * ry * max(0.0, open_)
+        lid = ey - ry + 2 * ry * max(0.0, open_ + (0.22 if who == "kowa" and e != "wide" else 0.0))
         tilt = S(10) if sad else (-S(4) if brows == "up" else 0)
         inner, outer = (x - side * rx * 1.1, lid - tilt * 0.6), (x + side * rx * 1.1, lid + tilt)
         P.poly([(inner[0], ey - ry - S(8)), (outer[0], ey - ry - S(8)), outer, inner], skin, w=0)
@@ -1339,7 +1340,28 @@ def overlays(im, T):
         pill2(im, TITLE, TITLE_Y, size=54)
     if key in CAL:
         calendar(im, key, T)
+    if key == "doris" and T > sstart("doris") + 0.5:
+        sticker(im, "Schon das fünfte Mal diese Woche!", 455, T - sstart("doris") - 0.5)
     draw_captions(im, T)
+
+
+def sticker(im, text, y, t):
+    """Red tilted label that pops in."""
+    p = ease_out(t / 0.18)
+    size = 44
+    f = font(F_DV, size)
+    while f.getlength(text) > SAFE_X1 - SAFE_X0 - 80:
+        size -= 2
+        f = font(F_DV, size)
+    tw = f.getlength(text)
+    w, h = int(tw + 50), int(size * 1.7)
+    lay = Image.new("RGBA", (w + 20, h + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle((10, 10, w + 10, h + 10), radius=16, fill=(214, 40, 56), outline=(0, 0, 0), width=5)
+    d.text((w / 2 + 10, h / 2 + 10), text, font=f, fill=WHITE, anchor="mm")
+    sc = 0.6 + 0.4 * p
+    lay = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.LANCZOS).rotate(-3, expand=True, resample=Image.BICUBIC)
+    im.alpha_composite(lay, (int(SAFE_CX - lay.width / 2), int(y - lay.height / 2)))
 
 
 def frame(n):
