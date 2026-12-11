@@ -89,7 +89,8 @@ für die ganze Geschichte, damit die Schlussfrage im selben Ton bleibt. Takes + 
 (`takes.json`, gewählter Take = `chosen`).
 
 **Look:** schlanke 2D-Figuren (Arme mit fester Länge, natürliche Haare mit Strähnen; Herr Weber alt und
-müde mit Brille, Falten, dünnem grauem Haar) mit weichen Kontaktschatten und Kantenschattierung vor unscharfen Sets
+müde mit Brille, Falten, dünnem grauem Haar; große Augen mit Iris, Glanz, Lidern, feuchten Augen, Tränen,
+zitternden Lippen und Sorgenfalten – Gefühlsverlauf pro Szene) mit weichen Kontaktschatten und Kantenschattierung vor unscharfen Sets
 (Tiefenunschärfe), Lichtquelle pro Szene, Bloom, Filmkorn, Farblook. Statische Einstellungen mit
 harten Schnitten, Figuren von Kopf bis Fuß in der Safe Zone (x 108–972, y 230–1536), Kamera-Ziel y 883.
 

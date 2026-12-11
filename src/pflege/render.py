@@ -364,6 +364,9 @@ HAIR = {"you": ((52, 40, 40), (30, 22, 24), (96, 78, 70)),
         "weber": ((206, 206, 210), (168, 168, 176), (236, 236, 240))}
 
 
+NOW = [0.0]   # current time, for small involuntary movements (trembling lips, glistening eyes)
+
+
 def hair(P, who, cx, cy, s):
     """Natural hair: irregular outline with tufts, uneven fringe, strand lines and a highlight."""
     S = lambda v: v * s  # noqa: E731
@@ -407,7 +410,7 @@ def hair(P, who, cx, cy, s):
     P.poly(outer + line, base, ol=dark, w=OW * 0.6)
     for k in range(7):                                 # strands
         x0 = cx - S(60) + k * S(20)
-        P.line([(x0 + S(10), cy - S(ry + 4)), (x0 - S(6), cy - S(ry) * 0.75), (x0 - S(14), cy + S(ry * top + 12))],
+        P.line([(x0 + S(8), cy - S(ry - 8)), (x0 - S(6), cy - S(ry) * 0.72), (x0 - S(14), cy + S(ry * top + 12))],
                dark, S(4))
     P.arc((cx - S(50), cy - S(ry + 8), cx + S(30), cy - S(60)), 200, 290, light, S(6))   # highlight
     if who == "thomas":                                # grey temples
@@ -421,9 +424,9 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
     skin = SKIN[who]
     S = lambda v: v * s  # noqa: E731
     if who == "weber":            # old, tired, sad by default – no clown features
-        brows = "sad" if brows in ("normal", "cheeky") else brows
+        brows = "normal" if brows == "cheeky" else brows
         mouth = {"grin": "smile", "laugh": "smile"}.get(mouth, mouth)
-        eyes = {"open": "tired", "happy": "tired", "wink": "tired"}.get(eyes, eyes)
+        eyes = {"wink": "happy"}.get(eyes, eyes)
     for sx in (-1, 1):
         P.ellipse((cx + sx * S(86) - S(22), cy - S(22), cx + sx * S(86) + S(22), cy + S(34)), skin, w=o)
     P.ellipse((cx - S(88), cy - S(114), cx + S(88), cy + S(112)), skin, w=o)
@@ -431,92 +434,141 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
     if who == "weber":
         for k in range(3):        # forehead wrinkles
             P.arc((cx - S(46), cy - S(96) + k * S(15), cx + S(46), cy - S(44) + k * S(15)), 205, 335, (170, 136, 120), S(4))
-    ex = [cx - S(40) + look[0] * S(10), cx + S(40) + look[0] * S(10)]
-    ey = cy - S(4) + look[1] * S(8)
-    if red_eyes:
-        for x in ex:
-            P.ellipse((x - S(26), ey - S(20), x + S(26), ey + S(26)), (236, 150, 152), w=0)
+    t = NOW[0]
+    sad = brows in ("sad", "worried")
+    moved = eyes == "wet" or bool(tears) or mouth in ("cry", "tremble")
+    ex = [cx - S(40), cx + S(40)]
+    ey = cy - S(6)
+    # ---- eyes: white, coloured iris, pupil, highlights, eyelids that carry the emotion
+    iris = {"you": (104, 70, 44), "weber": (96, 124, 150), "thomas": (84, 108, 132)}[who]
+    open_ = {"open": 0.10, "wet": 0.16, "tired": 0.42, "sleepy": 0.55, "wide": -0.08}.get(eyes, 0.10)
+    if sad:
+        open_ += 0.10
+    if blink and eyes in ("open", "wet", "tired", "wide"):
+        eyes = "shut"
+    if red_eyes or moved:
+        for x in ex:   # reddened rims from crying
+            P.ellipse((x - S(24), ey + S(6), x + S(24), ey + S(30)), (238, 172, 166), w=0)
     for k, x in enumerate(ex):
+        side = -1 if k == 0 else 1        # -1 = left eye; its outer corner is on the left
         e = eyes
-        if blink and eyes in ("open", "wet"):
-            e = "shut"
-        if eyes == "wink":
+        if e == "wink":
             e = "happy" if k == 1 else "open"
-        if e in ("open", "wet"):
-            P.ellipse((x - S(13), ey - S(19), x + S(13), ey + S(19)), OL, w=0)
-            P.ellipse((x - S(6), ey - S(14), x + S(3), ey - S(5)), WHITE, w=0)
-            if e == "wet":
-                P.ellipse((x + S(1), ey + S(3), x + S(8), ey + S(10)), WHITE, w=0)
-        elif e == "happy":
-            P.arc((x - S(18), ey - S(12), x + S(18), ey + S(22)), 200, 340, OL, o * 0.9)
-        elif e == "shut":
-            P.arc((x - S(18), ey - S(18), x + S(18), ey + S(10)), 20, 160, OL, o * 0.9)
-        elif e == "tired":
-            P.ellipse((x - S(11), ey - S(10), x + S(11), ey + S(16)), OL, w=0)
-            P.ellipse((x - S(5), ey - S(6), x + S(1), ey), WHITE, w=0)
-            P.chord((x - S(18), ey - S(26), x + S(18), ey + S(8)), 180, 360, skin, w=0)
-            P.line([(x - S(18), ey - S(2)), (x + S(16), ey - S(6))], OL, o * 0.8)
-        elif e == "sleepy":
-            P.ellipse((x - S(13), ey - S(12), x + S(13), ey + S(19)), OL, w=0)
-            P.chord((x - S(18), ey - S(24), x + S(18), ey + S(14)), 180, 360, skin, w=0)
-            P.line([(x - S(18), ey - S(5)), (x + S(18), ey - S(5))], OL, o * 0.8)
+        rx, ry = S(21), S(25)
+        if e in ("happy", "shut"):
+            if e == "happy":   # smiling eyes: closed upward arcs, cheeks pushed up
+                P.arc((x - S(20), ey - S(10), x + S(20), ey + S(24)), 200, 340, OL, OW * 0.9)
+            else:
+                P.arc((x - S(20), ey - S(22), x + S(20), ey + S(12)), 20, 160, OL, OW * 0.9)
+            continue
+        P.ellipse((x - rx, ey - ry, x + rx, ey + ry), (252, 250, 246), ol=OL, w=OW * 0.55)
+        ir = S(13.5) if e != "wide" else S(12)
+        ix, iy = x + look[0] * S(7), ey + S(2) + look[1] * S(7)
+        P.ellipse((ix - ir, iy - ir, ix + ir, iy + ir), iris, w=0)
+        P.ellipse((ix - ir * 0.55, iy - ir * 0.55, ix + ir * 0.55, iy + ir * 0.55),
+                  tuple(int(c * 0.6) for c in iris), w=0)
+        pr = ir * (0.42 if e != "wide" else 0.32)
+        P.ellipse((ix - pr, iy - pr, ix + pr, iy + pr), (16, 12, 14), w=0)
+        sh = 0.5 + 0.5 * math.sin(t * 5 + k) if moved else 0.0
+        P.ellipse((ix - S(9), iy - S(10), ix - S(1), iy - S(2)), WHITE, w=0)
+        P.ellipse((ix + S(3), iy + S(3), ix + S(7), iy + S(7)), WHITE, w=0)
+        if moved:   # watery eyes: a band of tears on the lower lid that glistens
+            P.chord((x - rx + S(2), ey - S(2), x + rx - S(2), ey + ry - S(1)), 20, 160, (150, 205, 240), w=0)
+            P.ellipse((x - S(9) + S(6) * sh, ey + S(13), x - S(2) + S(6) * sh, ey + S(19)), WHITE, w=0)
+        # upper lid: covers part of the eye; sad = outer corner droops, worried = inner corner lifts
+        lid = ey - ry + 2 * ry * max(0.0, open_)
+        tilt = S(10) if sad else (-S(4) if brows == "up" else 0)
+        inner, outer = (x - side * rx * 1.1, lid - tilt * 0.6), (x + side * rx * 1.1, lid + tilt)
+        P.poly([(inner[0], ey - ry - S(8)), (outer[0], ey - ry - S(8)), outer, inner], skin, w=0)
+        P.line([inner, outer], OL, OW * 0.9)                                   # lash line
+        P.line([outer, (outer[0] + side * S(6), outer[1] - S(4))], OL, OW * 0.6)
+        P.arc((x - rx * 0.8, ey + S(6), x + rx * 0.8, ey + ry + S(4)), 30, 150, (150, 110, 100), S(3))
     if who == "weber":
         wr = (170, 136, 120)
         for x, sx in zip(ex, (-1, 1)):
-            P.line([(x + sx * S(24), ey + S(2)), (x + sx * S(34), ey - S(4))], wr, S(4))      # crow's feet
-            P.line([(x + sx * S(24), ey + S(10)), (x + sx * S(34), ey + S(12))], wr, S(4))
-            P.arc((x - S(16), ey + S(8), x + S(16), ey + S(30)), 20, 160, wr, S(4))           # bags under the eyes
+            P.line([(x + sx * S(26), ey + S(2)), (x + sx * S(36), ey - S(4))], wr, S(4))      # crow's feet
+            P.line([(x + sx * S(26), ey + S(10)), (x + sx * S(36), ey + S(12))], wr, S(4))
+            P.arc((x - S(18), ey + S(16), x + S(18), ey + S(38)), 20, 160, wr, S(4))          # bags under the eyes
             a0, a1 = (100, 150) if sx == 1 else (30, 80)                                       # nasolabial folds
             P.arc((cx + sx * S(22) - S(30), cy + S(30), cx + sx * S(22) + S(30), cy + S(96)), a0, a1, wr, S(4))
             P.line([(cx + sx * S(48), cy + S(78)), (cx + sx * S(44), cy + S(104))], wr, S(4))  # jowls
-    if who == "weber":
         for x in ex:
-            P.ellipse((x - S(26), ey - S(24), x + S(26), ey + S(24)), None, ol=(90, 80, 74), w=S(4))
-        P.line([(ex[0] + S(26), ey - S(4)), (ex[1] - S(26), ey - S(4))], (90, 80, 74), S(4))
-    bc = (206, 206, 210) if who == "weber" else (HAIR_Y if who == "you" else (70, 62, 60))
+            P.ellipse((x - S(29), ey - S(29), x + S(29), ey + S(29)), None, ol=(90, 80, 74), w=S(4))
+        P.line([(ex[0] + S(29), ey - S(4)), (ex[1] - S(29), ey - S(4))], (90, 80, 74), S(4))
+    # ---- eyebrows: thick tapered strokes; sad / worried lift the inner ends, surprise lifts both
+    bc = (206, 206, 210) if who == "weber" else (HAIR[who][0] if who in HAIR else OL)
+    lift = math.sin(t * 2.3) * S(2) if moved else 0
     for x, sx in zip(ex, (-1, 1)):
+        ox, ix_ = x + sx * S(26), x - sx * S(18)
         if brows == "sad":
-            pts = [(x + sx * S(22), ey - S(30)), (x - sx * S(12), ey - S(44))]
+            pts = [(ox, ey - S(34)), (x, ey - S(44)), (ix_, ey - S(54) - lift)]
+        elif brows == "worried":
+            pts = [(ox, ey - S(36)), (x, ey - S(48)), (ix_, ey - S(60) - lift)]
         elif brows == "up":
-            pts = [(x + sx * S(22), ey - S(42)), (x - sx * S(14), ey - S(50))]
+            pts = [(ox, ey - S(46)), (x, ey - S(60)), (ix_, ey - S(54))]
+        elif brows == "angry":
+            pts = [(ox, ey - S(50)), (x, ey - S(44)), (ix_, ey - S(34))]
         elif brows == "cheeky" and sx == 1:
-            pts = [(x + S(22), ey - S(52)), (x - S(14), ey - S(46))]
+            pts = [(ox, ey - S(58)), (x, ey - S(56)), (ix_, ey - S(46))]
         else:
-            pts = [(x + sx * S(22), ey - S(34)), (x - sx * S(14), ey - S(38))]
-        if who == "weber":
-            P.stroke(pts, bc, o * 0.9, ow=o * 0.4)
-        else:
-            P.line(pts, bc, o)
-    P.arc((cx - S(14), cy + S(6), cx + S(16), cy + S(40)), 300, 120, (180, 120, 100), o * 0.7)
+            pts = [(ox, ey - S(40)), (x, ey - S(46)), (ix_, ey - S(44))]
+        P.stroke(pts, bc, S(9) if who != "weber" else S(8), ow=OW * 0.35)
+    if brows in ("sad", "worried"):   # worry creases between the brows
+        for sx in (-1, 1):
+            P.line([(cx + sx * S(7), ey - S(50)), (cx + sx * S(10), ey - S(34))], (180, 130, 116), S(3))
+        if who != "weber":
+            P.arc((cx - S(30), ey - S(86), cx + S(30), ey - S(60)), 200, 340, (200, 150, 130), S(3))
+    P.arc((cx - S(14), cy + S(8), cx + S(16), cy + S(42)), 300, 120, (180, 120, 100), OW * 0.7)   # nose
     blush = tuple(max(0, c - d) for c, d in zip(skin, (0, 40, 40)))
     if who != "weber":
         for sx in (-1, 1):
-            P.ellipse((cx + sx * S(58) - S(12), cy + S(32), cx + sx * S(58) + S(12), cy + S(42)), blush, w=0)
-    my = cy + S(60)
+            P.ellipse((cx + sx * S(58) - S(12), cy + S(36), cx + sx * S(58) + S(12), cy + S(46)), blush, w=0)
+    # ---- mouth
+    my = cy + S(62)
     if who == "weber":
-        P.chord((cx - S(28), my - S(22), cx + S(28), my - S(4)), 180, 360, (196, 196, 200), w=o * 0.5)
+        P.chord((cx - S(28), my - S(22), cx + S(28), my - S(4)), 180, 360, (196, 196, 200), w=OW * 0.5)
         my += S(6)
+    wob = math.sin(t * 23) * S(2.5) if (moved or mouth in ("cry", "tremble")) else 0   # trembling lips
+    lip = (176, 92, 92)
     if talk_amt > 0.05:
-        h = S(8 + 26 * talk_amt)
-        P.ellipse((cx - S(20), my - h / 2 + S(6), cx + S(20), my + h / 2 + S(8)), (110, 40, 46), w=o * 0.8)
+        h = S(10 + 26 * talk_amt)
+        w_ = S(22 - 4 * talk_amt)
+        P.chord((cx - w_, my - h / 2 + S(8), cx + w_, my + h / 2 + S(10)), 0, 360, (100, 36, 44), w=OW * 0.8)
+        P.chord((cx - w_ * 0.6, my + h * 0.15 + S(8), cx + w_ * 0.6, my + h / 2 + S(9)), 180, 360, (210, 110, 120), w=0)
+        if sad:   # corners pulled down while speaking
+            for sx in (-1, 1):
+                P.line([(cx + sx * w_, my + S(10)), (cx + sx * (w_ + S(8)), my + S(18))], OL, OW * 0.7)
     elif mouth == "smile":
-        P.arc((cx - S(32), my - S(22), cx + S(32), my + S(16)), 25, 155, OL, o * 0.85)
+        P.arc((cx - S(30), my - S(20), cx + S(30), my + S(16)), 25, 155, OL, OW * 0.85)
     elif mouth == "grin":
-        P.chord((cx - S(42), my - S(14), cx + S(42), my + S(40)), 0, 180, (110, 40, 46), w=o * 0.85)
-        P.rect((cx - S(30), my + S(10), cx + S(30), my + S(18)), WHITE, w=0)
+        P.chord((cx - S(40), my - S(12), cx + S(40), my + S(40)), 0, 180, (100, 36, 44), w=OW * 0.85)
+        P.rect((cx - S(28), my + S(12), cx + S(28), my + S(19)), WHITE, w=0)
     elif mouth == "laugh":
-        P.ellipse((cx - S(34), my - S(4), cx + S(34), my + S(50)), (110, 40, 46), w=o * 0.85)
-        P.chord((cx - S(20), my + S(22), cx + S(20), my + S(48)), 180, 360, (236, 120, 130), w=0)
-    elif mouth == "sad":
-        P.arc((cx - S(28), my + S(4), cx + S(28), my + S(40)), 205, 335, OL, o * 0.85)
+        P.ellipse((cx - S(32), my - S(2), cx + S(32), my + S(48)), (100, 36, 44), w=OW * 0.85)
+        P.chord((cx - S(18), my + S(22), cx + S(18), my + S(46)), 180, 360, (226, 120, 130), w=0)
+    elif mouth in ("sad", "tremble"):
+        P.line([(cx - S(28), my + S(30) + wob), (cx - S(10), my + S(18) - wob), (cx + S(10), my + S(18) + wob),
+                (cx + S(28), my + S(30) - wob)], OL, OW * 0.85)
+        P.arc((cx - S(14), my + S(28), cx + S(14), my + S(42)), 200, 340, lip, S(3))   # pressed lower lip
+    elif mouth == "cry":
+        P.poly([(cx - S(32), my + S(30) + wob), (cx - S(14), my + S(12)), (cx + S(14), my + S(12) - wob),
+                (cx + S(32), my + S(30)), (cx + S(16), my + S(40) + wob), (cx - S(16), my + S(40))],
+               (100, 36, 44), w=OW * 0.8)
+        P.rect((cx - S(12), my + S(14), cx + S(12), my + S(19)), WHITE, w=0)
     elif mouth == "o":
-        P.ellipse((cx - S(12), my + S(2), cx + S(12), my + S(26)), (110, 40, 46), w=o * 0.8)
+        P.ellipse((cx - S(13), my + S(4), cx + S(13), my + S(32)), (100, 36, 44), w=OW * 0.8)
     else:
-        P.line([(cx - S(18), my + S(14)), (cx + S(18), my + S(14))], OL, o * 0.85)
+        P.line([(cx - S(18), my + S(16)), (cx, my + S(14)), (cx + S(18), my + S(16))], OL, OW * 0.85)
+    if mouth in ("cry", "tremble") or moved:   # chin dimple from holding back tears
+        P.arc((cx - S(14), my + S(50), cx + S(14), my + S(62)), 200, 340, (186, 140, 124), S(3))
+    # ---- tears: wet streak down the cheek and a drop running along it
     for tp in tears:
-        for x in (ex[0] - S(6), ex[1] + S(6)):
-            y = ey + S(22) + tp * S(80)
-            P.ellipse((x - S(8), y - S(8), x + S(8), y + S(12)), TEAR, w=o * 0.5)
+        for x, sx in ((ex[0], -1), (ex[1], 1)):
+            x0, y0 = x + sx * S(12), ey + S(22)
+            y = y0 + tp * S(90)
+            P.line([(x0, y0), (x0 + sx * S(3), y - S(6))], (170, 215, 245), S(5))
+            P.ellipse((x0 + sx * S(3) - S(7), y - S(8), x0 + sx * S(3) + S(7), y + S(10)), TEAR, w=OW * 0.45)
+            P.ellipse((x0 + sx * S(3) - S(3), y - S(4), x0 + sx * S(3), y), WHITE, w=0)
 
 
 def torso(P, who, cx, cy, s, bottom):
@@ -791,8 +843,9 @@ def set_home(P):
 
 
 # ================================================================ shots
-def you_with_envelope(P, x, T, look=(0.8, 0.6), mouth="sad", brows="sad", s=1.0):
-    k = figure(P, "you", x, s, arms=None, mouth=mouth, brows=brows, look=look, blink=blinking(T))
+def you_with_envelope(P, x, T, look=(0.8, 0.6), mouth="sad", brows="sad", s=1.0, eyes="open", tears=()):
+    k = figure(P, "you", x, s, arms=None, mouth=mouth, brows=brows, look=look, eyes=eyes, tears=tears,
+               blink=blinking(T))
     cy = k["cy"]
     br = math.sin(T * 1.6) * 3
     envelope(P, x + 10, cy + 380 + br, 230, 150)
@@ -806,7 +859,7 @@ CAM_SIT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 def sh_hook(P, T):
     grave(P, 700, 1180, 920, 1590)
-    you_with_envelope(P, 340, T, look=(0.9, 0.6))
+    you_with_envelope(P, 340, T, look=(0.9, 0.7), eyes="wet", mouth="tremble", brows="worried")
     snowfall(P, T)
 
 
@@ -863,8 +916,10 @@ def sh_allein(P, T):
         P.poly([(345, 780), (380, 850), (310, 850)], (60, 130, 80), w=5)
     chair(P, 260, seat)                                     # empty chair
     chair(P, 820, seat)
-    k = figure(P, "weber", 820, pose="sit", dirn=-1, arms=None, mouth="sad",
-               eyes="sleepy" if (T % 4) < 3.1 else "open", brows="sad", look=(-0.9, 0.9))
+    tear = ((T - geb) * 0.45 % 1,) if T > geb else ()
+    k = figure(P, "weber", 820, pose="sit", dirn=-1, arms=None, mouth="tremble" if T > weih else "sad",
+               eyes="wet" if T > weih else "tired", brows="worried" if T > weih else "sad",
+               look=(-0.9, 0.5), tears=tear, blink=blinking(T, 1))
     top = seat - 140
     table(P, 400, 680, top, cloth=(232, 220, 200))
     cx, cy = 480, top - 60                                  # cake
@@ -891,8 +946,10 @@ def sh_umschlag(P, T):
     P.rect((100, 1060, 380, 1300), (236, 236, 244), r=60)               # pillow
     wx, wcy = 250, 1090
     torso(P, "weber", wx, wcy, 0.9, 1420)
-    head(P, "weber", wx, wcy, 0.9, mouth="smile", eyes="sleepy" if T < s6["g0"] else "wet", brows="sad",
-         look=(0.9, -0.4), talk_amt=talk(T, "weber") * 0.6)
+    after = T > s6["g1"] - 0.3
+    head(P, "weber", wx, wcy, 0.9, mouth="smile" if after else "sad", eyes="tired" if T < s6["g0"] else "wet",
+         brows="worried" if T >= s6["g0"] else "sad", look=(0.9, -0.5), talk_amt=talk(T, "weber") * 0.6,
+         tears=((T - s6["g0"] - 1.5) * 0.4 % 1,) if T > s6["g0"] + 1.5 else (), blink=blinking(T, 4))
     P.rect((80, 1300, 700, 1480), (88, 130, 170), r=40)                 # blanket
     for k in range(2):
         P.line([(110, 1350 + k * 60), (680, 1350 + k * 60)], (70, 110, 150), 10)
@@ -908,8 +965,9 @@ def sh_umschlag(P, T):
     bl = 1318                                                     # top of the blanket under the hand
     hx, hy = lerp(560, 640, slide) - 40 * lift, bl + trem * (1 - lift)
     yx = 860
-    k = figure(P, "you", yx, arms=None, mouth="smile" if T > s6["g1"] - 0.5 else "sad",
-               eyes="wet" if T > s6["g0"] else "open", brows="sad",
+    k = figure(P, "you", yx, arms=None, mouth="smile" if T > s6["g1"] - 0.2 else ("tremble" if T > s6["g0"] else "sad"),
+               eyes="wet" if T > s6["g0"] else "open", brows="worried" if T > s6["g0"] else "sad",
+               tears=((T - s6["g1"] + 0.6) * 0.4 % 1,) if T > s6["g1"] - 0.6 else (),
                look=(-0.9, 0.8) if lift < 0.5 else (-0.8, 0.2), blink=blinking(T, 2))
     cy = k["cy"]
     br = math.sin(T * 1.6) * 3 * lift                              # breathing while holding it
@@ -963,11 +1021,16 @@ def sh_uhr(P, T):
 
 def sh_sohn(P, T):
     s8, s9 = seg_of("sohn", "erzaehler"), seg_of("sohn", "thomas")
-    surp = s9["g1"] - 0.4
-    you_with_envelope(P, 320, T, look=(0.9, 0.0) if T > s9["g0"] else (0.6, 0.6),
-                      mouth="o" if T > surp else "sad", brows="up" if T > surp else "sad")
+    shock, soft = wt("sohn", "gestritten"), wt("sohn", "Jetzt")
+    if T < shock:
+        face = dict(mouth="sad", brows="sad", eyes="open")
+    elif T < soft:
+        face = dict(mouth="o", brows="up", eyes="wide")
+    else:
+        face = dict(mouth="tremble", brows="worried", eyes="wet")
+    you_with_envelope(P, 320, T, look=(0.9, 0.0) if T > s9["g0"] else (0.6, 0.6), **face)
     lt = T - sstart("sohn")
-    k = figure(P, "thomas", 760, 1.03, arms=None, mouth="sad", eyes="open", brows="sad", look=(-0.7, 0.6),
+    k = figure(P, "thomas", 760, 1.03, arms=None, mouth="cry", eyes="wet", brows="worried", look=(-0.7, 0.6),
                red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
                tears=((lt * 0.45) % 1, (lt * 0.45 + 0.5) % 1), blink=blinking(T, 3))
     cy = k["cy"]
@@ -980,8 +1043,9 @@ def sh_brief(P, T, detail=False):
     seat = FLOOR - 330
     # you sit behind the table, facing the camera; a long tablecloth hides the legs
     chair(P, 540, seat, col=(110, 80, 60))
-    k = figure(P, "you", 540, pose="sit", dirn=1, arms=None, mouth="o" if T > wt("brief", "zweiter") else "neutral",
-               brows="up" if T > wt("brief", "zweiter") else "sad", look=(0.0, 0.9), blink=blinking(T))
+    z = T > wt("brief", "zweiter")
+    k = figure(P, "you", 540, pose="sit", dirn=1, arms=None, mouth="o" if z else "sad", eyes="wide" if z else "open",
+               brows="up" if z else "sad", look=(0.0, 0.9), blink=blinking(T))
     top = seat - 140
     P.shadow((200, FLOOR - 26, 910, FLOOR + 30), 120)
     P.poly([(230, top - 50), (880, top - 50), (910, top), (200, top)], (200, 170, 140))
@@ -1089,7 +1153,7 @@ CAM_PANEL_B = (600, 1250, 0.36)
 
 def sh_ende(P, T):
     look = (-0.5, 0.8) if T < wt("ende", "Thomas") - 0.2 else (0.5, 0.8)   # looks from testament to letter
-    k = figure(P, "you", 540, arms=None, mouth="neutral", brows="sad", look=look, blink=blinking(T))
+    k = figure(P, "you", 540, arms=None, mouth="tremble", eyes="wet", brows="worried", look=look, blink=blinking(T))
     cy = k["cy"]
     lay = Image.new("RGBA", (int(230 * P.z * SS), int(300 * P.z * SS)), (0, 0, 0, 0))
     LP = Pen(lay, (115, 150, 1.0 * P.z), (115 * P.z, 150 * P.z))
@@ -1183,6 +1247,7 @@ def grain(i):
 
 
 def render_fg(fn, cam, T, size=(W, H), anchor=(SAFE_CX, SAFE_CY)):
+    NOW[0] = T
     im = Image.new("RGBA", (int(size[0] * SS), int(size[1] * SS)), (0, 0, 0, 0))
     P = Pen(im, cam, anchor)
     fn(P, T)
