@@ -12,7 +12,7 @@ SCENES = [
     ("intro",    [("kevin", 0.00, 3.40, 0.10)]),
     ("gut",      [("kevin_nie", 0.00, 2.10, 0.10)]),
     ("doris",    [("doris", 0.40, 3.48, 0.10)]),
-    ("unschuld", [("kowalski", 0.00, 3.60, 0.10)]),
+    ("unschuld", [("kowalski_brauch", 0.00, 3.20, 0.10)]),
     ("klingel",  [("kowalski", 3.60, 3.86, 1.90)]),
     ("herz",     [("kowalski", 3.86, 5.62, 0.05)]),
     ("fluester", [("kevin", 5.70, 8.36, 0.35)]),

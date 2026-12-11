@@ -303,5 +303,45 @@
     "end": 2.08
    }
   ]
+ },
+ "kowalski_brauch": {
+  "voice": "Reinhardt Ego",
+  "voice_id": "xTKpeAf5MDgnOmAFEywI",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kowalski_brauch_take1.mp3",
+  "duration": 3.2,
+  "words": [
+   {
+    "text": "Handy?",
+    "start": 0.16,
+    "end": 0.8
+   },
+   {
+    "text": "Welches",
+    "start": 1.04,
+    "end": 1.44
+   },
+   {
+    "text": "Handy?",
+    "start": 1.56,
+    "end": 1.84
+   },
+   {
+    "text": "Brauch",
+    "start": 2.24,
+    "end": 2.48
+   },
+   {
+    "text": "ich",
+    "start": 2.56,
+    "end": 2.64
+   },
+   {
+    "text": "nicht …",
+    "start": 2.72,
+    "end": 3.1
+   }
+  ]
  }
 }

@@ -69,7 +69,7 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255)}
+SPEAKER_COL = {"kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED, HOOK, CTA  # noqa: E402
@@ -979,7 +979,7 @@ PINK = (236, 92, 150)
 
 
 def face_k(T, **kw):
-    d = dict(talk_amt=talk(T, "kowalski"), blink=blinking(T, 1))
+    d = dict(talk_amt=max(talk(T, "kowalski"), talk(T, "kowalski_brauch")), blink=blinking(T, 1))
     d.update(kw)
     return d
 
