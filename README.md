@@ -77,3 +77,26 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## seltsames-deutschland.mp4 (Mystery-/VHS-Look)
+
+**Thema:** „Deutschland ist seltsam – 5 Beweise“ · ca. 85 s · Stimme edge-tts `de-DE-ConradNeural` (+10 %)
+Look: dunkles „Akte D“-Archiv mit REC-Punkt, Timecode, Scanlines, Filmkorn, Glitch-Schnitten, Signalgelb/Rot,
+Karaoke-Untertitel, unheimlicher Drone-/Spieluhr-Soundtrack mit SFX.
+
+| # | Beweis | Bild |
+|---|---|---|
+| Hook | Ordnung, Pünktlichkeit, Regeln … aber seltsam | Flagge glitcht, Häkchen werden zu X |
+| 1 | Bielefeld-Verschwörung (seit 1994); 2019 bot die Stadt 1 Mio. € für den Gegenbeweis – niemand gewann | Ortsschild flackert weg, „404“, Geldzähler, Stempel |
+| 2 | Selbstbefreiung aus dem Gefängnis ist straflos – Sachbeschädigung, Diebstahl, Gefangenenbefreiung (§ 120 StGB, für Helfer) nicht | Gitter biegen sich, Figur flieht |
+| 3 | Rasenmähen sonn- und feiertags in Wohngebieten verboten (32. BImSchV), theoretisch bis 50.000 € | Kalender, Rasenmäher mit Verbotszeichen |
+| 4 | Liegenbleiben auf der Autobahn wegen leerem Tank = Ordnungswidrigkeit (§ 18 StVO, Halteverbot) | fahrende Autobahn bremst ab, Tankanzeige fällt auf E, Strafzettel |
+| 5 | „Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz“ (63 Buchstaben, M-V), 2013 aufgehoben | Wort rauscht durchs Bild, zerfällt in Silben, „ABGESCHAFFT“ |
+| CTA | „Was ist für dich das Seltsamste an Deutschland?“ | Sprechblase, Kommentar- und Folgen-Pill |
+
+```bash
+cd src/seltsam
+python3 tts.py                     # Voiceover + Wort-Timings -> build/seltsam/
+python3 render.py                  # -> ../../seltsames-deutschland.mp4
+python3 render.py preview 5 20 60  # Standbilder -> build/seltsam/stills/
+```
