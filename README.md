@@ -81,10 +81,10 @@ python3 render.py preview 5 30 # Standbilder
 ## pflege-erbe-video.mp4 („Das Erbe von Herrn Weber“)
 
 Pflegekraft erbt das Haus von Herrn Weber. Der Sohn Thomas kam nie – erst am Grab erfährt man, dass sie
-sich vor drei Jahren gestritten haben und er sich nächste Woche entschuldigen wollte. Ca. 52 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k · ca. 14 MB.
+sich vor drei Jahren gestritten haben und er sich nächste Woche entschuldigen wollte. Ca. 55 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k · ca. 14 MB.
 
 **Stimmen (ElevenLabs eleven_v4, je 2 Takes):** Erzähler Hendryk – Warm German Narrator, Herr Weber
-Reinhardt Ego, Thomas Robin ([crying] [whispers]). Alle Stimmen 10 % schneller abgespielt (atempo, Tonhöhe bleibt). Ein einziger Erzähler-Take
+Reinhardt Ego, Thomas Robin ([crying] [whispers]). Alle Stimmen 3 % schneller abgespielt (atempo, Tonhöhe bleibt). Ein einziger Erzähler-Take
 für die ganze Geschichte, damit die Schlussfrage im selben Ton bleibt. Takes + Wort-Timings: `assets/pflege/voice/`
 (`takes.json`, gewählter Take = `chosen`).
 

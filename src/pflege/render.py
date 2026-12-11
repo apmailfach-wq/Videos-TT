@@ -1189,9 +1189,13 @@ CAM_PANEL_B = (600, 1250, 0.36)
 
 
 def sh_ende(P, T):
-    look = (-0.5, 0.8) if T < wt("ende", "Thomas") - 0.2 else (0.5, 0.8)   # looks from testament to letter
+    # holds testament and letter together in front of the chest with both hands, elbows at the body;
+    # first looks down at them, then up into the camera for the question to the viewer
+    t0 = sstart("ende")
+    look = (0.0, 1.0) if T < t0 + 1.6 else (0.0, 0.0)
     k = figure(P, "you", 540, arms=None, mouth="tremble", eyes="wet", brows="worried", look=look, blink=blinking(T))
     cy = k["cy"]
+    br = math.sin(T * 1.6) * 3
     lay = Image.new("RGBA", (int(230 * P.z * SS), int(300 * P.z * SS)), (0, 0, 0, 0))
     LP = Pen(lay, (115, 150, 1.0 * P.z), (115 * P.z, 150 * P.z))
     LP.rect((4, 4, 226, 296), PAPER, r=8)
@@ -1199,13 +1203,15 @@ def sh_ende(P, T):
     for j in range(5):
         LP.line([(28, 100 + j * 34), (200 - (j % 2) * 40, 100 + j * 34)], (150, 160, 190), 4)
     LP.text((140, 272), "H. Weber", F_HAND, 32, INKB)
-    br = math.sin(T * 1.6) * 3
-    P.paste(lay, (430, cy + 400 + br), angle=4)
-    envelope(P, 660, cy + 420 + br, 220, 150, seal=True, fill=(250, 244, 228))
-    f = font(F_HAND, 34)
-    P.text((660 - f.getlength("Für Thomas") / 2, cy + 460 + br), "Für Thomas", F_HAND, 34, INKB, anchor="lm")
-    arm(P, "you", [k["sh"][0], (395, cy + 390), (340, cy + 470 + br)], hand_angle=40)
-    arm(P, "you", [k["sh"][1], (685, cy + 390), (760, cy + 460 + br)], hand_angle=140)
+    py = cy + 390 + br                                       # centre of the testament
+    P.paste(lay, (540, py), angle=2)
+    ey = py + 95                                             # letter lies on the lower half of it
+    envelope(P, 560, ey, 200, 130, seal=True, fill=(250, 244, 228))
+    f = font(F_HAND, 32)
+    P.text((560 - f.getlength("Für Thomas") / 2, ey + 36), "Für Thomas", F_HAND, 32, INKB, anchor="lm")
+    # hands grip both at the lower corners, thumbs on the front
+    arm(P, "you", [k["sh"][0], (405, cy + 400), (435, py + 135)], hand_angle=70)
+    arm(P, "you", [k["sh"][1], (675, cy + 400), (655, py + 135)], hand_angle=110)
 
 
 CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)

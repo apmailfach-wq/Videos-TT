@@ -23,8 +23,8 @@ SCENES = [
     ("ende",      [("erzaehler", 68.05, 73.28, 0.30)]),
 ]
 
-# all voices are played 10 % faster (pitch kept) – tighter pacing
-SPEED = 1.10
+# all voices are played 3 % faster (pitch kept) – tighter pacing
+SPEED = 1.03
 
 # words shown bigger + yellow in the captions
 PUNCH = {"Geheimnis.", "gestritten.", "entschuldigen.", "spät.", "geschummelt.", "91,", "nie.", "Tod", "Familie.", "stirbt", "Sonntag",
