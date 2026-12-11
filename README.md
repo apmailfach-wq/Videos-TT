@@ -77,3 +77,40 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+
+## Serie „Alltagsbegleiter“ (5 Kurzgeschichten à 36–39 s)
+
+Zeichentrick-Look (flache Formen, dunkle Konturen, warme Farben), 1080×1920, 30 fps.
+Hauptfigur: Alltagsbegleiter in grüner Jacke mit Namensschild (ohne echten Namen).
+Große, mittige Einblendungen (max. 8–10 Wörter) ab 0:00, erstes Bild immer in Bewegung,
+Wendung kurz vor Schluss, Ende = Frage auf schwarzem Grund. **Kein Ton im Video**
+(stille Tonspur) – das leise Klavier ohne Gesang wird in TikTok aus der Bibliothek ergänzt.
+Alle Namen und Details sind erfunden.
+
+**Beschreibung (alle Videos):** Ich bin selbst Alltagsbegleiter. Solche Momente gibt es wirklich. Was würdest DU tun? 💔
+**Hashtags:** #alltagsbegleiter #pflege #altenpflege #einsamkeit #fyp
+
+### alltag-01-sonntag-am-fenster.mp4 (38 s)
+
+| Zeit | Bild | Text |
+|---|---|---|
+| 0–3 | Spiegel, sie steckt sich die Brosche an (Kamera fährt ran) | Jeden Sonntag deckt sie den Tisch für ihre Tochter. |
+| 3–8 | Tisch am Fenster, zwei Tassen, Kuchen, leerer Stuhl | Sie ist 92. Die Tochter hat nie abgesagt. / Sie ist nur nie gekommen. |
+| 8–13 | Wanduhr rast 14:00 → 18:00, Abreißkalender „Sonntag“ 2023–2026 | Drei Jahre lang. Jeden Sonntag. |
+| 13–19 | Begleiter ballt die Faust, holt das Handy („Tochter“) | Ich war wütend auf diese Tochter. / Ich wollte sie anrufen. |
+| 19–25 | Hände suchen im Schrank: Karte mit Nummer, Sterbeurkunde → Schock-Gesicht | Im Schrank fand ich ihre Nummer. / Und eine Sterbeurkunde. |
+| 25–31 | Nahaufnahme Urkunde, Datum rot umkreist, handschriftlich „Sonntag.“ | Ihre Tochter ist seit 12 Jahren tot. / Gestorben an einem Sonntag. |
+| 31–35 | Abends: sie lächelt und schenkt die zweite Tasse ein | Sie weiß es. Sie deckt trotzdem. |
+| 35–38 | Schwarz | Und du hast auch zuerst über die Tochter geurteilt, oder? |
+
+```bash
+cd src/alltag
+python3 v1_sonntag.py                  # rendert ../../alltag-01-sonntag-am-fenster.mp4 (~1–2 min)
+python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
+```
+
+- `src/alltag/engine.py` – gemeinsame Engine für alle 5 Videos: Figuren (Oma, Begleiter), Requisiten
+  (Tassen, Kuchen, Teekanne, Fenster, Vorhänge, Fotos), Kamera (Zoom/Schwenk/Wackeln auf 2×-Welt),
+  Einblendungen (`*Wort*` = gelb hervorgehoben), Vignette, Überblendungen, ffmpeg-Ausgabe.
+- `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1.
