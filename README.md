@@ -78,28 +78,30 @@ python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
 
-## pflege-erbe-video.mp4 (2D-Cartoon-Kurzfilm)
+## pflege-erbe-video.mp4 („Das Erbe von Herrn Weber“)
 
-**Thema:** „Auf der Beerdigung von Herrn Weber kennst nur du sein Geheimnis.“ – Pflegekraft erbt das Haus, der Sohn hat doch jeden Sonntag angerufen, im Umschlag liegt ein zweiter Brief „Für Thomas“.
-Länge ca. 51 s · 1080×1920 · 30 fps · flacher 2D-Cartoon (dicke Konturen, ruhige Kamerafahrten) · Stimme edge-tts `de-DE-ConradNeural` (+22 %, −3 Hz)
+Pflegekraft erbt das Haus von Herrn Weber; der Sohn Thomas hat doch jeden Sonntag angerufen, im Umschlag
+liegt ein zweiter Brief „Für Thomas“. Ca. 63 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k.
 
-| Szene | Inhalt |
-|---|---|
-| Hook | Friedhof im Schnee, du mit dem weißen Umschlag am Grab |
-| Mau-Mau | Orange Rückblende: Herr Weber zieht eine Karte aus dem Ärmel, du lachst – „Ich bin 91, ich darf das.“ |
-| Allein | Leerer Stuhl, Kuchen mit einer Kerze, stummes Telefon, Kalender 24. DEZ → Geburtstag |
-| Umschlag | Bett, zitternde Hand übergibt den Umschlag, Nahaufnahme seiner Augen; Uhrticken setzt ein |
-| Uhr | Goldene Armbanduhr, Ticken wird langsamer und bleibt stehen, Stille – „Dann stirbt er.“ |
-| Twist | Thomas weint am Grab („jeden Sonntag angerufen“), zu Hause: zweiter Brief „Für Thomas. Falls er doch kommt.“ |
-| Split-Screen | Testament mit Stempel GÜLTIG / Thomas allein vor seinem Elternhaus, Badge „6 Wochen“ |
-| Ende | 1 s komplette Stille, Standbild beider Hände, Frage, 🏠 = annehmen / 💔 = ausschlagen, „Was im Brief steht → Teil 2“ |
+**Stimmen (ElevenLabs eleven_v4, je 2 Takes):** Erzähler Hendryk – Warm German Narrator, Herr Weber
+Reinhardt Ego, Thomas Robin ([crying] [whispers]). Takes + Wort-Timings: `assets/pflege/voice/`
+(`takes.json`, gewählter Take = `chosen`).
 
-Musik (Klavier Am–F–C–G, wird langsam stärker) und Uhrticken werden in `render.py` mit numpy synthetisiert.
+**Look:** 2D-Figuren mit weichen Kontaktschatten und Kantenschattierung vor unscharfen Sets
+(Tiefenunschärfe), Lichtquelle pro Szene, Bloom, Filmkorn, Farblook. Statische Einstellungen mit
+harten Schnitten, Figuren von Kopf bis Fuß in der Safe Zone (x 108–972, y 230–1536), Kamera-Ziel y 883.
+
+**Untertitel:** wortweise mit Pop, aktuelles Wort gelb, Sprecherfarbe (Erzähler weiß, Weber hellblau,
+Thomas orange), Pointen-Wörter größer + gelb, dunkle Box, unterste Zeile bei y 1386, DejaVu Sans Bold 62.
+Titelpille „Das Erbe von Herrn Weber“ bei y 320, am Ende „Was im Brief steht → Teil 2“.
+
+Ablauf: Friedhof (Hook) → Mau-Mau-Rückblende → leerer Stuhl/Kuchen/Telefon → Umschlag am Bett →
+Uhr bleibt stehen („Dann stirbt er.“) → Thomas am Grab → zweiter Brief → Split-Screen Testament/Haus →
+1 s Stille, Standbild, Frage + 🏠/💔-Abstimmung.
 
 ```bash
 cd src/pflege
-python3 tts.py                 # Voiceover + Wort-Timings -> build/pflege/
-python3 render.py              # rendert ../../pflege-erbe-video.mp4
-python3 render.py info         # Zeitplan, Ticks, Untertitel-Blöcke
-python3 render.py preview 2 20 # Standbilder -> build/pflege/stills/
+python3 render.py info          # Zeitplan, Ticks, Untertitel-Blöcke
+python3 render.py preview 2 20  # Standbilder -> build/pflege/stills/
+python3 render.py               # rendert ../../pflege-erbe-video.mp4
 ```

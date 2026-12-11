@@ -24,7 +24,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -46,7 +46,7 @@ F_HAND = str(FONTS / "Caveat_700Bold.ttf")
 F_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
 OL = (40, 31, 38)
-OW = 8
+OW = 6
 SKIN = {"you": (240, 196, 160), "weber": (238, 203, 180), "thomas": (226, 182, 150)}
 HAIR_Y = (52, 40, 40)
 GREEN, GREEN_D = (62, 146, 96), (44, 112, 72)
@@ -232,7 +232,7 @@ def draw_captions(im, T):
     by0 = by1 - bh
     ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    d.rounded_rectangle((SAFE_CX - bw / 2, by0, SAFE_CX + bw / 2, by1), radius=26, fill=(0, 0, 0, 150))
+    d.rounded_rectangle((SAFE_CX - bw / 2, by0, SAFE_CX + bw / 2, by1), radius=26, fill=(0, 0, 0, 178))
     im.alpha_composite(ov)
     d = ImageDraw.Draw(im)
     sp = font(F_DV, SUB_SIZE).getlength(" ")
@@ -277,6 +277,10 @@ class Pen:
         self.d = ImageDraw.Draw(im)
         self.cx, self.cy, self.z = cam
         self.ax, self.ay = anchor
+        self.shadows = []
+
+    def shadow(self, box, a=150):
+        self.shadows.append((self.b(box), a))
 
     def X(self, x):
         return ((x - self.cx) * self.z + self.ax) * SS
@@ -522,6 +526,7 @@ def arm(P, who, pts, s=1.0, hand_angle=90, watch_on=False):
 def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **face):
     """Full figure. Returns key points for custom arms."""
     S = lambda v: v * s  # noqa: E731
+    P.shadow((x - S(260), floor - S(30), x + S(260) + (dirn * S(200) if pose != "stand" else 0), floor + S(34)))
     if pose == "stand":
         cy = floor - S(900)
         hip = cy + S(540)
@@ -650,6 +655,7 @@ def set_kitchen(P, dim=False):
 
 
 def chair(P, x, seat, back=True, col=(140, 90, 56)):
+    P.shadow((x - 200, FLOOR - 24, x + 200, FLOOR + 30), 110)
     if back:
         P.rect((x - 150, seat - 430, x + 150, seat - 10), col, r=20)
         for k in range(3):
@@ -660,6 +666,7 @@ def chair(P, x, seat, back=True, col=(140, 90, 56)):
 
 
 def table(P, x0, x1, top, cloth=(255, 232, 196)):
+    P.shadow((x0 - 80, FLOOR - 26, x1 + 80, FLOOR + 30), 120)
     P.poly([(x0 - 20, top - 50), (x1 + 20, top - 50), (x1 + 40, top), (x0 - 40, top)], cloth)
     P.rect((x0 - 40, top, x1 + 40, top + 40), (150, 96, 60), r=6)
     for x in (x0, x1 - 30):
@@ -703,19 +710,17 @@ def you_with_envelope(P, x, T, look=(0.8, 0.6), mouth="sad", brows="sad", s=1.0)
     arm(P, "you", [k["sh"][1], (x + 220, cy + 440), (x + 120, cy + 385 + br)], hand_angle=120)
 
 
-CAM_STAND = fit(FLOOR - 920, FLOOR + 10, 540)
+CAM_STAND = fit(FLOOR - 1050, FLOOR + 10, 540)
 CAM_SIT = fit(FLOOR - 1010, FLOOR + 10, 540)
 
 
 def sh_hook(P, T):
-    set_cemetery(P)
     grave(P, 700, 1180, 920, 1590)
     you_with_envelope(P, 340, T, look=(0.9, 0.6))
     snowfall(P, T)
 
 
 def sh_karten(P, T):
-    set_kitchen(P)
     cheat = wt("karten", "Beim")
     laugh = wt("karten", "geschummelt")
     ws = seg_of("karten", "weber")
@@ -756,7 +761,6 @@ def sh_karten(P, T):
 
 
 def sh_allein(P, T):
-    set_kitchen(P)
     weih, geb = wt("allein", "Weihnachten"), wt("allein", "Geburtstag")
     seat = FLOOR - 330
     # wall calendar
@@ -790,9 +794,9 @@ def sh_allein(P, T):
 
 
 def sh_umschlag(P, T):
-    set_bedroom(P)
     s5, s6 = seg_of("umschlag", "erzaehler"), seg_of("umschlag", "weber")
     # bed (side view), Weber propped up on pillows
+    P.shadow((0, FLOOR - 30, 760, FLOOR + 36), 140)
     P.rect((40, 1000, 110, 1700), (150, 100, 70), r=20)                 # headboard
     P.rect((100, 1060, 380, 1300), (236, 236, 244), r=60)               # pillow
     wx, wcy = 250, 1090
@@ -854,7 +858,6 @@ def sh_uhr(P, T):
 
 
 def sh_sohn(P, T):
-    set_cemetery(P)
     s8, s9 = seg_of("sohn", "erzaehler"), seg_of("sohn", "thomas")
     surp = s9["g1"] - 0.4
     you_with_envelope(P, 320, T, look=(0.9, 0.0) if T > s9["g0"] else (0.6, 0.6),
@@ -870,7 +873,6 @@ def sh_sohn(P, T):
 
 
 def sh_brief(P, T, detail=False):
-    set_home(P)
     seat = FLOOR - 330
     chair(P, 330, seat, col=(110, 80, 60))
     k = figure(P, "you", 330, pose="sit", dirn=1, arms=None, mouth="o" if T > wt("brief", "zweiter") else "neutral",
@@ -904,8 +906,8 @@ def sh_brief(P, T, detail=False):
             f = font(F_HAND, size)
             P.text((lx - f.getlength(txt) / 2, ly + lh * yo), txt[:n], F_HAND, size, INKB, anchor="lm")
     _ = w1
-    arm(P, "you", [k["sh"][1], (620, cy + 430), (lx - lw / 2 - 6, ly + 40)], hand_angle=60)
-    arm(P, "you", [k["sh"][0], (90, cy + 470), (lx + lw / 2 + 6, ly + 40)], hand_angle=120)
+    arm(P, "you", [(lx - 330, ly + 330), (lx - lw / 2 - 10, ly + 70)], hand_angle=60)
+    arm(P, "you", [(lx + 330, ly + 330), (lx + lw / 2 + 10, ly + 70)], hand_angle=120)
 
 
 CAM_BRIEF_DET = (650, 1030, 2.3)
@@ -971,7 +973,6 @@ CAM_PANEL_B = (600, 1250, 0.36)
 
 
 def sh_ende(P, T):
-    set_home(P)
     k = figure(P, "you", 540, arms=None, mouth="neutral", brows="sad", look=(0, 0.3))
     cy = k["cy"]
     lay = Image.new("RGBA", (int(230 * P.z * SS), int(300 * P.z * SS)), (0, 0, 0, 0))
@@ -989,20 +990,20 @@ def sh_ende(P, T):
     arm(P, "you", [k["sh"][1], (780, cy + 470), (760, cy + 420)], hand_angle=120)
 
 
-CAM_ENDE = fit(FLOOR - 920, FLOOR + 10, 540, 470, 1236)
+CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)
 
-# shot table: (draw function, camera, colour grade)
+# shot table: (set, draw function, camera, colour grade, light (screen x, y, radius, strength, colour))
 SHOTS = {
-    "hook": (sh_hook, CAM_STAND, None),
-    "karten": (sh_karten, CAM_SIT, ((255, 170, 90), 0.20)),
-    "allein": (sh_allein, CAM_SIT, ((240, 160, 100), 0.16)),
-    "umschlag": (sh_umschlag, CAM_STAND, ((220, 150, 120), 0.10)),
-    "uhr": (sh_uhr, (540, 883, 1.0), None),
-    "sohn": (sh_sohn, CAM_STAND, None),
-    "brief": (sh_brief, CAM_SIT, None),
-    "brief_det": (lambda P, T: sh_brief(P, T, detail=True), CAM_BRIEF_DET, None),
-    "testament": (None, None, None),
-    "ende": (sh_ende, CAM_ENDE, None),
+    "hook": (set_cemetery, sh_hook, CAM_STAND, ((190, 205, 235), 0.10), (760, 300, 1300, 0.30, (235, 240, 255))),
+    "karten": (set_kitchen, sh_karten, CAM_SIT, ((255, 170, 90), 0.18), (820, 560, 1100, 0.45, (255, 214, 150))),
+    "allein": (lambda P: set_kitchen(P), sh_allein, CAM_SIT, ((230, 165, 120), 0.14), (300, 1000, 600, 0.35, (255, 190, 110))),
+    "umschlag": (set_bedroom, sh_umschlag, CAM_STAND, ((220, 160, 130), 0.10), (900, 640, 900, 0.40, (255, 210, 140))),
+    "uhr": (None, sh_uhr, (540, 883, 1.0), None, (380, 600, 900, 0.35, (255, 236, 200))),
+    "sohn": (set_cemetery, sh_sohn, CAM_STAND, ((180, 196, 230), 0.12), (760, 300, 1300, 0.25, (235, 240, 255))),
+    "brief": (set_home, sh_brief, CAM_SIT, ((140, 170, 210), 0.08), (760, 620, 800, 0.45, (255, 214, 140))),
+    "brief_det": (set_home, lambda P, T: sh_brief(P, T, detail=True), CAM_BRIEF_DET, ((140, 170, 210), 0.06), (700, 420, 1000, 0.40, (255, 214, 140))),
+    "testament": (None, None, None, None, None),
+    "ende": (set_home, sh_ende, CAM_ENDE, ((140, 170, 210), 0.08), (760, 600, 900, 0.40, (255, 214, 140))),
 }
 
 
@@ -1014,10 +1015,105 @@ def vignette():
     return (1 - 0.4 * np.clip(d - 0.6, 0, 1) ** 1.4)[..., None]
 
 
-def render_view(fn, cam, size, anchor, T):
-    im = Image.new("RGBA", (int(size[0] * SS), int(size[1] * SS)), (0, 0, 0, 255))
-    fn(Pen(im, cam, anchor), T)
-    return im.convert("RGB").resize((int(size[0]), int(size[1])), Image.LANCZOS)
+_SET_CACHE = {}
+
+
+def render_set(key, set_fn, cam):
+    """Static set, rendered once per worker and softly blurred (depth of field)."""
+    if key not in _SET_CACHE:
+        im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 255))
+        set_fn(Pen(im, cam))
+        im = im.convert("RGB").resize((W, H), Image.LANCZOS)
+        im = add_texture(im)
+        _SET_CACHE[key] = im.filter(ImageFilter.GaussianBlur(3.2 if key != "brief_det" else 7))
+    return _SET_CACHE[key]
+
+
+@lru_cache(maxsize=1)
+def _noise_tex():
+    rng = np.random.default_rng(5)
+    n = rng.standard_normal((H // 4, W // 4)).astype(np.float32)
+    im = Image.fromarray(np.clip(128 + n * 40, 0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+    fine = rng.standard_normal((H, W)).astype(np.float32) * 6
+    return (np.asarray(im).astype(np.float32) - 128) / 128 * 10 + fine
+
+
+def add_texture(im):
+    """Plaster / paper texture so flat colour fields look like real surfaces."""
+    a = np.asarray(im).astype(np.float32)
+    a += _noise_tex()[:a.shape[0], :a.shape[1], None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+@lru_cache(maxsize=16)
+def light_map(light):
+    lx, ly, r, k, col = light
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = np.sqrt((x - lx) ** 2 + (y - ly) ** 2) / r
+    f = np.clip(1 - d, 0, 1) ** 1.6
+    mult = (0.82 + 0.3 * f)[..., None]
+    add = (f[..., None] * np.array(col, np.float32) * k * 0.35)
+    return mult.astype(np.float32), add.astype(np.float32)
+
+
+@lru_cache(maxsize=8)
+def grain(i):
+    rng = np.random.default_rng(100 + i)
+    return (rng.standard_normal((H, W, 1)) * 5.5).astype(np.float32)
+
+
+def render_fg(fn, cam, T, size=(W, H), anchor=(SAFE_CX, SAFE_CY)):
+    im = Image.new("RGBA", (int(size[0] * SS), int(size[1] * SS)), (0, 0, 0, 0))
+    P = Pen(im, cam, anchor)
+    fn(P, T)
+    sh = Image.new("L", im.size, 0)
+    d = ImageDraw.Draw(sh)
+    for box, a in P.shadows:
+        d.ellipse(box, fill=a)
+    sh = sh.resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(14))
+    return im.resize(size, Image.LANCZOS), sh
+
+
+def shade_figures(fg):
+    """Soft top-light shading on the sharp foreground layer (gives volume)."""
+    a = np.asarray(fg).astype(np.float32)
+    alpha = a[..., 3:4] / 255
+    am = Image.fromarray(a[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(10))
+    edge = 1 - np.asarray(am).astype(np.float32)[..., None] / 255     # ~1 near silhouette edges
+    a[..., :3] *= (1 - 0.22 * np.clip(edge * 2.2, 0, 1))
+    return a[..., :3], alpha
+
+
+def composite(bg, fg_pair, light, grade):
+    base = np.asarray(bg).astype(np.float32)
+    fg, sh = fg_pair
+    s = np.asarray(sh).astype(np.float32)[..., None] / 255
+    base = base * (1 - 0.55 * s)
+    rgb, alpha = shade_figures(fg)
+    a = base * (1 - alpha) + rgb * alpha
+    if light:
+        mult, add = light_map(light)
+        a = a * mult + add
+    if grade:
+        col, k = grade
+        c = np.array(col, np.float32)
+        a = a * (1 - k) + (a * c / 255) * k + c * k * 0.25
+    return a
+
+
+def bloom(a):
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((W // 4, H // 4), Image.BILINEAR)
+    b = np.asarray(im).astype(np.float32)
+    b = np.clip(b - 175, 0, 255) * 1.6
+    bi = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)
+    return a + np.asarray(bi).astype(np.float32) * 0.45
+
+
+def tone(a):
+    """Gentle filmic S-curve, lifted blacks."""
+    x = np.clip(a / 255, 0, 1)
+    x = x * x * (3 - 2 * x) * 0.55 + x * 0.45
+    return 10 + x * 240
 
 
 def render_scene(key, T):
@@ -1025,26 +1121,33 @@ def render_scene(key, T):
         im = Image.new("RGB", (W, H), (34, 30, 36))
         for box, fn, cam in ((PANEL_A, panel_testament, CAM_PANEL_A), (PANEL_B, panel_house, CAM_PANEL_B)):
             w, h = box[2] - box[0], box[3] - box[1]
-            v = render_view(fn, cam, (w, h), (w / 2, h / 2), T)
+            v, _ = render_fg(fn, cam, T, (w, h), (w / 2, h / 2))
+            v = add_texture(v.convert("RGB"))
             mask = Image.new("L", (w, h), 0)
             ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=28, fill=255)
             im.paste(v, (box[0], box[1]), mask)
             ImageDraw.Draw(im).rounded_rectangle(box, radius=28, outline=WHITE, width=6)
-        return np.asarray(im).astype(np.float32)
-    fn, cam, grade = SHOTS[key]
-    im = render_view(fn, cam, (W, H), (SAFE_CX, SAFE_CY), T)
-    a = np.asarray(im).astype(np.float32)
-    if grade:
-        col, k = grade
-        c = np.array(col, np.float32)
-        a = a * (1 - k) + (a * c / 255) * k + c * k * 0.35
+        a = np.asarray(im).astype(np.float32)
+        mult, add = light_map((540, 600, 1200, 0.3, (255, 220, 170)))
+        return a * mult + add
+    set_fn, fn, cam, grade, light = SHOTS[key]
+    if set_fn is None:
+        bg = Image.new("RGB", (W, H), (0, 0, 0))
+    else:
+        bg = render_set(key, set_fn, cam)
+    a = composite(bg, render_fg(fn, cam, T), light, grade)
     if key == "uhr" and T > T_STOP:
         g = a.mean(axis=2, keepdims=True)
         p = clamp01((T - T_STOP) / 0.8) * 0.75
         a = a * (1 - p) + g * p
     if key == "ende" and T >= SEGS[-1]["g0"] - 0.05:
         a = a * 0.75 + a.mean(axis=2, keepdims=True) * 0.25
-    return a * vignette()
+    return a
+
+
+def finish(a, n):
+    a = tone(bloom(a)) * vignette()
+    return a + grain(n % 8)
 
 
 def icon_house(d, x, y, s):
@@ -1078,18 +1181,18 @@ def overlays(im, T):
         d.rounded_rectangle((SAFE_X0 + 20, y0, SAFE_X1 - 20, y0 + 84), radius=40, fill=(0, 0, 0, 170))
         im.alpha_composite(ov)
         d = ImageDraw.Draw(im)
-        f = font(F_DV, 40)
-        icon_house(d, SAFE_X0 + 80, y0 + 44, 0.95)
-        d.text((SAFE_X0 + 120, y0 + 42), "= annehmen", font=f, fill=WHITE, anchor="lm")
-        d.text((SAFE_CX + 20, y0 + 42), "|", font=f, fill=(200, 200, 200), anchor="mm")
-        icon_heart(d, SAFE_CX + 80, y0 + 44, 0.9)
-        d.text((SAFE_CX + 120, y0 + 42), "= ausschlagen", font=f, fill=WHITE, anchor="lm")
+        f = font(F_DV, 34)
+        icon_house(d, SAFE_X0 + 70, y0 + 44, 0.85)
+        d.text((SAFE_X0 + 108, y0 + 42), "= annehmen", font=f, fill=WHITE, anchor="lm")
+        d.text((SAFE_CX, y0 + 42), "|", font=f, fill=(200, 200, 200), anchor="mm")
+        icon_heart(d, SAFE_CX + 62, y0 + 44, 0.8)
+        d.text((SAFE_CX + 100, y0 + 42), "= ausschlagen", font=f, fill=WHITE, anchor="lm")
 
 
 def frame(n):
     T = n / FPS
     i = max(k for k in range(len(KEYS)) if VIS0[k] <= T)
-    a = render_scene(KEYS[i], T)
+    a = finish(render_scene(KEYS[i], T), n)
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
     overlays(im, T)
     return im.convert("RGB").tobytes()
