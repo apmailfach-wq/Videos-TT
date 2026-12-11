@@ -62,7 +62,8 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"erzaehler": (255, 255, 255), "weber": (160, 214, 255), "thomas": (255, 190, 140)}
+SPEAKER_COL = {"erzaehler": (255, 255, 255), "weber": (160, 214, 255), "thomas": (255, 190, 140),
+               "anrufbeantworter": (170, 240, 170)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE  # noqa: E402
@@ -102,15 +103,15 @@ SEGS, VIS0 = [], []
 _c = 0.0
 for key, segs in SCENES:
     VIS0.append(_c)
-    for spk, cs, ce, pause in segs:
+    for spk, cs, ce, pause, *fx in segs:
         _c += pause
         words = [(w["start"] - cs + _c, w["end"] - cs + _c, w["text"])
                  for w in TAKES[spk]["words"] if cs <= w["start"] and w["end"] <= ce + 0.12]
         SEGS.append({"scene": key, "spk": spk, "g0": _c, "g1": _c + ce - cs, "cs": cs, "ce": ce,
-                     "words": words})
+                     "words": words, "fx": fx[0] if fx else None})
         _c += ce - cs
 Q_END = SEGS[-1]["words"][-1][1]
-TOTAL = SEGS[-1]["g1"] + 3.0
+TOTAL = SEGS[-1]["g1"] + 3.6
 NFRAMES = int(math.ceil(TOTAL * FPS))
 VIS0.append(TOTAL)
 
@@ -365,6 +366,9 @@ def head(P, who, cx, cy, s=1.0, mouth="smile", eyes="open", brows="normal", look
     S = lambda v: v * s  # noqa: E731
     for sx in (-1, 1):
         P.ellipse((cx + sx * S(96) - S(24), cy - S(22), cx + sx * S(96) + S(24), cy + S(34)), skin, w=o)
+    if who == "weber":   # hearing aid behind the ear: planted early, explained at the end
+        P.stroke([(cx + S(100), cy + S(10)), (cx + S(122), cy - S(30)), (cx + S(108), cy - S(66))],
+                 (226, 196, 170), S(20), ow=o * 0.7)
     P.ellipse((cx - S(98), cy - S(114), cx + S(98), cy + S(112)), skin, w=o)
     if who == "you":
         P.chord((cx - S(106), cy - S(130), cx + S(106), cy + S(60)), 180, 360, HAIR_Y, w=o)
@@ -992,6 +996,205 @@ def sh_ende(P, T):
 
 CAM_ENDE = fit(FLOOR - 1030, FLOOR + 10, 540, 470, 1236)
 
+# ---------------------------------------------------------------- phone, answering machine, hearing aid
+def ring_on(T, t0):
+    """Telephone ring cadence (1 s ring, 2 s pause) starting at t0."""
+    return T >= t0 and ((T - t0) % 3.0) < 1.0
+
+
+def phone(P, x, y, s=1.0, ring=False, T=0.0):
+    """Old beige rotary phone standing on a surface at height y."""
+    S = lambda v: v * s  # noqa: E731
+    j = math.sin(T * 70) * S(5) if ring else 0
+    P.poly([(x - S(110), y), (x + S(110), y), (x + S(80), y - S(90)), (x - S(80), y - S(90))], (214, 198, 166))
+    P.ellipse((x - S(50), y - S(80), x + S(50), y - S(10)), (236, 228, 208), w=OW * 0.8 * s)
+    for k in range(8):
+        a = math.radians(200 + k * 22)
+        P.ellipse((x + math.cos(a) * S(30) - S(6), y - S(45) + math.sin(a) * S(24) - S(6),
+                   x + math.cos(a) * S(30) + S(6), y - S(45) + math.sin(a) * S(24) + S(6)), (120, 110, 96), w=0)
+    hy = y - S(108) - (abs(j) * 1.6 if ring else 0)
+    P.rect((x - S(120) + j, hy - S(22), x + S(120) + j, hy + S(10)), (200, 184, 152), r=S(14))
+    for sx in (-1, 1):
+        P.rect((x + sx * S(105) - S(26) + j, hy - S(10), x + sx * S(105) + S(26) + j, hy + S(26)), (200, 184, 152), r=S(10))
+    if ring:
+        for k in range(3):
+            r = S(150 + k * 50 + ((T * 160) % 50))
+            for a0, a1 in ((200, 250), (290, 340)):
+                P.arc((x - r, y - S(80) - r, x + r, y - S(80) + r), a0, a1, (255, 250, 225), S(11))
+
+
+def machine(P, x, y, s=1.0, led=False, display=None, pressed=False):
+    """Answering machine standing on a surface at height y."""
+    S = lambda v: v * s  # noqa: E731
+    P.rect((x - S(110), y - S(70), x + S(110), y), (48, 48, 54), r=S(12))
+    P.rect((x - S(90), y - S(56), x + S(10), y - S(18)), (30, 40, 34) if display is None else (60, 20, 20), r=S(6), w=OW * 0.6 * s)
+    if display:
+        P.text((x - S(40), y - S(37)), display, F_DV, S(30), (255, 70, 60))
+    P.ellipse((x + S(30), y - S(52), x + S(54), y - S(28)), (255, 50, 50) if led else (90, 30, 34), w=OW * 0.5 * s)
+    if led:
+        P.ellipse((x + S(18), y - S(64), x + S(66), y - S(16)), (255, 80, 70), w=0)
+        P.ellipse((x + S(30), y - S(52), x + S(54), y - S(28)), (255, 190, 180), w=0)
+    by = y - S(12) + (S(4) if pressed else 0)
+    P.rect((x + S(66), by - S(40), x + S(98), by - S(14)), (90, 150, 90), r=S(6), w=OW * 0.5 * s)
+    for k in range(4):
+        P.line([(x - S(90) + k * S(26), y - S(8)), (x - S(76) + k * S(26), y - S(8))], (90, 90, 100), S(4))
+
+
+def hearing_aid(P, x, y, s=1.0, open_=False):
+    S = lambda v: v * s  # noqa: E731
+    P.stroke([(x - S(30), y + S(40)), (x - S(40), y), (x - S(22), y - S(36)), (x + S(8), y - S(44))],
+             (226, 196, 170), S(30), ow=OW * 0.7 * s)
+    P.stroke([(x + S(8), y - S(44)), (x + S(40), y - S(30)), (x + S(48), y + S(10))], (236, 236, 236), S(6), ow=OW * 0.4 * s)
+    P.ellipse((x + S(36), y + S(4), x + S(62), y + S(30)), (236, 226, 220), w=OW * 0.5 * s)
+    if open_:   # battery door open, dead corroded battery next to it
+        P.rect((x - S(52), y + S(36), x - S(10), y + S(58)), (210, 180, 154), r=S(6), w=OW * 0.5 * s)
+        bx, by = x - S(96), y - S(6)
+        P.ellipse((bx - S(22), by - S(22), bx + S(22), by + S(22)), (150, 146, 140), w=OW * 0.6 * s)
+        P.ellipse((bx - S(14), by - S(14), bx + S(14), by + S(14)), (176, 172, 164), w=0)
+        for dx, dy in ((-8, -6), (6, 4), (-2, 10)):
+            P.ellipse((bx + S(dx) - S(5), by + S(dy) - S(4), bx + S(dx) + S(5), by + S(dy) + S(4)), (110, 160, 120), w=0)
+
+
+def calendar_sunday(P, x, y, T, t0, flip=1.6, day0=3):
+    """Wall calendar flipping from Sunday to Sunday."""
+    k = int(max(0, T - t0) / flip)
+    day = (day0 + 7 * k - 1) % 28 + 1
+    P.rect((x - 105, y, x + 105, y + 220), WHITE, r=10)
+    P.rect((x - 105, y, x + 105, y + 60), RED, r=10)
+    P.text((x, y + 32), "SONNTAG", F_DV, 28, WHITE)
+    P.text((x, y + 145), str(day), F_DV, 92, OL)
+
+
+def sideboard(P, x0, x1, top, drawer=0.0, aid_in=True):
+    P.shadow((x0 - 60, FLOOR - 26, x1 + 60, FLOOR + 30), 120)
+    P.rect((x0, top, x1, FLOOR - 20), (128, 92, 66), r=10)
+    P.rect((x0 - 20, top - 24, x1 + 20, top + 6), (110, 78, 56), r=8)
+    for k in range(2):
+        y = top + 150 + k * 190
+        P.rect((x0 + 30, y, x1 - 30, y + 160), (146, 106, 76), r=8, w=5)
+        P.rect(((x0 + x1) / 2 - 40, y + 70, (x0 + x1) / 2 + 40, y + 88), GOLD, r=8, w=4)
+    for x in (x0 + 10, x1 - 40):
+        P.rect((x, FLOOR - 24, x + 30, FLOOR), (90, 64, 46), r=4, w=4)
+    if drawer > 0:   # top drawer pulled out towards the camera
+        y = top + 150
+        d = 40 * drawer
+        P.rect((x0 + 30, y - 6, x1 - 30, y + 60), (40, 30, 26), r=6, w=5)
+        if aid_in:
+            hearing_aid(P, (x0 + x1) / 2 - 60, y + 26, 0.55)
+        P.rect((x0 + 20 - d / 2, y + 40 + d, x1 - 20 + d / 2, y + 200 + d), (152, 110, 80), r=8, w=5)
+        P.rect(((x0 + x1) / 2 - 40, y + 110 + d, (x0 + x1) / 2 + 40, y + 128 + d), GOLD, r=8, w=4)
+
+
+SB = (560, 1010, 1150)   # sideboard x0, x1, top
+
+
+def sh_sonntag(P, T, ring=False):
+    key = "reveal" if ring else "sonntag"
+    t0 = sstart(key)
+    seat = FLOOR - 330
+    calendar_sunday(P, 225, 690, T, t0 + 0.6, flip=1.3 if ring else 2.2)
+    top = seat - 140
+    table(P, 250, 470, top, cloth=(232, 220, 200))
+    rg = ring and ring_on(T, t0 + 0.3)
+    phone(P, 360, top - 50, 0.9, ring=rg, T=T)
+    chair(P, 760, seat)
+    wait = not ring and T > wt("sonntag", "wartete") - 0.2
+    k = figure(P, "weber", 760, pose="sit", dirn=-1, arms=None, mouth="sad" if (wait or ring) else "neutral",
+               eyes="sleepy" if (wait or ring) else "open", brows="sad",
+               look=(0.4, -0.2) if ring else ((-0.9, 0.9) if wait else (-0.9, 0.5)), blink=blinking(T, 1))
+    cy = k["cy"]
+    arm(P, "weber", [k["sh"][0], (560, cy + 470), (500, cy + 430)], hand_angle=60, watch_on=True)
+    arm(P, "weber", [k["sh"][1], (1000, cy + 470), (700, cy + 470)], hand_angle=120)
+
+
+def sh_fund(P, T):
+    t_open = wt("fund", "Schublade") - 0.3
+    t_take = wt("fund", "Hörgerät") - 0.3
+    op = ease((T - t_open) / 0.5)
+    take = ease((T - t_take) / 0.6)
+    x0, x1, top = SB
+    sideboard(P, x0, x1, top, drawer=op, aid_in=take < 0.3)
+    phone(P, 700, top - 24, 0.75)
+    machine(P, 900, top - 24, 0.8, led=blinking(T * 0.9, 2) or (T * 2.2) % 1 < 0.5)
+    yx = 300
+    k = figure(P, "you", yx, arms=None, mouth="o" if take > 0.8 else "neutral", brows="up" if take > 0.8 else "sad",
+               look=(0.9, 0.7) if take < 0.5 else (0.6, 0.9), blink=blinking(T))
+    cy = k["cy"]
+    arm(P, "you", [k["sh"][0], (yx - 215, cy + 400), (yx - 205, cy + 560)], hand_angle=130)
+    if take < 0.3:
+        hx, hy = lerp(yx + 205, 640, op), lerp(cy + 560, top + 180, op)
+    else:
+        hx, hy = lerp(640, 480, take), lerp(top + 180, cy + 330, take)
+        hearing_aid(P, hx + 10, hy - 50, 0.6)
+    arm(P, "you", [k["sh"][1], (yx + 260, cy + 430), (hx, hy)], hand_angle=60)
+
+
+CAM_FUND_DET = (520, 1110, 2.3)
+
+
+def sh_fund_det(P, T):
+    t = T - sstart("fund_det")
+    x, y = 520, 1130
+    P.stroke([(x + 240, y + 420), (x + 40, y + 90)], GREEN, 90)
+    hand(P, x, y, 92, SKIN["you"], angle=70)
+    hearing_aid(P, x + 10, y - 40, 1.45, open_=t > 0.5)
+
+
+CAM_TEL = (800, 1090, 2.2)
+
+
+def sh_telefon(P, T, ab=False):
+    x0, x1, top = SB
+    sideboard(P, x0, x1, top)
+    phone(P, 700, top - 24, 0.75)
+    t0 = sstart("ab")
+    press = ab and T > t0 + 0.05
+    led = (T * 2.2) % 1 < 0.5
+    disp = "156" if press and T > t0 + 0.3 else None
+    machine(P, 900, top - 24, 0.8, led=led, display=disp, pressed=press and T < t0 + 0.45)
+    if ab:   # your finger presses play
+        p = ease((T - t0 + 0.3) / 0.4) - ease((T - t0 - 0.5) / 0.5)
+        fx, fy = 970, lerp(top + 560, top - 44, p)
+        P.stroke([(fx + 150, fy + 300), (fx + 20, fy + 40)], GREEN, 60)
+        hand(P, fx, fy, 34, SKIN["you"], angle=110)
+
+
+def set_flat(P):
+    P.fill((52, 60, 84))
+    P.vgrad(300, 1560, (66, 74, 100), (40, 46, 66))
+    P.rect((620, 640, 960, 1040), (26, 32, 52), r=8)
+    P.line([(790, 640), (790, 1040)], OL, 10)
+    P.line([(620, 840), (960, 840)], OL, 10)
+    P.rect((-2000, 1560, 3000, 3000), (84, 70, 64), w=0)
+    P.line([(-2000, 1560), (3000, 1560)], OL, OW)
+    P.rect((40, 1080, 240, 1560), (70, 60, 56), r=8)          # side table + lamp
+    P.poly([(90, 1000), (190, 1000), (220, 1080), (60, 1080)], (240, 210, 150))
+    P.line([(140, 1080), (140, 1060)], OL, 8)
+
+
+def sh_nachricht(P, T):
+    t0 = sstart("nachricht")
+    rnd = random.Random(4)
+    for _ in range(26):   # rain on the window
+        x = rnd.uniform(630, 950)
+        y = 640 + (rnd.uniform(0, 400) + T * 520) % 400
+        P.line([(x, y), (x - 6, min(1040, y + 34))], (130, 150, 190), 4)
+    calendar_sunday(P, 220, 690, T, t0, flip=99, day0=17)
+    seat = FLOOR - 330
+    chair(P, 540, seat, col=(90, 70, 60))
+    lt = T - t0
+    k = figure(P, "thomas", 540, pose="sit", dirn=1, arms=None, mouth="sad", eyes="wet", brows="sad",
+               look=(-0.5, 0.6), red_eyes=True, talk_amt=talk(T, "thomas") * 0.5,
+               tears=((lt * 0.4) % 1,), blink=blinking(T, 3))
+    cy = k["cy"]
+    P.rect((540 + 84, cy - 60, 540 + 124, cy + 50), (30, 30, 36), r=10)       # mobile at his ear
+    arm(P, "thomas", [k["sh"][1], (540 + 270, cy + 360), (540 + 130, cy + 30)], hand_angle=100)
+    arm(P, "thomas", [k["sh"][0], (540 - 200, cy + 420), (540 - 60, cy + 470)], hand_angle=60)
+
+
+CAM_FLAT = fit(FLOOR - 1010, FLOOR + 10, 540)
+
+
 # shot table: (set, draw function, camera, colour grade, light (screen x, y, radius, strength, colour))
 SHOTS = {
     "hook": (set_cemetery, sh_hook, CAM_STAND, ((190, 205, 235), 0.10), (760, 300, 1300, 0.30, (235, 240, 255))),
@@ -1003,6 +1206,13 @@ SHOTS = {
     "brief": (set_home, sh_brief, CAM_SIT, ((140, 170, 210), 0.08), (760, 620, 800, 0.45, (255, 214, 140))),
     "brief_det": (set_home, lambda P, T: sh_brief(P, T, detail=True), CAM_BRIEF_DET, ((140, 170, 210), 0.06), (700, 420, 1000, 0.40, (255, 214, 140))),
     "testament": (None, None, None, None, None),
+    "sonntag": (set_kitchen, sh_sonntag, CAM_SIT, ((150, 150, 200), 0.16), (360, 1000, 700, 0.30, (255, 200, 130))),
+    "fund": (set_home, sh_fund, CAM_STAND, ((140, 170, 210), 0.10), (760, 620, 900, 0.40, (255, 214, 140))),
+    "fund_det": (set_home, sh_fund_det, CAM_FUND_DET, ((140, 170, 210), 0.06), (700, 500, 1000, 0.40, (255, 214, 140))),
+    "telefon": (set_home, sh_telefon, CAM_TEL, ((140, 160, 210), 0.10), (760, 700, 900, 0.30, (255, 214, 140))),
+    "ab": (set_home, lambda P, T: sh_telefon(P, T, ab=True), CAM_TEL, ((140, 160, 210), 0.10), (760, 700, 900, 0.30, (255, 214, 140))),
+    "nachricht": (set_flat, sh_nachricht, CAM_FLAT, ((210, 180, 130), 0.30), (140, 900, 800, 0.45, (255, 210, 140))),
+    "reveal": (set_kitchen, lambda P, T: sh_sonntag(P, T, ring=True), CAM_SIT, ((150, 150, 200), 0.18), (360, 1000, 700, 0.35, (255, 200, 130))),
     "ende": (set_home, sh_ende, CAM_ENDE, ((140, 170, 210), 0.08), (760, 600, 900, 0.40, (255, 214, 140))),
 }
 
@@ -1016,6 +1226,7 @@ def vignette():
 
 
 _SET_CACHE = {}
+BLUR = {"brief_det": 7, "fund_det": 8, "telefon": 6, "ab": 6}
 
 
 def render_set(key, set_fn, cam):
@@ -1025,7 +1236,7 @@ def render_set(key, set_fn, cam):
         set_fn(Pen(im, cam))
         im = im.convert("RGB").resize((W, H), Image.LANCZOS)
         im = add_texture(im)
-        _SET_CACHE[key] = im.filter(ImageFilter.GaussianBlur(3.2 if key != "brief_det" else 7))
+        _SET_CACHE[key] = im.filter(ImageFilter.GaussianBlur(BLUR.get(key, 3.2)))
     return _SET_CACHE[key]
 
 
@@ -1218,6 +1429,30 @@ def midi(m):
     return 440 * 2 ** ((m - 69) / 12)
 
 
+def bandpass(v, lo, hi):
+    L = 1 << int(np.ceil(np.log2(len(v) + 1)))
+    F = np.fft.rfft(v, L)
+    f = np.fft.rfftfreq(L, 1 / SR)
+    m = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
+    return np.fft.irfft(F * m, L)[:len(v)].astype(np.float32)
+
+
+def phone_fx(v):
+    """Old answering-machine sound: narrow band, a bit of saturation and tape hiss."""
+    r = np.sqrt((v ** 2).mean()) + 1e-6
+    x = bandpass(v, 350, 3200)
+    x = np.tanh(x / r * 0.5) * r * 1.3
+    hiss = bandpass(np.random.default_rng(8).standard_normal(len(v)).astype(np.float32), 1500, 6000) * r * 0.05
+    return (x + hiss).astype(np.float32)
+
+
+def phone_ring(dur):
+    t = np.arange(int(dur * SR)) / SR
+    sig = (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 480 * t)) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 20 * t)))
+    env = np.minimum(1, np.minimum(t, dur - t) / 0.02)
+    return bandpass((sig * env).astype(np.float32), 300, 2500)
+
+
 def make_audio():
     n = int(TOTAL * SR) + SR
     voice = np.zeros(n, np.float32)
@@ -1229,6 +1464,8 @@ def make_audio():
         if f not in cache:
             cache[f] = load_mp3(f)
         v = cache[f][int(s["cs"] * SR):int(s["ce"] * SR)]
+        if s["fx"] == "phone":
+            v = phone_fx(v)
         env = np.minimum(1, np.minimum(np.arange(len(v)), np.arange(len(v))[::-1]) / (0.03 * SR))
         a = int(s["g0"] * SR)
         voice[a:a + len(v)] += v * env
@@ -1262,9 +1499,26 @@ def make_audio():
     L = 1 << int(np.ceil(np.log2(n + len(ir))))
     music = np.fft.irfft(np.fft.rfft(music, L) * np.fft.rfft(ir, L), L)[:n].astype(np.float32)
     tt = np.arange(n) / SR
+    # music: only the watch-stop silence; otherwise it carries through the question and fades out softly
     g = np.clip((T_STOP - 0.3 - tt) / 0.6, 0, 1) + np.clip((tt - (sstart("sohn") + 0.3)) / 1.5, 0, 1)
-    g *= np.clip((sstart("ende") - tt) / 0.25, 0, 1) + np.clip((tt - (Q_END + 0.1)) / 0.05, 0, 1)
+    g *= 1 - 0.45 * np.clip(1 - np.abs(tt - (sstart("ab") + sstart("reveal")) / 2) / ((sstart("reveal") - sstart("ab")) / 2), 0, 1) ** 0.3
+    g *= np.clip((TOTAL - tt) / 2.2, 0, 1) ** 1.5
     music *= np.clip(g, 0, 1).astype(np.float32) * 0.16
+    fx = np.zeros(n, np.float32)
+    # click + beep of the answering machine, beep before the voicemail
+    for t0, f0, d in ((sstart("ab") + 0.08, 0, 0.03), (sstart("nachricht") + 0.12, 1000, 0.35)):
+        a = int(t0 * SR)
+        t2 = np.arange(int(d * SR)) / SR
+        sig = np.sin(2 * np.pi * f0 * t2) * 0.06 if f0 else np.random.default_rng(3).standard_normal(len(t2)) * np.exp(-t2 * 200) * 0.12
+        fx[a:a + len(t2)] += sig.astype(np.float32)
+    # the phone that rings in the flashback while Weber does not hear it
+    r0 = sstart("reveal") + 0.3
+    k = 0
+    while r0 + k * 3.0 < sstart("ende") - 0.2:
+        a = int((r0 + k * 3.0) * SR)
+        rg = phone_ring(1.0) * 0.035
+        fx[a:a + len(rg)] += rg
+        k += 1
     tick = np.zeros(n, np.float32)
     rng = np.random.default_rng(2)
     for k, tk in enumerate(TICKS):
@@ -1275,7 +1529,7 @@ def make_audio():
         clk += np.sin(2 * np.pi * 900 * t2) * np.exp(-t2 * 90) * 0.5
         a = int(tk * SR)
         tick[a:a + ln] += clk.astype(np.float32) * 0.1
-    mix = voice + music + tick
+    mix = voice + music + tick + fx
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix /= max(1e-6, np.abs(mix).max()) / 0.89
     BUILD.mkdir(parents=True, exist_ok=True)

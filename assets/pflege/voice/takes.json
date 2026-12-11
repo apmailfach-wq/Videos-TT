@@ -3,9 +3,9 @@
   "voice": "Hendryk – Warm German Narrator",
   "voice_id": "E24smZIjLKOHpdyhkYjY",
   "model": "eleven_v4",
-  "chosen": "take2",
-  "file": "erzaehler_take2.mp3",
-  "duration": 42.4,
+  "chosen": "v2_take1",
+  "file": "erzaehler2_take1.mp3",
+  "duration": 73.28,
   "words": [
    {
     "text": "Auf",
@@ -19,7 +19,7 @@
    },
    {
     "text": "Beerdigung",
-    "start": 0.52,
+    "start": 0.48,
     "end": 1.12
    },
    {
@@ -29,7 +29,7 @@
    },
    {
     "text": "Herrn",
-    "start": 1.32,
+    "start": 1.36,
     "end": 1.52
    },
    {
@@ -44,27 +44,27 @@
    },
    {
     "text": "nur",
-    "start": 2.64,
-    "end": 2.88
+    "start": 2.6,
+    "end": 2.72
    },
    {
     "text": "du",
-    "start": 2.96,
+    "start": 2.88,
     "end": 3.04
    },
    {
     "text": "sein",
     "start": 3.12,
-    "end": 3.36
+    "end": 3.28
    },
    {
     "text": "Geheimnis.",
-    "start": 3.44,
-    "end": 4.1
+    "start": 3.36,
+    "end": 4.04
    },
    {
     "text": "Drei",
-    "start": 5.08,
+    "start": 5.12,
     "end": 5.36
    },
    {
@@ -74,383 +74,765 @@
    },
    {
     "text": "warst",
-    "start": 5.92,
-    "end": 6.16
+    "start": 5.96,
+    "end": 6.133
    },
    {
     "text": "du",
-    "start": 6.24,
-    "end": 6.32
+    "start": 6.187,
+    "end": 6.24
+   },
+   {
+    "text": "fast",
+    "start": 6.4,
+    "end": 6.56
    },
    {
     "text": "jeden",
-    "start": 6.4,
-    "end": 6.72
+    "start": 6.64,
+    "end": 6.96
    },
    {
     "text": "Tag",
-    "start": 6.8,
-    "end": 7.04
+    "start": 7.04,
+    "end": 7.28
    },
    {
     "text": "bei",
-    "start": 7.12,
-    "end": 7.2
+    "start": 7.4,
+    "end": 7.52
    },
    {
     "text": "ihm.",
-    "start": 7.28,
-    "end": 7.92
-   },
-   {
-    "text": "Beim",
-    "start": 7.96,
+    "start": 7.6,
     "end": 8.08
    },
    {
+    "text": "Beim",
+    "start": 8.32,
+    "end": 8.48
+   },
+   {
     "text": "Mau-Mau",
-    "start": 8.16,
-    "end": 8.64
+    "start": 8.52,
+    "end": 9.04
    },
    {
     "text": "hat",
-    "start": 8.72,
-    "end": 8.8
+    "start": 9.12,
+    "end": 9.2
    },
    {
     "text": "er",
-    "start": 8.88,
-    "end": 9.12
+    "start": 9.28,
+    "end": 9.52
    },
    {
     "text": "immer",
-    "start": 9.24,
-    "end": 9.36
+    "start": 9.64,
+    "end": 9.76
    },
    {
     "text": "geschummelt.",
-    "start": 9.44,
-    "end": 10.107
+    "start": 9.84,
+    "end": 10.48
    },
    {
-    "text": "Sein",
-    "start": 11.2,
-    "end": 11.36
+    "text": "Nur",
+    "start": 11.48,
+    "end": 11.68
    },
    {
-    "text": "Sohn",
-    "start": 11.52,
-    "end": 11.76
+    "text": "sonntags,",
+    "start": 11.76,
+    "end": 12.48
    },
    {
-    "text": "kam",
-    "start": 11.84,
-    "end": 12.08
+    "text": "wenn",
+    "start": 12.52,
+    "end": 12.64
    },
    {
-    "text": "nie.",
-    "start": 12.16,
+    "text": "du",
+    "start": 12.72,
     "end": 12.8
    },
    {
-    "text": "Nicht",
-    "start": 13.12,
-    "end": 13.28
+    "text": "gegangen",
+    "start": 12.88,
+    "end": 13.2
    },
    {
-    "text": "an",
-    "start": 13.36,
-    "end": 13.44
+    "text": "warst,",
+    "start": 13.28,
+    "end": 13.92
    },
    {
-    "text": "Weihnachten.",
-    "start": 13.52,
-    "end": 14.52
-   },
-   {
-    "text": "Nicht",
-    "start": 14.88,
-    "end": 15.04
-   },
-   {
-    "text": "an",
-    "start": 15.12,
-    "end": 15.2
-   },
-   {
-    "text": "seinem",
-    "start": 15.28,
-    "end": 15.44
-   },
-   {
-    "text": "Geburtstag.",
-    "start": 15.52,
-    "end": 16.4
-   },
-   {
-    "text": "Eine",
-    "start": 17.44,
-    "end": 17.68
-   },
-   {
-    "text": "Woche",
-    "start": 17.76,
-    "end": 18.0
-   },
-   {
-    "text": "vor",
-    "start": 18.08,
-    "end": 18.16
-   },
-   {
-    "text": "seinem",
-    "start": 18.24,
-    "end": 18.48
-   },
-   {
-    "text": "Tod",
-    "start": 18.64,
-    "end": 18.96
-   },
-   {
-    "text": "gibt",
-    "start": 19.2,
-    "end": 19.36
+    "text": "saß",
+    "start": 14.0,
+    "end": 14.24
    },
    {
     "text": "er",
-    "start": 19.4,
-    "end": 19.44
+    "start": 14.28,
+    "end": 14.32
    },
    {
-    "text": "dir",
-    "start": 19.52,
-    "end": 19.68
+    "text": "allein",
+    "start": 14.4,
+    "end": 14.72
    },
    {
-    "text": "einen",
-    "start": 19.76,
-    "end": 19.92
+    "text": "neben",
+    "start": 14.8,
+    "end": 14.96
    },
    {
-    "text": "Umschlag.",
-    "start": 20.0,
-    "end": 20.685
+    "text": "dem",
+    "start": 15.04,
+    "end": 15.2
    },
    {
-    "text": "Dann",
-    "start": 21.6,
-    "end": 21.92
+    "text": "Telefon.",
+    "start": 15.36,
+    "end": 16.16
    },
    {
-    "text": "stirbt",
-    "start": 22.4,
-    "end": 22.8
+    "text": "Und",
+    "start": 16.48,
+    "end": 16.64
    },
    {
-    "text": "er.",
-    "start": 22.88,
-    "end": 23.28
+    "text": "wartete.",
+    "start": 16.72,
+    "end": 17.76
+   },
+   {
+    "text": "Es",
+    "start": 18.368,
+    "end": 18.4
+   },
+   {
+    "text": "hat",
+    "start": 18.52,
+    "end": 18.64
+   },
+   {
+    "text": "nie",
+    "start": 18.72,
+    "end": 18.88
+   },
+   {
+    "text": "geklingelt.",
+    "start": 18.96,
+    "end": 19.6
    },
    {
     "text": "Sein",
-    "start": 24.32,
-    "end": 24.48
+    "start": 20.48,
+    "end": 20.72
    },
    {
     "text": "Sohn",
-    "start": 24.56,
-    "end": 24.8
+    "start": 20.8,
+    "end": 21.04
    },
    {
-    "text": "flüstert:",
-    "start": 24.88,
-    "end": 25.52
+    "text": "kam",
+    "start": 21.12,
+    "end": 21.36
    },
    {
-    "text": "Zu",
-    "start": 26.48,
+    "text": "nie.",
+    "start": 21.44,
+    "end": 22.08
+   },
+   {
+    "text": "Nicht",
+    "start": 22.4,
+    "end": 22.56
+   },
+   {
+    "text": "an",
+    "start": 22.64,
+    "end": 22.72
+   },
+   {
+    "text": "Weihnachten.",
+    "start": 22.8,
+    "end": 23.52
+   },
+   {
+    "text": "Nicht",
+    "start": 24.0,
+    "end": 24.16
+   },
+   {
+    "text": "an",
+    "start": 24.24,
+    "end": 24.32
+   },
+   {
+    "text": "seinem",
+    "start": 24.4,
+    "end": 24.56
+   },
+   {
+    "text": "Geburtstag.",
+    "start": 24.64,
+    "end": 25.44
+   },
+   {
+    "text": "Eine",
+    "start": 26.16,
+    "end": 26.32
+   },
+   {
+    "text": "Woche",
+    "start": 26.4,
     "end": 26.64
    },
    {
-    "text": "Hause",
-    "start": 26.68,
-    "end": 27.04
+    "text": "vor",
+    "start": 26.72,
+    "end": 26.88
    },
    {
-    "text": "öffnest",
-    "start": 27.2,
+    "text": "seinem",
+    "start": 27.0,
+    "end": 27.2
+   },
+   {
+    "text": "Tod",
+    "start": 27.28,
     "end": 27.6
    },
    {
-    "text": "du",
-    "start": 27.64,
-    "end": 27.68
+    "text": "gibt",
+    "start": 27.84,
+    "end": 28.0
    },
    {
-    "text": "den",
-    "start": 27.76,
-    "end": 27.84
+    "text": "er",
+    "start": 28.04,
+    "end": 28.08
+   },
+   {
+    "text": "dir",
+    "start": 28.16,
+    "end": 28.32
+   },
+   {
+    "text": "einen",
+    "start": 28.373,
+    "end": 28.48
    },
    {
     "text": "Umschlag.",
-    "start": 27.92,
-    "end": 28.64
+    "start": 28.56,
+    "end": 29.28
    },
    {
-    "text": "Darin",
-    "start": 29.12,
-    "end": 29.52
+    "text": "Dann",
+    "start": 30.107,
+    "end": 30.16
+   },
+   {
+    "text": "stirbt",
+    "start": 30.24,
+    "end": 30.64
+   },
+   {
+    "text": "er.",
+    "start": 30.72,
+    "end": 31.04
+   },
+   {
+    "text": "Auf",
+    "start": 31.813,
+    "end": 31.84
+   },
+   {
+    "text": "der",
+    "start": 31.92,
+    "end": 32.0
+   },
+   {
+    "text": "Beerdigung",
+    "start": 32.08,
+    "end": 32.72
+   },
+   {
+    "text": "steht",
+    "start": 32.8,
+    "end": 33.04
+   },
+   {
+    "text": "plötzlich",
+    "start": 33.08,
+    "end": 33.52
    },
    {
     "text": "ein",
-    "start": 29.68,
-    "end": 29.76
+    "start": 33.6,
+    "end": 33.68
    },
    {
-    "text": "zweiter",
-    "start": 29.84,
-    "end": 30.24
-   },
-   {
-    "text": "Brief:",
-    "start": 30.32,
-    "end": 30.74
-   },
-   {
-    "text": "Das",
-    "start": 31.52,
-    "end": 31.6
-   },
-   {
-    "text": "Testament",
-    "start": 31.68,
-    "end": 32.24
-   },
-   {
-    "text": "ist",
-    "start": 32.32,
-    "end": 32.48
-   },
-   {
-    "text": "gültig.",
-    "start": 32.56,
-    "end": 33.12
-   },
-   {
-    "text": "Das",
-    "start": 33.44,
-    "end": 33.6
-   },
-   {
-    "text": "Haus",
-    "start": 33.68,
+    "text": "Mann",
+    "start": 33.72,
     "end": 33.92
    },
    {
-    "text": "gehört",
+    "text": "neben",
     "start": 34.0,
-    "end": 34.32
+    "end": 34.24
    },
    {
     "text": "dir.",
-    "start": 34.4,
-    "end": 34.96
+    "start": 34.32,
+    "end": 34.64
    },
    {
-    "text": "Du",
-    "start": 35.2,
-    "end": 35.28
+    "text": "Sein",
+    "start": 35.28,
+    "end": 35.44
    },
    {
-    "text": "hast",
-    "start": 35.36,
-    "end": 35.52
-   },
-   {
-    "text": "sechs",
+    "text": "Sohn.",
     "start": 35.6,
-    "end": 35.84
+    "end": 36.0
    },
    {
-    "text": "Wochen,",
-    "start": 35.92,
-    "end": 36.32
-   },
-   {
-    "text": "um",
-    "start": 36.36,
-    "end": 36.4
-   },
-   {
-    "text": "das",
-    "start": 36.48,
-    "end": 36.64
-   },
-   {
-    "text": "Erbe",
-    "start": 36.72,
+    "text": "Das",
+    "start": 36.92,
     "end": 36.96
    },
    {
-    "text": "auszuschlagen.",
+    "text": "kann",
     "start": 37.04,
-    "end": 37.92
+    "end": 37.2
    },
    {
-    "text": "Behältst",
-    "start": 38.8,
-    "end": 39.12
+    "text": "nicht",
+    "start": 37.28,
+    "end": 37.52
    },
    {
-    "text": "du",
-    "start": 39.2,
-    "end": 39.24
+    "text": "sein.",
+    "start": 37.6,
+    "end": 38.08
    },
    {
-    "text": "das",
-    "start": 39.28,
-    "end": 39.44
+    "text": "Du",
+    "start": 38.48,
+    "end": 38.56
    },
    {
-    "text": "Haus",
-    "start": 39.52,
+    "text": "warst",
+    "start": 38.64,
+    "end": 38.8
+   },
+   {
+    "text": "doch",
+    "start": 38.88,
+    "end": 38.96
+   },
+   {
+    "text": "fast",
+    "start": 39.12,
+    "end": 39.28
+   },
+   {
+    "text": "jeden",
+    "start": 39.32,
+    "end": 39.6
+   },
+   {
+    "text": "Tag",
+    "start": 39.68,
     "end": 39.92
    },
    {
-    "text": "oder",
-    "start": 40.56,
-    "end": 40.64
+    "text": "da.",
+    "start": 40.0,
+    "end": 40.347
    },
    {
-    "text": "schlägst",
-    "start": 40.72,
-    "end": 41.04
-   },
-   {
-    "text": "du",
-    "start": 41.08,
-    "end": 41.12
-   },
-   {
-    "text": "das",
-    "start": 41.2,
+    "text": "Zu",
+    "start": 41.187,
     "end": 41.28
    },
    {
-    "text": "Erbe",
-    "start": 41.36,
-    "end": 41.68
+    "text": "Hause",
+    "start": 41.32,
+    "end": 41.76
    },
    {
-    "text": "aus?",
-    "start": 41.76,
-    "end": 42.48
+    "text": "öffnest",
+    "start": 41.92,
+    "end": 42.32
+   },
+   {
+    "text": "du",
+    "start": 42.36,
+    "end": 42.4
+   },
+   {
+    "text": "den",
+    "start": 42.48,
+    "end": 42.56
+   },
+   {
+    "text": "Umschlag.",
+    "start": 42.64,
+    "end": 43.28
+   },
+   {
+    "text": "Darin",
+    "start": 43.84,
+    "end": 44.24
+   },
+   {
+    "text": "ein",
+    "start": 44.4,
+    "end": 44.56
+   },
+   {
+    "text": "zweiter",
+    "start": 44.64,
+    "end": 44.96
+   },
+   {
+    "text": "Brief:",
+    "start": 45.04,
+    "end": 45.497
+   },
+   {
+    "text": "Das",
+    "start": 46.293,
+    "end": 46.32
+   },
+   {
+    "text": "Testament",
+    "start": 46.4,
+    "end": 46.88
+   },
+   {
+    "text": "ist",
+    "start": 46.96,
+    "end": 47.12
+   },
+   {
+    "text": "gültig.",
+    "start": 47.16,
+    "end": 47.76
+   },
+   {
+    "text": "Du",
+    "start": 48.16,
+    "end": 48.24
+   },
+   {
+    "text": "hast",
+    "start": 48.32,
+    "end": 48.48
+   },
+   {
+    "text": "sechs",
+    "start": 48.56,
+    "end": 48.8
+   },
+   {
+    "text": "Wochen,",
+    "start": 48.88,
+    "end": 49.24
+   },
+   {
+    "text": "um",
+    "start": 49.28,
+    "end": 49.36
+   },
+   {
+    "text": "das",
+    "start": 49.44,
+    "end": 49.52
+   },
+   {
+    "text": "Erbe",
+    "start": 49.6,
+    "end": 49.84
+   },
+   {
+    "text": "auszuschlagen.",
+    "start": 49.92,
+    "end": 50.8
+   },
+   {
+    "text": "Beim",
+    "start": 51.507,
+    "end": 51.6
+   },
+   {
+    "text": "Ausräumen",
+    "start": 51.68,
+    "end": 52.32
+   },
+   {
+    "text": "findest",
+    "start": 52.4,
+    "end": 52.72
+   },
+   {
+    "text": "du",
+    "start": 52.76,
+    "end": 52.8
+   },
+   {
+    "text": "in",
+    "start": 52.84,
+    "end": 52.88
+   },
+   {
+    "text": "seiner",
+    "start": 52.96,
+    "end": 53.2
+   },
+   {
+    "text": "Schublade",
+    "start": 53.28,
+    "end": 53.76
+   },
+   {
+    "text": "sein",
+    "start": 53.84,
+    "end": 54.0
+   },
+   {
+    "text": "Hörgerät.",
+    "start": 54.08,
+    "end": 55.08
+   },
+   {
+    "text": "Die",
+    "start": 55.36,
+    "end": 55.44
+   },
+   {
+    "text": "Batterie",
+    "start": 55.52,
+    "end": 56.08
+   },
+   {
+    "text": "seit",
+    "start": 56.56,
+    "end": 56.8
+   },
+   {
+    "text": "Jahren",
+    "start": 56.88,
+    "end": 57.28
+   },
+   {
+    "text": "leer.",
+    "start": 57.36,
+    "end": 58.0
+   },
+   {
+    "text": "Und",
+    "start": 58.32,
+    "end": 58.4
+   },
+   {
+    "text": "am",
+    "start": 58.48,
+    "end": 58.56
+   },
+   {
+    "text": "alten",
+    "start": 58.64,
+    "end": 58.88
+   },
+   {
+    "text": "Telefon",
+    "start": 58.96,
+    "end": 59.52
+   },
+   {
+    "text": "blinkt",
+    "start": 59.68,
+    "end": 59.92
+   },
+   {
+    "text": "ein",
+    "start": 60.0,
+    "end": 60.08
+   },
+   {
+    "text": "rotes",
+    "start": 60.16,
+    "end": 60.48
+   },
+   {
+    "text": "Licht.",
+    "start": 60.56,
+    "end": 61.029
+   },
+   {
+    "text": "Er",
+    "start": 61.744,
+    "end": 61.76
+   },
+   {
+    "text": "hat",
+    "start": 61.84,
+    "end": 61.92
+   },
+   {
+    "text": "das",
+    "start": 62.0,
+    "end": 62.08
+   },
+   {
+    "text": "Klingeln",
+    "start": 62.16,
+    "end": 62.56
+   },
+   {
+    "text": "nie",
+    "start": 62.64,
+    "end": 62.8
+   },
+   {
+    "text": "gehört.",
+    "start": 62.88,
+    "end": 63.68
+   },
+   {
+    "text": "Und",
+    "start": 63.92,
+    "end": 64.08
+   },
+   {
+    "text": "jeden",
+    "start": 64.16,
+    "end": 64.48
+   },
+   {
+    "text": "Sonntag",
+    "start": 64.56,
+    "end": 65.04
+   },
+   {
+    "text": "dachte",
+    "start": 65.147,
+    "end": 65.36
+   },
+   {
+    "text": "er,",
+    "start": 65.44,
+    "end": 65.76
+   },
+   {
+    "text": "sein",
+    "start": 65.88,
+    "end": 66.0
+   },
+   {
+    "text": "Sohn",
+    "start": 66.08,
+    "end": 66.32
+   },
+   {
+    "text": "hätte",
+    "start": 66.36,
+    "end": 66.56
+   },
+   {
+    "text": "ihn",
+    "start": 66.64,
+    "end": 66.72
+   },
+   {
+    "text": "vergessen.",
+    "start": 66.8,
+    "end": 67.373
+   },
+   {
+    "text": "Behältst",
+    "start": 68.213,
+    "end": 68.48
+   },
+   {
+    "text": "du",
+    "start": 68.52,
+    "end": 68.56
+   },
+   {
+    "text": "das",
+    "start": 68.64,
+    "end": 68.8
+   },
+   {
+    "text": "Haus",
+    "start": 68.88,
+    "end": 69.28
+   },
+   {
+    "text": "oder",
+    "start": 69.973,
+    "end": 70.08
+   },
+   {
+    "text": "schlägst",
+    "start": 70.24,
+    "end": 70.56
+   },
+   {
+    "text": "du",
+    "start": 70.6,
+    "end": 70.64
+   },
+   {
+    "text": "das",
+    "start": 70.72,
+    "end": 70.8
+   },
+   {
+    "text": "Erbe",
+    "start": 70.88,
+    "end": 71.2
+   },
+   {
+    "text": "aus,",
+    "start": 71.28,
+    "end": 71.68
+   },
+   {
+    "text": "damit",
+    "start": 71.76,
+    "end": 72.0
+   },
+   {
+    "text": "Thomas",
+    "start": 72.08,
+    "end": 72.4
+   },
+   {
+    "text": "es",
+    "start": 72.48,
+    "end": 72.56
+   },
+   {
+    "text": "bekommt?",
+    "start": 72.68,
+    "end": 73.36
    }
   ],
   "takes": {
    "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/U1oGI83UgMvtNPAUtnxK/XKtmGyiQjLmvNHRaC15q/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=mQno3zwEbnH5kMRoI5lzLEyVhjg=",
-   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ANVA92MtOLEwv7dVums9/Z6z5tfJN2O8O2Rl5c4sZ/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=cXZZR9TtCFpUmFJsWyy4R-FcMhM="
+   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/ANVA92MtOLEwv7dVums9/Z6z5tfJN2O8O2Rl5c4sZ/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=cXZZR9TtCFpUmFJsWyy4R-FcMhM=",
+   "v2_take1": "erzaehler2_take1.mp3 (oefygpA2wfKZ0Y2E1gFd, timings: Scribe)",
+   "v2_take2": "erzaehler2_take2.mp3 (P8krHmJ31Heu9zZcdZKh)"
   }
  },
  "weber": {
@@ -571,59 +953,195 @@
   "voice": "Robin – Warm German Narrator",
   "voice_id": "Gvd9RXquQXWjTYwBivjq",
   "model": "eleven_v4",
-  "chosen": "take2",
-  "file": "thomas_take2.mp3",
-  "duration": 5.84,
+  "chosen": "v2_take2",
+  "file": "thomas2_take2.mp3",
+  "duration": 14.96,
   "words": [
    {
     "text": "Ich",
-    "start": 1.28,
-    "end": 1.36
+    "start": 1.2,
+    "end": 1.28
    },
    {
     "text": "habe",
-    "start": 1.4,
-    "end": 1.68
+    "start": 1.36,
+    "end": 1.6
    },
    {
     "text": "jeden",
-    "start": 1.76,
-    "end": 2.08
+    "start": 1.68,
+    "end": 2.0
    },
    {
     "text": "Sonntag",
-    "start": 2.16,
-    "end": 2.56
+    "start": 2.08,
+    "end": 2.48
    },
    {
     "text": "angerufen.",
     "start": 2.64,
-    "end": 3.84
+    "end": 3.4
    },
    {
     "text": "Er",
-    "start": 4.297,
-    "end": 4.32
+    "start": 3.68,
+    "end": 3.76
    },
    {
     "text": "ist",
-    "start": 4.44,
-    "end": 4.56
+    "start": 3.84,
+    "end": 4.0
    },
    {
     "text": "nie",
-    "start": 4.64,
-    "end": 4.8
+    "start": 4.08,
+    "end": 4.24
    },
    {
     "text": "rangegangen.",
-    "start": 4.92,
-    "end": 5.84
+    "start": 4.32,
+    "end": 5.04
+   },
+   {
+    "text": "Ich",
+    "start": 5.977,
+    "end": 6.0
+   },
+   {
+    "text": "dachte,",
+    "start": 6.08,
+    "end": 6.72
+   },
+   {
+    "text": "er",
+    "start": 6.8,
+    "end": 6.88
+   },
+   {
+    "text": "will",
+    "start": 6.96,
+    "end": 7.12
+   },
+   {
+    "text": "mich",
+    "start": 7.173,
+    "end": 7.28
+   },
+   {
+    "text": "nicht",
+    "start": 7.32,
+    "end": 7.52
+   },
+   {
+    "text": "mehr.",
+    "start": 7.56,
+    "end": 7.92
+   },
+   {
+    "text": "Papa,",
+    "start": 9.512,
+    "end": 10.24
+   },
+   {
+    "text": "ich",
+    "start": 10.32,
+    "end": 10.4
+   },
+   {
+    "text": "bin's.",
+    "start": 10.48,
+    "end": 11.16
+   },
+   {
+    "text": "Es",
+    "start": 11.44,
+    "end": 11.52
+   },
+   {
+    "text": "ist",
+    "start": 11.6,
+    "end": 11.68
+   },
+   {
+    "text": "wieder",
+    "start": 11.76,
+    "end": 11.92
+   },
+   {
+    "text": "Sonntag.",
+    "start": 12.0,
+    "end": 12.88
+   },
+   {
+    "text": "Bitte",
+    "start": 13.36,
+    "end": 13.44
+   },
+   {
+    "text": "geh",
+    "start": 13.52,
+    "end": 13.6
+   },
+   {
+    "text": "doch",
+    "start": 13.72,
+    "end": 13.84
+   },
+   {
+    "text": "einmal",
+    "start": 13.92,
+    "end": 14.32
+   },
+   {
+    "text": "ran.",
+    "start": 14.48,
+    "end": 14.96
    }
   ],
   "takes": {
    "take1": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/kbNeu0av1HIk5GQRnXGW/IQ4HaMEay02UBOKjsmBB/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=zHuNj8dV7Y-zfc1hENBp92szkkM=",
-   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NhCE0quWjDOaclYZLq7o/NDtgoTWZLt7mkrcIGeyE/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=tQ6L2y5VBAGHeaccP7isl8JToyQ="
+   "take2": "https://elevenlabsusercontent.com/database/workspace/13a111bf8cf64553ad447bef963e797c/content_generation/NhCE0quWjDOaclYZLq7o/NDtgoTWZLt7mkrcIGeyE/content.mp3?Expires=1797012000&KeyName=assets-cdn-key-1&Signature=tQ6L2y5VBAGHeaccP7isl8JToyQ=",
+   "v2_take1": "thomas2_take1.mp3 (82ZRAEZhkAkZdvGgKKOM)",
+   "v2_take2": "thomas2_take2.mp3 (th5wyFmO85WP5iQnKNfb)"
+  }
+ },
+ "anrufbeantworter": {
+  "voice": "Victoria – Young & competent",
+  "voice_id": "iiABcyfvsoqbxubwCKFM",
+  "model": "eleven_v4",
+  "chosen": "take2",
+  "file": "ab_take2.mp3",
+  "duration": 4.56,
+  "words": [
+   {
+    "text": "Sie",
+    "start": 0.0,
+    "end": 0.24
+   },
+   {
+    "text": "haben",
+    "start": 0.32,
+    "end": 0.8
+   },
+   {
+    "text": "156",
+    "start": 1.253,
+    "end": 2.72
+   },
+   {
+    "text": "neue",
+    "start": 3.28,
+    "end": 3.52
+   },
+   {
+    "text": "Nachrichten.",
+    "start": 3.6,
+    "end": 4.64
+   }
+  ],
+  "takes": {
+   "take1": "ab_take1.mp3 (GMAHRflhZkg16OxvBRyN)",
+   "take2": "ab_take2.mp3 (lAK9IyJKHQvT4s23p8tH)"
   }
  }
 }
