@@ -642,34 +642,11 @@ def capsule(P, p0, p1, w, fill, o):
 
 
 def hand(P, x, y, r, skin, angle=0, o=OW):
-    """Hand with palm, four slightly curled fingers and a thumb. `angle` = direction the fingers point."""
+    """Simple round cartoon hand with a thumb."""
     a = math.radians(angle)
-    d = (math.cos(a), -math.sin(a))                     # finger direction (screen coordinates)
-    n = (-d[1], d[0])                                   # across the palm
-    side = 1 if math.cos(a) >= 0 else -1                # thumb on the upper side of the hand
-    lo = o * 0.6
-    # thumb
-    tb = (x + n[0] * r * 0.55 * side, y + n[1] * r * 0.55 * side)
-    ta = a + side * math.radians(55)
-    te = (tb[0] + math.cos(ta) * r * 0.75, tb[1] - math.sin(ta) * r * 0.75)
-    capsule(P, tb, te, r * 0.42, skin, lo)
-    # fingers (middle ones longer), slightly fanned
-    for k, (off, ln) in enumerate(((-0.42, 0.62), (-0.14, 0.78), (0.14, 0.74), (0.42, 0.58))):
-        fa = a + math.radians((k - 1.5) * 5)
-        b = (x + d[0] * r * 0.45 + n[0] * r * off, y + d[1] * r * 0.45 + n[1] * r * off)
-        e = (b[0] + math.cos(fa) * r * ln, b[1] - math.sin(fa) * r * ln)
-        capsule(P, b, e, r * 0.34, skin, lo)
-    # palm (covers the bases)
-    pts = []
-    for k in range(20):
-        t = 2 * math.pi * k / 20
-        u, v = math.cos(t) * r * 0.72, math.sin(t) * r * 0.64
-        pts.append((x + d[0] * u + n[0] * v, y + d[1] * u + n[1] * v))
-    P.poly(pts, skin, w=lo)
-    # knuckle crease
-    P.line([(x + d[0] * r * 0.42 + n[0] * r * 0.4, y + d[1] * r * 0.42 + n[1] * r * 0.4),
-            (x + d[0] * r * 0.42 - n[0] * r * 0.4, y + d[1] * r * 0.42 - n[1] * r * 0.4)],
-           tuple(max(0, c - 40) for c in skin), max(2, o * 0.35))
+    tx, ty = x + math.cos(a) * r * 0.9, y - math.sin(a) * r * 0.9
+    P.ellipse((tx - r * 0.45, ty - r * 0.45, tx + r * 0.45, ty + r * 0.45), skin, w=o)
+    P.ellipse((x - r, y - r, x + r, y + r), skin, w=o)
 
 
 ARM_L1, ARM_L2 = 172, 158   # upper arm, forearm (world px at s=1)
@@ -712,7 +689,7 @@ def arm(P, who, pts, s=1.0, hand_angle=90, watch_on=False):
         (x0, y0), (x1, y1) = pts[-2], pts[-1]
         t = 0.8
         watch(P, lerp(x0, x1, t), lerp(y0, y1, t), 20 * s, (x1 - x0, y1 - y0), 54 * s)
-    hand(P, pts[-1][0], pts[-1][1], 30 * s, SKIN[who], angle=hand_angle)
+    hand(P, pts[-1][0], pts[-1][1], 36 * s, SKIN[who], angle=hand_angle)
 
 
 def figure(P, who, x, s=1.0, pose="stand", dirn=1, arms="hang", floor=FLOOR, **face):
@@ -1038,7 +1015,7 @@ def sh_umschlag(P, T):
     P.shadow((elb[0] - 30, bl + 10, hx + 40, bl + 44), 120)        # soft shadow of the arm on the blanket
     P.stroke([shw, elb, (hx - 18, hy + 4)], SWEAT, 44)
     watch(P, lerp(elb[0], hx, 0.78), lerp(elb[1], hy + 3, 0.78), 17, (hx - elb[0], hy - elb[1]), 44)
-    hand(P, hx, hy, 27, SKIN["weber"], angle=5)
+    hand(P, hx, hy, 32, SKIN["weber"], angle=5)
     # your left hand: hangs -> grips the envelope on the bed -> carries it to the chest
     hang = (yx - 150, cy + 560)
     grip = (env[0] + ew / 2 - 10, env[1] + 6)
