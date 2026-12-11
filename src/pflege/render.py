@@ -1147,7 +1147,7 @@ def render_scene(key, T):
 
 def finish(a, n):
     a = tone(bloom(a)) * vignette()
-    return a + grain(n % 8)
+    return a + grain(0) * 0.7   # static fine grain: keeps the file small (moving grain = ~300 MB)
 
 
 def icon_house(d, x, y, s):
