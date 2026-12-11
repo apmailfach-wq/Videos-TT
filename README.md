@@ -109,3 +109,34 @@ python3 render.py info          # Zeitplan, Ticks, Untertitel-Blöcke
 python3 render.py preview 2 20  # Standbilder -> build/pflege/stills/
 python3 render.py               # rendert ../../pflege-erbe-video.mp4
 ```
+
+## demenz-video.mp4 („Mein Patient erfindet jeden Tag einen neuen Beruf“)
+
+Lustige Demenz-Geschichte: Herr Kowalski erzählt jeden Morgen einen anderen Beruf (Astronaut, Opernsänger,
+Bodyguard eines Rockstars), Kevin spielt mit – bis die Tochter mit dem Fotoalbum kommt: Es war alles wahr.
+„Ich hab Demenz, Junge. Keine Fantasie.“ Ca. 37 s · 1080×1920 · 30 fps · H.264 crf 19 + AAC 192k. Gleicher Look wie
+das Weber-Video.
+
+**Stimmen (ElevenLabs eleven_v4, je 2 Takes, Take 1 gewählt):** Kevin = Synchro Sam, Kowalski = Reinhardt Ego,
+3 % schneller. Takes + Wort-Timings: `assets/demenz/voice/takes.json`. Tochter Sabine spricht nicht.
+Ohne Musik, nur Geräusche (Kalenderblatt, wegfliegende Mütze, Karate-Hieb, Seitenrascheln, Bettlaken).
+
+**Format:** Safe Zone x 108–972, y 230–1536; zwei Figuren bei Bildschirm-x ≈ 330 / 750, drei bei 250 / 540 / 830
+(kleiner); Kalender oben links (x 170–370, y 450–650), Kowalski dann in der Mitte, Kevin rechts; Großaufnahme
+(Zwinkern) mit Zoom 2,4, Gesicht zwischen y 450 und 1150. Hook-Text „Ich dachte, er erfindet das alles …“ in den
+ersten 2,3 s, danach Titelpille (zweizeilig), am Ende „Drück + zum Folgen & kommentiere!“.
+
+Ablauf: Flur mit Nudelsieb-Helm → MONTAG Astronaut → DIENSTAG Opernsänger (Kevins Mütze fliegt weg) → MITTWOCH
+Bodyguard (Sonnenbrille, Karate) → Kevin nickt → Tochter mit Album → Album-Großaufnahme (3 alte Fotos) → „Es war
+alles wahr.“ → Zwinkern → Kowalski bezieht das Bett, Kevin schuldbewusst → beide winken + Frage.
+
+TikTok-Beschreibung: „Er hat Demenz … aber keine Fantasie 😂 #pflege #demenz #altenpflege #pflegealltag #opa“ –
+angepinnter Kommentar: „Was war euer Opa / eure Oma früher? 👇“
+
+```bash
+cd src/demenz
+python3 render.py info          # Zeitplan + Untertitel-Blöcke
+python3 render.py preview 2 20  # Standbilder -> build/demenz/stills/
+python3 render.py               # rendert ../../demenz-video.mp4
+python3 render.py audio         # nur Ton neu
+```

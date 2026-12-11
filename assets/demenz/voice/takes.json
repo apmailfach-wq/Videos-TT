@@ -1,0 +1,377 @@
+{
+ "kevin": {
+  "voice": "Synchro Sam",
+  "voice_id": "JTpoNHy6INFLV7b5DDwt",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kevin_take1.mp3",
+  "duration": 21.76,
+  "words": [
+   {
+    "text": "Herr",
+    "start": 0,
+    "end": 0.16
+   },
+   {
+    "text": "Kowalski",
+    "start": 0.24,
+    "end": 0.8
+   },
+   {
+    "text": "hat",
+    "start": 0.88,
+    "end": 0.96
+   },
+   {
+    "text": "Demenz.",
+    "start": 1,
+    "end": 1.84
+   },
+   {
+    "text": "Jeden",
+    "start": 2.08,
+    "end": 2.32
+   },
+   {
+    "text": "Morgen",
+    "start": 2.4,
+    "end": 2.64
+   },
+   {
+    "text": "erzählt",
+    "start": 2.72,
+    "end": 3.04
+   },
+   {
+    "text": "er",
+    "start": 3.12,
+    "end": 3.2
+   },
+   {
+    "text": "mir,",
+    "start": 3.28,
+    "end": 3.6
+   },
+   {
+    "text": "er",
+    "start": 3.64,
+    "end": 3.68
+   },
+   {
+    "text": "hatte",
+    "start": 3.76,
+    "end": 3.92
+   },
+   {
+    "text": "einen",
+    "start": 3.96,
+    "end": 4.24
+   },
+   {
+    "text": "anderen",
+    "start": 4.4,
+    "end": 4.64
+   },
+   {
+    "text": "Beruf.",
+    "start": 4.72,
+    "end": 5.52
+   },
+   {
+    "text": "Ich",
+    "start": 5.6,
+    "end": 5.68
+   },
+   {
+    "text": "nicke",
+    "start": 5.76,
+    "end": 6
+   },
+   {
+    "text": "einfach",
+    "start": 6.04,
+    "end": 6.48
+   },
+   {
+    "text": "und",
+    "start": 6.56,
+    "end": 6.72
+   },
+   {
+    "text": "spiel",
+    "start": 6.84,
+    "end": 6.96
+   },
+   {
+    "text": "mit.",
+    "start": 7.08,
+    "end": 7.6
+   },
+   {
+    "text": "Dann",
+    "start": 7.68,
+    "end": 7.84
+   },
+   {
+    "text": "kommt",
+    "start": 7.92,
+    "end": 8.08
+   },
+   {
+    "text": "seine",
+    "start": 8.12,
+    "end": 8.32
+   },
+   {
+    "text": "Tochter",
+    "start": 8.4,
+    "end": 8.72
+   },
+   {
+    "text": "zu",
+    "start": 8.76,
+    "end": 8.8
+   },
+   {
+    "text": "Besuch.",
+    "start": 8.88,
+    "end": 9.6
+   },
+   {
+    "text": "Mit",
+    "start": 9.68,
+    "end": 9.76
+   },
+   {
+    "text": "einem",
+    "start": 9.8,
+    "end": 10
+   },
+   {
+    "text": "Fotoalbum.",
+    "start": 10.16,
+    "end": 11.04
+   },
+   {
+    "text": "Es",
+    "start": 11.76,
+    "end": 11.84
+   },
+   {
+    "text": "war",
+    "start": 11.92,
+    "end": 12
+   },
+   {
+    "text": "alles",
+    "start": 12.08,
+    "end": 12.4
+   },
+   {
+    "text": "wahr.",
+    "start": 12.48,
+    "end": 12.96
+   },
+   {
+    "text": "Heute",
+    "start": 13.12,
+    "end": 13.36
+   },
+   {
+    "text": "Morgen",
+    "start": 13.44,
+    "end": 13.68
+   },
+   {
+    "text": "sagt",
+    "start": 13.76,
+    "end": 14
+   },
+   {
+    "text": "er,",
+    "start": 14.08,
+    "end": 14.48
+   },
+   {
+    "text": "er",
+    "start": 14.52,
+    "end": 14.56
+   },
+   {
+    "text": "war",
+    "start": 14.64,
+    "end": 14.8
+   },
+   {
+    "text": "früher",
+    "start": 14.84,
+    "end": 15.12
+   },
+   {
+    "text": "Pfleger …",
+    "start": 15.2,
+    "end": 15.68
+   },
+   {
+    "text": "und",
+    "start": 16.187,
+    "end": 16.24
+   },
+   {
+    "text": "dass",
+    "start": 16.293,
+    "end": 16.4
+   },
+   {
+    "text": "ich",
+    "start": 16.52,
+    "end": 16.64
+   },
+   {
+    "text": "alles",
+    "start": 16.72,
+    "end": 16.96
+   },
+   {
+    "text": "falsch",
+    "start": 17.04,
+    "end": 17.44
+   },
+   {
+    "text": "mache.",
+    "start": 17.547,
+    "end": 18.04
+   },
+   {
+    "text": "Was",
+    "start": 18.32,
+    "end": 18.48
+   },
+   {
+    "text": "hat",
+    "start": 18.56,
+    "end": 18.64
+   },
+   {
+    "text": "euer",
+    "start": 18.72,
+    "end": 18.96
+   },
+   {
+    "text": "Opa",
+    "start": 19.04,
+    "end": 19.28
+   },
+   {
+    "text": "früher",
+    "start": 19.36,
+    "end": 19.6
+   },
+   {
+    "text": "gemacht?",
+    "start": 19.68,
+    "end": 20.32
+   },
+   {
+    "text": "Schreibt's",
+    "start": 20.36,
+    "end": 20.68
+   },
+   {
+    "text": "in",
+    "start": 20.72,
+    "end": 20.76
+   },
+   {
+    "text": "die",
+    "start": 20.8,
+    "end": 20.88
+   },
+   {
+    "text": "Kommentare!",
+    "start": 20.96,
+    "end": 21.84
+   }
+  ]
+ },
+ "kowalski": {
+  "voice": "Reinhardt Ego",
+  "voice_id": "xTKpeAf5MDgnOmAFEywI",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kowalski_take1.mp3",
+  "duration": 9.28,
+  "words": [
+   {
+    "text": "Ich",
+    "start": 0.08,
+    "end": 0.32
+   },
+   {
+    "text": "war",
+    "start": 0.44,
+    "end": 0.56
+   },
+   {
+    "text": "Astronaut!",
+    "start": 0.64,
+    "end": 1.64
+   },
+   {
+    "text": "Opernsänger!",
+    "start": 1.92,
+    "end": 3.4
+   },
+   {
+    "text": "Bodyguard",
+    "start": 3.68,
+    "end": 4.24
+   },
+   {
+    "text": "von",
+    "start": 4.32,
+    "end": 4.48
+   },
+   {
+    "text": "einem",
+    "start": 4.52,
+    "end": 4.8
+   },
+   {
+    "text": "Rockstar!",
+    "start": 4.96,
+    "end": 5.76
+   },
+   {
+    "text": "Ich",
+    "start": 6.56,
+    "end": 6.64
+   },
+   {
+    "text": "hab",
+    "start": 6.72,
+    "end": 6.88
+   },
+   {
+    "text": "Demenz,",
+    "start": 6.92,
+    "end": 7.4
+   },
+   {
+    "text": "Junge.",
+    "start": 7.44,
+    "end": 8.0
+   },
+   {
+    "text": "Keine",
+    "start": 8.08,
+    "end": 8.32
+   },
+   {
+    "text": "Fantasie.",
+    "start": 8.44,
+    "end": 9.28
+   }
+  ]
+ }
+}
