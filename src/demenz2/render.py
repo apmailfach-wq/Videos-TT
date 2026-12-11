@@ -69,7 +69,7 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220)}
+SPEAKER_COL = {"kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED, HOOK, CTA  # noqa: E402

@@ -268,5 +268,40 @@
     "end": 5.6
    }
   ]
+ },
+ "kevin_nie": {
+  "voice": "Synchro Sam",
+  "voice_id": "JTpoNHy6INFLV7b5DDwt",
+  "model": "eleven_v4",
+  "chosen": "take1",
+  "file": "kevin_nie_take1.mp3",
+  "duration": 2.0,
+  "words": [
+   {
+    "text": "Aber",
+    "start": 0,
+    "end": 0.32
+   },
+   {
+    "text": "eins",
+    "start": 0.4,
+    "end": 0.72
+   },
+   {
+    "text": "vergisst",
+    "start": 0.88,
+    "end": 1.28
+   },
+   {
+    "text": "er",
+    "start": 1.36,
+    "end": 1.44
+   },
+   {
+    "text": "nie.",
+    "start": 1.6,
+    "end": 2.08
+   }
+  ]
  }
 }

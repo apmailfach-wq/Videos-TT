@@ -10,7 +10,7 @@ CTA = "Drück + zum Folgen & kommentiere!"
 
 SCENES = [
     ("intro",    [("kevin", 0.00, 3.40, 0.10)]),
-    ("gut",      [("kevin", 3.40, 5.62, 0.10)]),
+    ("gut",      [("kevin_nie", 0.00, 2.10, 0.10)]),
     ("doris",    [("doris", 0.40, 3.48, 0.10)]),
     ("unschuld", [("kowalski", 0.00, 3.60, 0.10)]),
     ("klingel",  [("kowalski", 3.60, 3.86, 1.90)]),
@@ -21,4 +21,4 @@ SCENES = [
 
 SPEED = 1.03
 
-PUNCH = {"Demenz.", "gut.", "Handy", "Herzschrittmacher.", "zugibt.", "Kommentare!"}
+PUNCH = {"Demenz.", "nie.", "Handy", "Herzschrittmacher.", "zugibt.", "Kommentare!"}
