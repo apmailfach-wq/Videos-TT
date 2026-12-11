@@ -36,7 +36,7 @@ W, H, FPS, SS = 1080, 1920, 30, 2
 SR = 44100
 MUSIC = float(os.environ.get("MUSIC", "0"))
 HOOK2 = os.environ.get("HOOK2", "0") == "1"   # re-upload version: big question in the first 2 s + letter opens
-HOOK2_TXT = ("Würdest du ein Haus von", "einem Fremden annehmen?")
+HOOK2_TXT = ("Er hat mir alles vererbt.", "Sein Sohn bekommt nichts.")
 HOOK2_END = 2.2   # 0 = no background music (added later in TikTok), 1 = piano
 
 SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 108, 972, 230, 1536
