@@ -808,7 +808,7 @@ class Video:
     captions: [(start, end, text)], fade: crossfade seconds at scene starts."""
 
     def __init__(self, scenes, captions, duration, caption_y=600, fade=0.25, hard_cuts=(), caption_ys=None,
-                 vignette_strength=110, audio=None, timewarp=None, transitions=None):
+                 vignette_strength=110, audio=None, timewarp=None, transitions=None, sfx=None):
         self.scenes = scenes
         self.captions = captions
         self.duration = duration
@@ -818,6 +818,7 @@ class Video:
         self.hard_cuts = set(hard_cuts)
         self.vig = vignette_strength
         self.audio = audio                  # voiceover file (None = silent track)
+        self.sfx = sfx or []                # [(file, video_time, gain_db, max_len or None)]
         self.transitions = transitions or {}  # {scene_start: "fade" | "whip" | "flash" | "cut"}
         self.timewarp = timewarp            # [(t_video, t_story), ...] so the picture follows the voice
 
@@ -831,6 +832,18 @@ class Video:
             if t <= a1:
                 return b0 + (b1 - b0) * (t - a0) / (a1 - a0)
         return ks[-1][1]
+
+    def video_time(self, s):
+        """Inverse of story_time: story time -> video time."""
+        if not self.timewarp:
+            return s
+        ks = self.timewarp
+        if s <= ks[0][1]:
+            return ks[0][0]
+        for (a0, b0), (a1, b1) in zip(ks, ks[1:]):
+            if s <= b1:
+                return a0 + (a1 - a0) * (s - b0) / (b1 - b0)
+        return ks[-1][0]
 
     def scene_frame(self, i, t):
         s, e, fn = self.scenes[i]
@@ -878,13 +891,31 @@ class Video:
         cmd = ["ffmpeg", "-y", "-loglevel", "error",
                "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                "-f", "lavfi", "-i", f"anullsrc=channel_layout=stereo:sample_rate=44100:d={self.duration}"]
-        if self.audio:
-            # voice: gentle high-pass, light compression, loudness for TikTok; padded with silence
-            cmd += ["-i", str(self.audio), "-filter_complex",
-                    "[2:a]highpass=f=80,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=120,"
-                    "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=44100,"
-                    "aformat=channel_layouts=stereo[v];[1:a][v]amix=inputs=2:duration=first:normalize=0[a]",
-                    "-map", "0:v", "-map", "[a]"]
+        if self.audio or self.sfx:
+            # voice: gentle high-pass, light compression, loudness for TikTok; padded with silence.
+            # sound effects: leading silence trimmed, faded out, placed at their video time, mixed under the voice
+            fc, mix = [], ["[1:a]"]
+            k = 2
+            if self.audio:
+                cmd += ["-i", str(self.audio)]
+                fc.append(f"[{k}:a]highpass=f=80,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=120,"
+                          "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=44100,aformat=channel_layouts=stereo[v]")
+                mix.append("[v]")
+                k += 1
+            for j, (f, at, gain, ln) in enumerate(self.sfx):
+                cmd += ["-i", str(f)]
+                ch = (f"[{k}:a]aresample=44100,aformat=channel_layouts=stereo,"
+                      "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.02")
+                if ln:
+                    ch += f",atrim=end={ln},afade=t=out:st={max(0.0, ln - min(0.4, ln * 0.4))}:d={min(0.4, ln * 0.4)}"
+                ms = int(round(max(0.0, at) * 1000))
+                ch += f",volume={gain}dB,adelay={ms}|{ms}[x{j}]"
+                fc.append(ch)
+                mix.append(f"[x{j}]")
+                k += 1
+            fc.append("".join(mix) + f"amix=inputs={len(mix)}:duration=first:normalize=0,"
+                      "alimiter=limit=0.89:level=false[a]")
+            cmd += ["-filter_complex", ";".join(fc), "-map", "0:v", "-map", "[a]"]
         cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-t", str(self.duration), "-movflags", "+faststart", str(out)]
         ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)

@@ -122,3 +122,7 @@ python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
   Übergänge pro Szene: `fade`, `whip` (Wisch mit Bewegungsunschärfe), `flash` (Weißblitz), `cut`.
 - `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1, Kaltstart-Hook, Stimmen-Montage
   (lange Pausen gekürzt, `CUTS`) und Zeitzuordnung Bild ↔ Stimme. (Zeiten in der Tabelle = Story-Zeit nach dem Hook.)
+- Geräusche: `assets/sfx/*.mp3` (ElevenLabs, eleven_text_to_sound_v3): Papier, Boom, Zurückspulen, Funkeln,
+  Whoosh, Tassen-Klirr, Auto, Uhr, Faustschlag, Schranktüren, Papier-Klatsch, Tee eingießen. Platzierung in
+  `SFX_CUES` (Story-Zeit, Ziel-Spitzenpegel); die Engine schneidet Anfangsstille ab, blendet aus und mischt
+  sie unter die normalisierte Stimme (Limiter am Ende). Musik kommt weiterhin in TikTok dazu.

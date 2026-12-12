@@ -834,6 +834,40 @@ def build_voice():
                     "-filter_complex", ";".join(parts), "-map", "[out]", str(VOICE_FULL)], check=True)
 
 
+# Sound effects (ElevenLabs, eleven_text_to_sound_v3) - assets/sfx/*.mp3
+SFX_DIR = ROOT / "assets" / "sfx"
+SFX_PEAK = {"boom": -1.5, "car": -23.6, "clink": -16.3, "clock": -22.4, "door": -0.9, "paper": -12.7,
+            "pour": -12.4, "rewind": -18.4, "slam": -1.2, "slap": -1.5, "sparkle": -22.8, "whoosh": -2.3}
+# (name, story start, story end or None, target peak dBFS, length cap s, lead s) - story time < 0 = hook
+SFX_CUES = [
+    ("paper", -HOOK_LEN, None, -12, 2.0, 0.0),        # hook: paper pulled out of the cupboard
+    ("boom", -HOOK_LEN + 2.05, None, -6, 1.6, 0.0),   # hook: shocked face
+    ("rewind", -HOOK_LEN + 3.36, None, -10, 0.6, 0.0),
+    ("sparkle", 0.32, None, -14, 1.0, 0.0),           # brooch glint
+    ("whoosh", 3.0, None, -12, 0.6, 0.15),
+    ("clink", 3.75, None, -9, None, 0.0),             # cup set down
+    ("car", 5.75, 7.3, -16, None, 0.0),               # car drives past the window
+    ("whoosh", 8.0, None, -12, 0.6, 0.15),
+    ("clock", 8.0, 13.0, -17, None, 0.0),             # hours race by
+    ("boom", 13.0, None, -10, 1.2, 0.0),              # flash into the anger scene
+    ("slam", 13.72, None, -5, 1.6, 0.02),             # fist on the sideboard
+    ("whoosh", 19.0, None, -12, 0.6, 0.15),
+    ("door", 19.05, None, -12, 1.5, 0.0),             # cupboard doors
+    ("boom", 23.2, None, -6, 1.6, 0.0),               # his shock
+    ("slap", 25.3, None, -6, 1.0, 0.02),              # certificate lands
+    ("pour", 31.9, 34.2, -14, None, 0.0),             # pouring tea for two
+]
+
+
+def sfx_track(v):
+    out = []
+    for name, s0, s1, peak, cap, lead in SFX_CUES:
+        t0 = v.video_time(s0)
+        ln = cap if s1 is None else round(v.video_time(s1) - t0 + 0.3, 2)
+        out.append((SFX_DIR / f"{name}.mp3", max(0.0, t0 - lead), round(peak - SFX_PEAK[name], 1), ln))
+    return out
+
+
 def build():
     warp = [(0.0, -HOOK_LEN), (HOOK_LEN, 0.0)]
     warp += [(HOOK_LEN + vmap(s) - 0.15, CAPTIONS[i][0]) for i, s in enumerate(LINE_STARTS) if i > 0]
@@ -847,6 +881,7 @@ def build():
 
 if __name__ == "__main__":
     v = build()
+    v.sfx = sfx_track(v)
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         v.render(OUTFILE, preview=sys.argv[2:] or ["0", "2", "5", "10", "15", "21", "24", "29", "33", "36"])
     else:
