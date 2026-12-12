@@ -1013,7 +1013,7 @@ def overlays(im, t, info, i):
             fo = font(F_HEAD, int(84 * max(a, 0.1)))
             stroke_text(d, (540, 470), "WAS HÄTTEST", fo, WHITE, sw=0)
             stroke_text(d, (540, 580), "DU GETAN?", fo, YEL, sw=0)
-        opts = [("A", "Beide melden", word_t("A"), (232, 64, 70)),
+        opts = [("A", "Beide melden", word_t("A", after=31), (232, 64, 70)),
                 ("B", "Beide ignorieren", word_t("B", after=31), (64, 150, 232)),
                 ("C", "Nur einen melden", word_t("C", after=32), (60, 190, 120))]
         for k, (letter, label, t0, col) in enumerate(opts):
