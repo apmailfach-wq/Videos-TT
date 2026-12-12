@@ -1,8 +1,8 @@
 """Render zwei-zettel-video.mp4 (1080x1920, 30 fps): "Zwei Zettel" – ein Prüfungsdilemma.
 
-Cinematic flat-illustration look: dark exam room, ticking wall clock, two students
-caught cheating, a desaturated flashback, and an open ending with an A/B/C
-comment question. Voiceover: ElevenLabs (voiceover.mp3 + words.json word timings).
+Cinematic flat-illustration look: dark exam room, ticking wall clock. A teacher catches
+Jonas cheating, knows why he is desperate (sick mother, wants to become a doctor), and
+Lea saw everything. Open ending with an A/B/C comment question. Voiceover: ElevenLabs (voiceover.mp3 + words.json word timings).
 Frames are drawn with Pillow (2x supersampled), sound design is synthesized with
 numpy, everything is muxed with ffmpeg.
 
@@ -42,7 +42,7 @@ TOTAL = VO_END + 3.4
 NFRAMES = int(math.ceil(TOTAL * FPS))
 
 # scene cuts (seconds, taken from the pauses in the voiceover)
-T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 6.75, 13.5, 19.85, 25.72, 29.66
+T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 6.4, 12.9, 20.3, 26.1, 31.0
 
 RED = (232, 64, 70)
 YEL = (255, 214, 64)
@@ -207,7 +207,7 @@ def face(c, x, y, R, p, who, look=(0.0, 0.0), expr="neutral", blink=False):
         if blink:
             c.line([(cx - R * 0.18, ey), (cx + R * 0.18, ey)], dark, R * 0.05)
             continue
-        ry = {"shock": 0.25, "tired": 0.15, "focus": 0.12}.get(expr, 0.16) * R
+        ry = {"shock": 0.25, "tired": 0.15, "focus": 0.12, "wide": 0.2}.get(expr, 0.16) * R
         rx = (0.25 if expr == "shock" else 0.21) * R
         c.ell(cx, ey, rx, ry, fill=white)
         pr = R * (0.075 if expr == "shock" else 0.1)
@@ -221,6 +221,8 @@ def face(c, x, y, R, p, who, look=(0.0, 0.0), expr="neutral", blink=False):
         o, i = x + s * R * 0.62, x + s * R * 0.18
         if expr == "shock":
             c.line([(o, y - R * 0.36), ((o + i) / 2, y - R * 0.46), (i, y - R * 0.4)], brow, R * 0.07)
+        elif expr == "wide":
+            c.line([(o, y - R * 0.3), ((o + i) / 2, y - R * 0.4), (i, y - R * 0.36)], brow, R * 0.07)
         elif expr == "focus":
             c.line([(o, y - R * 0.3), (i, y - R * 0.22)], brow, R * 0.075)
         elif expr == "worried" or expr == "tired":
@@ -232,6 +234,8 @@ def face(c, x, y, R, p, who, look=(0.0, 0.0), expr="neutral", blink=False):
     m = (110, 50, 50)
     if expr == "shock":
         c.ell(x, y + R * 0.66, R * 0.11, R * 0.15, fill=(70, 30, 34))
+    elif expr == "wide":
+        c.ell(x, y + R * 0.64, R * 0.08, R * 0.055, fill=(90, 36, 40))
     elif expr == "focus":
         c.arc(x + R * 0.04, y + R * 0.5, R * 0.18, R * 0.1, 20, 150, m, R * 0.05)
     else:
@@ -574,7 +578,7 @@ def scene_hook(im, d, t):
             y0 = y + R * 3.0
             c.rect(x + R * 0.6, y0 + R * 0.3, x + R * 1.0, y0 + R * 0.5, fill=(250, 250, 250), r=2)
         arms_desk(c, x, y, R, who, dim=dim, pen=True, t=t, writing=who != "jonas")
-    return {"spots": [((300, 1200), 260, ease_out((t - 0.2) / 0.5)), ((890, 1030), 220, ease_out((t - 0.5) / 0.5))]}
+    return {"spots": [((300, 1200), 280, ease_out((t - 0.1) / 0.5)), ((890, 1030), 200, 0.35 * ease_out((t - 3.4) / 0.8))]}
 
 
 def scene_jonas(im, d, t, lt):
@@ -621,7 +625,7 @@ def scene_jonas(im, d, t, lt):
 
 def scene_flash(im, d, t, lt):
     im.paste(gradient((26, 32, 52), (40, 44, 62), split=0.66, floor=(44, 38, 40), floor_b=(30, 26, 30)))
-    tm = word_t("Medizin")
+    tm = word_t("Arzt")
     zk = ease_io((t - tm + 0.2) / 0.9)
     bx, by = 200, 990
     z = lerp(lerp(1.0, 1.05, lt / 6), 1.85, zk)
@@ -644,18 +648,53 @@ def scene_flash(im, d, t, lt):
     c.text(196, 1022, "NC 1,2", F_HEAD, 21, RED)
     c.rect(170, 1066, 262, 1090, fill=(20, 16, 16), r=4)
     c.text(216, 1078, "03:12", F_MONO, 20, (255, 70, 60))
-    # bed with mother
+    # pills + stethoscope on the nightstand
+    for k, (px_, col) in enumerate(((58, (214, 150, 60)), (88, (230, 230, 236)))):
+        c.rect(px_, 1095, px_ + 24, 1140, fill=col, r=4)
+        c.rect(px_ - 2, 1088, px_ + 26, 1100, fill=(240, 240, 240), r=3)
+    c.line([(150, 1112), (170, 1100), (205, 1103), (232, 1118)], (40, 40, 46), 5)
+    c.line([(170, 1100), (176, 1124), (196, 1134)], (40, 40, 46), 5)
+    c.line([(232, 1118), (236, 1136), (214, 1142), (196, 1134)], (40, 40, 46), 5)
+    c.ell(196, 1134, 12, fill=(176, 180, 188))
+    c.ell(196, 1134, 6, fill=(120, 124, 132))
+    # bed with his elderly, sick mother
     c.rect(270, 1130, 780, 1380, fill=(110, 84, 70), r=10)
     c.rect(280, 1090, 770, 1170, fill=(214, 214, 224), r=24)
-    c.ell(370, 1080, 90, 46, fill=(240, 240, 246))
-    mum = palette("mum", 0)
-    c.ell(380, 1048, 74, 74 * 1.1, fill=mum["hair"])
-    c.ell(380, 1056, 62, 66, fill=mum["skin"])
-    for s in (-1, 1):
-        c.arc(380 + s * 22, 1050, 14, 8, 20, 160, (60, 40, 40), 4)
-    c.arc(380, 1092, 14, 6, 200, 340, (120, 70, 70), 4)
+    c.ell(370, 1084, 100, 50, fill=(240, 240, 246))
+    mx, my = 380, 1052
+    skin = (226, 202, 190)
+    wr_ = mix(skin, (110, 70, 60), 0.4)
+    grey = (206, 204, 200)
+    gd = mix(grey, (0, 0, 0), 0.18)
+    c.ell(mx, my - 8, 74, 70, fill=gd)                                  # soft grey hair on the pillow
+    for s_ in (-1, 1):
+        for k in range(3):
+            c.ell(mx + s_ * (52 + k * 6), my - 20 + k * 26, 22, 20, fill=gd if k % 2 else grey)
+    c.ell(mx, my - 62, 30, 18, fill=grey)                               # little bun
+    c.arc(mx, my - 62, 20, 9, 200, 340, gd, 3)
+    c.ell(mx, my + 4, 54, 64, fill=skin)
+    c.chord(mx, my - 26, 58, 44, 180, 360, grey)
+    for k in range(4):
+        c.arc(mx - 30 + k * 20, my - 44, 14, 10, 190, 330, gd, 2)
+    for k in range(3):  # forehead wrinkles
+        c.arc(mx, my - 26 + k * 7, 24 - k * 3, 6, 200, 340, wr_, 2)
+    for s_ in (-1, 1):
+        ex_ = mx + s_ * 20
+        c.ell(ex_, my + 2, 13, 9, fill=mix(skin, (120, 80, 90), 0.25))    # sunken eyes
+        c.arc(ex_, my - 2, 12, 7, 20, 160, (60, 40, 40), 3)               # closed lids
+        c.arc(ex_, my + 6, 11, 6, 20, 160, wr_, 2)                        # bags
+        c.line([(mx + s_ * 34, my - 2), (mx + s_ * 42, my - 6)], wr_, 2)     # crow's feet
+        c.line([(mx + s_ * 34, my + 4), (mx + s_ * 42, my + 6)], wr_, 2)
+        c.line([(mx + s_ * 13, my + 20), (mx + s_ * 19, my + 34), (mx + s_ * 17, my + 44)], wr_, 2)  # nasolabial folds
+        c.ell(mx + s_ * 30, my + 22, 9, 6, fill=mix(skin, (150, 110, 110), 0.15))
+    c.line([(mx, my + 8), (mx - 4, my + 26), (mx + 4, my + 28)], wr_, 3)
+    c.arc(mx, my + 46, 12, 5, 200, 340, (130, 90, 90), 3)
+    c.ell(mx + 36, my - 16, 3, fill=mix(skin, (150, 110, 80), 0.4))     # age spot
     c.poly([(420, 1100), (560, 1080), (700, 1100), (790, 1130), (790, 1260), (300, 1260), (330, 1120)], fill=(150, 160, 190))
     c.line([(330, 1125), (440, 1110), (560, 1095)], (176, 186, 214), 10)
+    # her bony hand on the blanket
+    hand(c, 430, 1150, 15, 32, skin, "flat", side=-1)
+    c.line([(452, 1148), (470, 1150)], wr_, 2)
     # Jonas on a chair, holding a glass of water
     x, y, R = 880, 860, 95
     c.rect(780, 1180, 990, 1220, fill=(80, 60, 48), r=6)
@@ -688,64 +727,32 @@ def scene_flash(im, d, t, lt):
 
 def scene_lea(im, d, t, lt):
     im.paste(gradient((60, 64, 84), (86, 90, 104)))
-    z = lerp(1.0, 1.08, ease_io(lt / 5.5))
+    t_see = word_t("Lea", after=T_LEA)
+    t_me = word_t("mich")
+    z = lerp(1.0, 1.06, ease_io(lt / 4.0)) + 0.1 * ease_io((t - t_me) / 0.6)
     c = Cam(d, z=z, fx=540, fy=900)
     c.rect(780, 250, 1140, 560, fill=(30, 52, 44), r=10)
     c.rect(780, 250, 1140, 560, outline=(120, 96, 70), width=14, r=10)
     c.text(960, 330, "Aufgabe 3:", F_HAND, 44, (210, 216, 204))
     c.text(960, 400, "Mitose & Meiose", F_HAND, 44, (210, 216, 204))
-    wall_clock(c, 170, 380, 80, t)
+    wall_clock(c, 170, 330, 75, t)
     x, y, R = 540, 800, 150
-    unknown = ease_io((t - word_t("Über", after=T_LEA)) / 1.4)
-    dim = 0.78 * unknown
-    ts0 = word_t("Spickzettel") - 0.35
-    if ts0 - 1.5 < t < ts0 - 0.95:  # quick check to the side before she pulls the note
-        look = (-1.0, 0.1)
-    else:
+    k_jonas = ease_io((t - t_see + 0.5) / 0.15)   # quick glance over to Jonas
+    k_me = ease_io((t - t_me) / 0.2)              # ... then straight at the teacher (camera)
+    if t < t_see - 0.5:
         look = saccade(t, 21, 1.1, (0.25, 0.1), (0.35, 1.0))
-    person(c, x, y, R, "lea", look=look, expr="focus", dim=dim, blink=blinking(t, 2, 3.3), t=t,
-           head_dx=-0.05 * ease_io((t - ts0 + 1.6) / 0.3) * (1 - ease_io((t - ts0 + 0.9) / 0.3)))
-    desk(c, x, y, R, dim=dim, depth=2.6)
-    p = palette("lea", dim)
-    y0 = y + R * 3.0
-    # right arm stays on the desk, left hand reaches over and pulls the note out of the right sleeve
-    ts = word_t("Spickzettel") - 0.35
-    sy = -0.014 * R * breath(t, "lea")
-    s_h = 0.48 * R
-    lift = 0.1 * R * ease_io((t - ts + 0.9) / 0.5)
-    sh_r = (x + 1.12 * R, y + 1.72 * R + sy)
-    wr_r = (x + 0.62 * R, y0 + 0.2 * R - lift)
-    limb(c, [sh_r, (x + 1.85 * R, y0 + 0.68 * R), wr_r], [0.56 * R, 0.46 * R, 0.34 * R], p["shirt"], p["shirt2"])
-    hand(c, wr_r[0] - 0.02 * R, wr_r[1] + 0.02 * R, 172, s_h, p["skin"], "grip", side=1)
-    c.ell(wr_r[0], wr_r[1], 0.2 * R, 0.21 * R, fill=p["shirt2"])
-    # note: two short tugs, like someone trying not to be seen
-    pull = 0.55 * ease_io((t - ts) / 0.5) + 0.45 * ease_io((t - ts - 0.65) / 0.45)
-    st = (wr_r[0] - 0.08 * R, wr_r[1] - 0.12 * R)
-    dl = math.hypot(1, 0.2)
-    ux, uy = -1 / dl, -0.2 / dl
-    L = R * (0.06 + 1.0 * pull)
-    en = (st[0] + ux * L, st[1] + uy * L)
-    if pull > 0.01:
-        paper = mix((252, 252, 246), BG_DIM, dim)
-        c.line([st, en], paper, 0.22 * R)
-        for i in range(1, 5):
-            f = i / 5.0
-            px_, py_ = lerp(st[0], en[0], f), lerp(st[1], en[1], f)
-            c.line([(px_ - 0.02 * R, py_ - 0.07 * R), (px_ + 0.02 * R, py_ + 0.07 * R)], mix((90, 100, 170), BG_DIM, dim), 0.02 * R)
-    reach = ease_io((t - ts + 0.6) / 0.55)
-    rest = (x - 0.98 * R, y0 + 0.5 * R)
-    a_deg = -12 + 24 * reach
-    ua = math.radians(a_deg)
-    grip = (en[0] - math.cos(ua) * 0.95 * s_h, en[1] - math.sin(ua) * 0.95 * s_h + 0.03 * R)
-    wl = (lerp(rest[0], grip[0], reach), lerp(rest[1], grip[1], reach))
-    sh_l = (x - 1.12 * R, y + 1.72 * R + sy)
-    el_l = ik(sh_l, wl, 1.65 * R, 1.35 * R, bend=1) if reach > 0 else (x - 1.95 * R, y0 + 0.6 * R)
-    if reach <= 0:
-        el_l = (x - 1.95 * R, y0 + 0.6 * R)
-    limb(c, [sh_l, el_l, wl], [0.56 * R, 0.46 * R, 0.34 * R], p["shirt"], p["shirt2"])
-    hand(c, wl[0], wl[1], a_deg, s_h, p["skin"], "grip" if reach > 0.6 else "flat", side=-1)
-    c.ell(wl[0], wl[1], 0.17 * R, 0.19 * R, fill=p["shirt2"])
-    return {"q": ease_back((t - word_t("nichts")) / 0.45), "unknown": unknown}
+        expr = "focus"
+    else:
+        lj = (-1.0, 0.7)
+        look = (lerp(lerp(0.35, lj[0], k_jonas), 0.0, k_me), lerp(lerp(1.0, lj[1], k_jonas), -0.1, k_me))
+        expr = "wide"
+    hdx = -0.06 * k_jonas * (1 - k_me)
+    hdy = -0.03 * k_me
+    person(c, x, y, R, "lea", look=look, expr=expr, t=t, head_dx=hdx, head_dy=hdy,
+           blink=blinking(t, 2, 3.3) and not (t_me - 0.2 < t < t_me + 1.2))
+    desk(c, x, y, R, depth=2.6)
+    arms_desk(c, x, y, R, "lea", pen=True, t=t, writing=t < t_see - 0.6)
+    return {}
 
 
 def scene_dilemma(im, d, t, lt):
@@ -753,7 +760,7 @@ def scene_dilemma(im, d, t, lt):
     z = lerp(1.0, 1.12, ease_io(lt / (T_CTA - T_DIL)))
     c = Cam(d, z=z, fx=540, fy=1080)
     # teacher gaze switches faster and faster
-    t_sw = [0.0, 0.65, 1.5, 2.1, 2.55, 2.9, 3.2, 3.45, 3.68]
+    t_sw = [0.0, 0.75, 1.7, 2.4, 3.0, 3.5, 3.9, 4.25, 4.55, 4.75]
     side, prev, since = -1, -1, lt
     for i, s in enumerate(t_sw):
         if lt >= s:
@@ -791,12 +798,12 @@ def scene_dilemma(im, d, t, lt):
     c.line([(tx + fx * 0.6, ty + R * 0.12), (tx - R * 0.06 + fx, ty + R * 0.36)], mix(sk, (120, 70, 50), 0.35), R * 0.05)
     # the two students in the foreground corners
     cs = Cam(d, z=z * 1.02, fx=540, fy=1080)
-    person(cs, 175, 1240, 62, "jonas", look=(0.6, 1), expr="tired", dim=0.0 if side < 0 else 0.45, t=t, blink=blinking(t, 3))
+    person(cs, 175, 1240, 62, "jonas", look=(0.2, 1), expr="tired", dim=0.0 if side < 0 else 0.45, t=t, blink=blinking(t, 3))
     desk(cs, 175, 1240, 62, dim=0.0 if side < 0 else 0.45, depth=4)
     arms_desk(cs, 175, 1240, 62, "jonas", dim=0.0 if side < 0 else 0.45, pen=True, t=t, writing=False)
-    person(cs, 905, 1240, 62, "lea", look=(-0.3, 1), expr="focus", dim=0.0 if side > 0 else 0.45, t=t, blink=blinking(t, 8))
+    person(cs, 905, 1240, 62, "lea", look=(-0.8, -0.6), expr="wide", dim=0.0 if side > 0 else 0.45, t=t, blink=blinking(t, 8))
     desk(cs, 905, 1240, 62, dim=0.0 if side > 0 else 0.45, depth=4)
-    arms_desk(cs, 905, 1240, 62, "lea", dim=0.0 if side > 0 else 0.45, pen=True, t=t)
+    arms_desk(cs, 905, 1240, 62, "lea", dim=0.0 if side > 0 else 0.45, pen=True, t=t, writing=False)
     pulse = 0.5 + 0.5 * math.cos((t % 0.5) / 0.5 * 2 * math.pi)
     return {"red": 0.18 + 0.22 * pulse * ease_io(lt / 2.5),
             "spots": [((175 if side < 0 else 905, 1330), 300, 1.0), ((540, 980), 330, 0.7)]}
@@ -948,10 +955,10 @@ def overlays(im, t, info, i):
     name, = (scene_at(t)[1],)
     if name == "hook":
         chip(d, W / 2, 215, "ABITUR BIO  ·  NOCH 40 MIN", size=30, anchor="m", bg=(255, 255, 255), fg=INK)
-        headline(d, 345, "2 SCHÜLER SPICKEN.", -0.3, t, size=66, per=0.012)
-        if t > word_t("entscheiden") - 0.15:
-            headline(d, 465, "WER ZAHLT DAFÜR?", word_t("entscheiden") - 0.15, t, size=66, box=RED)
-        for (x, y), label, t0 in (((300, 1035), "JONAS", 0.7), ((890, 868), "LEA", 1.1)):
+        headline(d, 345, "ER SPICKT. ICH SEHE ES.", -0.3, t, size=58, per=0.012)
+        if t > word_t("wusste") - 0.15:
+            headline(d, 465, "WAS MUSS ICH TUN?", word_t("wusste") - 0.15, t, size=66, box=RED)
+        for (x, y), label, t0 in (((300, 1035), "JONAS", 0.6),):
             if t > t0:
                 a = ease_back((t - t0) / 0.3)
                 chip(d, x, y - 40 * a + 40, label, size=int(26 * max(a, 0.2)), anchor="m", bg=YEL, fg=INK)
@@ -962,7 +969,7 @@ def overlays(im, t, info, i):
             red_circle(d, ctr, r, p)
             if p > 0.6:
                 stroke_text(d, (ctr[0] / SS - 30, ctr[1] / SS - r * 1.05), "Spickzettel", font(F_HAND, 64), RED, sw=5, sf=WHITE)
-        tg = word_t("sehe", after=11) - 0.1
+        tg = word_t("sehe", after=T_JONAS) - 0.1
         if t > tg:
             a = ease_back((t - tg) / 0.3)
             fo = font(F_HEAD, int(110 * (2.2 - 1.2 * a)))
@@ -978,23 +985,27 @@ def overlays(im, t, info, i):
             im.paste(txt, (int(W / 2 - txt.width / 2), int(420 - txt.height / 2)), txt)
     elif name == "flash":
         chip(d, 60, 215, "RÜCKBLENDE  ·  03:12 UHR", size=30, bg=(235, 235, 235))
+        if t > word_t("Arzt") - 0.1 and info.get("stamp", 0) <= 0:
+            headline(d, 470, "ER WILL ARZT WERDEN.", word_t("Arzt") - 0.1, t, size=54, box=(30, 32, 40))
         p = info.get("stamp", 0)
         if p > 0:
             txt = Image.new("RGBA", (760, 300), (0, 0, 0, 0))
             dt = ImageDraw.Draw(txt)
             dt.rounded_rectangle([20, 20, 740, 280], radius=26, fill=(255, 255, 255, 235), outline=RED, width=12)
             dt.text((380, 112), "NC 1,2", font=font(F_HEAD, 112), fill=RED, anchor="mm")
-            dt.text((380, 218), "für Medizin", font=font(F_BODY, 44), fill=INK, anchor="mm")
+            dt.text((380, 218), "um Arzt zu werden", font=font(F_BODY, 44), fill=INK, anchor="mm")
             txt = txt.rotate(5, resample=Image.BICUBIC, expand=True)
             s = max(p, 0.05)
             txt = txt.resize((int(txt.width * s), int(txt.height * s)), Image.BICUBIC)
             im.paste(txt, (int(W / 2 - txt.width / 2), int(470 - txt.height / 2)), txt)
     elif name == "lea":
         chip(d, 60, 215, "LEA · 18", size=32, bg=YEL)
-        q = info.get("q", 0)
-        if q > 0:
-            stroke_text(d, (540, 880), "?", font(F_HEAD, int(420 * max(q, 0.05))), YEL, sw=12)
-            headline(d, 545, "IHRE GRÜNDE? UNBEKANNT.", word_t("nichts") + 0.15, t, size=50, box=(30, 32, 40))
+        ta = word_t("alles") - 0.1
+        if t > ta:
+            headline(d, 470, "SIE HAT ALLES GESEHEN.", ta, t, size=54, box=(30, 32, 40))
+        tm = word_t("mich") - 0.05
+        if t > tm:
+            headline(d, 572, "… UND MICH.", tm, t, size=60, box=RED)
     elif name == "dilemma":
         tt = t
         cc = Image.new("RGBA", (300 * SS, 300 * SS), (0, 0, 0, 0))
@@ -1002,10 +1013,10 @@ def overlays(im, t, info, i):
         wall_clock(Cam(ImageDraw.Draw(cc), fx=0, fy=0), 150, 150, 120, tt)
         cc = cc.resize((int(300 * beat), int(300 * beat)), Image.LANCZOS)
         im.paste(cc, (int(540 - cc.width / 2), int(330 - cc.height / 2)), cc)
-        if t > word_t("Zwei", after=25) - 0.1:
-            headline(d, 560, "2 SCHÜLER.", word_t("Zwei", after=25) - 0.1, t, size=82)
-        if t > word_t("Dieselbe") - 0.1:
-            headline(d, 680, "1 REGEL.", word_t("Dieselbe") - 0.1, t, size=82, box=RED)
+        if t > word_t("Lasse") - 0.1:
+            headline(d, 560, "IHN LAUFEN LASSEN?", word_t("Lasse") - 0.1, t, size=62)
+        if t > word_t("Regeln") - 0.1:
+            headline(d, 680, "REGELN FÜR ALLE?", word_t("Regeln") - 0.1, t, size=66, box=RED)
     elif name == "cta":
         lt = t - T_CTA
         a = ease_back(lt / 0.4)
@@ -1013,9 +1024,9 @@ def overlays(im, t, info, i):
             fo = font(F_HEAD, int(84 * max(a, 0.1)))
             stroke_text(d, (540, 470), "WAS HÄTTEST", fo, WHITE, sw=0)
             stroke_text(d, (540, 580), "DU GETAN?", fo, YEL, sw=0)
-        opts = [("A", "Beide melden", word_t("A", after=31), (232, 64, 70)),
-                ("B", "Beide ignorieren", word_t("B", after=31), (64, 150, 232)),
-                ("C", "Nur einen melden", word_t("C", after=32), (60, 190, 120))]
+        opts = [("A", "Jonas melden", word_t("A", after=T_CTA), (232, 64, 70)),
+                ("B", "Wegschauen", word_t("B", after=T_CTA), (64, 150, 232)),
+                ("C", "Zettel weg, nicht melden", word_t("C", after=T_CTA), (60, 190, 120))]
         for k, (letter, label, t0, col) in enumerate(opts):
             p = ease_back((t - t0 + 0.1) / 0.35)
             if p <= 0:
@@ -1041,8 +1052,8 @@ def overlays(im, t, info, i):
         if t > t6:
             a2 = clamp01((t - t6) / 0.5)
             col = mix((12, 13, 18), (190, 192, 204), a2)
-            d.text((540, 1590), "Und: Wer von beiden hätte eher", font=font(F_BODY, 42), fill=col, anchor="mm")
-            d.text((540, 1645), "eine zweite Chance verdient?", font=font(F_BODY, 42), fill=col, anchor="mm")
+            d.text((540, 1590), "Und was denkt Lea jetzt", font=font(F_BODY, 42), fill=col, anchor="mm")
+            d.text((540, 1645), "über ihren Lehrer?", font=font(F_BODY, 42), fill=col, anchor="mm")
     subtitles(d, t)
 
 
@@ -1213,7 +1224,7 @@ def build_sfx(path):
     add(scribble(T_JONAS + 0.3, 1), 0.0, 0.035)
     add(band(scribble(T_JONAS + 0.3, 2), 1500, 4500), 0.0, 0.02)
     add(band(scribble(T_FLASH - T_JONAS, 3), 1500, 4500), T_JONAS, 0.016)
-    add(scribble(T_DIL - T_LEA, 4), T_LEA, 0.02)
+    add(scribble(word_t("Lea", after=T_LEA) - 0.6 - T_LEA, 4), T_LEA, 0.03)  # Lea writes, then stops
     add(band(scribble(T_DIL - T_LEA, 5), 1500, 4500), T_LEA, 0.014)
     # paper and chairs
     add(rustle(0.55), 2.3, 0.05)
@@ -1222,9 +1233,9 @@ def build_sfx(path):
     caught = word_t("gesehen")
     add(creak(0.22, 420), caught + 0.02, 0.09)       # he flinches, the chair creaks
     add(rustle(0.25, 300, 3000), caught + 0.02, 0.05)
-    ts = word_t("Spickzettel") - 0.35
-    add(rustle(0.5, 300, 2500), ts - 0.05, 0.05)     # sleeve fabric
-    add(rustle(0.4, 800, 5000), ts + 0.6, 0.035)     # paper slides out
+    t_see = word_t("Lea", after=T_LEA)
+    add(rustle(0.35, 300, 2500), t_see - 0.55, 0.04)     # she looks up, sleeve on the desk
+    add(low_hit(0.9, 55), word_t("mich") - 0.05, 0.2)   # she looks straight at the teacher
     add(creak(0.5, 250), T_LEA + 0.8, 0.035)
     # heartbeat (Jonas caught, and under the dilemma)
     hb = caught + 0.15
@@ -1243,11 +1254,11 @@ def build_sfx(path):
     add(rustle(0.7, 200, 2000), T_FLASH + 0.25, 0.025)
     add(clink(), T_FLASH + 1.85, 0.035)
     # accents
-    add(low_hit(1.0, 50), word_t("sehe", after=11) - 0.1, 0.3)
+    add(low_hit(1.0, 50), word_t("sehe", after=T_JONAS) - 0.1, 0.3)
     add(low_hit(0.8, 60), word_t("1,2") - 0.02, 0.16)
     add(low_hit(1.4, 42), T_CTA, 0.42)
     for w in ("A", "B", "C"):
-        add(tick(1800, 0.08), word_t(w, after=31) - 0.1, 0.22)
+        add(tick(1800, 0.08), word_t(w, after=T_CTA) - 0.1, 0.22)
     out = np.clip(out, -1, 1)
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)
