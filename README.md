@@ -83,7 +83,7 @@ python3 render.py preview 5 30 # Standbilder
 
 Zeichentrick-Look (flache Formen, dunkle Konturen, warme Farben), 1080×1920, 30 fps.
 Hauptfigur: Alltagsbegleiter im petrolblauen Polohemd (kurze Ärmel) mit Namensschild (ohne echten Namen);
-Haut und Hände sind genauso gezeichnet wie bei Oma.
+Haut und Hände sind genauso gezeichnet wie bei Oma. Oma: weiche graue Wasserwelle mit Seitenscheitel, Strähnen und kleinem Dutt.
 Große, mittige Einblendungen (max. 8–10 Wörter) ab 0:00, erstes Bild immer in Bewegung,
 Wendung kurz vor Schluss, Ende = Frage auf schwarzem Grund. **Erzählstimme von ElevenLabs**
 (Stimme „Chris Beck – Warm Stories“, Modell eleven_v4, Audio-Tags wie [softly]/[angry]/[sad]); das Bild ist

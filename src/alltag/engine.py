@@ -332,19 +332,14 @@ def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92
     arm(p, shR, hands[1], dress, SKIN, (128 * sc, 122 * sc), 42 * sc, bend=1, hand_r=21 * sc)
 
     hx, hy = L(look * 8 + tilt * 6, -112)
-    # bun + back hair
-    p.ell(hx, hy - 98 * sc, 42 * sc, 34 * sc, HAIR_GREY)
-    p.ell(hx, hy - 8 * sc, 86 * sc, 92 * sc, HAIR_GREY)
+    oma_hair_back(p, hx, hy, sc, look)
     # ears
     p.ell(hx - 70 * sc, hy + 12 * sc, 14 * sc, 18 * sc, SKIN, w=4)
     p.ell(hx + 70 * sc, hy + 12 * sc, 14 * sc, 18 * sc, SKIN, w=4)
+    oma_hair_sides(p, hx, hy, sc)
     # face
     p.ell(hx, hy + 10 * sc, 68 * sc, 76 * sc, SKIN)
-    # fringe
-    p.poly([(hx - 72 * sc, hy - 6 * sc), (hx - 60 * sc, hy - 58 * sc), (hx - 10 * sc, hy - 82 * sc),
-            (hx + 40 * sc, hy - 74 * sc), (hx + 72 * sc, hy - 30 * sc), (hx + 70 * sc, hy - 4 * sc),
-            (hx + 30 * sc, hy - 40 * sc), (hx - 20 * sc, hy - 44 * sc)], HAIR_GREY)
-    p.arc(hx - 12 * sc, hy - 40 * sc, 40 * sc, 22 * sc, 200, 300, HAIR_GREY_D, 3 * sc)
+    oma_hair_front(p, hx, hy, sc, look)
     fx = hx + look * 15 * sc
     ey = hy + 8 * sc
     # cheeks
@@ -377,6 +372,74 @@ def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92
         p.arc(fx, my + 6 * sc, 16 * sc, 6 * sc, 200, 340, OUT, 4 * sc)
 
 
+HAIR_GREY_L = (244, 244, 248)
+
+
+def _scallops(pts, depth, n=8):
+    """Smooth wavy line through pts: each segment bulges by `depth` (positive = downwards)."""
+    out = []
+    for a, b in zip(pts, pts[1:]):
+        c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + depth)
+        out += bezier(a, c, b, n)[:-1]
+    out.append(pts[-1])
+    return out
+
+
+def _wavy_dome(hx, hy, sc, r, a0, a1, waves=11, amp=4.0, sy=1.08, n=60):
+    pts = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        rr = (r + amp * math.sin(a * waves)) * sc
+        pts.append((hx + rr * math.cos(a), hy - 6 * sc + rr * math.sin(a) * sy))
+    return pts
+
+
+def oma_hair_back(p, hx, hy, sc, look=0.0):
+    """Soft grey hair hugging the skull, a small twisted bun at the back of the head."""
+    # bun, set back and slightly to the side, partly hidden behind the hair
+    bx, by = hx + (14 - look * 10) * sc, hy - 84 * sc
+    p.ell(bx, by, 36 * sc, 29 * sc, HAIR_GREY)
+    for k in range(3):
+        p.arc(bx - 2 * sc, by + 2 * sc, (28 - k * 8) * sc, (20 - k * 6) * sc, 190 + k * 30, 330 + k * 20, HAIR_GREY_D, 3 * sc)
+    # wavy dome from ear to ear, a little fuller at the sides
+    dome = _wavy_dome(hx, hy, sc, 80, math.pi * 0.94, math.pi * 2.06)
+    dome += [(hx + 80 * sc, hy + 28 * sc), (hx, hy + 20 * sc), (hx - 80 * sc, hy + 28 * sc)]
+    p.poly(dome, HAIR_GREY)
+
+
+def oma_hair_sides(p, hx, hy, sc):
+    """Soft wavy volume at the temples, falling half over the ears."""
+    for s_ in (-1, 1):
+        cx, cy = hx + s_ * 72 * sc, hy + 2 * sc
+        pts = []
+        for i in range(41):
+            a = -math.pi / 2 + math.pi * i / 40          # outer half, top -> bottom
+            rr = 1 + 0.08 * math.sin(a * 6 + 1)
+            pts.append((cx + s_ * 24 * sc * rr * math.cos(a), cy + 44 * sc * math.sin(a)))
+        pts += [(cx - s_ * 10 * sc, cy + 40 * sc), (cx - s_ * 12 * sc, cy - 40 * sc)]
+        p.poly(pts, HAIR_GREY)
+        for k in range(2):
+            p.line(bezier((cx - s_ * 4 * sc, cy - 34 * sc + k * 34 * sc), (cx + s_ * 22 * sc, cy - 22 * sc + k * 34 * sc),
+                          (cx + s_ * 4 * sc, cy - 6 * sc + k * 34 * sc), 12), HAIR_GREY_D, 3 * sc)
+
+
+def oma_hair_front(p, hx, hy, sc, look=0.0):
+    """Hairline with a side parting; waves swept to both sides, strand lines and a highlight."""
+    px = hx + (22 + look * 12) * sc                    # side parting
+    top = _wavy_dome(hx, hy, sc, 77, math.pi * 1.0, math.pi * 2.0, waves=9, amp=2.5, n=40)
+    lower = _scallops([(hx + 70 * sc, hy - 4 * sc), (hx + 54 * sc, hy - 30 * sc), (px, hy - 52 * sc)], 7 * sc)
+    lower += _scallops([(px, hy - 52 * sc), (px - 26 * sc, hy - 36 * sc), (hx - 22 * sc, hy - 38 * sc),
+                        (hx - 46 * sc, hy - 26 * sc), (hx - 70 * sc, hy - 4 * sc)], 9 * sc)
+    p.poly(top + lower, HAIR_GREY)
+    # strands following the sweep from the parting
+    for k, (ex, ey_, cxo) in enumerate(((-68, -20, -20), (-42, -50, 0), (62, -28, 44))):
+        p.line(bezier((px, hy - (70 - k * 2) * sc), (hx + cxo * sc, hy - 86 * sc + k * 6 * sc), (hx + ex * sc, hy + ey_ * sc), 18),
+               HAIR_GREY_D, 3 * sc)
+    # parting line + highlight
+    p.line([(px, hy - 52 * sc), (px + 4 * sc, hy - 80 * sc)], HAIR_GREY_D, 3 * sc)
+    p.line(bezier((hx - 50 * sc, hy - 58 * sc), (hx - 20 * sc, hy - 82 * sc), (px - 8 * sc, hy - 78 * sc), 14), HAIR_GREY_L, 6 * sc)
+
+
 def oma_back(p, x, y, sc=1.0, dress=(92, 72, 132)):
     """Old woman seen from behind (shoulders + grey bun), (x, y) = neck base."""
     def L(dx, dy):
@@ -384,11 +447,25 @@ def oma_back(p, x, y, sc=1.0, dress=(92, 72, 132)):
     p.poly([L(-70, 0), L(70, 0), L(120, 30), L(150, 90), L(170, 600), L(-170, 600), L(-150, 90), L(-120, 30)], dress)
     p.ell(*L(-36, 12), 44 * sc, 22 * sc, CREAM, w=4)
     p.ell(*L(36, 12), 44 * sc, 22 * sc, CREAM, w=4)
-    p.ell(*L(0, -110), 88 * sc, 96 * sc, HAIR_GREY)
-    for i in range(5):
-        p.arc(*L(-30 + i * 15, -110), 60 * sc, 90 * sc, 250, 290, HAIR_GREY_D, 3 * sc)
-    p.ell(*L(0, -150), 46 * sc, 40 * sc, HAIR_GREY)
-    p.arc(*L(0, -150), 30 * sc, 24 * sc, 200, 340, HAIR_GREY_D, 3 * sc)
+    hx, hy = L(0, -110)
+    for s_ in (-1, 1):
+        p.ell(hx + s_ * 84 * sc, hy + 34 * sc, 13 * sc, 18 * sc, SKIN, w=4)
+    # wavy back of the head, a bit narrower at the nape
+    dome = _wavy_dome(hx, hy + 6 * sc, sc, 86, math.pi * 0.9, math.pi * 2.1, waves=13, amp=4)
+    dome += _scallops([(hx + 70 * sc, hy + 60 * sc), (hx + 30 * sc, hy + 88 * sc), (hx - 30 * sc, hy + 88 * sc),
+                       (hx - 70 * sc, hy + 60 * sc)], 8 * sc)
+    p.poly(dome, HAIR_GREY)
+    # strands swept up towards the bun
+    bx, by = hx, hy - 52 * sc
+    for k in range(-2, 3):
+        p.line(bezier((hx + k * 20 * sc, hy + 74 * sc), (hx + k * 30 * sc, hy + 14 * sc), (bx + k * 6 * sc, by + 16 * sc), 16),
+               HAIR_GREY_D, 3 * sc)
+    # twisted bun (small, high on the back of the head)
+    bx, by = hx, hy - 60 * sc
+    p.ell(bx, by, 32 * sc, 26 * sc, HAIR_GREY)
+    for k in range(2):
+        p.arc(bx, by + 2 * sc, (22 - k * 9) * sc, (16 - k * 6) * sc, 180 + k * 40, 340 + k * 30, HAIR_GREY_D, 3 * sc)
+    p.line(bezier((bx - 22 * sc, by - 10 * sc), (bx - 4 * sc, by - 24 * sc), (bx + 16 * sc, by - 18 * sc), 12), HAIR_GREY_L, 4 * sc)
 
 
 def draw_brooch(p, x, y, r, glow=0.0):
