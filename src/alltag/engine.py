@@ -862,7 +862,7 @@ class Video:
         for ci, (cs, ce, text) in enumerate(self.captions):
             if cs - 1e-9 <= t < ce:
                 cy = self.caption_ys.get(ci, self.caption_y)
-                draw_caption(img, text, t - cs, cy, animate=cs > 0)
+                draw_caption(img, text, t - cs, cy, animate=ci > 0)   # the very first text stands at 0:00
         return img.convert("RGB")
 
     def render(self, out, preview=None, workers=None):

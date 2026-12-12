@@ -718,12 +718,65 @@ def scene_certificate(tl, tg):
     return camera(im, zoom, cx, cy, sh)
 
 
+# --------------------------------------------------------------- HOOK (cold open)
+HOOK_LEN = 3.75                 # seconds of cold open before the story starts
+HOOK_TEXT = "Was ich in ihrem Schrank fand, ändert *alles.*"
+
+
+def scene_hook(tl, tg):
+    """Cold open: his hands pull a mysterious paper out of the cupboard (only its back is visible),
+    light bursts behind it -> his shocked face -> rewind into the story."""
+    if tl < 2.05:
+        im = cupboard_bg().copy()
+        p = Pen(im)
+        cx, cy = 540, keys(tl, [(0, 1180), (1.1, 860)], ease=ease_out)
+        glow = ease_out(prog(tl, 0.1, 1.0))
+        for i in range(14):
+            a = tg * 0.4 + i / 14 * math.pi * 2
+            p.poly([(cx, cy), (cx + math.cos(a) * 1500, cy + math.sin(a) * 1500),
+                    (cx + math.cos(a + 0.12) * 1500, cy + math.sin(a + 0.12) * 1500)],
+                   lerp_col((98, 66, 46), (255, 222, 150), 0.55 * glow), w=0)
+        for i, (d, x, y, ang, bg) in enumerate(PHOTOS):
+            snapshot(p, x + 60, y + 120, ang, bg)
+        # the paper, back side towards us: you can only guess there is writing on it
+        ang = keys(tl, [(0, -8), (1.1, -2), (2.05, 0)])
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        Rr = lambda dx, dy: (cx + dx * ca - dy * sa, cy + dx * sa + dy * ca)
+        p.poly([Rr(-270, -190), Rr(270, -190), Rr(270, 190), Rr(-270, 190)], (244, 236, 216))
+        p.line([Rr(-270, 0), Rr(270, 0)], (220, 208, 184), 4, caps=False)
+        for k in range(5):
+            p.line([Rr(-200, -140 + k * 50), Rr(170 - (k % 2) * 70, -140 + k * 50)], (232, 222, 200), 10)
+        sparkle(p, *Rr(250, -170), 40 * glow, WHITE)
+        big_hand(p, (Rr(-250, 170)[0] - 80, Rr(-250, 170)[1] + 300), Rr(-250, 170))
+        big_hand(p, (Rr(250, 170)[0] + 80, Rr(250, 170)[1] + 300), Rr(250, 170))
+        z = keys(tl, [(0, 1.15), (2.05, 1.5)])
+        sh = (math.sin(tg * 31) * 4, math.cos(tg * 27) * 3)
+        img = camera(im, z, 540, lerp(1060, 900, ease_out(tl / 1.2)), sh)
+        return img                      # no flash on frame 0: it is the thumbnail in the feed
+    if tl < 3.36:
+        return scene_shock(tl - 2.05, tg)
+    # rewind: the shock plays backwards, smeared, with scanlines and a rewind symbol
+    u = prog(tl, 3.36, HOOK_LEN)
+    img = scene_shock(1.3 * (1 - u), tg)
+    img = img.resize((W // 24, H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+    img = Image.blend(img, Image.new("RGB", (W, H), (40, 60, 120)), 0.35)
+    d = ImageDraw.Draw(img)
+    off = int(tg * 900) % 40
+    for y in range(-40 + off, H, 40):
+        d.rectangle([0, y, W, y + 6], fill=(230, 236, 255))
+    for k in range(2):
+        x0 = 760 + k * 70
+        d.polygon([(x0 + 70, 1500), (x0 + 70, 1600), (x0, 1550)], fill=WHITE)
+    return img
+
+
 # --------------------------------------------------------------- scene 8
 def scene_black(tl, tg):
     return Image.new("RGB", (W, H), (0, 0, 0))
 
 
 SCENES = [
+    (-HOOK_LEN, 0.0, scene_hook),
     (0.0, 3.0, scene_mirror),
     (3.0, 8.0, scene_table),
     (8.0, 13.0, scene_clock),
@@ -735,22 +788,61 @@ SCENES = [
 ]
 
 
-# ElevenLabs voiceover (voice "Chris Beck - Warm Stories", eleven_v4). Each caption start in the
-# story timeline is pinned to the moment its sentence begins in the recording (word timestamps
-# returned by ElevenLabs), slightly ahead so the text appears just before it is spoken.
+# ElevenLabs voiceover (voice "Chris Beck - Warm Stories", eleven_v4).
+#  - assets/voice/v1_hook.mp3: hook line for the cold open
+#  - assets/voice/v1_sonntag.mp3: the story; a few long pauses are shortened (CUTS, inside silences)
+# Each caption start in the story timeline is pinned to the moment its sentence begins in the edited
+# recording (word timestamps returned by ElevenLabs), slightly ahead so the text leads the voice.
 VOICE = ROOT / "assets" / "voice" / "v1_sonntag.mp3"
+HOOK_VOICE = ROOT / "assets" / "voice" / "v1_hook.mp3"
+VOICE_FULL = ROOT / "build" / "voice" / "v1_full.wav"
 LINE_STARTS = [0.16, 3.28, 7.41, 9.80, 14.06, 16.29, 18.40, 20.84, 23.68, 26.46, 29.51, 32.88]
 VOICE_END = 36.24
-DUR_VOICE = 38.4
+CUTS = [(8.82, 9.42), (11.15, 11.50), (13.10, 13.65), (17.75, 18.10), (22.75, 23.30), (28.50, 29.00), (31.92, 32.42)]
+END_HOLD = 1.9
+
+
+def vmap(t):
+    """Original story-voice time -> time in the edited (pauses shortened) voice."""
+    d = 0.0
+    for a, b in CUTS:
+        if t >= b:
+            d += b - a
+        elif t > a:
+            d += t - a
+    return t - d
+
+
+DUR_TOTAL = round(HOOK_LEN + vmap(VOICE_END) + END_HOLD, 2)
+
+
+def build_voice():
+    import subprocess
+    VOICE_FULL.parent.mkdir(parents=True, exist_ok=True)
+    keep, t0 = [], 0.0
+    for a, b in CUTS:
+        keep.append((t0, a))
+        t0 = b
+    keep.append((t0, None))
+    fmt = "aresample=44100,aformat=sample_fmts=fltp:channel_layouts=mono"
+    parts = [f"[0:a]{fmt},apad=whole_dur={HOOK_LEN}[h]"]
+    for i, (a, b) in enumerate(keep):
+        end = f":end={b}" if b is not None else ""
+        parts.append(f"[1:a]atrim=start={a}{end},asetpts=PTS-STARTPTS,{fmt}[s{i}]")
+    parts.append("[h]" + "".join(f"[s{i}]" for i in range(len(keep))) + f"concat=n={len(keep) + 1}:v=0:a=1[out]")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(HOOK_VOICE), "-i", str(VOICE),
+                    "-filter_complex", ";".join(parts), "-map", "[out]", str(VOICE_FULL)], check=True)
 
 
 def build():
-    warp = [(0.0, 0.0)] + [(max(0.0, s - 0.15), CAPTIONS[i][0]) for i, s in enumerate(LINE_STARTS) if i > 0]
-    warp += [(DUR_VOICE, DUR)]
-    return Video(SCENES, CAPTIONS, DUR_VOICE, caption_y=430, fade=0.3, hard_cuts=(13.0, 25.0, 35.0),
-                 caption_ys={11: 960}, audio=VOICE, timewarp=warp,
-                 transitions={3.0: "whip", 8.0: "whip", 13.0: "flash", 19.0: "whip", 25.0: "cut", 31.0: "fade",
-                              35.0: "cut"})
+    warp = [(0.0, -HOOK_LEN), (HOOK_LEN, 0.0)]
+    warp += [(HOOK_LEN + vmap(s) - 0.15, CAPTIONS[i][0]) for i, s in enumerate(LINE_STARTS) if i > 0]
+    warp += [(DUR_TOTAL, DUR)]
+    caps = [(-HOOK_LEN, 0.0, HOOK_TEXT)] + CAPTIONS
+    return Video(SCENES, caps, DUR_TOTAL, caption_y=430, fade=0.3, hard_cuts=(13.0, 25.0, 35.0),
+                 caption_ys={len(caps) - 1: 960}, audio=VOICE_FULL, timewarp=warp,
+                 transitions={0.0: "flash", 3.0: "whip", 8.0: "whip", 13.0: "flash", 19.0: "whip", 25.0: "cut",
+                              31.0: "fade", 35.0: "cut"})
 
 
 if __name__ == "__main__":
@@ -758,4 +850,5 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         v.render(OUTFILE, preview=sys.argv[2:] or ["0", "2", "5", "10", "15", "21", "24", "29", "33", "36"])
     else:
+        build_voice()
         v.render(OUTFILE)

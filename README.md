@@ -94,11 +94,12 @@ Alle Namen und Details sind erfunden.
 **Beschreibung (alle Videos):** Ich bin selbst Alltagsbegleiter. Solche Momente gibt es wirklich. Was würdest DU tun? 💔
 **Hashtags:** #alltagsbegleiter #pflege #altenpflege #einsamkeit #fyp
 
-### alltag-01-sonntag-am-fenster.mp4 (38,4 s, Stimme: `assets/voice/v1_sonntag.mp3`)
+### alltag-01-sonntag-am-fenster.mp4 (38,5 s, Stimme: `assets/voice/v1_hook.mp3` + `v1_sonntag.mp3`)
 
 | Zeit | Bild | Text |
 |---|---|---|
-| 0–3 | HOOK: Nahaufnahme Gesicht + Brosche, Funkel-Blitz, schneller Zoom zurück zum Spiegel | Jeden Sonntag deckt sie den Tisch für ihre Tochter. |
+| Kaltstart 0–3,75 | HOOK: Hände ziehen ein geheimnisvolles Papier (nur Rückseite) aus dem Schrank, Lichtstrahlen → Schock-Gesicht → Zurückspulen | Was ich in ihrem Schrank fand, ändert alles. |
+| 0–3 | Spiegel: Nahaufnahme Gesicht + Brosche, Funkel-Blitz, schneller Zoom zurück zum Spiegel | Jeden Sonntag deckt sie den Tisch für ihre Tochter. |
 | 3–8 | Ihre Hand stellt die zweite Tasse hin (Klirr) → am Fenster: ein Auto kommt, Hoffnung, fährt weiter | Sie ist 92. Die Tochter hat nie abgesagt. / Sie ist nur nie gekommen. |
 | 8–13 | Wanduhr rast 14:00 → 18:00 mit Bewegungsspuren, Kalenderblätter „Sonntag“ fliegen davon | Drei Jahre lang. Jeden Sonntag. |
 | 13–19 | Weißblitz; er knallt die Faust auf die Kommode (Wackeln, Sachen hüpfen), greift das Handy („Tochter“) | Ich war wütend auf diese Tochter. / Ich wollte sie anrufen. |
@@ -119,4 +120,5 @@ python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
   Arme: oben und unten gleich dick, Hände etwas größer (HAND_SCALE), Ellbogen hängt automatisch nach unten/außen, Hände drehen mit dem Unterarm,
   Bewegungen auf Bogenbahnen mit weichem Ausschwingen (`move`), Ruhebewegung (`idle`), Schulter hebt sich mit.
   Übergänge pro Szene: `fade`, `whip` (Wisch mit Bewegungsunschärfe), `flash` (Weißblitz), `cut`.
-- `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1.
+- `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1, Kaltstart-Hook, Stimmen-Montage
+  (lange Pausen gekürzt, `CUTS`) und Zeitzuordnung Bild ↔ Stimme. (Zeiten in der Tabelle = Story-Zeit nach dem Hook.)
