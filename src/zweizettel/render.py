@@ -42,7 +42,7 @@ TOTAL = VO_END + 3.4
 NFRAMES = int(math.ceil(TOTAL * FPS))
 
 # scene cuts (seconds, taken from the pauses in the voiceover)
-T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 6.4, 12.9, 20.3, 26.1, 31.0
+T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 6.4, 12.9, 17.95, 23.75, 28.65
 
 RED = (232, 64, 70)
 YEL = (255, 214, 64)
@@ -644,8 +644,9 @@ def scene_flash(im, d, t, lt):
     c.rect(130, 920, 262, 1062, fill=(40, 92, 160), r=4)
     c.text(196, 952, "MEDIZIN", F_HEAD, 19, WHITE)
     c.text(196, 978, "STUDIUM", F_HEAD_B, 15, (200, 220, 245))
-    c.rect(146, 998, 246, 1046, fill=WHITE, r=4)
-    c.text(196, 1022, "NC 1,2", F_HEAD, 21, RED)
+    c.ell(196, 1022, 26, fill=WHITE)
+    c.rect(190, 1004, 202, 1040, fill=RED)
+    c.rect(178, 1016, 214, 1028, fill=RED)
     c.rect(170, 1066, 262, 1090, fill=(20, 16, 16), r=4)
     c.text(216, 1078, "03:12", F_MONO, 20, (255, 70, 60))
     # pills + stethoscope on the nightstand
@@ -722,7 +723,7 @@ def scene_flash(im, d, t, lt):
     c.line([(gx - 20, gy - 54), (gx - 20, gy + 22)], (236, 246, 252), 4)
     hand(c, hx, hy, 180, 0.48 * R, p["skin"], "grip", side=1)
     c.ell(hx + 4, hy, 0.17 * R, 0.19 * R, fill=p["shirt2"])
-    return {"desat": 0.82, "stamp": ease_back((t - word_t("1,2")) / 0.35), "lamp": c.P(90, 960)}
+    return {"desat": 0.82, "lamp": c.P(90, 960)}
 
 
 def scene_lea(im, d, t, lt):
@@ -985,19 +986,8 @@ def overlays(im, t, info, i):
             im.paste(txt, (int(W / 2 - txt.width / 2), int(420 - txt.height / 2)), txt)
     elif name == "flash":
         chip(d, 60, 215, "RÜCKBLENDE  ·  03:12 UHR", size=30, bg=(235, 235, 235))
-        if t > word_t("Arzt") - 0.1 and info.get("stamp", 0) <= 0:
+        if t > word_t("Arzt") - 0.1:
             headline(d, 470, "ER WILL ARZT WERDEN.", word_t("Arzt") - 0.1, t, size=54, box=(30, 32, 40))
-        p = info.get("stamp", 0)
-        if p > 0:
-            txt = Image.new("RGBA", (760, 300), (0, 0, 0, 0))
-            dt = ImageDraw.Draw(txt)
-            dt.rounded_rectangle([20, 20, 740, 280], radius=26, fill=(255, 255, 255, 235), outline=RED, width=12)
-            dt.text((380, 112), "NC 1,2", font=font(F_HEAD, 112), fill=RED, anchor="mm")
-            dt.text((380, 218), "um Arzt zu werden", font=font(F_BODY, 44), fill=INK, anchor="mm")
-            txt = txt.rotate(5, resample=Image.BICUBIC, expand=True)
-            s = max(p, 0.05)
-            txt = txt.resize((int(txt.width * s), int(txt.height * s)), Image.BICUBIC)
-            im.paste(txt, (int(W / 2 - txt.width / 2), int(470 - txt.height / 2)), txt)
     elif name == "lea":
         chip(d, 60, 215, "LEA · 18", size=32, bg=YEL)
         ta = word_t("alles") - 0.1
@@ -1111,11 +1101,42 @@ SR = 44100
 
 
 def build_sfx(path):
-    """Diegetic sound only (no music): room tone, clock, pens, paper, chair, night ambience."""
+    """Diegetic sound only (no music), built from real CC0 recordings in sfx/ (see sfx/CREDITS.md)."""
     n = int(TOTAL * SR) + SR
     out = np.zeros(n, np.float32)
-    rng = np.random.default_rng(3)
     t_all = np.arange(n) / SR
+    SFX = HERE / "sfx"
+
+    def load(name):
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(SFX / name), "-ac", "1", "-ar", str(SR),
+                              "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).copy()
+
+    def rms_to(x, target):
+        return x * (target / (np.sqrt(np.mean(x ** 2)) + 1e-9))
+
+    def peak_to(x, target):
+        return x * (target / (np.abs(x).max() + 1e-9))
+
+    def lowpass(x, hi):
+        X = np.fft.rfft(x)
+        f = np.fft.rfftfreq(len(x), 1 / SR)
+        X *= 1 / (1 + (f / hi) ** 4)
+        return np.fft.irfft(X, len(x)).astype(np.float32)
+
+    def bed(x, t0, t1, fade=0.25):
+        """Place a looping bed between t0 and t1 with short fades."""
+        a, b = int(t0 * SR), min(n, int(t1 * SR))
+        m = b - a
+        if m <= 0:
+            return
+        reps = int(np.ceil(m / len(x)))
+        seg = np.tile(x, reps)[:m].copy()
+        fl = min(int(fade * SR), m // 2)
+        if fl > 0:
+            seg[:fl] *= np.linspace(0, 1, fl)
+            seg[-fl:] *= np.linspace(1, 0, fl)
+        out[a:b] += seg
 
     def add(sig, t, g=1.0):
         a = int(t * SR)
@@ -1123,142 +1144,51 @@ def build_sfx(path):
         if 0 <= a < n:
             out[a:b] += sig[: b - a] * g
 
-    def band(x, lo, hi):
-        X = np.fft.rfft(x)
-        f = np.fft.rfftfreq(len(x), 1 / SR)
-        X[(f < lo) | (f > hi)] = 0
-        y = np.fft.irfft(X, len(x)).astype(np.float32)
-        return y / (np.sqrt(np.mean(y ** 2)) + 1e-9)
+    room = rms_to(load("room.mp3"), 0.0045)
+    night = rms_to(load("night.mp3"), 0.004)
+    clock = peak_to(load("clock_room.mp3"), 0.16)        # ticks land on whole seconds
+    tick, tock = load("tick.wav"), load("tock.wav")
+    pk = max(np.abs(tick).max(), np.abs(tock).max())
+    tick, tock = tick / pk, tock / pk
+    pen_a = rms_to(load("pen_a.mp3"), 0.006)
+    pen_b = rms_to(load("pen_b.mp3"), 0.0035)
+    heart = peak_to(load("heart.wav"), 0.32)
+    rustle = peak_to(load("rustle.wav"), 0.08)
+    pages = peak_to(load("pages.wav"), 0.06)
+    glass = peak_to(load("glass.wav"), 0.12)
 
-    def noise(dur):
-        return rng.normal(0, 1, max(1, int(dur * SR))).astype(np.float32)
-
-    def env_ar(m, att, rel):
-        e = np.ones(m, np.float32)
-        a, r = max(1, int(att * SR)), max(1, int(rel * SR))
-        e[:a] = np.linspace(0, 1, min(a, m))[: min(a, m)]
-        e[-r:] *= np.linspace(1, 0, min(r, m))[-min(r, m):] if r <= m else 1
-        return e
-
-    def tick(freq=3000, dur=0.05, soft=False):
-        tt = np.arange(int(dur * SR)) / SR
-        s = (np.sin(2 * np.pi * freq * tt) * np.exp(-tt / 0.006) * 0.7
-             + rng.normal(0, 1, len(tt)) * np.exp(-tt / 0.002) * 0.5).astype(np.float32)
-        return band(s, 200, 1800) * 0.25 if soft else s
-
-    def thump(f=52, dur=0.25):
-        tt = np.arange(int(dur * SR)) / SR
-        return (np.sin(2 * np.pi * f * tt * (1 + 0.6 * np.exp(-tt / 0.03))) * np.exp(-tt / 0.07)).astype(np.float32)
-
-    def scribble(dur, seed):
-        """Ballpoint on paper: bandpassed noise, modulated by short strokes."""
-        r = np.random.default_rng(seed)
-        m = int(dur * SR)
-        e = np.zeros(m, np.float32)
-        p = 0
-        while p < m:
-            L = int(r.uniform(0.06, 0.22) * SR)
-            q = min(m, p + L)
-            seg = np.sin(np.linspace(0, np.pi, q - p)) ** 0.6
-            seg *= 0.7 + 0.3 * np.sin(np.linspace(0, r.uniform(6, 14) * np.pi, q - p))
-            e[p:q] = seg * r.uniform(0.5, 1.0)
-            p = q + int(r.uniform(0.03, 0.3) * SR)
-            if r.random() < 0.12:
-                p += int(r.uniform(0.4, 1.0) * SR)  # pause to think
-        return band(noise(dur), 1800, 7000)[:m] * e
-
-    def rustle(dur, lo=600, hi=6000):
-        m = int(dur * SR)
-        x = band(noise(dur), lo, hi)[:m]
-        crackle = (rng.random(m) < 0.004).astype(np.float32)
-        crackle = np.convolve(crackle, np.exp(-np.arange(300) / 40), "same").astype(np.float32)
-        e = np.sin(np.linspace(0, np.pi, m)) ** 1.5
-        return (x * 0.5 + x * crackle * 2.0) * e.astype(np.float32)
-
-    def creak(dur=0.35, f0=320):
-        tt = np.arange(int(dur * SR)) / SR
-        f = f0 * (1 + 0.15 * np.sin(2 * np.pi * 2.5 * tt))
-        ph = 2 * np.pi * np.cumsum(f) / SR
-        pulses = (np.sin(ph) > 0.92).astype(np.float32)
-        s = np.convolve(pulses, np.exp(-np.arange(200) / 25), "same")
-        s = band(s.astype(np.float32), 200, 3000)
-        return s * np.sin(np.linspace(0, np.pi, len(tt))).astype(np.float32)
-
-    def clink():
-        tt = np.arange(int(0.6 * SR)) / SR
-        return ((np.sin(2 * np.pi * 2350 * tt) + 0.6 * np.sin(2 * np.pi * 3720 * tt) + 0.3 * np.sin(2 * np.pi * 5600 * tt))
-                * np.exp(-tt / 0.12)).astype(np.float32)
-
-    def breath_in_out(dur=2.6):
-        m = int(dur * SR)
-        x = band(noise(dur), 250, 1600)[:m]
-        e = np.concatenate([np.sin(np.linspace(0, np.pi, m // 2)) ** 2 * 0.6, np.sin(np.linspace(0, np.pi, m - m // 2)) ** 2])
-        return x * e.astype(np.float32)
-
-    def low_hit(dur=1.2, f=48):
-        tt = np.arange(int(dur * SR)) / SR
-        s = np.sin(2 * np.pi * f * tt * (1 + 0.8 * np.exp(-tt / 0.05))) * np.exp(-tt / 0.35)
-        return s.astype(np.float32)
-
-    classroom = (t_all < T_FLASH) | ((t_all >= T_LEA) & (t_all < T_CTA))
-    # room tone: ventilation + quiet building rumble
-    room = band(noise(TOTAL + 1), 60, 500)[:n] * 0.012 + band(noise(TOTAL + 1), 500, 4000)[:n] * 0.0025
-    renv = np.interp(t_all, [0, 0.3, T_CTA, T_CTA + 0.6, TOTAL - 1.0, TOTAL], [0, 1, 1, 0.5, 0.5, 0])
-    out += room * renv.astype(np.float32) * np.where(classroom | (t_all >= T_CTA), 1.0, 0.0).astype(np.float32)
-    # night: wind outside the window + fridge-like hum
-    night = (t_all >= T_FLASH) & (t_all < T_LEA)
-    wind = band(noise(TOTAL + 1), 80, 600)[:n] * (0.5 + 0.5 * np.sin(2 * np.pi * 0.23 * t_all + 1.0)) * 0.016
-    out += wind * night
-    # wall clock
-    k, tt = 0, 0.0
-    while tt < T_CTA:
-        if T_FLASH <= tt < T_LEA:
-            add(tick(1500, soft=True), tt, 0.12)
-        elif tt >= T_DIL:
-            add(tick(3300 if k % 2 == 0 else 2700), tt, lerp(0.3, 0.55, (tt - T_DIL) / (T_CTA - T_DIL)))
-        else:
-            add(tick(3200 if k % 2 == 0 else 2500), tt, 0.2)
-        tt += 0.5 if tt >= T_DIL else 1.0
-        k += 1
-    # pens: several students writing (panned "far" = quieter / darker)
-    add(scribble(T_JONAS + 0.3, 1), 0.0, 0.035)
-    add(band(scribble(T_JONAS + 0.3, 2), 1500, 4500), 0.0, 0.02)
-    add(band(scribble(T_FLASH - T_JONAS, 3), 1500, 4500), T_JONAS, 0.016)
-    add(scribble(word_t("Lea", after=T_LEA) - 0.6 - T_LEA, 4), T_LEA, 0.03)  # Lea writes, then stops
-    add(band(scribble(T_DIL - T_LEA, 5), 1500, 4500), T_LEA, 0.014)
-    # paper and chairs
-    add(rustle(0.55), 2.3, 0.05)
-    add(creak(0.4, 280), 4.1, 0.05)
-    add(rustle(0.45), 8.6, 0.03)
     caught = word_t("gesehen")
-    add(creak(0.22, 420), caught + 0.02, 0.09)       # he flinches, the chair creaks
-    add(rustle(0.25, 300, 3000), caught + 0.02, 0.05)
     t_see = word_t("Lea", after=T_LEA)
-    add(rustle(0.35, 300, 2500), t_see - 0.55, 0.04)     # she looks up, sleeve on the desk
-    add(low_hit(0.9, 55), word_t("mich") - 0.05, 0.2)   # she looks straight at the teacher
-    add(creak(0.5, 250), T_LEA + 0.8, 0.035)
-    # heartbeat (Jonas caught, and under the dilemma)
-    hb = caught + 0.15
-    while hb < T_FLASH - 0.2:
-        add(thump(), hb, 0.5)
-        add(thump(46), hb + 0.18, 0.36)
-        hb += 0.75
-    hb = T_DIL + 0.1
-    while hb < T_CTA - 0.1:
-        add(thump(), hb, 0.38)
-        add(thump(46), hb + 0.17, 0.28)
-        hb += 0.62
-    # flashback: mother breathing, glass, bed sheet
-    for bt in (T_FLASH + 0.3, T_FLASH + 3.2):
-        add(breath_in_out(2.6), bt, 0.012)
-    add(rustle(0.7, 200, 2000), T_FLASH + 0.25, 0.025)
-    add(clink(), T_FLASH + 1.85, 0.035)
-    # accents
-    add(low_hit(1.0, 50), word_t("sehe", after=T_JONAS) - 0.1, 0.3)
-    add(low_hit(0.8, 60), word_t("1,2") - 0.02, 0.16)
-    add(low_hit(1.4, 42), T_CTA, 0.42)
-    for w in ("A", "B", "C"):
-        add(tick(1800, 0.08), word_t(w, after=T_CTA) - 0.1, 0.22)
+    # room tone in the classroom (incl. a quiet tail under the question at the end)
+    bed(room, 0, T_FLASH + 0.15)
+    bed(room, T_LEA - 0.15, TOTAL, fade=0.6)
+    # wall clock: real recording, 1 tick per second; quieter + muffled at night; doubles in the dilemma
+    bed(clock, 0, T_FLASH + 0.1, fade=0.05)
+    bed(lowpass(clock, 1500) * 0.55, T_FLASH, T_LEA, fade=0.05)
+    bed(clock, T_LEA, T_DIL, fade=0.05)
+    k, tt = 0, T_DIL - (T_DIL % 0.5)
+    while tt < T_CTA:
+        if tt >= T_DIL:
+            g = lerp(0.18, 0.4, (tt - T_DIL) / (T_CTA - T_DIL))
+            add(tick if k % 2 == 0 else tock, tt - 0.01, g)
+        tt += 0.5
+        k += 1
+    # pens on paper: Jonas close, others further away
+    bed(pen_a, 0, T_JONAS + 0.1, fade=0.3)
+    bed(pen_b, 0, T_FLASH, fade=0.3)
+    bed(pen_a[int(4 * SR):], T_JONAS, caught - 0.3, fade=0.15)    # Jonas writes until he is caught
+    bed(pen_b[int(10 * SR):] * 0.8, T_LEA, T_DIL, fade=0.3)
+    bed(pen_a[int(9 * SR):], T_LEA, t_see - 0.6, fade=0.12)       # Lea writes, then stops
+    # paper
+    add(pages, 2.2, 1.0)
+    add(rustle, caught + 0.02, 0.8)            # he flinches, paper moves
+    add(rustle * 0.6, t_see - 0.55, 0.7)       # Lea lifts her head, sleeve on the paper
+    # heartbeat: Jonas caught, and under the dilemma
+    bed(heart, caught + 0.2, T_FLASH + 0.1, fade=0.3)
+    bed(heart * 0.8, T_DIL + 0.05, T_CTA, fade=0.3)
+    # night: quiet bedroom, distant clock, glass set down
+    bed(night, T_FLASH - 0.05, T_LEA + 0.05, fade=0.3)
+    add(glass, T_FLASH + 1.75 - np.argmax(np.abs(glass)) / SR, 1.0)
     out = np.clip(out, -1, 1)
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)

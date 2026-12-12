@@ -81,21 +81,21 @@ python3 render.py preview 5 30 # Standbilder
 ## zwei-zettel-video.mp4 („Zwei Zettel“ – Prüfungsdilemma)
 
 **Thema:** Abiprüfung Biologie. Der Lehrer erwischt Jonas beim Spicken. Er weiß, dass Jonas nachts seine alte, kranke
-Mutter pflegt und Arzt werden will (NC 1,2). Lea spickt nicht, aber sie hat alles gesehen: den Zettel und den Lehrer.
+Mutter pflegt und Arzt werden will. Lea spickt nicht, aber sie hat alles gesehen: den Zettel und den Lehrer.
 Lässt er Jonas laufen, weiß Lea: Regeln gelten nicht für alle. Das Video endet offen.
-Länge ca. 40 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
+Länge ca. 38 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
 
 | Abschnitt | Zeit | Inhalt |
 |---|---|---|
 | Hook | 0–6,4 s | „ER SPICKT. ICH SEHE ES.“ → „WAS MUSS ICH TUN?“, Spot auf Jonas |
 | Jonas | 6,4–12,9 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag |
-| Rückblende | 12,9–20,3 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, „ER WILL ARZT WERDEN.“, „NC 1,2“ |
-| Lea | 20,3–26,1 s | hört auf zu schreiben, schaut zu Jonas, dann direkt in die Kamera: „SIE HAT ALLES GESEHEN. … UND MICH.“ |
-| Dilemma | 26,1–31 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
-| Frage | 31–40 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
+| Rückblende | 12,9–18 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, Medizin-Broschüre, „ER WILL ARZT WERDEN.“ |
+| Lea | 18–23,8 s | hört auf zu schreiben, schaut zu Jonas, dann direkt in die Kamera: „SIE HAT ALLES GESEHEN. … UND MICH.“ |
+| Dilemma | 23,8–28,7 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
+| Frage | 28,7–38 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
 
-Ton: nur Geräusche, keine Musik (die kommt in TikTok dazu): Raumton, Wanduhr, Kugelschreiber, Papier, Stuhlknarren,
-Herzschlag, nachts Wind und Atmen, Glas.
+Ton: nur echte Geräusch-Aufnahmen, keine Musik (die kommt in TikTok dazu): Raumton, Wanduhr, Kugelschreiber, Papier,
+Herzschlag, nachts ein stilles Schlafzimmer und ein Glas. Alle CC0 von Freesound, Quellen in `src/zweizettel/sfx/CREDITS.md`.
 
 ```bash
 cd src/zweizettel
