@@ -551,9 +551,12 @@ def classroom(c, t, board=True, window=True, clock=True, clock_pos=(850, 640), c
 # ------------------------------------------------------------------ scenes
 def scene_hook(im, d, t):
     im.paste(gradient((58, 66, 86), (84, 90, 104)))
-    z = lerp(1.0, 1.07, ease_io(t / T_JONAS))
-    c = Cam(d, z=z, fy=1000)
-    classroom(c, t)
+    k = ease_io((t - 0.85) / 0.6)          # 0..0.85 s: close-up on the note, then whip out
+    z = lerp(2.7, lerp(1.0, 1.07, ease_io(t / T_JONAS)), k)
+    nx, ny = 300 + 58 * 0.86, 1150 + 58 * 3.27
+    c = Cam(d, z=z, fx=nx, fy=ny, px=(540 - nx) * (1 - k), py=(1000 - ny) * (1 - k) + (1000 - ny) * 0)
+    c.fx, c.fy = lerp(nx, 540, k), lerp(ny, 1000, k)
+    c.px, c.py = (540 - nx) * (1 - k), (1000 - ny) * (1 - k)
     rows = [  # (x, y, R, who)
         (230, 830, 34, "s2"), (540, 830, 34, "s4"), (850, 830, 34, "s1"),
         (190, 975, 44, "s3"), (540, 975, 44, "s2"), (890, 975, 44, "lea"),
@@ -578,7 +581,10 @@ def scene_hook(im, d, t):
             y0 = y + R * 3.0
             c.rect(x + R * 0.6, y0 + R * 0.3, x + R * 1.0, y0 + R * 0.5, fill=(250, 250, 250), r=2)
         arms_desk(c, x, y, R, who, dim=dim, pen=True, t=t, writing=who != "jonas")
-    return {"spots": [((300, 1200), 280, ease_out((t - 0.1) / 0.5)), ((890, 1030), 200, 0.35 * ease_out((t - 3.4) / 0.8))]}
+    jx, jy = c.P(300, 1200)
+    lx, ly = c.P(890, 1030)
+    return {"spots": [((jx / SS, jy / SS), 280 * c.z, 1.0), ((lx / SS, ly / SS), 200 * c.z, 0.35 * ease_out((t - 3.4) / 0.8))],
+            "whip": k}
 
 
 def scene_jonas(im, d, t, lt):
@@ -730,8 +736,8 @@ def scene_lea(im, d, t, lt):
     im.paste(gradient((60, 64, 84), (86, 90, 104)))
     t_see = word_t("Lea", after=T_LEA)
     t_me = word_t("mich")
-    z = lerp(1.0, 1.06, ease_io(lt / 4.0)) + 0.1 * ease_io((t - t_me) / 0.6)
-    c = Cam(d, z=z, fx=540, fy=900)
+    z = lerp(1.0, 1.06, ease_io(lt / 4.0)) + 1.15 * ease_io((t - t_me + 0.05) / 0.35)
+    c = Cam(d, z=z, fx=540, fy=lerp(900, 806, ease_io((t - t_me + 0.05) / 0.35)))
     c.rect(780, 250, 1140, 560, fill=(30, 52, 44), r=10)
     c.rect(780, 250, 1140, 560, outline=(120, 96, 70), width=14, r=10)
     c.text(960, 330, "Aufgabe 3:", F_HAND, 44, (210, 216, 204))
@@ -951,20 +957,31 @@ def red_circle(d, center, r, p, col=RED, w=9):
     d.line(pts, fill=col, width=w, joint="curve")
 
 
+def countdown(t):
+    left = 40 * 60 - int(t)
+    return f"{left // 60:02d}:{left % 60:02d}"
+
+
 def overlays(im, t, info, i):
     d = ImageDraw.Draw(im)
     name, = (scene_at(t)[1],)
     if name == "hook":
-        chip(d, W / 2, 215, "ABITUR BIO  ·  NOCH 40 MIN", size=30, anchor="m", bg=(255, 255, 255), fg=INK)
+        chip(d, W / 2, 215, "ABITUR BIO  ·  NOCH " + countdown(t), size=30, anchor="m", bg=(255, 255, 255), fg=INK)
+        tz = word_t("muss") + 0.45
+        if t > tz:
+            msg = "Und ich war nicht der Einzige, der es sah …"
+            nn = int(clamp01((t - tz) / 0.8) * len(msg))
+            stroke_text(d, (W / 2, 572), msg[:nn], font(F_BODY, 40), YEL, sw=5)
         headline(d, 345, "ER SPICKT. ICH SEHE ES.", -0.3, t, size=58, per=0.012)
         if t > word_t("wusste") - 0.15:
             headline(d, 465, "WAS MUSS ICH TUN?", word_t("wusste") - 0.15, t, size=66, box=RED)
-        for (x, y), label, t0 in (((300, 1035), "JONAS", 0.6),):
+        for (x, y), label, t0 in (((300, 1035), "JONAS", 1.5),):
             if t > t0:
                 a = ease_back((t - t0) / 0.3)
                 chip(d, x, y - 40 * a + 40, label, size=int(26 * max(a, 0.2)), anchor="m", bg=YEL, fg=INK)
     elif name == "jonas":
         chip(d, 60, 215, "JONAS · 18", size=32, bg=YEL)
+        chip(d, 610, 215, "NOCH " + countdown(t), size=28, bg=(255, 255, 255))
         if "ring" in info:
             ctr, r, p = info["ring"]
             red_circle(d, ctr, r, p)
@@ -990,6 +1007,7 @@ def overlays(im, t, info, i):
             headline(d, 470, "ER WILL ARZT WERDEN.", word_t("Arzt") - 0.1, t, size=54, box=(30, 32, 40))
     elif name == "lea":
         chip(d, 60, 215, "LEA · 18", size=32, bg=YEL)
+        chip(d, 610, 215, "NOCH " + countdown(t), size=28, bg=(255, 255, 255))
         ta = word_t("alles") - 0.1
         if t > ta:
             headline(d, 470, "SIE HAT ALLES GESEHEN.", ta, t, size=54, box=(30, 32, 40))
@@ -1048,6 +1066,28 @@ def overlays(im, t, info, i):
 
 
 # ------------------------------------------------------------------ frame
+@lru_cache(maxsize=1)
+def punch_times():
+    return [word_t("erwischt"), word_t("Jonas"), word_t("Arzt"), word_t("Lea", after=T_LEA),
+            word_t("alles"), word_t("Regeln"), word_t("getan")]
+
+
+def punch(t):
+    """Short zoom kicks on key words + camera shake when Jonas is caught."""
+    p = 0.0
+    for tk in punch_times():
+        dt = t - tk + 0.03
+        if 0 <= dt < 0.6:
+            p = max(p, 0.055 * ease_out(dt / 0.06) * (1 - ease_io((dt - 0.06) / 0.5)))
+    sx = sy = 0.0
+    ts = word_t("sehe", after=T_JONAS) - 0.1
+    if 0 <= t - ts < 0.45:
+        amp = 14 * (1 - (t - ts) / 0.45)
+        sx, sy = amp * math.sin(t * 90), amp * math.cos(t * 77)
+        p = max(p, 0.03)
+    return p, sx, sy
+
+
 def render_frame(i):
     t = i / FPS
     s0, name = scene_at(t)
@@ -1092,6 +1132,12 @@ def render_frame(i):
     if 0 <= t - T_CTA < 0.1:
         a *= (t - T_CTA) / 0.1
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    p_amt, sx, sy = punch(t)
+    if p_amt > 0.002 or sx or sy:
+        cw, ch = W / (1 + p_amt), H / (1 + p_amt)
+        x0 = (W - cw) / 2 + sx
+        y0 = (H - ch) / 2 + sy
+        im = im.transform((W, H), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BILINEAR)
     overlays(im, t, info, i)
     return im.tobytes()
 
@@ -1177,7 +1223,8 @@ def build_sfx(path):
     bed(pen_a, 0, T_JONAS + 0.1, fade=0.3)
     bed(pen_b, 0, T_FLASH, fade=0.3)
     bed(pen_a[int(4 * SR):], T_JONAS, caught - 0.3, fade=0.15)    # Jonas writes until he is caught
-    bed(pen_b[int(10 * SR):] * 0.8, T_LEA, T_DIL, fade=0.3)
+    t_me = word_t("mich")
+    bed(pen_b[int(10 * SR):] * 0.8, T_LEA, t_me + 0.1, fade=0.15)   # the room falls silent when she looks at him
     bed(pen_a[int(9 * SR):], T_LEA, t_see - 0.6, fade=0.12)       # Lea writes, then stops
     # paper
     add(pages, 2.2, 1.0)
@@ -1185,7 +1232,7 @@ def build_sfx(path):
     add(rustle * 0.6, t_see - 0.55, 0.7)       # Lea lifts her head, sleeve on the paper
     # heartbeat: Jonas caught, and under the dilemma
     bed(heart, caught + 0.2, T_FLASH + 0.1, fade=0.3)
-    bed(heart * 0.8, T_DIL + 0.05, T_CTA, fade=0.3)
+    bed(heart * 0.8, t_me, T_CTA, fade=0.2)
     # night: quiet bedroom, distant clock, glass set down
     bed(night, T_FLASH - 0.05, T_LEA + 0.05, fade=0.3)
     add(glass, T_FLASH + 1.75 - np.argmax(np.abs(glass)) / SR, 1.0)

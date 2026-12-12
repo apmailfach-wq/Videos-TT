@@ -87,10 +87,10 @@ Länge ca. 38 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – 
 
 | Abschnitt | Zeit | Inhalt |
 |---|---|---|
-| Hook | 0–6,4 s | „ER SPICKT. ICH SEHE ES.“ → „WAS MUSS ICH TUN?“, Spot auf Jonas |
+| Hook | 0–6,4 s | Nahaufnahme Jonas, Zoom raus in den Raum, „ER SPICKT. ICH SEHE ES.“ → „WAS MUSS ICH TUN?“, Teaser „Und ich war nicht der Einzige, der es sah …“, Prüfungsuhr zählt rückwärts |
 | Jonas | 6,4–12,9 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag |
 | Rückblende | 12,9–18 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, Medizin-Broschüre, „ER WILL ARZT WERDEN.“ |
-| Lea | 18–23,8 s | hört auf zu schreiben, schaut zu Jonas, dann direkt in die Kamera: „SIE HAT ALLES GESEHEN. … UND MICH.“ |
+| Lea | 18–23,8 s | hört auf zu schreiben, schaut zu Jonas, dann direkt in die Kamera (extreme Nahaufnahme, Raum wird still, Herzschlag): „SIE HAT ALLES GESEHEN. … UND MICH.“ |
 | Dilemma | 23,8–28,7 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
 | Frage | 28,7–38 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
 
