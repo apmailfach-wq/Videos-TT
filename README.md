@@ -83,16 +83,16 @@ python3 render.py preview 5 30 # Standbilder
 **Thema:** Abiprüfung Biologie. Der Lehrer erwischt Jonas beim Spicken. Er weiß, dass Jonas nachts seine alte, kranke
 Mutter pflegt und Arzt werden will. Lea spickt nicht, aber sie hat alles gesehen: den Zettel und den Lehrer.
 Lässt er Jonas laufen, weiß Lea: Regeln gelten nicht für alle. Das Video endet offen.
-Länge ca. 39 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
+Länge ca. 31 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
 
 | Abschnitt | Zeit | Inhalt |
 |---|---|---|
-| Hook | 0–6,4 s | Nahaufnahme Jonas, Zoom raus in den Raum, „ER SPICKT. ICH SEHE ES.“ → „WAS MUSS ICH TUN?“, Teaser „Und ich war nicht der Einzige, der es sah …“, Prüfungsuhr zählt rückwärts |
-| Jonas | 6,4–15,1 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag, „Und Lea … hat es auch gesehen.“ |
-| Rückblende | 15,1–20,4 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, Medizin-Broschüre, „ER WILL ARZT WERDEN.“ |
-| Lea | 20,4–24,8 s | hört auf zu schreiben, schaut zu Jonas, dann direkt in die Kamera (extreme Nahaufnahme, Raum wird still, Herzschlag): „SIE HAT ALLES GESEHEN. … UND MICH.“ |
-| Dilemma | 24,8–29,7 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
-| Frage | 29,7–39 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
+| Hook | 0–5,2 s | Nahaufnahme Jonas, Zoom raus in den Raum, „ER SPICKT. ICH SEHE ES.“ → „WAS MUSS ICH TUN?“, Teaser „Und ich war nicht der Einzige, der es sah …“, Prüfungsuhr zählt rückwärts |
+| Jonas | 5,2–13,3 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag, „Und Lea … hat es auch gesehen.“ |
+| Rückblende | 13,3–17,4 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, Medizin-Broschüre, „ER WILL ARZT WERDEN.“ |
+| Lea | 17,4–19 s | stiller Moment: Lea schaut den Lehrer direkt an (Nahaufnahme, Herzschlag): „SIE WEISS, DASS ICH ES WEISS.“ |
+| Dilemma | 19–23 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
+| Frage | 23–31 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
 
 Ton: nur echte Geräusch-Aufnahmen, keine Musik (die kommt in TikTok dazu): Raumton, Wanduhr, Kugelschreiber, Papier,
 Herzschlag, nachts ein stilles Schlafzimmer und ein Glas. Alle CC0 von Freesound, Quellen in `src/zweizettel/sfx/CREDITS.md`.

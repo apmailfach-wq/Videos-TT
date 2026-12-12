@@ -42,7 +42,7 @@ TOTAL = VO_END + 3.4
 NFRAMES = int(math.ceil(TOTAL * FPS))
 
 # scene cuts (seconds, taken from the pauses in the voiceover)
-T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 6.4, 15.1, 20.39, 24.82, 29.72
+T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 5.15, 13.27, 17.42, 18.95, 23.05
 
 RED = (232, 64, 70)
 YEL = (255, 214, 64)
@@ -740,8 +740,8 @@ def scene_flash(im, d, t, lt):
 
 def scene_lea(im, d, t, lt):
     im.paste(gradient((60, 64, 84), (86, 90, 104)))
-    t_see = T_LEA + 0.35
-    t_me = word_t("mich")
+    t_see = T_LEA + 0.05
+    t_me = T_LEA + 0.5
     z = lerp(1.0, 1.06, ease_io(lt / 4.0)) + 1.15 * ease_io((t - t_me + 0.05) / 0.35)
     c = Cam(d, z=z, fx=540, fy=lerp(900, 806, ease_io((t - t_me + 0.05) / 0.35)))
     c.rect(780, 250, 1140, 560, fill=(30, 52, 44), r=10)
@@ -973,7 +973,7 @@ def overlays(im, t, info, i):
     name, = (scene_at(t)[1],)
     if name == "hook":
         chip(d, W / 2, 215, "ABITUR BIO  ·  NOCH " + countdown(t), size=30, anchor="m", bg=(255, 255, 255), fg=INK)
-        tz = word_t("muss") + 0.45
+        tz = word_t("muss") - 0.35
         if t > tz:
             msg = "Und ich war nicht der Einzige, der es sah …"
             nn = int(clamp01((t - tz) / 0.8) * len(msg))
@@ -1017,12 +1017,10 @@ def overlays(im, t, info, i):
     elif name == "lea":
         chip(d, 60, 215, "LEA · 18", size=32, bg=YEL)
         chip(d, 610, 215, "NOCH " + countdown(t), size=28, bg=(255, 255, 255))
-        ta = word_t("alles") - 0.1
-        if t > ta:
-            headline(d, 470, "SIE HAT ALLES GESEHEN.", ta, t, size=54, box=(30, 32, 40))
-        tm = word_t("mich") - 0.05
+        tm = T_LEA + 0.55
         if t > tm:
-            headline(d, 572, "… UND MICH.", tm, t, size=60, box=RED)
+            headline(d, 520, "SIE WEISS,", tm, t, size=62, box=(30, 32, 40), per=0.0)
+            headline(d, 625, "DASS ICH ES WEISS.", tm + 0.3, t, size=62, box=RED, per=0.0)
     elif name == "dilemma":
         tt = t
         cc = Image.new("RGBA", (300 * SS, 300 * SS), (0, 0, 0, 0))
@@ -1078,7 +1076,7 @@ def overlays(im, t, info, i):
 @lru_cache(maxsize=1)
 def punch_times():
     return [word_t("erwischt"), word_t("Jonas"), word_t("Arzt"), word_t("Lea"),
-            word_t("alles"), word_t("Regeln"), word_t("getan")]
+            T_LEA + 0.5, word_t("Regeln"), word_t("getan")]
 
 
 def punch(t):
@@ -1213,7 +1211,7 @@ def build_sfx(path):
     glass = peak_to(load("glass.wav"), 0.12)
 
     caught = word_t("gesehen")
-    t_see = T_LEA + 0.35
+    t_see = T_LEA + 0.05
     # room tone in the classroom (incl. a quiet tail under the question at the end)
     bed(room, 0, T_FLASH + 0.15)
     bed(room, T_LEA - 0.15, TOTAL, fade=0.6)
@@ -1232,7 +1230,7 @@ def build_sfx(path):
     bed(pen_a, 0, T_JONAS + 0.1, fade=0.3)
     bed(pen_b, 0, T_FLASH, fade=0.3)
     bed(pen_a[int(4 * SR):], T_JONAS, caught - 0.3, fade=0.15)    # Jonas writes until he is caught
-    t_me = word_t("mich")
+    t_me = T_LEA + 0.5
     bed(pen_b[int(10 * SR):] * 0.8, T_LEA, t_me + 0.1, fade=0.15)   # the room falls silent when she looks at him
     bed(pen_a[int(9 * SR):], T_LEA, t_see - 0.6, fade=0.12)       # Lea writes, then stops
     # paper
