@@ -570,8 +570,14 @@ def scene_hook(im, d, t):
         else:
             look = saccade(t, sd, 1.6, (0.35, 0.15), (0.0, 0.9))
         expr = {"jonas": "tired", "lea": "focus"}.get(who, "focus")
-        person(c, x, y, R, who, look=look, expr=expr, dim=dim, blink=blinking(t, sd), t=t,
-               head_dy=0.04 * math.sin(t * 0.9 + sd))
+        hdx = 0.0
+        if who == "lea":  # she notices what is going on and keeps watching Jonas
+            kl = ease_io((t - 2.6) / 0.25)
+            look = (lerp(look[0], -1.0, kl), lerp(look[1], 0.8, kl))
+            expr = "wide" if kl > 0.5 else "focus"
+            hdx = -0.07 * kl
+        person(c, x, y, R, who, look=look, expr=expr, dim=dim, blink=blinking(t, sd) and who != "lea", t=t,
+               head_dy=0.04 * math.sin(t * 0.9 + sd), head_dx=hdx)
         desk(c, x, y, R, dim=dim)
         if who == "jonas":  # tiny white note under calculator
             y0 = y + R * 3.0
@@ -583,7 +589,7 @@ def scene_hook(im, d, t):
         arms_desk(c, x, y, R, who, dim=dim, pen=True, t=t, writing=who != "jonas")
     jx, jy = c.P(300, 1200)
     lx, ly = c.P(890, 1030)
-    return {"spots": [((jx / SS, jy / SS), 280 * c.z, 1.0), ((lx / SS, ly / SS), 200 * c.z, 0.35 * ease_out((t - 3.4) / 0.8))],
+    return {"spots": [((jx / SS, jy / SS), 280 * c.z, 1.0), ((lx / SS, ly / SS), 200 * c.z, 0.75 * ease_out((t - 2.6) / 0.6))],
             "whip": k}
 
 
@@ -957,6 +963,26 @@ def red_circle(d, center, r, p, col=RED, w=9):
     d.line(pts, fill=col, width=w, joint="curve")
 
 
+def pip_lea(t, size=330):
+    """Small inset: Lea watching Jonas get caught, then looking at the teacher."""
+    im = Image.new("RGB", (size * SS, size * SS), (70, 74, 94))
+    d = ImageDraw.Draw(im)
+    c = Cam(d, z=size / 330, fx=0, fy=0)
+    c.rect(0, 250, 330, 330, fill=(54, 56, 70))
+    c.rect(-20, 30, 120, 160, fill=(30, 52, 44), r=6)
+    t_look = word_t("sehe", after=T_JONAS) + 0.35
+    kk = ease_io((t - t_look) / 0.18)
+    look = (lerp(-1.0, 0.0, kk), lerp(0.75, -0.1, kk))
+    person(c, 165, 165, 105, "lea", look=look, expr="wide", t=t, head_dx=-0.07 * (1 - kk))
+    im = im.resize((size, size), Image.LANCZOS)
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=36, fill=255)
+    out = Image.new("RGBA", (size + 16, size + 16), (0, 0, 0, 0))
+    ImageDraw.Draw(out).rounded_rectangle([0, 0, size + 15, size + 15], radius=44, fill=YEL)
+    out.paste(im, (8, 8), mask)
+    return out
+
+
 def countdown(t):
     left = 40 * 60 - int(t)
     return f"{left // 60:02d}:{left % 60:02d}"
@@ -975,7 +1001,7 @@ def overlays(im, t, info, i):
         headline(d, 345, "ER SPICKT. ICH SEHE ES.", -0.3, t, size=58, per=0.012)
         if t > word_t("wusste") - 0.15:
             headline(d, 465, "WAS MUSS ICH TUN?", word_t("wusste") - 0.15, t, size=66, box=RED)
-        for (x, y), label, t0 in (((300, 1035), "JONAS", 1.5),):
+        for (x, y), label, t0 in (((300, 1035), "JONAS", 1.5), ((890, 868), "LEA", 2.8)):
             if t > t0:
                 a = ease_back((t - t0) / 0.3)
                 chip(d, x, y - 40 * a + 40, label, size=int(26 * max(a, 0.2)), anchor="m", bg=YEL, fg=INK)
@@ -987,6 +1013,17 @@ def overlays(im, t, info, i):
             red_circle(d, ctr, r, p)
             if p > 0.6:
                 stroke_text(d, (ctr[0] / SS - 30, ctr[1] / SS - r * 1.05), "Spickzettel", font(F_HAND, 64), RED, sw=5, sf=WHITE)
+        tp = word_t("gesehen") + 0.25
+        if t > tp:
+            a = ease_back((t - tp) / 0.35)
+            if a > 0.02:
+                pip = pip_lea(t)
+                pw = max(2, int(pip.width * a))
+                pip = pip.resize((pw, pw), Image.LANCZOS)
+                cx_, cy_ = 198, 770
+                im.paste(pip, (int(cx_ - pw / 2), int(cy_ - pw / 2)), pip)
+                if a > 0.6:
+                    chip(d, 22, cy_ + 205, "LEA HAT ES MITBEKOMMEN.", size=24, anchor="l", bg=YEL)
         tg = word_t("sehe", after=T_JONAS) - 0.1
         if t > tg:
             a = ease_back((t - tg) / 0.3)
