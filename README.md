@@ -77,3 +77,28 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## zwei-zettel-video.mp4 („Zwei Zettel“ – Prüfungsdilemma)
+
+**Thema:** Abiprüfung Biologie. Der Lehrer erwischt zwei Schüler beim Spicken: Jonas pflegt nachts seine kranke Mutter
+und braucht für Medizin eine 1,2. Über Lea weiß er nichts. Für beide gilt dieselbe Regel. Das Video endet offen.
+Länge ca. 38,7 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
+
+| Abschnitt | Zeit | Inhalt |
+|---|---|---|
+| Hook | 0–6,7 s | „2 SCHÜLER SPICKEN. – WER ZAHLT DAFÜR?“, Klassenraum, Spots auf Jonas und Lea |
+| Jonas | 6,7–13,5 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag |
+| Rückblende | 13,5–19,9 s | entsättigt, 03:12 Uhr, Wasserglas für die Mutter, Broschüre „NC 1,2“ |
+| Lea | 19,9–25,7 s | Seitenblick, zieht den Zettel aus dem Ärmel, wird zur Silhouette: „IHRE GRÜNDE? UNBEKANNT.“ |
+| Dilemma | 25,7–29,7 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „2 SCHÜLER. 1 REGEL.“ |
+| Frage | 29,7–38,7 s | „Was hättest du getan?“ A) Beide melden B) Beide ignorieren C) Nur einen melden, Kommentar-Aufruf |
+
+Ton: nur Geräusche, keine Musik (die kommt in TikTok dazu): Raumton, Wanduhr, Kugelschreiber, Papier, Stuhlknarren,
+Herzschlag, nachts Wind und Atmen, Glas.
+
+```bash
+cd src/zweizettel
+python3 render.py                      # rendert ../../zwei-zettel-video.mp4
+python3 render.py preview 2 9 16 22    # Standbilder -> build/zweizettel/stills/
+```
+`voiceover.mp3` + `words.json` (Wort-Timings von ElevenLabs) liegen im Ordner, der Rest wird per Code erzeugt.
