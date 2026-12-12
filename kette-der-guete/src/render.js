@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await page.goto('file://' + path.join(__dirname, 'index.html'));
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => { await document.fonts.load('400 92px Neon', 'Das Gute kommt zurück'); await document.fonts.load('600 46px Fred', 'Wo fängt'); await document.fonts.load('64px "Noto Color Emoji"', '☂️🔁👀'); await document.fonts.ready; });
   const grab = async t => Buffer.from((await page.evaluate(t => { draw(t); return document.getElementById('c').toDataURL('image/jpeg', 0.95); }, t)).split(',')[1], 'base64');
   if (mode === 'stills') {
     const times = (process.argv[4] || '0,1,2').split(',').map(Number);

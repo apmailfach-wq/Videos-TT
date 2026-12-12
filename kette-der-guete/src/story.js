@@ -6,6 +6,7 @@ function walkFor(name, x, v, s, run = 0, onScreen = true) {
   const stride = (116 + run * 70) * s;
   const ph = Math.PI * x / stride;
   const amp = clamp(Math.abs(v) / 110);
+  if (GHOST) return walkPose(ph, amp, run);
   if (onScreen && amp > 0.4 && PREV[name] != null && Math.floor(PREV[name] / Math.PI) !== Math.floor(ph / Math.PI)) STEPLOG.push([CUR_T, name, run]);
   PREV[name] = ph;
   return walkPose(ph, amp, run);

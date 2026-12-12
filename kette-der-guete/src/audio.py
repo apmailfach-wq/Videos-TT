@@ -91,6 +91,23 @@ for b in range(8):
         for bt in (0, 2):
             for n in notes[2:]: add(music, piano(n, beat * 1.8, 0.33 * dyn), t0 + bt * beat, 0.8, 0)
 
+# warm string pad (bars 3-8, swelling)
+def strings(n, dur, g):
+    f = freq(n); L = int(SR * (dur + 1.2)); t = np.arange(L) / SR
+    s = np.zeros(L, np.float32)
+    for det in (-0.004, 0.0, 0.0045):
+        vib = 1 + 0.003 * np.sin(2 * np.pi * 5.2 * t + rng.random() * 6)
+        ph = 2 * np.pi * f * (1 + det) * np.cumsum(vib) / SR
+        for k in range(1, 9): s += np.sin(k * ph) / k * (0.75 ** (k - 1))
+    env = np.minimum(1, t / 0.7) * np.where(t < dur, 1.0, np.exp(-(t - dur) / 0.45))
+    return s * env * g * 0.03
+for b in range(2, 8):
+    t0 = b * bar; g = (0.35 + 0.65 * (b - 2) / 5) ** 1.2
+    root, notes = chords[b]
+    for n in notes[2:5]:
+        up = n[:-1] + str(int(n[-1]) + 1)
+        add(music, strings(up, bar, g), t0, 1.0, rng.uniform(-0.5, 0.5))
+    add(music, strings(notes[1], bar, g * 0.8), t0, 1.0, -0.2)
 # reverb (circular convolution)
 def make_ir(sec=2.4):
     L = int(SR * sec); t = np.arange(L) / SR

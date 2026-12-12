@@ -5,7 +5,7 @@ const COL = {
   girl: '#FF5C8A', grandpa: '#FFB547', homeless: '#5EF0A0', biz: '#5CC8FF',
   courier: '#FF8A3D', nurse: '#3FF0DC', woman: '#B98CFF', umb: '#FFD23F'
 };
-const GREY_FILL = '#3B3756', GREY_LINE = '#1B1832', LIT_FILL = '#FBF8FF';
+const GREY_FILL = '#524C74', GREY_LINE = '#1B1832', LIT_FILL = '#FBF8FF';
 
 // ---------- utils ----------
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -57,12 +57,14 @@ function makeSpline(keys, period, offset) {
 // ---------- canvas / camera ----------
 const cv = document.getElementById('c');
 cv.width = W; cv.height = H;
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
+const RC = document.createElement('canvas'); RC.width = W; RC.height = H; const RCTX = RC.getContext('2d');
+let MIRROR = false, GHOST = false;
 let CAM = { x: 0, y: 1010, z: 1.12 };
 const SY0 = 1150;           // screen y of camera center
 const sx = wx => (wx - CAM.x) * CAM.z + W / 2;
 const sy = wy => (wy - CAM.y) * CAM.z + SY0;
-function worldTransform() { ctx.setTransform(CAM.z, 0, 0, CAM.z, W / 2 - CAM.x * CAM.z, SY0 - CAM.y * CAM.z); }
+function worldTransform() { if (MIRROR) ctx.setTransform(CAM.z, 0, 0, -CAM.z, W / 2 - CAM.x * CAM.z, SY0 + (2 * GY - CAM.y) * CAM.z); else ctx.setTransform(CAM.z, 0, 0, CAM.z, W / 2 - CAM.x * CAM.z, SY0 - CAM.y * CAM.z); }
 function screenTransform() { ctx.setTransform(1, 0, 0, 1, 0, 0); }
 
 // ---------- bus ----------
