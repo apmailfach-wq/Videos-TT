@@ -191,11 +191,10 @@ def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, h
     if short:
         # short sleeve: bare arm from just above the elbow, same skin and hand as everyone else
         hem = lerp_pt(shoulder, el, 0.6)
-        p.line([shoulder, el], OUT, w * 0.74 + 2 * ow)
-        p.line([el, hand], OUT, wf * 0.66 + 2 * ow)
+        wb = w * 0.78                                   # one width for upper and lower arm
+        p.line([shoulder, el, hand], OUT, wb + 2 * ow)
         p.line([shoulder, hem], OUT, w * 1.06 + 2 * ow)
-        p.line([shoulder, el], skin, w * 0.74)
-        p.line([el, hand], skin, wf * 0.66)
+        p.line([shoulder, el, hand], skin, wb)
         p.line([shoulder, hem], sleeve, w * 1.06)
         ang = math.atan2(hand[1] - el[1], hand[0] - el[0])
         draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, -bend if thumb_side is None else thumb_side)
@@ -203,12 +202,9 @@ def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, h
     # cuff a little before the wrist so a bit of skin shows
     cuff = lerp_pt(el, hand, 0.86)
     # outlines first (one pass for the whole limb, so no seam at the elbow), then fills
-    p.line([shoulder, el], OUT, w + 2 * ow)
-    p.line([el, hand], OUT, wf * 0.62 + 2 * ow)
-    p.line([el, cuff], OUT, wf + 2 * ow)
-    p.line([el, hand], skin, wf * 0.62)
-    p.line([shoulder, el], sleeve, w)
-    p.line([el, cuff], sleeve, wf)
+    p.line([shoulder, el, hand], OUT, w + 2 * ow)       # upper and lower arm equally thick
+    p.line([el, hand], skin, w * 0.9)
+    p.line([shoulder, el, cuff], sleeve, w)
     # soft fold at the elbow
     fx, fy = el
     dxu, dyu = el[0] - shoulder[0], el[1] - shoulder[1]
@@ -229,10 +225,14 @@ def _rot_ellipse(cx, cy, rx, ry, ang, n=28):
             for u in (i / n * math.pi * 2 for i in range(n))]
 
 
+HAND_SCALE = 1.25        # hands a little bigger than anatomically "correct" - reads better in cartoon
+
+
 def draw_hand(p, x, y, r, skin, kind="open", ang=math.pi / 2, thumb_side=1):
     """Hand at the wrist point (x, y), pointing along `ang` (radians)."""
     if kind == "none":
         return
+    r *= HAND_SCALE
     ca, sa = math.cos(ang), math.sin(ang)
     nx, ny = -sa * thumb_side, ca * thumb_side             # thumb side normal
     if kind == "fist":

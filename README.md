@@ -116,7 +116,7 @@ python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
 - `src/alltag/engine.py` – gemeinsame Engine für alle 5 Videos: Figuren (Oma, Begleiter), Requisiten
   (Tassen, Kuchen, Teekanne, Fenster, Vorhänge, Fotos), Kamera (Zoom/Schwenk/Wackeln auf 2×-Welt),
   Einblendungen (`*Wort*` = gelb hervorgehoben), Vignette, Überblendungen, ffmpeg-Ausgabe mit Stimme.
-  Arme: verjüngt, Ellbogen hängt automatisch nach unten/außen, Hände drehen mit dem Unterarm,
+  Arme: oben und unten gleich dick, Hände etwas größer (HAND_SCALE), Ellbogen hängt automatisch nach unten/außen, Hände drehen mit dem Unterarm,
   Bewegungen auf Bogenbahnen mit weichem Ausschwingen (`move`), Ruhebewegung (`idle`), Schulter hebt sich mit.
   Übergänge pro Szene: `fade`, `whip` (Wisch mit Bewegungsunschärfe), `flash` (Weißblitz), `cut`.
 - `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1.
