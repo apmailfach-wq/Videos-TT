@@ -73,7 +73,7 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"erzaehler": (255, 255, 255), "erzaehler_geld": (255, 255, 255), "erzaehler_hook": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
+SPEAKER_COL = {"erzaehler": (255, 255, 255), "erzaehler_geld": (255, 255, 255), "erzaehler_15k": (255, 255, 255), "erzaehler_hook": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED, HOOK, CTA  # noqa: E402
@@ -888,7 +888,7 @@ def bundle_img(wpx):
     d = ImageDraw.Draw(im)
     bx = wpx * 0.46
     d.rectangle((bx, 0, bx + wpx * 0.14, n.height + wpx * 0.06), fill=(250, 246, 236), outline=OL, width=max(2, int(wpx * 0.01)))
-    d.text((bx + wpx * 0.07, n.height / 2 + wpx * 0.03), "5000", font=font(F_DV, wpx * 0.07), fill=OL, anchor="mm")
+    d.text((bx + wpx * 0.07, n.height / 2 + wpx * 0.03), "1500", font=font(F_DV, wpx * 0.07), fill=OL, anchor="mm")
     return im.rotate(0)
 
 
@@ -1587,7 +1587,7 @@ def counter(im, T, t0=None, dur=2.0, y=1105):
     """Amount counting up to 1.200.000 € over the slip close-up."""
     t0 = sstart("e") if t0 is None else t0
     p = ease_out(clamp01((T - t0) / dur))
-    val = int(round(50_000 * p / 500)) * 500
+    val = int(round(15_000 * p / 250)) * 250
     s = f"{val:,}".replace(",", ".") + " €"
     size = 112 * (1 + 0.08 * (p >= 1) * math.sin(T * 12))
     d = ImageDraw.Draw(im)
@@ -1632,8 +1632,8 @@ def overlays(im, T):
         sticker(im, "Preis: 12 €", 1150, T - wt("hook1", "zwölf"))
     if key == "x_faust":
         sticker(im, "Und jetzt?", 455, T - SH["x_faust"])
-    if key == "geld" and T >= wt("e", "Fünfzigtausend") - 0.1:
-        counter(im, T, t0=wt("e", "Fünfzigtausend") - 0.1, dur=1.0, y=505)
+    if key == "geld" and T >= wt("e", "Fünfzehntausend") - 0.1:
+        counter(im, T, t0=wt("e", "Fünfzehntausend") - 0.1, dur=1.0, y=505)
     if key == "anonym" and T > wt("g", "Kein"):
         sticker(im, "Kein Name", 455, T - wt("g", "Kein"))
     if key == "anonym" and T > wt("g", "Keine"):
@@ -1787,7 +1787,7 @@ def add_sfx(fx, n):
     put(SH["fund"] + 0.3, tone_(1760, 0.6, 0.08, 6, (1.0, 0.5)))
     for k in range(10):                                      # bundles land on the table
         put(SH["geld"] + 0.05 + k * 0.13, rustle(0.12, 0.10))
-    t0 = wt("e", "Fünfzigtausend") - 0.1                     # counter ticks up
+    t0 = wt("e", "Fünfzehntausend") - 0.1                     # counter ticks up
     for k in range(16):
         put(t0 + 1.0 * (1 - (1 - k / 16) ** 0.5), tick(0.10, 2600))
     put(t0 + 1.0, chime(0.10))

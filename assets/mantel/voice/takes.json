@@ -1000,5 +1000,106 @@
     "end": 23.84
    }
   ]
+ },
+ "erzaehler_15k": {
+  "voice": "Hendryk - Warm German Narrator",
+  "voice_id": "E24smZIjLKOHpdyhkYjY",
+  "model": "eleven_v4",
+  "note": "Betrag 15.000 € (realistischer)",
+  "chosen": "take2",
+  "file": "erzaehler_15k_take2.mp3",
+  "duration": 8.8,
+  "words": [
+   {
+    "text": "Fünfzehntausend",
+    "start": 0.16,
+    "end": 0.88
+   },
+   {
+    "text": "Euro",
+    "start": 1.04,
+    "end": 1.36
+   },
+   {
+    "text": "–",
+    "start": 1.68,
+    "end": 1.733
+   },
+   {
+    "text": "in",
+    "start": 1.787,
+    "end": 1.84
+   },
+   {
+    "text": "einem",
+    "start": 1.88,
+    "end": 2.08
+   },
+   {
+    "text": "Mantel",
+    "start": 2.16,
+    "end": 2.4
+   },
+   {
+    "text": "für",
+    "start": 2.48,
+    "end": 2.64
+   },
+   {
+    "text": "zwölf",
+    "start": 2.72,
+    "end": 3.04
+   },
+   {
+    "text": "Euro.",
+    "start": 3.2,
+    "end": 3.72
+   },
+   {
+    "text": "In",
+    "start": 3.92,
+    "end": 4.0
+   },
+   {
+    "text": "der",
+    "start": 4.04,
+    "end": 4.08
+   },
+   {
+    "text": "Innentasche:",
+    "start": 4.16,
+    "end": 5.04
+   },
+   {
+    "text": "ein",
+    "start": 5.12,
+    "end": 5.2
+   },
+   {
+    "text": "Umschlag.",
+    "start": 5.28,
+    "end": 6.16
+   },
+   {
+    "text": "Fünfzehntausend",
+    "start": 6.24,
+    "end": 7.2
+   },
+   {
+    "text": "Euro.",
+    "start": 7.36,
+    "end": 8.0
+   },
+   {
+    "text": "In",
+    "start": 8.08,
+    "end": 8.16
+   },
+   {
+    "text": "bar.",
+    "start": 8.24,
+    "end": 8.88
+   }
+  ]
  }
 }
