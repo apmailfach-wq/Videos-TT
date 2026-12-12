@@ -1709,6 +1709,108 @@ def rustle(dur=0.38, amp=0.22):
     return (v / (np.abs(v).max() + 1e-6) * crackle * env * amp).astype(np.float32)
 
 
+SFX = float(os.environ.get("SFX", "1"))
+
+
+def tone_(f, dur, amp=0.2, decay=6.0, harm=(1.0,)):
+    t = np.arange(int(dur * SR)) / SR
+    v = sum(np.sin(2 * np.pi * f * (i + 1) * t) * h for i, h in enumerate(harm))
+    return (v * np.exp(-t * decay) * np.minimum(1, t / 0.004) * amp).astype(np.float32)
+
+
+def thud(amp=0.5):
+    """Low impact (stamp, heavy hit)."""
+    t = np.arange(int(0.35 * SR)) / SR
+    f = 120 * np.exp(-t * 9) + 45
+    v = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 12)
+    v += bandpass(RNG.standard_normal(len(t)).astype(np.float32), 200, 2500) * np.exp(-t * 40) * 0.5
+    return (v / np.abs(v).max() * amp).astype(np.float32)
+
+
+def tick(amp=0.18, f=3200):
+    t = np.arange(int(0.03 * SR)) / SR
+    v = bandpass(RNG.standard_normal(len(t)).astype(np.float32), f * 0.7, f * 1.4) * np.exp(-t * 260)
+    return (v / (np.abs(v).max() + 1e-6) * amp).astype(np.float32)
+
+
+def clink(amp=0.16):
+    f = RNG.uniform(2600, 3400)
+    return tone_(f, 0.25, amp, 18, (1.0, 0.0, 0.5, 0.0, 0.25))
+
+
+def chime(amp=0.2):
+    """Ascending win jingle."""
+    out = np.zeros(int(1.2 * SR), np.float32)
+    for k, f in enumerate((784, 988, 1175, 1568)):
+        s = tone_(f, 0.7, amp, 5, (1.0, 0.3, 0.12))
+        a = int(k * 0.09 * SR)
+        out[a:a + len(s)] += s[:len(out) - a]
+    return out
+
+
+def heartbeat(amp=0.4):
+    out = np.zeros(int(0.9 * SR), np.float32)
+    for dt, a in ((0, 1.0), (0.22, 0.7)):
+        t = np.arange(int(0.18 * SR)) / SR
+        s = np.sin(2 * np.pi * 55 * t) * np.exp(-t * 22) * a
+        i = int(dt * SR)
+        out[i:i + len(s)] += s
+    return (out * amp).astype(np.float32)
+
+
+def scribble(dur, amp=0.07):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    v = bandpass(RNG.standard_normal(n).astype(np.float32), 2500, 7000)
+    strokes = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 4.2 * t + np.sin(t * 7)))
+    return (v / (np.abs(v).max() + 1e-6) * strokes * amp).astype(np.float32)
+
+
+def add_sfx(fx, n):
+    def put(t, sig, g=1.0):
+        a = int(max(0, t) * SR)
+        e = min(n, a + len(sig))
+        if e > a:
+            fx[a:e] += sig[:e - a] * g
+
+    put(0.0, rustle(0.6, 0.30))                              # slip pulled out of the pocket
+    put(1.15, whoosh(0.3, 400, 3000, 0.16))
+    put(1.2, chime(0.16))                                    # 6 RICHTIGE
+    put(2.3, whoosh(0.3, 400, 3000, 0.14))
+    put(SH["laden"] + 0.1, rustle(0.45, 0.12))               # coat on the hanger
+    put(wt("b", "zwölf"), tone_(1320, 0.4, 0.12, 9, (1.0, 0.4)))   # price tag "pling"
+    put(SH["fund"] + 0.05, rustle(0.4, 0.22))                # slip out of the inner pocket
+    put(SH["fund"] + 0.3, tone_(1760, 0.6, 0.08, 6, (1.0, 0.5)))
+    for k in range(6):                                       # crosses light up
+        put(SH["schein"] + 0.15 + k * 0.15, tone_(880 * 2 ** (k / 12 * 2), 0.25, 0.09, 14))
+    t0 = sstart("f")                                         # counter ticks up
+    for k in range(26):
+        put(t0 + 2.0 * (1 - (1 - k / 26) ** 0.5), tick(0.10, 2600))
+    put(t0 + 2.0, chime(0.10))
+    put(wt("g", "anonym"), thud(0.38))                       # ANONYM stamp
+    t0, t1 = SH["uhr"], SH["kueche"]                         # clock ticking
+    k = 0
+    while t0 + k * 0.5 < t1:
+        put(t0 + k * 0.5, tick(0.16 if k % 2 else 0.12, 3000 if k % 2 else 2300))
+        k += 1
+    put(SH["mahnung"] + 0.35, thud(0.4))                     # LETZTE FRIST stamp
+    put(SH["tochter"] + 0.1, scribble(SH["zeichnung"] - SH["tochter"] - 0.1))   # crayon
+    put(SH["zeichnung"], rustle(0.3, 0.08))
+    t0 = SH["kasse"]                                         # coins on the counter
+    for k in range(12):
+        put(t0 + 0.3 + k * 0.42 + RNG.uniform(-0.05, 0.05), clink(0.10))
+    put(SH["oma2"] + 0.2, tone_(220, 1.4, 0.05, 1.5, (1.0, 0.5, 0.25)))   # soft low swell at the tears
+    t0, t1 = SH["blick"], SH["finale"]                       # heartbeat until the decision
+    k = 0
+    while t0 + k * 0.85 < t1:
+        put(t0 + k * 0.85, heartbeat(0.35 + 0.1 * (t0 + k * 0.85 > SH["faust"])))
+        k += 1
+    put(SH["faust"], rustle(0.35, 0.18))                     # fist crumples the slip
+    put(wt("o", "mit"), tone_(660, 0.3, 0.10, 10))           # vote boxes pop
+    put(wt("p", "Oder"), tone_(520, 0.3, 0.10, 10))
+    put(SH["finale"], heartbeat(0.4))
+
+
 def make_audio():
     n = int(TOTAL * SR) + SR
     voice = np.zeros(n, np.float32)
@@ -1724,7 +1826,13 @@ def make_audio():
         a = int(s["g0"] * SR)
         voice[a:a + len(v)] += v * env
     voice /= max(1e-6, np.sqrt((voice ** 2).mean()) / 0.09)
-    fx = np.zeros(n, np.float32)   # no sound effects, no music (music is added in TikTok)
+    fx = np.zeros(n, np.float32)   # sound effects (SFX=0 switches them off); no music (added in TikTok)
+    if SFX:
+        add_sfx(fx, n)
+        env = np.abs(voice)                                    # duck the effects under the voice
+        k = int(0.08 * SR)
+        env = np.convolve(env, np.ones(k, np.float32) / k, mode="same")
+        fx *= 1 - 0.55 * np.clip(env / 0.05, 0, 1)
     mix = voice + fx
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix /= max(1e-6, np.abs(mix).max()) / 0.89
