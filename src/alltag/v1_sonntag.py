@@ -12,7 +12,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
-from engine import (add, idle, move, CREAM, F_BOLD, F_HAND, F_MED, H, HAIR_BROWN, JACKET, OUT, SKIN, SKIN_M, SS, W, WHITE, WOOD,
+from engine import (POLO, POLO_D, arm, burst, draw_hand, window_frame, add, idle, move, CREAM, F_BOLD, F_HAND, F_MED, H, HAIR_BROWN, JACKET, OUT, SKIN, SKIN_M, SS, W, WHITE, WOOD,
                     WOOD_D, WOOD_L, YELLOW, Pen, ROOT, Video, begleiter, bezier, cake, camera, clamp01, cup,
                     curtain, draw_brooch, ease_back, ease_io, ease_out, font, keys, lerp, lerp_col, new_world,
                     oma, oma_back, photo_frame, prog, sparkle, steam, teapot, wallpaper, window)
@@ -22,7 +22,7 @@ DUR = 38.0
 DRESS = (88, 70, 136)
 
 CAPTIONS = [
-    (0.0, 3.0, "Jeden Sonntag deckt sie den Tisch für ihre Tochter."),
+    (0.0, 3.0, "Jeden Sonntag deckt sie den Tisch für ihre *Tochter.*"),
     (3.0, 5.6, "Sie ist 92. Die Tochter hat nie abgesagt."),
     (5.6, 8.0, "Sie ist nur nie *gekommen.*"),
     (8.0, 13.0, "Drei Jahre lang. Jeden Sonntag."),
@@ -85,12 +85,13 @@ def mirror_assets():
 
 
 def scene_mirror(tl, tg):
+    """HOOK: starts in a close-up on her face and the brooch she is pinning on; the brooch flashes,
+    then the camera whips back to reveal the mirror and her standing in front of it."""
     im = bedroom_bg().copy()
     cx, cy, rx, ry = MIR
     mask, glare = mirror_assets()
     layer = Image.new("RGB", mask.size, (196, 214, 214))
     q = Pen(layer, ox=cx - rx, oy=cy - ry)
-    # reflected room
     q.rect(cx - rx, cy - ry, cx + rx, cy + ry, (206, 200, 190), w=0)
     for x in range(int(cx - rx), int(cx + rx), 72):
         q.rect(x, cy - ry, x + 26, cy + ry, (198, 190, 178), w=0)
@@ -99,16 +100,17 @@ def scene_mirror(tl, tg):
     nx, ny = cx, 900
     L = lambda dx, dy: (nx + dx * sc, ny + dy * sc)
     brooch_pt = L(-46, 62)
-    u = ease_io(prog(tl, 0.0, 1.5))
-    hand_l = move(tl, [(0.0, L(-120, 250)), (1.5, (brooch_pt[0] - 8, brooch_pt[1] + 14)), (2.3, (brooch_pt[0] - 8, brooch_pt[1] + 14)),
-                       (3.2, L(-110, 240))])
-    hand_r = move(tl, [(0.0, L(126, 290)), (0.25, L(118, 282)), (1.7, L(30, 150)), (2.3, L(36, 156)), (3.2, L(110, 260))])
-    hand_l = add(hand_l, idle(tg, 0.3, 3))
-    hand_r = add(hand_r, idle(tg, 1.7, 4))
-    attached = tl >= 1.55
-    glow = math.sin(prog(tl, 1.65, 2.6) * math.pi)
-    oma(q, nx, ny, sc, look=-0.15 + 0.15 * u, smile=0.35 + 0.4 * prog(tl, 1.6, 2.2), hands=(hand_l, hand_r),
-        dress=DRESS, brooch=(brooch_pt[0], brooch_pt[1], glow) if attached else None, tilt=-0.4 * u)
+    pin = (brooch_pt[0] - 8, brooch_pt[1] + 14)
+    hand_l = move(tl, [(0.0, (pin[0] - 26, pin[1] + 46)), (0.32, pin), (1.0, pin), (2.3, L(-118, 246))])
+    hand_r = move(tl, [(0.0, L(44, 166)), (1.0, L(36, 156)), (2.5, L(118, 262))])
+    hand_l = add(hand_l, idle(tg, 0.3, 2))
+    hand_r = add(hand_r, idle(tg, 1.7, 3))
+    attached = tl >= 0.32
+    glow = math.sin(prog(tl, 0.3, 1.2) * math.pi)
+    u = ease_io(prog(tl, 0.9, 2.3))
+    oma(q, nx, ny, sc, look=0.0, smile=0.3 + 0.55 * prog(tl, 0.4, 1.2), hands=(hand_l, hand_r),
+        dress=DRESS, brooch=(brooch_pt[0], brooch_pt[1], glow) if attached else None, tilt=-0.3 * (1 - u),
+        blink=2.4 < tl < 2.55)
     if not attached:
         draw_brooch(q, hand_l[0] + 4, hand_l[1] - 18, 17 * sc, 0)
     rl = layer.convert("RGBA")
@@ -116,10 +118,15 @@ def scene_mirror(tl, tg):
     im.paste(rl.convert("RGB"), (int((cx - rx) * SS), int((cy - ry) * SS)), mask)
     p = Pen(im)
     p.ell(cx, cy, rx, ry, None, OUT, 6)
-    # her back in the foreground, shoulders rise slightly with the arm
-    oma_back(p, 540, 1560 - 8 * u, 1.35, DRESS)
-    z = lerp(1.0, 1.14, ease_out(tl / 3.2))
-    return camera(im, z, lerp(540, 556, ease_io(tl / 3.2)), lerp(960, 900, ease_io(tl / 3.2)))
+    oma_back(p, 540, 1560 - 8 * (1 - u), 1.35, DRESS)
+    z = keys(tl, [(0, 2.55), (0.62, 2.35), (1.25, 1.0), (3.2, 1.12)])
+    ccx = keys(tl, [(0, 520), (0.62, 524), (1.25, 540), (3.2, 556)])
+    ccy = keys(tl, [(0, 850), (0.62, 856), (1.25, 960), (3.2, 900)])
+    img = camera(im, z, ccx, ccy)
+    f = math.sin(prog(tl, 0.3, 0.62) * math.pi)
+    if f > 0:
+        img = Image.blend(img, Image.new("RGB", (W, H), (255, 250, 236)), 0.5 * f)
+    return img
 
 
 # --------------------------------------------------------------- living room (scenes 2 + 7)
@@ -185,30 +192,80 @@ def _glow_overlay():
     return ov
 
 
-def scene_table(tl, tg):
+def car_in_window(im, u):
+    """A car drives past outside (only visible inside the window panes)."""
+    x0, y0, x1, y1 = WIN
+    bx0, by0, bx1, by1 = x0 + 11, y0 + 11, x1 - 11, y1 - 11
+    box = (int(bx0 * SS), int(by0 * SS), int(bx1 * SS), int(by1 * SS))
+    sub = im.crop(box)
+    q = Pen(sub, ox=bx0, oy=by0)
+    carx = lerp(x1 + 120, x0 - 170, u)
+    cary = y1 - 40
+    q.rect(carx - 120, cary - 70, carx + 120, cary - 14, (70, 120, 200), r=18)
+    q.poly([(carx - 70, cary - 70), (carx - 40, cary - 116), (carx + 50, cary - 116), (carx + 80, cary - 70)], (70, 120, 200))
+    q.poly([(carx - 54, cary - 74), (carx - 32, cary - 106), (carx + 4, cary - 106), (carx + 4, cary - 74)], (200, 226, 240), w=3)
+    q.poly([(carx + 14, cary - 74), (carx + 14, cary - 106), (carx + 44, cary - 106), (carx + 64, cary - 74)], (200, 226, 240), w=3)
+    for wx in (-70, 70):
+        q.ell(carx + wx, cary - 14, 24, 24, (40, 40, 46))
+        q.ell(carx + wx, cary - 14, 9, 9, (190, 190, 196), w=0)
+    im.paste(sub, box[:2])
+    mx = (x0 + x1) / 2
+    Pen(im).rect(mx - 8, y0, mx + 8, y1, (250, 248, 244), w=4)
+
+
+def shot_cups(tl, tg):
+    """Close-up: her hand sets the second cup down at the empty place."""
     im = room_bg(False).copy()
+    p = Pen(im)
+    curtain(p, WIN[2] + 10, 300, 1120, 120, (214, 128, 128), tg, side=1)
+    chair_back(p, 800)
+    table(p, False)
+    cake(p, 560, 1480, 0.95)
+    p.rect(960, 1330, 1030, 1460, (180, 210, 230), r=14)
+    for (fx, fy, c) in ((970, 1250, (230, 90, 110)), (1010, 1230, (250, 200, 80)), (990, 1200, (230, 120, 160))):
+        p.line([(995, 1330), (fx, fy)], (90, 140, 80), 6)
+        p.ell(fx, fy, 24, 24, c)
+    cpos = move(tl, [(0.0, (720, 1330)), (0.75, (800, 1470))], bow=0.1)
+    cup(p, cpos[0], cpos[1], 1.0)
+    if 0.75 <= tl < 1.05:
+        burst(p, cpos[0], cpos[1] - 40, 90, 120 + 40 * prog(tl, 0.75, 1.05), 8, WHITE, 6)
+    hand = move(tl, [(0.0, (cpos[0] - 84, 1330)), (0.75, (716, 1462)), (1.15, (712, 1460)), (2.2, (430, 1300))]) \
+        if tl > 0.75 else (cpos[0] - 84, cpos[1] - 8)
+    arm(p, (400, 1250), hand, DRESS, SKIN, (205, 200), 56, bend=1, hand_r=27, thumb_side=-1)
+    z = lerp(2.0, 1.85, ease_io(tl / 2.6))
+    sh = math.sin(tg * 70) * 3 * (1 - prog(tl, 0.75, 1.0)) * (tl >= 0.75)
+    return camera(im, z, lerp(690, 720, ease_io(tl / 2.6)), 1360, (sh, sh * 0.5))
+
+
+def shot_window(tl, tg):
+    """Wide: she watches the window - a car comes, hope - it drives on."""
+    im = room_bg(False).copy()
+    car_in_window(im, ease_io(prog(tl, 0.15, 1.7)))
     p = Pen(im)
     curtain(p, WIN[0] - 10, 300, 1120, 120, (214, 128, 128), tg, side=-1)
     curtain(p, WIN[2] + 10, 300, 1120, 120, (214, 128, 128), tg, side=1)
     chair_back(p, 800)
-    look = keys(tl, [(0, 0.2), (0.8, 1.0)])
-    oma(p, 300, 980, 1.15, look=look, smile=0.55, eyes="open", hands=(add((250, 1380), idle(tg, 0.5, 5)), add((420, 1392), idle(tg, 2.1, 5))), dress=DRESS,
-        brooch=(300 - 46 * 1.15, 980 + 62 * 1.15, 0), blink=(1.9 < tl < 2.05) or (3.9 < tl < 4.05))
+    hope = math.sin(prog(tl, 0.35, 1.9) * math.pi)
+    sad = prog(tl, 1.6, 2.4)
+    hands = (add((250, 1380), idle(tg, 0.5, 4)), add(move(tl, [(0, (420, 1392)), (0.7, (470, 1330)), (1.9, (420, 1392))]), idle(tg, 2.1, 4)))
+    oma(p, 300, 980 - 14 * hope, 1.15, look=1.0, smile=0.5 + 0.4 * hope - 0.5 * sad, eyes="open", hands=hands, dress=DRESS,
+        brooch=(300 - 46 * 1.15, 980 - 14 * hope + 62 * 1.15, 0), blink=2.1 < tl < 2.25, tilt=0.6 * sad)
     table(p, False)
-    # her own hands back on top of the table edge
     teapot(p, 120, 1400, 0.8)
     cup(p, 330, 1470, 1.0)
     steam(p, 330, 1380, tg, 1.0)
     cake(p, 560, 1480, 0.95)
     cup(p, 800, 1470, 1.0)           # the daughter's cup - empty
-    # flowers
     p.rect(960, 1330, 1030, 1460, (180, 210, 230), r=14)
     for (fx, fy, c) in ((970, 1250, (230, 90, 110)), (1010, 1230, (250, 200, 80)), (990, 1200, (230, 120, 160))):
         p.line([(995, 1330), (fx, fy)], (90, 140, 80), 6)
         p.ell(fx, fy, 24, 24, c)
-    z = 1.22
-    cx = lerp(400, 700, ease_io(tl / 5.0))
-    return camera(im, z, cx, 1050)
+    z = lerp(1.18, 1.3, ease_io(tl / 2.4))
+    return camera(im, z, lerp(560, 600, ease_io(tl / 2.4)), 1050)
+
+
+def scene_table(tl, tg):
+    return shot_cups(tl, tg) if tl < 2.6 else shot_window(tl - 2.6, tg)
 
 
 def scene_pour(tl, tg):
@@ -246,8 +303,11 @@ def scene_pour(tl, tg):
 
 
 # --------------------------------------------------------------- scene 3: clock
+HOURS = [(0, 14.0), (0.3, 14.0), (2.0, 16.0), (2.5, 16.0), (4.2, 18.0), (5.2, 18.0)]
+
+
 def scene_clock(tl, tg):
-    hours = keys(tl, [(0, 14.0), (0.4, 14.0), (2.0, 16.0), (2.6, 16.0), (4.2, 18.0), (5.2, 18.0)])
+    hours = keys(tl, HOURS)
     dusk = clamp01((hours - 14) / 4)
     wall = lerp_col((240, 226, 206), (170, 160, 186), dusk)
     stripe = lerp_col((234, 216, 194), (160, 150, 178), dusk)
@@ -278,6 +338,13 @@ def scene_clock(tl, tg):
         p.text(cx + math.sin(math.radians(a)) * rr, cy - math.cos(math.radians(a)) * rr, n_, F_BOLD, 50, OUT)
     ha = math.radians((hours % 12) / 12 * 360)
     ma = math.radians((hours % 1) * 360)
+    rate = (keys(tl + 0.05, HOURS) - keys(tl, HOURS)) / 0.05
+    if rate > 0.3:
+        for j in range(1, 6):
+            a = ma - j * 0.16 * min(1.0, rate / 1.4)
+            p.line([(cx, cy), (cx + math.sin(a) * 168, cy - math.cos(a) * 168)],
+                   lerp_col(OUT, CREAM, 0.45 + j * 0.1), 7, caps=False)
+        burst(p, cx, cy, r + 60, r + 60 + 40 * min(1.0, rate), 16, lerp_col(wall, OUT, 0.35), 6, tg * 2)
     p.stroke([(cx, cy), (cx + math.sin(ha) * 110, cy - math.cos(ha) * 110)], OUT, 14, 0)
     p.stroke([(cx, cy), (cx + math.sin(ma) * 170, cy - math.cos(ma) * 170)], OUT, 8, 0)
     p.ell(cx, cy, 16, 16, (206, 164, 86))
@@ -299,15 +366,24 @@ def scene_clock(tl, tg):
             p.text(kx, top + 260 * y_scale, years[min(idx, len(years) - 1)], F_MED, 34, (110, 100, 100))
     p.rect(kx - 125, ky - 186, kx + 125, ky - 150, WOOD_D, r=8)
     page(1.0, min(k, len(days) - 1))
-    if 0 < k <= len(flips):
-        u = (tl - flips[k - 1]) / 0.14
-        if u < 1:
-            page(1 - u, k - 1)
+    # torn-off pages fly away, spinning
+    for j in range(k):
+        u = (tl - flips[j]) / 0.7
+        if u >= 1:
+            continue
+        d = 1 if j % 2 else -1
+        a = math.radians(d * 80 * u)
+        ca, sa = math.cos(a), math.sin(a)
+        ox, oy = kx + d * 300 * u, ky - 10 - 220 * u + 900 * u * u
+        Rr = lambda dx, dy: (ox + dx * ca - dy * sa, oy + dx * sa + dy * ca)
+        p.poly([Rr(-115, -150), Rr(115, -150), Rr(115, 150), Rr(-115, 150)], WHITE)
+        p.poly([Rr(-115, -150), Rr(115, -150), Rr(115, -80), Rr(-115, -80)], (204, 58, 64), w=0)
     # time label
     label = f"{int(hours):02d}:{int(round((hours % 1) * 60)) % 60:02d}"
     p.rect(kx - 150, 1330, kx + 150, 1450, OUT, r=60, w=0)
     p.text(kx, 1392, label, F_BOLD, 76, WHITE)
-    z = lerp(1.0, 1.08, tl / 5)
+    bump = max(math.exp(-((tl - 2.0) / 0.12) ** 2), math.exp(-((tl - 4.2) / 0.12) ** 2))
+    z = lerp(1.0, 1.08, tl / 5) + 0.05 * bump
     return camera(im, z, 600, 1060)
 
 
@@ -316,9 +392,9 @@ def scene_clock(tl, tg):
 def hallway_bg():
     im = new_world()
     p = Pen(im)
-    wallpaper(p, (214, 224, 212), (206, 218, 204), step=100, sw=14)
-    p.rect(40, 300, 360, 1900, (196, 170, 140))
-    p.rect(70, 330, 330, 1900, (232, 220, 204))
+    wallpaper(p, (238, 224, 200), (230, 214, 188), step=100, sw=14)
+    p.rect(40, 300, 360, 1900, (196, 160, 120))
+    p.rect(70, 330, 330, 1900, (246, 238, 224))
     p.ell(300, 1150, 14, 14, (206, 164, 86))
     p.rect(760, 560, 1040, 600, WOOD)
     for x in (800, 900, 1000):
@@ -338,32 +414,69 @@ def phone(p, x, y, sc, glow):
         p.arc(x, y + 52 * sc, 8 * sc, 8 * sc, 100, 250, WHITE, 4 * sc)
 
 
+def sideboard(p, jump, phone_on=True):
+    p.rect(110, 1480, 970, 1530, WOOD_L)
+    p.rect(130, 1530, 950, 1920, WOOD)
+    p.line([(540, 1540), (540, 1920)], WOOD_D, 5)
+    for x in (480, 600):
+        p.ell(x, 1640, 12, 12, (226, 182, 86), w=4)
+    if phone_on:
+        p.rect(300, 1452 - jump, 420, 1478 - jump, (34, 34, 40), r=8)
+    # keys + plant hop on impact
+    p.ell(780, 1468 - jump * 1.3, 20, 10, (200, 200, 210), w=4)
+    p.rect(790, 1450 - jump * 1.3, 840, 1464 - jump * 1.3, (200, 200, 210), r=4, w=4)
+    p.rect(880, 1400 - jump * 0.6, 940, 1480 - jump * 0.6, (200, 110, 80), r=8)
+    for dx in (-24, 0, 24):
+        p.ell(910 + dx, 1380 - jump * 0.6, 22, 30, (90, 150, 90))
+
+
 def scene_anger(tl, tg):
+    """He slams his fist on the sideboard, then grabs the phone."""
     im = hallway_bg().copy()
     p = Pen(im)
     sc = 1.45
-    nx, ny = 540, 1000
+    IMPACT = 0.72
+    bump = math.exp(-((tl - IMPACT - 0.05) / 0.16) ** 2)
+    nx, ny = 540 + 22 * bump, 1000 + 30 * bump
     L = lambda dx, dy: (nx + dx * sc, ny + dy * sc)
-    brow = keys(tl, [(0, 0.2), (0.9, 1.0)])
-    trem = math.sin(tg * 60) * 4 * prog(tl, 0.9, 1.1) * (1 - prog(tl, 2.8, 3.1))
-    fist = move(tl, [(0, L(146, 300)), (0.35, L(150, 296)), (1.0, L(118, 150)), (2.8, L(122, 156)), (3.5, L(142, 300))])
-    fist = add(fist, idle(tg, 0.4, 3))
-    fist = (fist[0] + trem, fist[1] + trem * 0.5)
-    ph = add(move(tl, [(0, L(-146, 312)), (2.9, L(-150, 316)), (3.9, L(-78, 176))]), idle(tg, 1.1, 4))
-    begleiter(p, nx, ny, sc, brow=brow, mouth="frown" if tl > 0.5 else "tight", eyes="open",
-              hands=(ph, fist), hand_kinds=("open", "fist" if tl > 0.7 else "open"), look=-0.2 if tl > 3.4 else 0)
-    if tl > 2.9:
-        phone(p, ph[0] + 10, ph[1] - 70, 1.25, ease_out(prog(tl, 3.3, 3.8)))
-        p.ell(ph[0] - 6, ph[1] + 6, 26 * sc * 0.95, 26 * sc, SKIN_M)
-        if tl > 4.6:
+    brow = keys(tl, [(0, 0.5), (0.4, 1.0)])
+    slam_y = 1470
+    if tl < IMPACT:
+        fist = keys(tl, [(0, L(136, 296)), (0.42, L(118, 40)), (IMPACT, (nx + 190, slam_y))],
+                    ease=lambda x: clamp01(x) ** 2 if tl > 0.42 else ease_io(x))
+    else:
+        fist = move(tl, [(IMPACT, (nx + 190, slam_y)), (1.4, (nx + 190, slam_y - 6)), (2.0, L(120, 168)),
+                         (3.0, L(124, 172)), (3.7, L(136, 296))])
+        trem = math.sin(tg * 60) * 4 * prog(tl, 2.0, 2.1) * (1 - prog(tl, 2.9, 3.1))
+        fist = (fist[0] + trem, fist[1] + trem * 0.5)
+    holding = tl > 2.95
+    ph = move(tl, [(0, L(-136, 300)), (2.4, L(-136, 302)), (2.95, (372, 1440)), (3.7, L(-78, 176))])
+    ph = add(ph, idle(tg, 1.1, 3))
+    begleiter(p, nx, ny, sc, brow=brow, mouth="frown" if tl > 0.3 else "tight", eyes="open",
+              hands=(ph, fist), hand_kinds=("none" if holding else "open", "fist" if tl > 0.25 else "open"),
+              look=-0.4 if 2.4 < tl < 3.4 else (-0.2 if tl > 3.4 else 0))
+    jump = math.sin(prog(tl, IMPACT, IMPACT + 0.32) * math.pi) * 40
+    sideboard(p, jump, phone_on=not holding)
+    if IMPACT <= tl < IMPACT + 0.35:
+        k = prog(tl, IMPACT, IMPACT + 0.35)
+        burst(p, nx + 190, slam_y + 6, 70 + 60 * k, 130 + 120 * k, 12, (255, 236, 160), 9)
+    # redraw the fist on top of the sideboard edge while it rests there
+    if IMPACT <= tl < 1.6:
+        draw_hand(p, fist[0], fist[1] - 30, 21 * sc * 1.08, SKIN, "fist", math.pi / 2, -1)
+    if holding:
+        g = ease_out(prog(tl, 3.3, 3.8))
+        phone(p, ph[0] + 6, ph[1] - 78, 1.25, g)
+        draw_hand(p, ph[0], ph[1] - 10, 21 * sc * 1.08, SKIN, "open", -math.pi / 2, 1)
+        if tl > 4.4:
             pulse = 0.5 + 0.5 * math.sin(tg * 9)
-            p.ell(ph[0] + 10, ph[1] - 70 + 52 * 1.25, (22 + 10 * pulse) * 1.25, (22 + 10 * pulse) * 1.25, None, (60, 190, 90), 4)
-    shake = (math.sin(tg * 47) * 5 * prog(tl, 0.9, 1.0) * (1 - prog(tl, 1.6, 2.0)), 0)
-    img = camera(im, lerp(1.0, 1.1, ease_io(tl / 6)), 540, lerp(1000, 960, tl / 6), shake)
-    # red anger tint pulsing from the edges
+            p.ell(ph[0] + 6, ph[1] - 78 + 52 * 1.25, (22 + 10 * pulse) * 1.25, (22 + 10 * pulse) * 1.25, None, (60, 190, 90), 4)
+    hit = prog(tl, IMPACT, IMPACT + 0.3)
+    shake = (math.sin(tg * 55) * 16 * (1 - hit) * (tl >= IMPACT), math.cos(tg * 47) * 10 * (1 - hit) * (tl >= IMPACT))
+    z = lerp(1.0, 1.08, ease_io(tl / 6)) + 0.08 * bump
+    img = camera(im, z, 540, lerp(1010, 970, tl / 6), shake)
     red = 0.35 + 0.15 * math.sin(tg * 4)
-    red *= prog(tl, 0.4, 1.2) * (1 - 0.6 * prog(tl, 3.2, 4.0))
-    return _edge_tint(img, (200, 30, 40), red)
+    red *= prog(tl, 0.1, 0.6) * (1 - 0.6 * prog(tl, 3.2, 4.0)) + 0.4 * bump
+    return _edge_tint(img, (200, 30, 40), min(red, 0.8))
 
 
 @lru_cache(maxsize=1)
@@ -425,14 +538,14 @@ def snapshot(p, x, y, ang, bg, w=150, h=180):
     p.ell(hx, hy, 18, 20, SKIN, w=3)
 
 
-def big_hand(p, wrist, tip, sleeve=JACKET):
-    """Forearm entering from the bottom of the frame; hand at tip."""
-    p.stroke([(wrist[0], H + 120), wrist], sleeve, 120)
-    p.stroke([wrist, tip], SKIN_M, 76)
-    p.ell(tip[0], tip[1], 52, 46, SKIN_M)
-    for i in range(4):
-        fx = tip[0] - 36 + i * 24
-        p.stroke([(fx, tip[1] - 20), (fx + 2, tip[1] - 70 + abs(i - 1.5) * 10)], SKIN_M, 20, 4)
+def big_hand(p, wrist, tip, sleeve=POLO):
+    """His forearm reaching in from the bottom of the frame - bare forearm (short sleeve) and the
+    same mitten hand as Oma, just bigger because it is close to the camera."""
+    base = (wrist[0], H + 140)
+    p.stroke([base, tip], SKIN, 92)
+    p.stroke([(base[0], H + 300), (wrist[0] + (tip[0] - wrist[0]) * 0.1, H - 60)], sleeve, 170)
+    ang = math.atan2(tip[1] - base[1], tip[0] - base[0])
+    draw_hand(p, tip[0], tip[1], 56, SKIN, "open", ang, 1 if tip[0] < 540 else -1)
 
 
 def certificate_mini(p, x, y, sc=1.0, ang=0):
@@ -445,44 +558,73 @@ def certificate_mini(p, x, y, sc=1.0, ang=0):
         p.line([R(-150, -30 + i * 44), R(150 - (i % 2) * 60, -30 + i * 44)], (180, 170, 160), 5 * sc, caps=False)
 
 
+def cupboard_doors(p, u):
+    """Two doors swinging open (u = 0 closed .. 1 open), drawn as narrowing panels."""
+    if u >= 1:
+        return
+    for side in (-1, 1):
+        hinge = 60 if side < 0 else 1020
+        w_ = 480 * (1 - u)
+        x_in = hinge - side * w_
+        sk = 60 * u
+        pts = [(hinge, 120), (x_in, 120 - sk), (x_in, 1860 + sk), (hinge, 1860)]
+        p.poly(pts, WOOD)
+        if w_ > 60:
+            ix0, ix1 = hinge - side * w_ * 0.15, hinge - side * w_ * 0.85
+            p.poly([(ix0, 260), (ix1, 260 - sk * 0.8), (ix1, 1720 + sk * 0.8), (ix0, 1720)], WOOD_L, w=4)
+            p.ell(hinge - side * w_ * 0.92, 990, 14, 14, (226, 182, 86), w=4)
+
+
 def scene_cupboard(tl, tg):
     if tl >= 4.2:
         return scene_shock(tl - 4.2, tg)
     im = cupboard_bg().copy()
     p = Pen(im)
-    # document waiting in the box
-    rise = ease_out(prog(tl, 2.4, 3.6))
-    shuffle = tl * 1.4
+    rise = ease_out(prog(tl, 2.4, 3.4))
+    shuffle = tl * 1.8
     for i, (d, x, y, ang, bg) in enumerate(PHOTOS):
-        dx = math.sin(shuffle + i * 1.7) * 40 * (1 - prog(tl, 2.2, 2.6))
+        if i == 3 and tl > 1.8:
+            continue
+        dx = math.sin(shuffle + i * 1.7) * 46 * (1 - prog(tl, 2.2, 2.6))
         snapshot(p, x + dx, y - rise * 10 * (i % 2), ang + dx * 0.1, bg)
     if rise > 0:
-        certificate_mini(p, 400, lerp(1090, 820, rise), lerp(0.7, 1.15, rise), lerp(-6, 0, rise))
-    # card with the phone number appears in the right hand
-    card = ease_out(prog(tl, 0.9, 1.6)) * (1 - ease_io(prog(tl, 2.2, 2.6)))
-    rh = add(move(tl, [(0, (760, 1500)), (0.9, (700, 1260)), (1.6, (760, 1180)), (2.4, (860, 1440)), (4.2, (880, 1460))], bow=0.12), idle(tg, 0.2, 7))
-    lh = add(move(tl, [(0, (320, 1400)), (1.2, (420, 1250)), (2.4, (380, 1250)), (3.6, (400, 1080)), (4.2, (400, 1070))], bow=0.12), idle(tg, 1.9, 7))
+        certificate_mini(p, 400, lerp(1090, 800, rise), lerp(0.7, 1.2, rise), lerp(-8, 0, rise))
+    card = ease_out(prog(tl, 0.9, 1.5)) * (1 - ease_io(prog(tl, 2.2, 2.6)))
+    rh = add(move(tl, [(0, (780, 1560)), (0.9, (700, 1270)), (1.6, (760, 1190)), (2.4, (860, 1450)), (4.2, (880, 1470))], bow=0.12), idle(tg, 0.2, 6))
+    lh = add(move(tl, [(0, (300, 1560)), (1.2, (420, 1260)), (2.4, (380, 1260)), (3.4, (400, 1050)), (4.2, (400, 1040))], bow=0.12), idle(tg, 1.9, 6))
     if card > 0:
-        cx, cy = rh[0] - 10, rh[1] - 150
+        cx, cy = rh[0] - 10, rh[1] - 170
         p.rect(cx - 160, cy - 90, cx + 160, cy + 90, WHITE, r=8)
         p.text(cx, cy - 34, "Monika", F_HAND, 58, (40, 60, 130))
         p.text(cx, cy + 34, "Tel. 0171 / ••• ••", F_HAND, 44, (40, 60, 130))
     big_hand(p, (lh[0] - 60, lh[1] + 260), lh)
     big_hand(p, (rh[0] + 60, rh[1] + 260), rh)
-    z = lerp(1.0, 1.12, ease_io(prog(tl, 2.6, 4.2)))
-    return camera(im, z, 540, lerp(1000, 900, prog(tl, 2.6, 4.2)))
+    # one photo gets tossed out towards the camera
+    tu = prog(tl, 1.8, 2.5)
+    if 0 < tu < 1:
+        snapshot(p, lerp(260, 1150, tu), lerp(1030, 300, tu) + 600 * tu * tu, 10 + 260 * tu, (190, 220, 200),
+                 150 * (1 + 1.6 * tu), 180 * (1 + 1.6 * tu))
+    cupboard_doors(p, ease_out(prog(tl, 0.0, 0.5)))
+    punch = math.exp(-((tl - 3.35) / 0.14) ** 2)
+    z = lerp(1.0, 1.12, ease_io(prog(tl, 2.6, 4.2))) + 0.07 * punch
+    return camera(im, z, 540, lerp(1000, 880, prog(tl, 2.6, 4.2)))
 
 
 def scene_shock(tl, tg):
     im = new_world((64, 74, 100))
     p = Pen(im)
+    rot = tl * 0.35
     for i in range(28):
-        a = i / 28 * math.pi * 2
+        a = rot + i / 28 * math.pi * 2
         p.poly([(540, 1000), (540 + math.cos(a) * 1600, 1000 + math.sin(a) * 1600),
-                (540 + math.cos(a + 0.08) * 1600, 1000 + math.sin(a + 0.08) * 1600)], (74, 86, 116), w=0)
+                (540 + math.cos(a + 0.08) * 1600, 1000 + math.sin(a + 0.08) * 1600)], (78, 90, 122), w=0)
     begleiter(p, 540, 1290, 2.4, brow=-1.0, mouth="o", eyes="wide", sweat=prog(tl, 0.3, 1.8))
-    z = lerp(1.0, 1.12, ease_out(tl / 1.8))
-    return camera(im, z, 540, 1000)
+    z = keys(tl, [(0, 1.32), (0.16, 1.02), (1.8, 1.12)])
+    sh = math.sin(tg * 60) * 10 * (1 - prog(tl, 0, 0.3))
+    img = camera(im, z, 540, 1000, (sh, 0))
+    if tl < 0.22:
+        img = Image.blend(img, Image.new("RGB", (W, H), WHITE), 0.85 * (1 - tl / 0.22))
+    return img
 
 
 # --------------------------------------------------------------- scene 6: certificate
@@ -528,8 +670,25 @@ CERT_POS = (540, 1110)          # centre of the paper in world coords
 def scene_certificate(tl, tg):
     im = desk_bg().copy()
     layer = certificate_layer()
-    im.paste(layer, (int(CERT_POS[0] * SS - layer.width / 2), int(CERT_POS[1] * SS - layer.height / 2)), layer)
+    LAND = 0.3
+    if tl < 0.45:
+        sc_ = keys(tl, [(0, 1.45), (LAND, 0.97), (0.45, 1.0)], ease=lambda x: clamp01(x) ** 2)
+        rot = keys(tl, [(0, 12.0), (LAND, -1.0), (0.45, 0.0)])
+        lay = layer.resize((int(layer.width * sc_), int(layer.height * sc_)), Image.BILINEAR).rotate(rot, Image.BILINEAR, expand=True)
+        # shadow
+        sh = Image.new("RGBA", lay.size, (30, 18, 10, 0))
+        sh.putalpha(lay.split()[3].point(lambda v: int(v * 0.35)))
+        off = int(60 * (1 - prog(tl, 0, LAND)) * SS)
+        im.paste(sh, (int(CERT_POS[0] * SS - lay.width / 2 + off), int(CERT_POS[1] * SS - lay.height / 2 + off)), sh)
+        im.paste(lay, (int(CERT_POS[0] * SS - lay.width / 2), int(CERT_POS[1] * SS - lay.height / 2)), lay)
+    else:
+        im.paste(layer, (int(CERT_POS[0] * SS - layer.width / 2), int(CERT_POS[1] * SS - layer.height / 2)), layer)
     p = Pen(im)
+    if LAND <= tl < 0.8:
+        k = prog(tl, LAND, 0.8)
+        for (dx, dy) in ((-470, 600), (470, 600), (-470, -600), (470, -600), (0, 640)):
+            p.ell(CERT_POS[0] + dx * (1 + 0.2 * k), CERT_POS[1] + dy * (1 + 0.05 * k), 40 + 50 * k, 22 + 26 * k,
+                  lerp_col((200, 180, 160), (110, 74, 52), k), w=0)
     x0, y0 = CERT_POS[0] - 440, CERT_POS[1] - 620
     date_y = y0 + 300 + 2 * 170 + 60
     # red circle around the date
@@ -550,10 +709,12 @@ def scene_certificate(tl, tg):
         ImageDraw.Draw(mask).rectangle([0, 0, cut, hand.height], fill=255)
         hand.putalpha(Image.composite(hand.split()[3], mask.point(lambda v: 0), mask))
         im.paste(hand, (int((x0 + 120) * SS), int((date_y + 70) * SS)), hand)
-    zoom = keys(tl, [(0, 1.0), (2.2, 1.5), (6, 1.56)])
-    cx = keys(tl, [(0, 540), (2.2, 470), (6, 470)])
-    cy = keys(tl, [(0, 990), (2.2, 1210), (6, 1225)])
-    return camera(im, zoom, cx, cy)
+    zoom = keys(tl, [(0, 1.0), (0.6, 1.0), (2.2, 1.5), (6, 1.56)])
+    cx = keys(tl, [(0, 540), (0.6, 540), (2.2, 470), (6, 470)])
+    cy = keys(tl, [(0, 990), (0.6, 990), (2.2, 1210), (6, 1225)])
+    hit = prog(tl, 0.3, 0.55)
+    sh = (math.sin(tg * 60) * 12 * (1 - hit) * (tl >= 0.3), math.cos(tg * 50) * 8 * (1 - hit) * (tl >= 0.3))
+    return camera(im, zoom, cx, cy, sh)
 
 
 # --------------------------------------------------------------- scene 8
@@ -586,7 +747,9 @@ def build():
     warp = [(0.0, 0.0)] + [(max(0.0, s - 0.15), CAPTIONS[i][0]) for i, s in enumerate(LINE_STARTS) if i > 0]
     warp += [(DUR_VOICE, DUR)]
     return Video(SCENES, CAPTIONS, DUR_VOICE, caption_y=430, fade=0.3, hard_cuts=(13.0, 25.0, 35.0),
-                 caption_ys={11: 960}, audio=VOICE, timewarp=warp)
+                 caption_ys={11: 960}, audio=VOICE, timewarp=warp,
+                 transitions={3.0: "whip", 8.0: "whip", 13.0: "flash", 19.0: "whip", 25.0: "cut", 31.0: "fade",
+                              35.0: "cut"})
 
 
 if __name__ == "__main__":

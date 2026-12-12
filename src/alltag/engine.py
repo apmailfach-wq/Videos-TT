@@ -36,8 +36,11 @@ SKIN_M = (232, 186, 150)       # caregiver
 HAIR_GREY = (222, 222, 228)
 HAIR_GREY_D = (190, 190, 200)
 HAIR_BROWN = (98, 66, 48)
-JACKET = (58, 138, 88)         # the caregiver's green jacket
+JACKET = (58, 138, 88)         # (old green jacket, kept for reference)
 JACKET_D = (42, 108, 68)
+POLO = (34, 112, 150)          # the caregiver's petrol-blue polo shirt
+POLO_D = (22, 82, 114)
+POLO_L = (92, 160, 192)
 CHEEK = (240, 156, 146)
 WHITE = (255, 255, 255)
 CREAM = (250, 244, 230)
@@ -177,16 +180,28 @@ def ik(shoulder, hand, a, b, bend=1):
 
 
 def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, hand_r=22, hand_kind="open",
-        thumb_side=None):
+        thumb_side=None, short=False):
     """Tapered two-bone arm (upper arm wider than forearm), sleeve cuff, short wrist and a hand
     that turns with the forearm. `hand` is the wrist point."""
     # pick the elbow side that hangs down and outward, like a relaxed real arm
     cands = [ik(shoulder, hand, length[0], length[1], b_) for b_ in (1, -1)]
     el = max(cands, key=lambda e: e[1] + 0.6 * (e[0] - shoulder[0]) * bend)
     wf = w * 0.8
+    ow = 5
+    if short:
+        # short sleeve: bare arm from just above the elbow, same skin and hand as everyone else
+        hem = lerp_pt(shoulder, el, 0.6)
+        p.line([shoulder, el], OUT, w * 0.74 + 2 * ow)
+        p.line([el, hand], OUT, wf * 0.66 + 2 * ow)
+        p.line([shoulder, hem], OUT, w * 1.06 + 2 * ow)
+        p.line([shoulder, el], skin, w * 0.74)
+        p.line([el, hand], skin, wf * 0.66)
+        p.line([shoulder, hem], sleeve, w * 1.06)
+        ang = math.atan2(hand[1] - el[1], hand[0] - el[0])
+        draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, -bend if thumb_side is None else thumb_side)
+        return el
     # cuff a little before the wrist so a bit of skin shows
     cuff = lerp_pt(el, hand, 0.86)
-    ow = 5
     # outlines first (one pass for the whole limb, so no seam at the elbow), then fills
     p.line([shoulder, el], OUT, w + 2 * ow)
     p.line([el, hand], OUT, wf * 0.62 + 2 * ow)
@@ -398,39 +413,42 @@ def sparkle(p, x, y, r, col=WHITE):
 
 def begleiter(p, x, y, sc=1.0, brow=0.0, mouth="neutral", eyes="open", hands=None, hand_kinds=("open", "open"),
               look=0.0, sweat=0.0):
-    """The caregiver: young man, green jacket with name tag. (x, y) = neck base.
-    brow: 0 neutral .. 1 angry, -1 worried/shocked."""
+    """The caregiver: young man, petrol-blue polo shirt (short sleeves) with name tag. (x, y) = neck base.
+    Skin and hands are drawn exactly like Oma's. brow: 0 neutral .. 1 angry, -1 worried/shocked."""
     def L(dx, dy):
         return (x + dx * sc, y + dy * sc)
 
     shL, shR = L(-112, 46), L(112, 46)
     if hands is None:
-        hands = (L(-140, 310), L(140, 310))
+        hands = (L(-136, 300), L(136, 300))
     shL, shR = _lift(shL, hands[0], sc), _lift(shR, hands[1], sc)
     p.rect(*L(-28, -36), *L(28, 14), SKIN_D, w=4)
-    # jacket
-    p.poly([L(-74, 0), L(74, 0), L(120, 26), L(142, 84), L(160, 760), L(-160, 760), L(-142, 84), L(-120, 26)], JACKET)
-    # t-shirt V
-    p.poly([L(-40, 0), L(40, 0), L(0, 70)], (226, 230, 234), w=4)
+    # polo shirt
+    p.poly([L(-72, 0), L(72, 0), L(118, 24), L(140, 80), L(150, 760), L(-150, 760), L(-140, 80), L(-118, 24)], POLO)
+    # soft side shading
+    p.poly([L(96, 120), L(136, 110), L(146, 760), L(110, 760)], POLO_D, w=0)
+    # neck opening + placket with buttons
+    p.poly([L(-30, -2), L(30, -2), L(16, 40), L(-16, 40)], SKIN_D, w=4)
+    p.rect(*L(-16, 30), *L(16, 140), POLO_D, r=4 * sc, w=4)
+    for i in range(2):
+        p.ell(*L(0, 62 + i * 46), 6 * sc, 6 * sc, WHITE, w=3)
     # collar flaps
-    p.poly([L(-74, 0), L(-38, -4), L(-6, 80), L(-46, 70)], JACKET_D, w=4)
-    p.poly([L(74, 0), L(38, -4), L(6, 80), L(46, 70)], JACKET_D, w=4)
-    # zip
-    p.line([L(0, 80), L(0, 760)], JACKET_D, 5 * sc)
-    # pocket line
-    p.line([L(-120, 330), L(-40, 330)], JACKET_D, 4 * sc)
+    p.poly([L(-74, 0), L(-30, -4), L(-12, 46), L(-58, 54)], POLO_L, w=4)
+    p.poly([L(74, 0), L(30, -4), L(12, 46), L(58, 54)], POLO_L, w=4)
     # name tag (no real name - privacy)
-    p.rect(*L(26, 116), *L(122, 168), WHITE, r=6 * sc, w=4)
-    p.rect(*L(26, 116), *L(122, 130), JACKET_D, r=4 * sc, w=0)
-    p.text(*L(74, 151), "Alltags-", F_BOLD, 12 * sc, OUT)
-    p.text(*L(74, 163), "begleiter", F_BOLD, 12 * sc, OUT)
-    arm(p, shL, hands[0], JACKET, SKIN_M, (138 * sc, 130 * sc), 50 * sc, bend=-1, hand_r=25 * sc, hand_kind=hand_kinds[0])
-    arm(p, shR, hands[1], JACKET, SKIN_M, (138 * sc, 130 * sc), 50 * sc, bend=1, hand_r=25 * sc, hand_kind=hand_kinds[1])
+    p.rect(*L(36, 120), *L(126, 170), WHITE, r=6 * sc, w=4)
+    p.rect(*L(36, 120), *L(126, 133), POLO_D, r=4 * sc, w=0)
+    p.text(*L(81, 152), "Alltags-", F_BOLD, 12 * sc, OUT)
+    p.text(*L(81, 164), "begleiter", F_BOLD, 12 * sc, OUT)
+    arm(p, shL, hands[0], POLO, SKIN, (136 * sc, 128 * sc), 48 * sc, bend=-1, hand_r=21 * sc * 1.08,
+        hand_kind=hand_kinds[0], short=True)
+    arm(p, shR, hands[1], POLO, SKIN, (136 * sc, 128 * sc), 48 * sc, bend=1, hand_r=21 * sc * 1.08,
+        hand_kind=hand_kinds[1], short=True)
 
     hx, hy = L(look * 8, -116)
-    p.ell(hx - 72 * sc, hy + 12 * sc, 15 * sc, 20 * sc, SKIN_M, w=4)
-    p.ell(hx + 72 * sc, hy + 12 * sc, 15 * sc, 20 * sc, SKIN_M, w=4)
-    p.ell(hx, hy + 6 * sc, 72 * sc, 82 * sc, SKIN_M)
+    p.ell(hx - 72 * sc, hy + 12 * sc, 15 * sc, 20 * sc, SKIN, w=4)
+    p.ell(hx + 72 * sc, hy + 12 * sc, 15 * sc, 20 * sc, SKIN, w=4)
+    p.ell(hx, hy + 6 * sc, 72 * sc, 82 * sc, SKIN)
     # hair
     p.poly([(hx - 76 * sc, hy + 4 * sc), (hx - 78 * sc, hy - 40 * sc), (hx - 50 * sc, hy - 78 * sc),
             (hx, hy - 92 * sc), (hx + 52 * sc, hy - 80 * sc), (hx + 80 * sc, hy - 44 * sc),
@@ -439,7 +457,7 @@ def begleiter(p, x, y, sc=1.0, brow=0.0, mouth="neutral", eyes="open", hands=Non
     fx = hx + look * 16 * sc
     ey = hy + 6 * sc
     # stubble shadow
-    p.ell(fx, ey + 52 * sc, 44 * sc, 22 * sc, lerp_col(SKIN_M, HAIR_BROWN, 0.12), w=0)
+    p.ell(fx, ey + 52 * sc, 44 * sc, 22 * sc, lerp_col(SKIN, HAIR_BROWN, 0.12), w=0)
     for s in (-1, 1):
         ex = fx + s * 28 * sc
         if eyes == "wide":
@@ -536,7 +554,7 @@ def teapot(p, x, y, sc=1.0, ang=0.0, col=(240, 244, 248), deco=(70, 120, 170)):
     return R(118, -52)
 
 
-def window(p, x0, y0, x1, y1, sky_top, sky_bot, t=0.0, night=0.0):
+def window(p, x0, y0, x1, y1, sky_top, sky_bot, t=0.0, night=0.0, frame=True):
     """Window with sky, tree and roofs."""
     steps = 24
     for i in range(steps):
@@ -565,7 +583,11 @@ def window(p, x0, y0, x1, y1, sky_top, sky_bot, t=0.0, night=0.0):
     p.rect(x0 + 60, y1 - 200, x0 + 80, y1, lerp_col((120, 90, 70), (50, 44, 50), night), w=0)
     for (dx, dy, r) in ((70, 260, 70), (30, 220, 54), (110, 220, 56), (70, 180, 52)):
         p.ell(x0 + dx + sway, y1 - dy, r, r, tree, w=0)
-    # frame and cross
+    if frame:
+        window_frame(p, x0, y0, x1, y1)
+
+
+def window_frame(p, x0, y0, x1, y1):
     p.rect(x0, y0, x1, y1, None, ol=(250, 248, 244), w=22)
     p.rect(x0 - 11, y0 - 11, x1 + 11, y1 + 11, None, ol=OUT, w=5)
     p.rect(x0 + 11, y0 + 11, x1 - 11, y1 - 11, None, ol=OUT, w=4)
@@ -709,7 +731,7 @@ class Video:
     captions: [(start, end, text)], fade: crossfade seconds at scene starts."""
 
     def __init__(self, scenes, captions, duration, caption_y=600, fade=0.25, hard_cuts=(), caption_ys=None,
-                 vignette_strength=110, audio=None, timewarp=None):
+                 vignette_strength=110, audio=None, timewarp=None, transitions=None):
         self.scenes = scenes
         self.captions = captions
         self.duration = duration
@@ -719,6 +741,7 @@ class Video:
         self.hard_cuts = set(hard_cuts)
         self.vig = vignette_strength
         self.audio = audio                  # voiceover file (None = silent track)
+        self.transitions = transitions or {}  # {scene_start: "fade" | "whip" | "flash" | "cut"}
         self.timewarp = timewarp            # [(t_video, t_story), ...] so the picture follows the voice
 
     def story_time(self, t):
@@ -740,10 +763,23 @@ class Video:
         t = self.story_time(t)
         idx = max(i for i, (s, _, _) in enumerate(self.scenes) if t >= s - 1e-9)
         s = self.scenes[idx][0]
+        kind = self.transitions.get(s, "cut" if s in self.hard_cuts else "fade")
         img = self.scene_frame(idx, t)
-        if idx > 0 and t - s < self.fade and s not in self.hard_cuts:
+        if idx > 0 and kind == "fade" and t - s < self.fade:
             prev = self.scene_frame(idx - 1, t)
             img = Image.blend(prev, img, ease_io((t - s) / self.fade))
+        elif idx > 0 and kind == "whip" and t - s < WHIP:
+            # fast swipe: old shot flies out to the left, new one in from the right, motion-blurred
+            u = ease_io((t - s) / WHIP)
+            prev = self.scene_frame(idx - 1, t)
+            off = int(u * W)
+            canvas = Image.new("RGBA", (W, H))
+            canvas.paste(_hblur(prev, 1 - abs(u - 0.5) * 2), (-off, 0))
+            canvas.paste(_hblur(img, 1 - abs(u - 0.5) * 2), (W - off, 0))
+            img = canvas
+        elif kind == "flash" and t - s < 0.3:
+            a = 1 - (t - s) / 0.3
+            img = Image.blend(img, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.9 * a * a)
         if self.vig:
             img.alpha_composite(vignette(self.vig))
         for ci, (cs, ce, text) in enumerate(self.captions):
@@ -784,6 +820,24 @@ class Video:
         ff.stdin.close()
         ff.wait()
         print("wrote", out)
+
+
+WHIP = 0.28
+
+
+def _hblur(img, amount):
+    """Cheap horizontal motion blur."""
+    if amount <= 0.05:
+        return img
+    k = max(2, int(48 * amount))
+    return img.resize((max(8, W // k), H), Image.BILINEAR).resize((W, H), Image.BILINEAR)
+
+
+def burst(p, x, y, r0, r1, n=10, col=WHITE, w=10, rot=0.0):
+    """Impact / pop lines radiating from (x, y)."""
+    for i in range(n):
+        a = rot + i / n * math.pi * 2
+        p.line([(x + math.cos(a) * r0, y + math.sin(a) * r0), (x + math.cos(a) * r1, y + math.sin(a) * r1)], col, w)
 
 
 _VIDEO = [None]

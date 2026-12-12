@@ -82,7 +82,8 @@ python3 render.py preview 5 30 # Standbilder
 ## Serie „Alltagsbegleiter“ (5 Kurzgeschichten à 36–39 s)
 
 Zeichentrick-Look (flache Formen, dunkle Konturen, warme Farben), 1080×1920, 30 fps.
-Hauptfigur: Alltagsbegleiter in grüner Jacke mit Namensschild (ohne echten Namen).
+Hauptfigur: Alltagsbegleiter im petrolblauen Polohemd (kurze Ärmel) mit Namensschild (ohne echten Namen);
+Haut und Hände sind genauso gezeichnet wie bei Oma.
 Große, mittige Einblendungen (max. 8–10 Wörter) ab 0:00, erstes Bild immer in Bewegung,
 Wendung kurz vor Schluss, Ende = Frage auf schwarzem Grund. **Erzählstimme von ElevenLabs**
 (Stimme „Chris Beck – Warm Stories“, Modell eleven_v4, Audio-Tags wie [softly]/[angry]/[sad]); das Bild ist
@@ -97,12 +98,12 @@ Alle Namen und Details sind erfunden.
 
 | Zeit | Bild | Text |
 |---|---|---|
-| 0–3 | Spiegel, sie steckt sich die Brosche an (Kamera fährt ran) | Jeden Sonntag deckt sie den Tisch für ihre Tochter. |
-| 3–8 | Tisch am Fenster, zwei Tassen, Kuchen, leerer Stuhl | Sie ist 92. Die Tochter hat nie abgesagt. / Sie ist nur nie gekommen. |
-| 8–13 | Wanduhr rast 14:00 → 18:00, Abreißkalender „Sonntag“ 2023–2026 | Drei Jahre lang. Jeden Sonntag. |
-| 13–19 | Begleiter ballt die Faust, holt das Handy („Tochter“) | Ich war wütend auf diese Tochter. / Ich wollte sie anrufen. |
-| 19–25 | Hände suchen im Schrank: Karte mit Nummer, Sterbeurkunde → Schock-Gesicht | Im Schrank fand ich ihre Nummer. / Und eine Sterbeurkunde. |
-| 25–31 | Nahaufnahme Urkunde, Datum rot umkreist, handschriftlich „Sonntag.“ | Ihre Tochter ist seit 12 Jahren tot. / Gestorben an einem Sonntag. |
+| 0–3 | HOOK: Nahaufnahme Gesicht + Brosche, Funkel-Blitz, schneller Zoom zurück zum Spiegel | Jeden Sonntag deckt sie den Tisch für ihre Tochter. |
+| 3–8 | Ihre Hand stellt die zweite Tasse hin (Klirr) → am Fenster: ein Auto kommt, Hoffnung, fährt weiter | Sie ist 92. Die Tochter hat nie abgesagt. / Sie ist nur nie gekommen. |
+| 8–13 | Wanduhr rast 14:00 → 18:00 mit Bewegungsspuren, Kalenderblätter „Sonntag“ fliegen davon | Drei Jahre lang. Jeden Sonntag. |
+| 13–19 | Weißblitz; er knallt die Faust auf die Kommode (Wackeln, Sachen hüpfen), greift das Handy („Tochter“) | Ich war wütend auf diese Tochter. / Ich wollte sie anrufen. |
+| 19–25 | Schranktüren schwingen auf, Hände wühlen, Foto fliegt raus, Karte mit Nummer, Sterbeurkunde → Blitz + Schock-Zoom | Im Schrank fand ich ihre Nummer. / Und eine Sterbeurkunde. |
+| 25–31 | Urkunde klatscht auf den Tisch, Datum rot umkreist, handschriftlich „Sonntag.“ | Ihre Tochter ist seit 12 Jahren tot. / Gestorben an einem Sonntag. |
 | 31–35 | Abends: sie lächelt und schenkt die zweite Tasse ein | Sie weiß es. Sie deckt trotzdem. |
 | 35–38 | Schwarz | Und du hast auch zuerst über die Tochter geurteilt, oder? |
 
@@ -117,4 +118,5 @@ python3 v1_sonntag.py preview 0 10 29  # Standbilder -> build/stills/
   Einblendungen (`*Wort*` = gelb hervorgehoben), Vignette, Überblendungen, ffmpeg-Ausgabe mit Stimme.
   Arme: verjüngt, Ellbogen hängt automatisch nach unten/außen, Hände drehen mit dem Unterarm,
   Bewegungen auf Bogenbahnen mit weichem Ausschwingen (`move`), Ruhebewegung (`idle`), Schulter hebt sich mit.
+  Übergänge pro Szene: `fade`, `whip` (Wisch mit Bewegungsunschärfe), `flash` (Weißblitz), `cut`.
 - `src/alltag/v1_sonntag.py` – Szenen und Texte von Video 1.
