@@ -73,7 +73,7 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"erzaehler": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
+SPEAKER_COL = {"erzaehler": (255, 255, 255), "erzaehler_hook": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED, HOOK, CTA  # noqa: E402
@@ -116,7 +116,7 @@ for key, segs in SCENES:
     for spk, cs, ce, pause, *fx in segs:
         _c += pause
         words = [((w["start"] - cs) / SPEED + _c, (w["end"] - cs) / SPEED + _c, w["text"])
-                 for w in TAKES[spk]["words"] if cs <= w["start"] and w["end"] <= ce + 0.02]
+                 for w in TAKES[spk]["words"] if cs <= w["start"] and w["end"] <= ce + 0.02 and w["text"] != "–"]
         dur = (ce - cs) / SPEED
         SEGS.append({"scene": key, "spk": spk, "g0": _c, "g1": _c + dur, "cs": cs, "ce": ce,
                      "words": words, "fx": fx[0] if fx else None})
@@ -1360,8 +1360,8 @@ def sh_oma1(P, T):
     oma_at_till(P, T, sad=True)
 
 
-def sh_oma2(P, T):
-    t = T - SH["oma2"]
+def sh_oma2(P, T, key="oma2"):
+    t = T - SH[key]
     tears = (clamp01(t / 2.0),) if t > 0.3 else ()
     figure(P, "oma", OMA_X, mouth="tremble", eyes="wet", brows="sad", look=(0.5, 0.1), tears=tears, **face_o(T))
 
@@ -1372,9 +1372,9 @@ def sh_blick(P, T):
            blink=blinking(T, 2))
 
 
-def sh_faust(P, T):
+def sh_faust(P, T, key="faust"):
     """Close-up: your hand clenches the slip deep in the coat pocket (trembling)."""
-    t = T - SH["faust"]
+    t = T - SH[key]
     jig = math.sin(t * 50) * 4 * clamp01(t / 0.4)
     py = 920
     P.stroke([(1040, 150), (820, 500), (600 + jig, 820)], PARKA, 190)
@@ -1410,12 +1410,33 @@ def sh_finale(P, T):
         hand(P, xd + sx * 110, cy + 430, 36, SKIN["du"], angle=90 - sx * 90)
 
 
+def sh_xschein(P, T):
+    """Hook: the winning slip, all six crosses glowing."""
+    ticket(P, 540, 700, 860, ang=-4 + 1.5 * math.sin(T * 3), marks=6)
+
+
+def sh_xmantel(P, T):
+    """Hook: the 12 € coat, close."""
+    t = T - SH["x_mantel"]
+    coat(P, 540, 470 - 12 * ease_out(clamp01(t / 0.4)), 1.45)
+
+
+def sh_xoma(P, T):
+    sh_oma2(P, T, "x_oma")
+
+
+def sh_xfaust(P, T):
+    sh_faust(P, T, "x_faust")
+
+
 # visual cuts, independent of the audio segments
 SH = {}
 SHOTLIST = [
-    ("h_tasche", lambda: 0.0),
-    ("h_handy", lambda: 1.15),
-    ("laden", lambda: 2.3),
+    ("x_schein", lambda: 0.0),
+    ("x_mantel", lambda: wt("hook1", "in") - 0.1),
+    ("x_oma", lambda: sstart("hook2") - 0.1),
+    ("x_faust", lambda: wt("hook2", "zurück") - 0.05),
+    ("laden", lambda: sstart("a") + 0.25),
     ("fund", lambda: sstart("c")),
     ("schein", lambda: sstart("e")),
     ("anonym", lambda: sstart("g")),
@@ -1445,6 +1466,10 @@ WARM = (760, 520, 1100, 0.35, (255, 230, 180))
 NIGHT = (790, 760, 900, 0.30, (255, 220, 160))
 CU = cam_cu(OMA_X)
 SHOTS = {
+    "x_schein": (set_table, sh_xschein, CAM_ID, ((255, 230, 190), 0.06), (540, 700, 900, 0.45, (255, 240, 200))),
+    "x_mantel": (set_laden, sh_xmantel, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.40, (255, 240, 200))),
+    "x_oma": (set_kasse, sh_xoma, CU, ((240, 220, 210), 0.08), (540, 700, 800, 0.35, (255, 230, 200))),
+    "x_faust": (set_wool, sh_xfaust, CAM_ID, ((230, 225, 230), 0.08), (540, 1000, 800, 0.35, (255, 236, 200))),
     "h_tasche": (set_wool, sh_tasche, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.35, (255, 240, 200))),
     "h_handy": (set_laden, sh_handy, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.40, (255, 240, 200))),
     "laden": (set_laden, sh_laden, CAM_STAND, ((255, 236, 200), 0.06), WARM),
@@ -1475,7 +1500,7 @@ def vignette():
 
 
 _SET_CACHE = {}
-BLUR = {"h_tasche": 1.5, "h_handy": 8.0, "fund": 5.0, "schein": 2.0, "anonym": 2.0, "uhr": 1.5, "mahnung": 2.0,
+BLUR = {"x_schein": 2.0, "x_mantel": 8.0, "x_oma": 6.5, "x_faust": 1.5, "h_tasche": 1.5, "h_handy": 8.0, "fund": 5.0, "schein": 2.0, "anonym": 2.0, "uhr": 1.5, "mahnung": 2.0,
         "zeichnung": 2.0, "oma1": 4.0, "oma2": 6.5, "blick": 6.5, "faust": 1.5}
 
 
@@ -1589,18 +1614,15 @@ def finish(a, n):
     return a + grain(0) * 0.7   # static fine grain: keeps the file small
 
 
-HOOK_END = 2.3
-
-
-def counter(im, T):
+def counter(im, T, t0=None, dur=2.0, y=1105):
     """Amount counting up to 1.200.000 € over the slip close-up."""
-    t0 = sstart("f")
-    p = ease_out(clamp01((T - t0) / 2.0))
+    t0 = sstart("f") if t0 is None else t0
+    p = ease_out(clamp01((T - t0) / dur))
     val = int(round(1_200_000 * p / 1000)) * 1000
     s = f"{val:,}".replace(",", ".") + " €"
     size = 112 * (1 + 0.08 * (p >= 1) * math.sin(T * 12))
     d = ImageDraw.Draw(im)
-    d.text((SAFE_CX, 1105), s, font=font(F_DV, size), fill=YELLOW, anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
+    d.text((SAFE_CX, y), s, font=font(F_DV, size), fill=YELLOW, anchor="mm", stroke_width=8, stroke_fill=(0, 0, 0))
 
 
 def vote(im, T):
@@ -1623,16 +1645,24 @@ def vote(im, T):
         d.text((x0 + 100, y), txt, font=font(F_DV, 46 * p + 1), fill=WHITE, anchor="lm")
 
 
+def HOOK_END():
+    return SH["laden"]
+
+
 def overlays(im, T):
     key = shot_at(T)
-    if T < HOOK_END:
+    if T < HOOK_END():
         pill2(im, HOOK, TITLE_Y, size=56, fill=YELLOW)
     elif key == "finale":
         pill2(im, CTA, TITLE_Y, size=54, fill=YELLOW)
     else:
         pill2(im, TITLE, TITLE_Y, size=54)
-    if key == "laden" and T > wt("b", "zwölf"):
-        sticker(im, "Nur 12 €!", 455, T - wt("b", "zwölf"))
+    if key == "x_schein":
+        counter(im, T, t0=0.05, dur=1.2, y=1110)
+    if key == "x_mantel" and T > wt("hook1", "zwölf"):
+        sticker(im, "Preis: 12 €", 1150, T - wt("hook1", "zwölf"))
+    if key == "x_faust":
+        sticker(im, "Und jetzt?", 455, T - SH["x_faust"])
     if key == "schein" and T >= sstart("f"):
         counter(im, T)
     if key == "anonym" and T > wt("h", "Wer"):
@@ -1773,12 +1803,17 @@ def add_sfx(fx, n):
         if e > a:
             fx[a:e] += sig[:e - a] * g
 
-    put(0.0, rustle(0.6, 0.30))                              # slip pulled out of the pocket
-    put(1.15, whoosh(0.3, 400, 3000, 0.16))
-    put(1.2, chime(0.16))                                    # 6 RICHTIGE
-    put(2.3, whoosh(0.3, 400, 3000, 0.14))
+    for k in range(18):                                      # hook counter ticks up to 1.200.000 €
+        put(0.05 + 1.2 * (1 - (1 - k / 18) ** 0.5), tick(0.10, 2600))
+    put(1.25, chime(0.14))
+    put(SH["x_mantel"], whoosh(0.3, 400, 3000, 0.15))
+    put(wt("hook1", "zwölf"), tone_(1320, 0.4, 0.12, 9, (1.0, 0.4)))   # price tag "pling"
+    put(SH["x_oma"], thud(0.30))
+    put(SH["x_oma"] + 0.1, tone_(220, 1.4, 0.05, 1.5, (1.0, 0.5, 0.25)))
+    put(SH["x_faust"], rustle(0.35, 0.22))
+    put(SH["x_faust"] + 0.1, heartbeat(0.45))
+    put(SH["laden"], whoosh(0.3, 400, 3000, 0.14))
     put(SH["laden"] + 0.1, rustle(0.45, 0.12))               # coat on the hanger
-    put(wt("b", "zwölf"), tone_(1320, 0.4, 0.12, 9, (1.0, 0.4)))   # price tag "pling"
     put(SH["fund"] + 0.05, rustle(0.4, 0.22))                # slip out of the inner pocket
     put(SH["fund"] + 0.3, tone_(1760, 0.6, 0.08, 6, (1.0, 0.5)))
     for k in range(6):                                       # crosses light up

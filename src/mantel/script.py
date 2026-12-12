@@ -6,12 +6,13 @@ Jede Szene: Liste von (Sprecher, clip_start, clip_end, pause_davor). Lange Sprec
 Die Bildwechsel (SHOTS in render.py) laufen unabhängig von diesen Audio-Segmenten.
 """
 TITLE = "Der Mantel für 12 €"
-HOOK = "6 Richtige – im Mantel für 12 €"
+HOOK = "1,2 Mio. € – oder ihr Mantel?"
 CTA = "Was würdest du tun? A oder B?"
 
 SCENES = [
-    ("a", [("erzaehler", 0.00, 4.30, 0.05)]),     # Drei Tage vor Weihnachten … Mantel.
-    ("b", [("erzaehler", 4.45, 5.80, 0.10)]),     # Für zwölf Euro.
+    ("hook1", [("erzaehler_hook", 0.00, 4.15, 0.02)]),   # Eins Komma zwei Millionen Euro – in einem Mantel für zwölf Euro.
+    ("hook2", [("erzaehler_hook", 4.72, 7.45, 0.15)]),   # Und dann will ihn eine alte Frau zurück.
+    ("a", [("erzaehler", 0.00, 4.30, 0.45)]),     # Drei Tage vor Weihnachten … Mantel.
     ("c", [("erzaehler", 6.05, 7.25, 0.15)]),     # In der Innentasche:
     ("d", [("erzaehler", 7.50, 8.80, 0.05)]),     # ein Lottoschein.
     ("e", [("erzaehler", 8.90, 10.00, 0.10)]),    # Sechs Richtige.
@@ -29,7 +30,7 @@ SCENES = [
     ("p", [("erzaehler", 35.70, 37.10, 0.15)]),   # Oder nur den Mantel?
 ]
 
-SPEED = 1.05
+SPEED = 1.08
 
-PUNCH = {"zwölf", "Lottoschein.", "Richtige.", "Millionen", "anonym.", "Morgen", "Mahnung", "Fahrrad",
+PUNCH = {"zwölf", "zurück.", "Euro.", "Lottoschein.", "Richtige.", "Millionen", "anonym.", "Morgen", "Mahnung", "Fahrrad",
          "gestorben.", "nichts.", "Schein?", "Mantel?"}

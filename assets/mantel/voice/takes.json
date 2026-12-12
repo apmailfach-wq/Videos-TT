@@ -588,5 +588,116 @@
     "end": 9.84
    }
   ]
+ },
+ "erzaehler_hook": {
+  "voice": "Hendryk - Warm German Narrator",
+  "voice_id": "E24smZIjLKOHpdyhkYjY",
+  "model": "eleven_v4",
+  "prompt": "[urgent] Eins Komma zwei Millionen Euro – in einem Mantel für zwölf Euro. [dramatic pause] Und dann will ihn eine alte Frau zurück.",
+  "chosen": "take2",
+  "file": "erzaehler_hook_take2.mp3",
+  "duration": 7.36,
+  "words": [
+   {
+    "text": "Eins",
+    "start": 0.08,
+    "end": 0.24
+   },
+   {
+    "text": "Komma",
+    "start": 0.32,
+    "end": 0.48
+   },
+   {
+    "text": "zwei",
+    "start": 0.64,
+    "end": 0.8
+   },
+   {
+    "text": "Millionen",
+    "start": 0.96,
+    "end": 1.36
+   },
+   {
+    "text": "Euro",
+    "start": 1.52,
+    "end": 1.84
+   },
+   {
+    "text": "–",
+    "start": 2.16,
+    "end": 2.213
+   },
+   {
+    "text": "in",
+    "start": 2.267,
+    "end": 2.32
+   },
+   {
+    "text": "einem",
+    "start": 2.4,
+    "end": 2.56
+   },
+   {
+    "text": "Mantel",
+    "start": 2.6,
+    "end": 2.88
+   },
+   {
+    "text": "für",
+    "start": 3.0,
+    "end": 3.12
+   },
+   {
+    "text": "zwölf",
+    "start": 3.2,
+    "end": 3.44
+   },
+   {
+    "text": "Euro.",
+    "start": 3.6,
+    "end": 4.04
+   },
+   {
+    "text": "Und",
+    "start": 4.8,
+    "end": 4.96
+   },
+   {
+    "text": "dann",
+    "start": 5.04,
+    "end": 5.28
+   },
+   {
+    "text": "will",
+    "start": 5.36,
+    "end": 5.44
+   },
+   {
+    "text": "ihn",
+    "start": 5.52,
+    "end": 5.6
+   },
+   {
+    "text": "eine",
+    "start": 5.64,
+    "end": 5.84
+   },
+   {
+    "text": "alte",
+    "start": 5.92,
+    "end": 6.08
+   },
+   {
+    "text": "Frau",
+    "start": 6.24,
+    "end": 6.48
+   },
+   {
+    "text": "zurück.",
+    "start": 6.56,
+    "end": 7.36
+   }
+  ]
  }
 }
