@@ -699,5 +699,306 @@
     "end": 7.36
    }
   ]
+ },
+ "erzaehler_geld": {
+  "voice": "Hendryk - Warm German Narrator",
+  "voice_id": "E24smZIjLKOHpdyhkYjY",
+  "model": "eleven_v4",
+  "note": "Neufassung ohne Lotto (TikTok-Richtlinien): Umschlag mit 50.000 € Bargeld",
+  "chosen": "take1",
+  "file": "erzaehler_geld_take1.mp3",
+  "duration": 23.76,
+  "words": [
+   {
+    "text": "Fünfzigtausend",
+    "start": 0.16,
+    "end": 0.88
+   },
+   {
+    "text": "Euro",
+    "start": 1.04,
+    "end": 1.36
+   },
+   {
+    "text": "–",
+    "start": 1.68,
+    "end": 1.707
+   },
+   {
+    "text": "in",
+    "start": 1.733,
+    "end": 1.76
+   },
+   {
+    "text": "einem",
+    "start": 1.84,
+    "end": 2.08
+   },
+   {
+    "text": "Mantel",
+    "start": 2.133,
+    "end": 2.4
+   },
+   {
+    "text": "für",
+    "start": 2.52,
+    "end": 2.64
+   },
+   {
+    "text": "zwölf",
+    "start": 2.72,
+    "end": 2.96
+   },
+   {
+    "text": "Euro.",
+    "start": 3.12,
+    "end": 3.6
+   },
+   {
+    "text": "Und",
+    "start": 4.36,
+    "end": 4.48
+   },
+   {
+    "text": "dann",
+    "start": 4.52,
+    "end": 4.72
+   },
+   {
+    "text": "will",
+    "start": 4.8,
+    "end": 4.88
+   },
+   {
+    "text": "ihn",
+    "start": 4.96,
+    "end": 5.12
+   },
+   {
+    "text": "eine",
+    "start": 5.2,
+    "end": 5.36
+   },
+   {
+    "text": "alte",
+    "start": 5.48,
+    "end": 5.6
+   },
+   {
+    "text": "Frau",
+    "start": 5.68,
+    "end": 5.92
+   },
+   {
+    "text": "zurück.",
+    "start": 6.0,
+    "end": 6.48
+   },
+   {
+    "text": "In",
+    "start": 6.96,
+    "end": 7.04
+   },
+   {
+    "text": "der",
+    "start": 7.08,
+    "end": 7.12
+   },
+   {
+    "text": "Innentasche:",
+    "start": 7.2,
+    "end": 7.92
+   },
+   {
+    "text": "ein",
+    "start": 8.24,
+    "end": 8.4
+   },
+   {
+    "text": "Umschlag.",
+    "start": 8.48,
+    "end": 9.28
+   },
+   {
+    "text": "Fünfzigtausend",
+    "start": 9.52,
+    "end": 10.48
+   },
+   {
+    "text": "Euro.",
+    "start": 10.56,
+    "end": 11.12
+   },
+   {
+    "text": "In",
+    "start": 11.28,
+    "end": 11.36
+   },
+   {
+    "text": "bar.",
+    "start": 11.52,
+    "end": 11.84
+   },
+   {
+    "text": "Kein",
+    "start": 12.24,
+    "end": 12.48
+   },
+   {
+    "text": "Name.",
+    "start": 12.56,
+    "end": 13.0
+   },
+   {
+    "text": "Keine",
+    "start": 13.12,
+    "end": 13.36
+   },
+   {
+    "text": "Quittung.",
+    "start": 13.44,
+    "end": 14.04
+   },
+   {
+    "text": "Niemand",
+    "start": 14.24,
+    "end": 14.56
+   },
+   {
+    "text": "weiß",
+    "start": 14.64,
+    "end": 14.88
+   },
+   {
+    "text": "davon.",
+    "start": 14.92,
+    "end": 15.36
+   },
+   {
+    "text": "Sie",
+    "start": 16.053,
+    "end": 16.08
+   },
+   {
+    "text": "will",
+    "start": 16.16,
+    "end": 16.32
+   },
+   {
+    "text": "nur",
+    "start": 16.36,
+    "end": 16.48
+   },
+   {
+    "text": "den",
+    "start": 16.56,
+    "end": 16.64
+   },
+   {
+    "text": "Mantel",
+    "start": 16.72,
+    "end": 17.04
+   },
+   {
+    "text": "zurück.",
+    "start": 17.12,
+    "end": 17.6
+   },
+   {
+    "text": "Von",
+    "start": 18.0,
+    "end": 18.08
+   },
+   {
+    "text": "dem",
+    "start": 18.16,
+    "end": 18.24
+   },
+   {
+    "text": "Geld",
+    "start": 18.32,
+    "end": 18.56
+   },
+   {
+    "text": "weiß",
+    "start": 18.64,
+    "end": 18.8
+   },
+   {
+    "text": "sie",
+    "start": 18.88,
+    "end": 18.96
+   },
+   {
+    "text": "nichts.",
+    "start": 19.0,
+    "end": 19.44
+   },
+   {
+    "text": "Gibst",
+    "start": 20.0,
+    "end": 20.24
+   },
+   {
+    "text": "du",
+    "start": 20.28,
+    "end": 20.32
+   },
+   {
+    "text": "ihr",
+    "start": 20.36,
+    "end": 20.48
+   },
+   {
+    "text": "den",
+    "start": 20.56,
+    "end": 20.64
+   },
+   {
+    "text": "Mantel",
+    "start": 20.72,
+    "end": 21.12
+   },
+   {
+    "text": "–",
+    "start": 21.36,
+    "end": 21.413
+   },
+   {
+    "text": "mit",
+    "start": 21.467,
+    "end": 21.52
+   },
+   {
+    "text": "dem",
+    "start": 21.6,
+    "end": 21.68
+   },
+   {
+    "text": "Geld?",
+    "start": 21.76,
+    "end": 22.32
+   },
+   {
+    "text": "Oder",
+    "start": 22.56,
+    "end": 22.72
+   },
+   {
+    "text": "nur",
+    "start": 22.8,
+    "end": 22.88
+   },
+   {
+    "text": "den",
+    "start": 22.96,
+    "end": 23.12
+   },
+   {
+    "text": "Mantel?",
+    "start": 23.16,
+    "end": 23.84
+   }
+  ]
  }
 }

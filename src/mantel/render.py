@@ -73,7 +73,7 @@ RED = (214, 58, 64)
 SNOW = (238, 243, 250)
 TEAR = (120, 190, 240)
 YELLOW = (255, 214, 50)
-SPEAKER_COL = {"erzaehler": (255, 255, 255), "erzaehler_hook": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
+SPEAKER_COL = {"erzaehler": (255, 255, 255), "erzaehler_geld": (255, 255, 255), "erzaehler_hook": (255, 255, 255), "oma": (255, 196, 150), "kevin": (255, 255, 255), "kowalski": (160, 214, 255), "doris": (255, 190, 220), "kevin_nie": (255, 255, 255), "kowalski_brauch": (160, 214, 255)}
 
 sys.path.insert(0, str(HERE))
 from script import SCENES, PUNCH, TITLE, SPEED, HOOK, CTA  # noqa: E402
@@ -863,52 +863,62 @@ def heart(P, x, y, r, col=RED, w=OW * 0.6):
     P.poly(pts, col, w=w)
 
 
-WIN = (3, 11, 19, 27, 38, 45)
-
-
-@lru_cache(maxsize=64)
-def ticket_img(wpx, marks=0):
-    """Lotto slip (crumpled paper) as an RGBA layer, wpx wide; `marks` = glowing circles behind the crosses."""
-    hpx = int(wpx * 0.6)
-    pad = int(wpx * 0.04)
-    im = Image.new("RGBA", (wpx + 2 * pad, hpx + 2 * pad), (0, 0, 0, 0))
+@lru_cache(maxsize=8)
+def note_img(wpx):
+    """50-euro banknote (stylised, orange)."""
+    hpx = int(wpx * 0.53)
+    im = Image.new("RGBA", (wpx + 4, hpx + 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    lw = max(2, int(wpx * 0.01))
-    x0, y0, x1, y1 = pad, pad, pad + wpx, pad + hpx
-    d.rounded_rectangle((x0, y0, x1, y1), radius=wpx * 0.02, fill=(252, 248, 232), outline=OL, width=lw)
-    rnd = random.Random(4)
-    for _ in range(5):   # crumple creases
-        a, b = (x0 + rnd.uniform(0, wpx), y0), (x0 + rnd.uniform(0, wpx), y1)
-        d.line([a, b], fill=(226, 220, 200), width=max(1, lw // 2))
-    d.rounded_rectangle((x0, y0, x1, y0 + hpx * 0.2), radius=wpx * 0.02, fill=(214, 44, 52), outline=OL, width=lw)
-    d.text(((x0 + x1) / 2, y0 + hpx * 0.1), "LOTTO 6aus49", font=font(F_DV, hpx * 0.12), fill=WHITE, anchor="mm")
-    gx0, gy0, gw, gh = x0 + wpx * 0.05, y0 + hpx * 0.26, wpx * 0.56, hpx * 0.68
-    cw, ch = gw / 7, gh / 7
-    fn = font(F_DV, ch * 0.42)
-    for n in range(1, 50):
-        r, c = (n - 1) // 7, (n - 1) % 7
-        bx, by = gx0 + c * cw, gy0 + r * ch
-        cx, cy = bx + cw / 2, by + ch / 2
-        if n in WIN and WIN.index(n) < marks:
-            d.ellipse((cx - cw * 0.62, cy - ch * 0.62, cx + cw * 0.62, cy + ch * 0.62), fill=(255, 214, 50))
-        d.rectangle((bx + cw * 0.1, by + ch * 0.1, bx + cw * 0.9, by + ch * 0.9), outline=(214, 90, 90), width=max(1, lw // 2))
-        d.text((cx, cy), str(n), font=fn, fill=(200, 70, 70), anchor="mm")
-        if n in WIN:
-            k = cw * 0.36
-            for s in (1, -1):
-                d.line([(cx - k, cy - s * k), (cx + k, cy + s * k)], fill=INKB, width=max(2, int(lw * 1.3)))
-    tx = x0 + wpx * 0.8
-    for k, (t, sz) in enumerate((("Ziehung", 0.06), ("Sa 19.12.", 0.075), ("Spielschein", 0.05),
-                                 ("Einsatz 1,20 €", 0.05))):
-        d.text((tx, y0 + hpx * (0.32 + k * 0.11)), t, font=font(F_DV, hpx * sz), fill=OL, anchor="mm")
-    for k in range(26):   # barcode
-        bx = x0 + wpx * 0.67 + k * wpx * 0.0105
-        d.rectangle((bx, y0 + hpx * 0.78, bx + wpx * (0.004 if k % 3 else 0.007), y0 + hpx * 0.92), fill=OL)
+    lw = max(2, int(wpx * 0.012))
+    d.rounded_rectangle((2, 2, wpx + 2, hpx + 2), radius=wpx * 0.03, fill=(238, 156, 84), outline=(150, 84, 40), width=lw)
+    d.rounded_rectangle((wpx * 0.06, hpx * 0.1, wpx * 0.94, hpx * 0.9), radius=wpx * 0.02, outline=(214, 128, 60), width=lw)
+    d.ellipse((wpx * 0.12, hpx * 0.24, wpx * 0.42, hpx * 0.8), fill=(246, 190, 130), outline=(200, 110, 50), width=lw)
+    d.text((wpx * 0.75, hpx * 0.42), "50", font=font(F_DV, hpx * 0.42), fill=(130, 64, 24), anchor="mm")
+    d.text((wpx * 0.75, hpx * 0.76), "EURO", font=font(F_DV, hpx * 0.14), fill=(130, 64, 24), anchor="mm")
     return im
 
 
-def ticket(P, x, y, ww, ang=0, marks=0):
-    P.paste(ticket_img(max(8, int(ww * P.z * SS)), marks), (x, y), ang)
+@lru_cache(maxsize=8)
+def bundle_img(wpx):
+    """Bundle of 50-euro notes with a paper band."""
+    n = note_img(wpx)
+    im = Image.new("RGBA", (n.width + int(wpx * 0.06), n.height + int(wpx * 0.08)), (0, 0, 0, 0))
+    for k in range(4, -1, -1):
+        im.alpha_composite(n, (int(k * wpx * 0.012), int(k * wpx * 0.016)))
+    d = ImageDraw.Draw(im)
+    bx = wpx * 0.46
+    d.rectangle((bx, 0, bx + wpx * 0.14, n.height + wpx * 0.06), fill=(250, 246, 236), outline=OL, width=max(2, int(wpx * 0.01)))
+    d.text((bx + wpx * 0.07, n.height / 2 + wpx * 0.03), "5000", font=font(F_DV, wpx * 0.07), fill=OL, anchor="mm")
+    return im.rotate(0)
+
+
+@lru_cache(maxsize=32)
+def envelope_img(wpx, notes=True):
+    """Brown envelope without name or address; a few banknotes stick out at the top."""
+    hpx = int(wpx * 0.62)
+    top = int(wpx * 0.3) if notes else int(wpx * 0.04)
+    im = Image.new("RGBA", (wpx + 8, hpx + top + 8), (0, 0, 0, 0))
+    lw = max(2, int(wpx * 0.012))
+    if notes:
+        nt = note_img(int(wpx * 0.8))
+        for k, (dx, ang) in enumerate(((0.06, 8), (0.12, -4), (0.16, 3))):
+            r = nt.rotate(ang, expand=True, resample=Image.BICUBIC)
+            im.alpha_composite(r, (int(wpx * dx), int(k * wpx * 0.03)))
+    d = ImageDraw.Draw(im)
+    y0 = top
+    d.rectangle((4, y0, wpx + 4, y0 + hpx), fill=(214, 178, 120), outline=OL, width=lw)
+    d.polygon([(4, y0 + hpx), (wpx / 2 + 4, y0 + hpx * 0.42), (wpx + 4, y0 + hpx)], fill=(200, 162, 104), outline=OL)
+    d.line([(4, y0), (wpx * 0.2, y0 + hpx * 0.5), (4, y0 + hpx)], fill=(170, 134, 84), width=lw)
+    d.line([(wpx + 4, y0), (wpx * 0.8 + 8, y0 + hpx * 0.5), (wpx + 4, y0 + hpx)], fill=(170, 134, 84), width=lw)
+    return im
+
+
+def umschlag(P, x, y, ww, ang=0, notes=True):
+    P.paste(envelope_img(max(8, int(ww * P.z * SS)), notes), (x, y), ang)
+
+
+def bundle(P, x, y, ww, ang=0):
+    P.paste(bundle_img(max(8, int(ww * P.z * SS))), (x, y), ang)
 
 
 @lru_cache(maxsize=16)
@@ -1141,55 +1151,6 @@ def chair(P, x, seat, col=(140, 90, 56)):
 DU_X = 540
 
 
-def sh_tasche(P, T):
-    """Hook 1: a hand pulls a crumpled lotto slip out of the coat pocket."""
-    p = ease_out(clamp01(T / 0.7))
-    hx, hy = 560, lerp(1240, 860, p)
-    py = 960                                                                   # pocket opening
-    P.ellipse((230, py - 44, 890, py + 44), (36, 32, 40), w=OW)
-    P.stroke([(640, 1950), (610, 1400), (hx, hy + 60)], PARKA, 150)
-    ticket(P, hx - 20, hy - 200, 540, ang=-8 + 4 * math.sin(T * 9) * (1 - p))
-    hand(P, hx, hy, 76, SKIN["du"], angle=150, o=OW * 1.3)
-    P.poly([(180, py), (940, py), (940, 2000), (180, 2000)], WOOL)               # pocket front over the arm
-    for y in range(py + 20, 1950, 44):
-        for x in range(180, 940, 60):
-            dd = 1 if (x // 60) % 2 else -1
-            P.line([(x, y), (x + 30, y + dd * 22)], WOOL_D, 4)
-    P.line([(180, py), (940, py)], OL, OW * 1.2)
-    for x in range(200, 930, 34):                                              # stitching
-        P.line([(x, py + 26), (x + 18, py + 26)], (176, 178, 186), 4)
-    if p > 0.95:
-        for k in range(3):
-            sparkle(P, hx - 250 + k * 240, hy - 400 + (k % 2) * 60, 24 + 8 * math.sin(T * 12 + k))
-
-
-def sh_handy(P, T):
-    """Hook 2: phone with the winning numbers – 6 RICHTIGE."""
-    t = T - SH["h_handy"]
-    jig = math.sin(t * 40) * 4
-    x, y = 520 + jig, 770
-    P.stroke([(980, 1900), (900, 1450), (745, 1130)], PARKA, 150)
-    P.rect((x - 210, y - 380, x + 210, y + 380), (30, 32, 40), r=46, w=OW * 1.3)
-    P.rect((x - 186, y - 340, x + 186, y + 330), (246, 248, 252), r=20, w=OW * 0.6)
-    P.rect((x - 186, y - 340, x + 186, y - 240), (214, 44, 52), r=20, w=0)
-    P.text((x, y - 290), "LOTTO 6aus49", F_DV, 40, WHITE)
-    P.text((x, y - 196), "Gewinnzahlen", F_DV, 30, (90, 90, 100))
-    for k, n in enumerate(WIN):                                                # winning balls
-        bx = x - 150 + (k % 3) * 150
-        by = y - 110 + (k // 3) * 110
-        pop = ease_out(clamp01((t - 0.06 * k) / 0.15))
-        r = 46 * pop
-        if r > 1:
-            P.ellipse((bx - r, by - r, bx + r, by + r), (255, 214, 50), w=OW * 0.7)
-            P.text((bx, by), str(n), F_DV, 40 * pop, OL)
-    pulse = 1 + 0.06 * math.sin(t * 14)
-    P.text((x, y + 150), "6 RICHTIGE!", F_DV, 62 * pulse, (20, 150, 70))
-    P.text((x, y + 245), "1.200.000 €", F_DV, 54, OL)
-    hand(P, 735, 1120, 76, SKIN["du"], angle=150, o=OW * 1.3)
-    for k in range(4):
-        sparkle(P, x - 250 + (k % 2) * 500, y - 300 + (k // 2) * 520, 28 + 10 * math.sin(t * 10 + k))
-
-
 def sh_laden(P, T):
     """Sozialkaufhaus: you hold up a grey coat with a 12 € tag."""
     x = DU_X - 60
@@ -1214,26 +1175,36 @@ def sh_fund(P, T):
     up = ease_out(clamp01(t / 0.35))
     hx, hy = x + 250, lerp(cy + 380, cy + 80, up)
     arm(P, "du", [k["sh"][1], (x + 280, cy + 330), (hx, hy)], hand_angle=100)
-    ticket(P, hx + 10, hy - 90, 230, ang=8 + 3 * math.sin(t * 20))
+    umschlag(P, hx - 70, hy - 120, 240, ang=8 + 3 * math.sin(t * 20))
     hand(P, hx, hy, 36, SKIN["du"], angle=100)
     if up > 0.9:
         for i in range(3):
             sparkle(P, hx - 120 + i * 120, hy - 220 + (i % 2) * 40, 18 + 6 * math.sin(t * 12 + i))
 
 
-def sh_schein(P, T):
-    """Close-up of the slip on the table: the six crosses light up one after another."""
-    marks = int(clamp01((T - SH["schein"] - 0.15) / 0.9) * 6.99)
-    ticket(P, 540, 760, 820, ang=-4, marks=min(6, marks))
+PILE = [(300, 640, -12), (560, 610, 8), (790, 660, -5), (420, 820, 14), (680, 830, -10),
+        (260, 980, 6), (520, 1000, -4), (780, 970, 12), (380, 1120, -8), (650, 1110, 5)]
+
+
+def money_pile(P, n):
+    for k, (x, y, a) in enumerate(PILE[:n]):
+        bundle(P, x, y, 300, a)
+
+
+def sh_geld(P, T):
+    """Close-up: ten bundles of 50-euro notes land on the table one after another."""
+    t = T - SH["geld"]
+    n = int(clamp01((t - 0.05) / 1.3) * 10.99)
+    umschlag(P, 540, 1240, 520, ang=-6, notes=False)
+    money_pile(P, min(10, n))
 
 
 def sh_anonym(P, T):
-    ticket(P, 540, 760, 820, ang=-4, marks=6)
-    ts = wt("g", "anonym")
-    if T >= ts:
-        p = ease_out(clamp01((T - ts) / 0.12))
-        sc = 2.2 - 1.2 * p
-        P.paste(stamp_img(int(520 * sc * SS)), (560, 820), 14)
+    """The envelope: no name, no address, no receipt."""
+    umschlag(P, 540, 780, 760, ang=-3)
+    if T >= sstart("h"):
+        p = ease_out(clamp01((T - sstart("h")) / 0.12))
+        P.paste(stamp_img(int(470 * (2.2 - 1.2 * p) * SS), "GEHEIM"), (560, 900), 12)
 
 
 def sh_uhr(P, T):
@@ -1378,7 +1349,7 @@ def sh_faust(P, T, key="faust"):
     jig = math.sin(t * 50) * 4 * clamp01(t / 0.4)
     py = 920
     P.stroke([(1040, 150), (820, 500), (600 + jig, 820)], PARKA, 190)
-    ticket(P, 470 + jig, 700, 340, ang=-28)
+    umschlag(P, 470 + jig, 690, 360, ang=-28)
     fx, fy = 590 + jig, 850
     P.ellipse((fx - 150, fy - 110, fx + 150, fy + 110), SKIN["du"], w=OW * 1.3)   # fist
     for k in range(4):
@@ -1410,9 +1381,10 @@ def sh_finale(P, T):
         hand(P, xd + sx * 110, cy + 430, 36, SKIN["du"], angle=90 - sx * 90)
 
 
-def sh_xschein(P, T):
-    """Hook: the winning slip, all six crosses glowing."""
-    ticket(P, 540, 700, 860, ang=-4 + 1.5 * math.sin(T * 3), marks=6)
+def sh_xgeld(P, T):
+    """Hook: a pile of cash on the table."""
+    umschlag(P, 540, 1240, 520, ang=-6, notes=False)
+    money_pile(P, 10)
 
 
 def sh_xmantel(P, T):
@@ -1432,15 +1404,14 @@ def sh_xfaust(P, T):
 # visual cuts, independent of the audio segments
 SH = {}
 SHOTLIST = [
-    ("x_schein", lambda: 0.0),
+    ("x_geld", lambda: 0.0),
     ("x_mantel", lambda: wt("hook1", "in") - 0.1),
     ("x_oma", lambda: sstart("hook2") - 0.1),
     ("x_faust", lambda: wt("hook2", "zurück") - 0.05),
     ("laden", lambda: sstart("a") + 0.25),
     ("fund", lambda: sstart("c")),
-    ("schein", lambda: sstart("e")),
+    ("geld", lambda: sstart("e")),
     ("anonym", lambda: sstart("g")),
-    ("uhr", lambda: sstart("i")),
     ("kueche", lambda: sstart("j")),
     ("mahnung", lambda: wt("j", "Mahnung") - 0.05),
     ("tochter", lambda: sstart("k")),
@@ -1466,15 +1437,13 @@ WARM = (760, 520, 1100, 0.35, (255, 230, 180))
 NIGHT = (790, 760, 900, 0.30, (255, 220, 160))
 CU = cam_cu(OMA_X)
 SHOTS = {
-    "x_schein": (set_table, sh_xschein, CAM_ID, ((255, 230, 190), 0.06), (540, 700, 900, 0.45, (255, 240, 200))),
+    "x_geld": (set_table, sh_xgeld, CAM_ID, ((255, 230, 190), 0.06), (540, 700, 900, 0.45, (255, 240, 200))),
     "x_mantel": (set_laden, sh_xmantel, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.40, (255, 240, 200))),
     "x_oma": (set_kasse, sh_xoma, CU, ((240, 220, 210), 0.08), (540, 700, 800, 0.35, (255, 230, 200))),
     "x_faust": (set_wool, sh_xfaust, CAM_ID, ((230, 225, 230), 0.08), (540, 1000, 800, 0.35, (255, 236, 200))),
-    "h_tasche": (set_wool, sh_tasche, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.35, (255, 240, 200))),
-    "h_handy": (set_laden, sh_handy, CAM_ID, ((255, 236, 200), 0.05), (540, 800, 900, 0.40, (255, 240, 200))),
     "laden": (set_laden, sh_laden, CAM_STAND, ((255, 236, 200), 0.06), WARM),
     "fund": (set_laden, sh_fund, cam_med(DU_X), ((255, 236, 200), 0.06), (700, 500, 900, 0.40, (255, 240, 190))),
-    "schein": (set_table, sh_schein, CAM_ID, ((255, 230, 190), 0.06), (540, 760, 900, 0.40, (255, 240, 200))),
+    "geld": (set_table, sh_geld, CAM_ID, ((255, 230, 190), 0.06), (540, 760, 900, 0.40, (255, 240, 200))),
     "anonym": (set_table, sh_anonym, CAM_ID, ((255, 230, 190), 0.06), (540, 760, 900, 0.40, (255, 240, 200))),
     "uhr": (set_wand, sh_uhr, CAM_ID, ((220, 220, 255), 0.08), (540, 820, 800, 0.35, (255, 240, 200))),
     "kueche": (set_kueche, sh_kueche, CAM_STAND, ((190, 200, 255), 0.12), NIGHT),
@@ -1500,7 +1469,7 @@ def vignette():
 
 
 _SET_CACHE = {}
-BLUR = {"x_schein": 2.0, "x_mantel": 8.0, "x_oma": 6.5, "x_faust": 1.5, "h_tasche": 1.5, "h_handy": 8.0, "fund": 5.0, "schein": 2.0, "anonym": 2.0, "uhr": 1.5, "mahnung": 2.0,
+BLUR = {"x_geld": 2.0, "geld": 2.0, "x_mantel": 8.0, "x_oma": 6.5, "x_faust": 1.5, "h_tasche": 1.5, "h_handy": 8.0, "fund": 5.0, "schein": 2.0, "anonym": 2.0, "uhr": 1.5, "mahnung": 2.0,
         "zeichnung": 2.0, "oma1": 4.0, "oma2": 6.5, "blick": 6.5, "faust": 1.5}
 
 
@@ -1616,9 +1585,9 @@ def finish(a, n):
 
 def counter(im, T, t0=None, dur=2.0, y=1105):
     """Amount counting up to 1.200.000 € over the slip close-up."""
-    t0 = sstart("f") if t0 is None else t0
+    t0 = sstart("e") if t0 is None else t0
     p = ease_out(clamp01((T - t0) / dur))
-    val = int(round(1_200_000 * p / 1000)) * 1000
+    val = int(round(50_000 * p / 500)) * 500
     s = f"{val:,}".replace(",", ".") + " €"
     size = 112 * (1 + 0.08 * (p >= 1) * math.sin(T * 12))
     d = ImageDraw.Draw(im)
@@ -1627,7 +1596,7 @@ def counter(im, T, t0=None, dur=2.0, y=1105):
 
 def vote(im, T):
     """Two answer boxes A / B for the comments (kept left of the right-hand UI strip)."""
-    for k, (lab, txt, t0, col) in enumerate((("A", "Mantel MIT Schein", wt("o", "mit"), (40, 150, 80)),
+    for k, (lab, txt, t0, col) in enumerate((("A", "Mantel MIT Geld", wt("o", "mit"), (40, 150, 80)),
                                              ("B", "NUR den Mantel", wt("p", "Oder"), (200, 60, 70)))):
         if T < t0:
             continue
@@ -1657,18 +1626,18 @@ def overlays(im, T):
         pill2(im, CTA, TITLE_Y, size=54, fill=YELLOW)
     else:
         pill2(im, TITLE, TITLE_Y, size=54)
-    if key == "x_schein":
-        counter(im, T, t0=0.05, dur=1.2, y=1110)
+    if key == "x_geld":
+        counter(im, T, t0=0.05, dur=1.2, y=505)
     if key == "x_mantel" and T > wt("hook1", "zwölf"):
         sticker(im, "Preis: 12 €", 1150, T - wt("hook1", "zwölf"))
     if key == "x_faust":
         sticker(im, "Und jetzt?", 455, T - SH["x_faust"])
-    if key == "schein" and T >= sstart("f"):
-        counter(im, T)
-    if key == "anonym" and T > wt("h", "Wer"):
-        sticker(im, "Auszahlung an den Überbringer", 455, T - wt("h", "Wer"))
-    if key == "uhr" and T > wt("i", "Frist"):
-        sticker(im, "Frist: MORGEN 24 Uhr", 1200, T - wt("i", "Frist"))
+    if key == "geld" and T >= wt("e", "Fünfzigtausend") - 0.1:
+        counter(im, T, t0=wt("e", "Fünfzigtausend") - 0.1, dur=1.0, y=505)
+    if key == "anonym" and T > wt("g", "Kein"):
+        sticker(im, "Kein Name", 455, T - wt("g", "Kein"))
+    if key == "anonym" and T > wt("g", "Keine"):
+        sticker(im, "Keine Quittung", 1170, T - wt("g", "Keine"))
     if key == "tochter" and T > wt("k", "Tochter"):
         sticker(im, "Wunsch: ein Fahrrad", 455, T - wt("k", "Tochter"))
     if key == "finale":
@@ -1816,18 +1785,15 @@ def add_sfx(fx, n):
     put(SH["laden"] + 0.1, rustle(0.45, 0.12))               # coat on the hanger
     put(SH["fund"] + 0.05, rustle(0.4, 0.22))                # slip out of the inner pocket
     put(SH["fund"] + 0.3, tone_(1760, 0.6, 0.08, 6, (1.0, 0.5)))
-    for k in range(6):                                       # crosses light up
-        put(SH["schein"] + 0.15 + k * 0.15, tone_(880 * 2 ** (k / 12 * 2), 0.25, 0.09, 14))
-    t0 = sstart("f")                                         # counter ticks up
-    for k in range(26):
-        put(t0 + 2.0 * (1 - (1 - k / 26) ** 0.5), tick(0.10, 2600))
-    put(t0 + 2.0, chime(0.10))
-    put(wt("g", "anonym"), thud(0.38))                       # ANONYM stamp
-    t0, t1 = SH["uhr"], SH["kueche"]                         # clock ticking
-    k = 0
-    while t0 + k * 0.5 < t1:
-        put(t0 + k * 0.5, tick(0.16 if k % 2 else 0.12, 3000 if k % 2 else 2300))
-        k += 1
+    for k in range(10):                                      # bundles land on the table
+        put(SH["geld"] + 0.05 + k * 0.13, rustle(0.12, 0.10))
+    t0 = wt("e", "Fünfzigtausend") - 0.1                     # counter ticks up
+    for k in range(16):
+        put(t0 + 1.0 * (1 - (1 - k / 16) ** 0.5), tick(0.10, 2600))
+    put(t0 + 1.0, chime(0.10))
+    put(wt("g", "Kein"), tone_(520, 0.3, 0.10, 10))          # stickers pop
+    put(wt("g", "Keine"), tone_(620, 0.3, 0.10, 10))
+    put(sstart("h"), thud(0.38))                             # GEHEIM stamp
     put(SH["mahnung"] + 0.35, thud(0.4))                     # LETZTE FRIST stamp
     put(SH["tochter"] + 0.1, scribble(SH["zeichnung"] - SH["tochter"] - 0.1))   # crayon
     put(SH["zeichnung"], rustle(0.3, 0.08))
