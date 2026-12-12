@@ -42,7 +42,7 @@ TOTAL = VO_END + 3.4
 NFRAMES = int(math.ceil(TOTAL * FPS))
 
 # scene cuts (seconds, taken from the pauses in the voiceover)
-T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 5.15, 13.27, 17.42, 18.95, 23.05
+T_JONAS, T_FLASH, T_LEA, T_DIL, T_CTA = 5.15, 13.27, 17.42, 18.95, 24.15
 
 RED = (232, 64, 70)
 YEL = (255, 214, 64)
@@ -1028,10 +1028,10 @@ def overlays(im, t, info, i):
         wall_clock(Cam(ImageDraw.Draw(cc), fx=0, fy=0), 150, 150, 120, tt)
         cc = cc.resize((int(300 * beat), int(300 * beat)), Image.LANCZOS)
         im.paste(cc, (int(540 - cc.width / 2), int(330 - cc.height / 2)), cc)
-        if t > word_t("Lasse") - 0.1:
-            headline(d, 560, "IHN LAUFEN LASSEN?", word_t("Lasse") - 0.1, t, size=62)
-        if t > word_t("Regeln") - 0.1:
-            headline(d, 680, "REGELN FÜR ALLE?", word_t("Regeln") - 0.1, t, size=66, box=RED)
+        if t > word_t("Melde") - 0.1:
+            headline(d, 560, "MELDEN = TRAUM VORBEI.", word_t("Melde") - 0.1, t, size=52)
+        if t > word_t("Aber") - 0.1:
+            headline(d, 680, "REGELN FÜR ALLE GLEICH.", word_t("Aber") - 0.1, t, size=50, box=RED)
     elif name == "cta":
         lt = t - T_CTA
         a = ease_back(lt / 0.4)

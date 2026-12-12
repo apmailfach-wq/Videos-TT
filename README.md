@@ -82,8 +82,8 @@ python3 render.py preview 5 30 # Standbilder
 
 **Thema:** Abiprüfung Biologie. Der Lehrer erwischt Jonas beim Spicken. Er weiß, dass Jonas nachts seine alte, kranke
 Mutter pflegt und Arzt werden will. Lea spickt nicht, aber sie hat alles gesehen: den Zettel und den Lehrer.
-Lässt er Jonas laufen, weiß Lea: Regeln gelten nicht für alle. Das Video endet offen.
-Länge ca. 31 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
+Meldet er Jonas, ist sein Traum vorbei. Aber die Regeln sind für alle gleich. Das Video endet offen.
+Länge ca. 33 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – Calm Documentary Narrator“ (eleven_v4)
 
 | Abschnitt | Zeit | Inhalt |
 |---|---|---|
@@ -91,8 +91,8 @@ Länge ca. 31 s · 1080×1920 · 30 fps · Voiceover: ElevenLabs „Richard – 
 | Jonas | 5,2–13,3 s | Augenringe, Zettel unter dem Taschenrechner, Schatten des Lehrers, „ERWISCHT.“, Herzschlag, „Und Lea … hat es auch gesehen.“ |
 | Rückblende | 13,3–17,4 s | entsättigt, 03:12 Uhr, alte kranke Mutter, Tabletten, Stethoskop, Medizin-Broschüre, „ER WILL ARZT WERDEN.“ |
 | Lea | 17,4–19 s | stiller Moment: Lea schaut den Lehrer direkt an (Nahaufnahme, Herzschlag): „SIE WEISS, DASS ICH ES WEISS.“ |
-| Dilemma | 19–23 s | Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell: „IHN LAUFEN LASSEN? REGELN FÜR ALLE?“ |
-| Frage | 23–31 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
+| Dilemma | 19–24 s | „Melde ich ihn, ist sein Traum vorbei. Aber die Regeln … sind für alle gleich.“ Lehrer zwischen beiden, Blick hin und her, Uhr tickt doppelt so schnell |
+| Frage | 24–33 s | „Was hättest du getan?“ A) Jonas melden B) Wegschauen C) Zettel weg, nicht melden + Kommentar-Aufruf |
 
 Ton: nur echte Geräusch-Aufnahmen, keine Musik (die kommt in TikTok dazu): Raumton, Wanduhr, Kugelschreiber, Papier,
 Herzschlag, nachts ein stilles Schlafzimmer und ein Glas. Alle CC0 von Freesound, Quellen in `src/zweizettel/sfx/CREDITS.md`.
