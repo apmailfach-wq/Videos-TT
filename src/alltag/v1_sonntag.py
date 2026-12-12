@@ -278,7 +278,7 @@ def scene_pour(tl, tg):
     nx, ny = 380, 980
     ang = keys(tl, [(0, 0), (0.7, 34), (3.0, 38), (3.6, 10)])
     hand_r = add(move(tl, [(0, (590, 1262)), (0.8, (636, 1232)), (3.0, (640, 1236)), (3.7, (612, 1256))]), idle(tg, 0.9, 3))
-    oma(p, nx, ny, sc, look=0.5, smile=1.0, eyes="happy" if tl > 0.6 else "open", hands=(add((330, 1400), idle(tg, 2.4, 4)), hand_r),
+    oma(p, nx, ny, sc, look=0.5, smile=1.0, eyes="happy" if tl > 0.6 else "open", hands=(add((330, 1400), idle(tg, 2.4, 4)), hand_r), thumbs=(None, -1),
         dress=DRESS, brooch=(nx - 46 * sc, ny + 62 * sc, 0))
     table(p, True)
     cup(p, 380, 1470, 1.0)
@@ -462,14 +462,15 @@ def scene_anger(tl, tg):
         burst(p, nx + 190, slam_y + 6, 70 + 60 * k, 130 + 120 * k, 12, (255, 236, 160), 9)
     # redraw the fist on top of the sideboard edge while it rests there
     if IMPACT <= tl < 1.6:
-        draw_hand(p, fist[0], fist[1] - 30, 21 * sc * 1.08, SKIN, "fist", math.pi / 2, -1)
+        draw_hand(p, fist[0], fist[1] - 30, 21 * sc * 1.08, SKIN, "fist", math.pi / 2, 1)
     if holding:
         g = ease_out(prog(tl, 3.3, 3.8))
-        phone(p, ph[0] + 6, ph[1] - 78, 1.25, g)
-        draw_hand(p, ph[0], ph[1] - 10, 21 * sc * 1.08, SKIN, "open", -math.pi / 2, 1)
+        # phone held at its lower end: screen ("Tochter" + call button) stays visible
+        phone(p, ph[0] + 6, ph[1] - 150, 1.25, g)
+        draw_hand(p, ph[0], ph[1] + 10, 21 * sc * 1.08, SKIN, "fist", -math.pi / 2, 1)
         if tl > 4.4:
             pulse = 0.5 + 0.5 * math.sin(tg * 9)
-            p.ell(ph[0] + 6, ph[1] - 78 + 52 * 1.25, (22 + 10 * pulse) * 1.25, (22 + 10 * pulse) * 1.25, None, (60, 190, 90), 4)
+            p.ell(ph[0] + 6, ph[1] - 150 + 52 * 1.25, (22 + 10 * pulse) * 1.25, (22 + 10 * pulse) * 1.25, None, (60, 190, 90), 4)
     hit = prog(tl, IMPACT, IMPACT + 0.3)
     shake = (math.sin(tg * 55) * 16 * (1 - hit) * (tl >= IMPACT), math.cos(tg * 47) * 10 * (1 - hit) * (tl >= IMPACT))
     z = lerp(1.0, 1.08, ease_io(tl / 6)) + 0.08 * bump

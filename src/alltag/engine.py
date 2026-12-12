@@ -197,7 +197,7 @@ def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, h
         p.line([shoulder, el, hand], skin, wb)
         p.line([shoulder, hem], sleeve, w * 1.06)
         ang = math.atan2(hand[1] - el[1], hand[0] - el[0])
-        draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, -bend if thumb_side is None else thumb_side)
+        draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, bend if thumb_side is None else thumb_side)
         return el
     # cuff a little before the wrist so a bit of skin shows
     cuff = lerp_pt(el, hand, 0.86)
@@ -214,7 +214,7 @@ def arm(p, shoulder, hand, sleeve, skin=SKIN, length=(130, 125), w=44, bend=1, h
             (fx + nx * w * 0.05, fy + ny * w * 0.05)], lerp_col(sleeve, OUT, 0.35), 3, caps=False)
     ang = math.atan2(hand[1] - el[1], hand[0] - el[0])
     if thumb_side is None:
-        thumb_side = -bend
+        thumb_side = bend          # palm towards the body: thumb on the inner side of a hanging arm
     draw_hand(p, hand[0], hand[1], hand_r, skin, hand_kind, ang, thumb_side)
     return el
 
@@ -303,7 +303,7 @@ def _lift(shoulder, hand, sc):
     return (shoulder[0], shoulder[1] - k * 9 * sc)
 
 def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92, 72, 132),
-        brooch=None, tilt=0.0, blink=False):
+        brooch=None, tilt=0.0, blink=False, thumbs=(None, None)):
     """Old woman, front view. (x, y) = base of the neck. hands = (left_hand, right_hand)
     as absolute points (viewer's left / right), or None for arms hanging down."""
     def L(dx, dy):
@@ -328,8 +328,8 @@ def oma(p, x, y, sc=1.0, look=0.0, smile=0.6, eyes="open", hands=None, dress=(92
         bx, by, glow = brooch
         draw_brooch(p, bx, by, 17 * sc, glow)
     # arms
-    arm(p, shL, hands[0], dress, SKIN, (128 * sc, 122 * sc), 42 * sc, bend=-1, hand_r=21 * sc)
-    arm(p, shR, hands[1], dress, SKIN, (128 * sc, 122 * sc), 42 * sc, bend=1, hand_r=21 * sc)
+    arm(p, shL, hands[0], dress, SKIN, (128 * sc, 122 * sc), 42 * sc, bend=-1, hand_r=21 * sc, thumb_side=thumbs[0])
+    arm(p, shR, hands[1], dress, SKIN, (128 * sc, 122 * sc), 42 * sc, bend=1, hand_r=21 * sc, thumb_side=thumbs[1])
 
     hx, hy = L(look * 8 + tilt * 6, -112)
     oma_hair_back(p, hx, hy, sc, look)
@@ -489,7 +489,7 @@ def sparkle(p, x, y, r, col=WHITE):
 
 
 def begleiter(p, x, y, sc=1.0, brow=0.0, mouth="neutral", eyes="open", hands=None, hand_kinds=("open", "open"),
-              look=0.0, sweat=0.0):
+              look=0.0, sweat=0.0, thumbs=(None, None)):
     """The caregiver: young man, petrol-blue polo shirt (short sleeves) with name tag. (x, y) = neck base.
     Skin and hands are drawn exactly like Oma's. brow: 0 neutral .. 1 angry, -1 worried/shocked."""
     def L(dx, dy):
@@ -518,9 +518,9 @@ def begleiter(p, x, y, sc=1.0, brow=0.0, mouth="neutral", eyes="open", hands=Non
     p.text(*L(81, 152), "Alltags-", F_BOLD, 12 * sc, OUT)
     p.text(*L(81, 164), "begleiter", F_BOLD, 12 * sc, OUT)
     arm(p, shL, hands[0], POLO, SKIN, (136 * sc, 128 * sc), 48 * sc, bend=-1, hand_r=21 * sc * 1.08,
-        hand_kind=hand_kinds[0], short=True)
+        hand_kind=hand_kinds[0], short=True, thumb_side=thumbs[0])
     arm(p, shR, hands[1], POLO, SKIN, (136 * sc, 128 * sc), 48 * sc, bend=1, hand_r=21 * sc * 1.08,
-        hand_kind=hand_kinds[1], short=True)
+        hand_kind=hand_kinds[1], short=True, thumb_side=thumbs[1])
 
     hx, hy = L(look * 8, -116)
     p.ell(hx - 72 * sc, hy + 12 * sc, 15 * sc, 20 * sc, SKIN, w=4)
