@@ -121,7 +121,7 @@ for b in range(16):           # 0.6..39 s real
         for i in range(4): add(music, kick(), t0 + i * q, 0.30 + 0.15 * e, 0)
     if b >= 9:
         for i in range(8): add(music, hat(), t0 + i * q / 2 + (q / 2 if i % 2 == 0 else 0) * 0, 0.05 + 0.04 * (i % 2), 0.3)
-WARP = [(0, 0), (3, 4), (39, 64), (42.5, 67.5), (45, 71), (47, 73.6), (48.8, 75.6), (52.4, 79.5), (55.6, 83.6), (58, 86)]
+WARP = [(0, 0), (3, 4), (39, 64), (42.0, 67.5), (44.2, 71), (47.4, 73.6), (49.2, 75.6), (52.6, 79.5), (55.6, 83.6), (58, 86)]
 def inv(st):
     for i in range(1, len(WARP)):
         a0, b0 = WARP[i - 1]; a1, b1 = WARP[i]
@@ -169,9 +169,18 @@ for i, y in enumerate(COUGH):
     if y >= 22: add(fx, seg(C2, 0.2 + (i % 3) * 1.6, 0.85), t, 0.38, -0.35)
     else: add(fx, [C3, C4, C1][i % 3], t, 0.3, -0.35)
 add(fx, seg(C2, 0.0, 1.9), 64.6, 0.45, -0.3)
-add(fx, ld('ching3.wav'), 67.55, 0.45, 0.3)
 add(fx, coins[0], 67.8, 0.3, 0.4); add(fx, coins[1], 68.1, 0.25, 0.2)
-add(fx, ld('ching2.wav')[:int(1.0 * SR)], 71.05, 0.25, 0)
+# SOUND LOGO: receipt printer + ka-ching + jingle
+def printer(d):
+    L = int(d * SR); t3 = np.arange(L) / SR
+    clicks = (np.sin(2 * np.pi * 21 * t3) > 0.2).astype(np.float32) * (0.6 + 0.4 * np.sin(2 * np.pi * 3.3 * t3))
+    n = fft_filter(rng.standard_normal(L).astype(np.float32), lo=1500, hi=7000)
+    motor = np.sin(2 * np.pi * 180 * t3) * 0.15
+    env = np.minimum(1, t3 / 0.03) * np.minimum(1, (d - t3) / 0.05)
+    return ((n * clicks * 0.8 + motor) * env).astype(np.float32)
+add(fx, printer(1.75), 71.05, 0.16, 0)
+add(fx, ld('ching3.wav'), 72.95, 0.5, 0.1)
+for i, n in enumerate(['C6', 'E6', 'G6', 'C7']): add(fx, glock(freq(n), 0.3), 73.0 + i * 0.07, 0.12, -0.3 + 0.2 * i)
 # body falls
 def thud(f=80, d=0.09):
     L = int(0.5 * SR); t2 = np.arange(L) / SR

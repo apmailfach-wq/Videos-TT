@@ -381,6 +381,38 @@ function drawHeadAcc(f, J, t, line, fill) {
     ctx.save(); ctx.globalAlpha *= acc.hood; ctx.fillStyle = mix('#3A3058', col, 0.5 + 0.4 * lit);
     ctx.beginPath(); ctx.arc(hx - dir * 2 * s, hy - 2 * s, r + 7 * s, Math.PI * (dir > 0 ? 0.45 : -0.45) + Math.PI * 0.55, Math.PI * (dir > 0 ? 0.45 : -0.45) + Math.PI * 1.95 - 0.2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
+  if (acc.hairNat) { // natural hair: volume, fringe, tufts, strands. thin 0..1 = receding
+    const Hn = acc.hairNat, th = Hn.thin || 0, c = Hn.col, hiC = Hn.hi || '#FFFFFF';
+    const fr = 1 - 0.55 * th;                     // how far forward the hairline reaches
+    ctx.save(); ctx.fillStyle = c; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(hx - dir * r * 0.95, hy + r * 0.25);
+    ctx.quadraticCurveTo(hx - dir * r * 1.16, hy - r * 0.85, hx - dir * r * 0.15, hy - r * (1.14 - 0.06 * th));
+    ctx.quadraticCurveTo(hx + dir * r * (0.2 + 0.6 * fr), hy - r * 1.2, hx + dir * r * (0.35 + 0.62 * fr), hy - r * (0.62 - 0.1 * fr));
+    if (th < 0.5) { // fringe tips
+      ctx.lineTo(hx + dir * r * (0.25 + 0.5 * fr), hy - r * 0.52); ctx.lineTo(hx + dir * r * (0.2 + 0.4 * fr), hy - r * 0.66);
+      ctx.lineTo(hx + dir * r * (0.05 + 0.3 * fr), hy - r * 0.5);
+    }
+    ctx.quadraticCurveTo(hx - dir * r * 0.15, hy - r * 0.72, hx - dir * r * 0.42, hy - r * 0.12);
+    ctx.quadraticCurveTo(hx - dir * r * 0.5, hy + r * 0.15, hx - dir * r * 0.62, hy + r * 0.32);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // tufts on top
+    const nt = Math.round(6 - 4 * th);
+    for (let i = 0; i < nt; i++) {
+      const a = Math.PI * (1.18 + 0.62 * (i + 0.5) / 6) , rr = r * (0.2 + 0.06 * ((i * 7) % 3));
+      const ax = hx + Math.cos(a) * r * 0.92 * dir * (dir > 0 ? 1 : 1), ay = hy + Math.sin(a) * r * 0.98;
+      const px = dir > 0 ? ax : 2 * hx - ax;
+      ctx.beginPath(); ctx.arc(px, ay, rr, 0, 7); ctx.fill();
+    }
+    // strands / highlights
+    ctx.strokeStyle = hiC; ctx.globalAlpha *= 0.45; ctx.lineWidth = 1.8 * s; ctx.lineCap = 'round';
+    for (let i = 0; i < 3 - Math.round(2 * th); i++) {
+      ctx.beginPath(); ctx.moveTo(hx - dir * r * (0.55 - i * 0.25), hy - r * (0.95 - i * 0.04));
+      ctx.quadraticCurveTo(hx + dir * r * (0.05 + i * 0.2), hy - r * (1.12 - i * 0.03), hx + dir * r * (0.35 + i * 0.18) * fr, hy - r * (0.82 - i * 0.04)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
 }
 
 // ---------- objects ----------

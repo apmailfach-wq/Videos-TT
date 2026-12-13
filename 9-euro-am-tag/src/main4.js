@@ -105,7 +105,7 @@ function maxState(t) {
 // ---------- ending helpers ----------
 const MEDIC = '#FF5050';
 function lyingFig(hair, face) {
-  return { x: 0, dir: -1, s: 1, col: '#C9C4DE', lit: 0.45, noShadow: true, seed: 1.3, legs: STAND.legs, lean: 0, arms: [[0.1, 0.05], [0.12, 0.08]], acc: { hairNeat: true, hairCol: hair, hairCol2: hair }, face };
+  return { x: 0, dir: -1, s: 1, col: '#C9C4DE', lit: 0.45, noShadow: true, seed: 1.3, legs: STAND.legs, lean: 0, arms: [[0.1, 0.05], [0.12, 0.08]], acc: { hairNat: { col: hair, hi: '#FFFFFF', thin: 0.85 } }, face };
 }
 function drawLying(cx, cy, ang, t, hair, face) {
   const f = lyingFig(hair, face), J = solve(f);
@@ -172,7 +172,7 @@ function drawHospital(t) {
   for (const wx of [-189, 189]) { ctx.fillStyle = '#2A2440'; ctx.beginPath(); ctx.arc(wx, GY - 10, 10, 0, 7); ctx.fill(); }
   ctx.fillStyle = '#E8ECF2'; ctx.beginPath(); ctx.roundRect(-200, GY - 125, 400, 28, 8); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(160, GY - 135, 42, 16, -0.25, 0, 7); ctx.fill();
-  const hair = '#BDB8CC';
+  const hair = '#B9B6C4';
   const br = Math.sin(t * 2.2) * 1.5;
   drawLying(-5, GY - 145 + br * 0.3, Math.PI / 2 - 0.12, t, hair, { worry: 1, open: 0.35, smile: -0.5, bags: true });
   // blanket
@@ -234,11 +234,11 @@ function drawMaxRoom(t) {
   // ---- Max figure ----
   const lean0 = 0.10 + 0.22 * d + 0.25 * S.cough;
   const shake = S.cough * Math.sin(t * 46) * 3;
-  const hair = hexL('#2A2642', '#BDB8CC', Math.pow(d, 0.8));
+  const hair = hexL('#4A3426', '#B9B6C4', Math.pow(d, 0.8));
   const f = {
     x: -110, dir: 1, s: 1, col: RA.col, lit: 1 - 0.78 * d, seed: 1.3,
     legs: [[1.55, 1.55], [1.42, 1.45]], hipY: GY - 82, yOff: shake, lean: lean0, headTilt: -0.15 * d + 0.2 * S.cough,
-    arms: [[-0.25, 0.4], [0.3, 0.6]], acc: { hairNeat: true, hairCol: hair, hairCol2: hair },
+    arms: [[-0.25, 0.4], [0.3, 0.6]], acc: { hairNat: { col: hair, hi: hexL(hair, '#FFFFFF', 0.5), thin: clamp((d - 0.25) / 0.75) * 0.9 } },
     face: { smile: S.cough > 0.1 ? -0.4 : 0.35 - 0.85 * d, bags: d > 0.3, worry: S.cough > 0.1 ? 1 : d > 0.6 ? 0.5 : 0, surprise: S.cough > 0.2 ? 0.7 : 0, open: S.inhale ? 0.55 : 1 },
   };
   const fallen = t >= 66.75;
@@ -281,7 +281,7 @@ function drawMaxRoom(t) {
     const lift = ss(t, 77.3, 77.8), outK = ss(t, 77.95, 79.3);
     const xc = 20 + outK * 620;
     const sy = lerp(GY - 18, GY - 112, lift);
-    const hairL = hexL('#2A2642', '#BDB8CC', 0.92);
+    const hairL = '#B9B6C4';
     const bounce = t < 67.0 ? Math.sin((t - 66.75) / 0.25 * Math.PI) * 10 : 0;
     // dropped cigarette
     if (t < 75.6) { ctx.fillStyle = '#F2EEE4'; ctx.fillRect(250, GY - 6, 18, 4); cloud(268, GY - 6, 8, 0.8, '255,110,40'); for (let i = 0; i < 4; i++) { const ph = frac(t * 0.45 + i / 4); cloud(268 + Math.sin(ph * 6 + i) * 8, GY - 10 - ph * 120, 5 + ph * 18, 0.2 * (1 - ph)); } }
@@ -322,8 +322,8 @@ function drawMaxRoom(t) {
 // ---------- TOM ----------
 function treeK(y) { return Math.max(0.07, Math.sqrt(depot(y) / D30)); }
 function drawTree(t, y, burst) {
-  const k = treeK(y), x = 400, potY = GY - 58;
-  const h = 30 + 230 * k, R = 26 + 112 * k, top = potY - h;
+  const k = treeK(y), x = 452, potY = GY - 58;
+  const h = 30 + 225 * k, R = 24 + 94 * k, top = potY - h;
   // trunk
   ctx.strokeStyle = '#8A5A3A'; ctx.lineCap = 'round'; ctx.lineWidth = 6 + 14 * k;
   ctx.beginPath(); ctx.moveTo(x, potY); ctx.quadraticCurveTo(x - 10 * k, potY - h * 0.5, x, top + R * 0.3); ctx.stroke();
@@ -350,28 +350,27 @@ function drawTree(t, y, burst) {
   ctx.fillRect(x - 52, potY - 12, 104, 14); ctx.strokeRect(x - 52, potY - 12, 104, 14);
   // floor coin pile
   const nc = Math.floor(clamp((y - 17) * 7, 0, 90));
-  for (let i = 0; i < nc; i++) { const row = Math.floor(Math.sqrt(i * 2)); const cx = x + 60 + h1(i + 900) * 110 - row * 2, cy = GY - 6 - (1 - Math.abs(cx - (x + 115)) / 70) * Math.min(40, nc * 0.5) * h1(i + 700); coin(cx, cy, 9, 0.35 + 0.2 * h1(i)); }
+  for (let i = 0; i < nc; i++) { const row = Math.floor(Math.sqrt(i * 2)); const cx = x - 180 + h1(i + 900) * 110 + row * 0, cy = GY - 6 - (1 - Math.abs(cx - (x - 125)) / 70) * Math.min(40, nc * 0.5) * h1(i + 700); coin(cx, cy, 9, 0.35 + 0.2 * h1(i)); }
   // burst
   if (burst > 0 && burst < 1) for (let i = 0; i < 26; i++) { const a = -Math.PI * (0.1 + 0.8 * h1(i + 50)), v = 260 + 260 * h1(i + 60); const bx = x + Math.cos(a) * v * burst, by = top + Math.sin(a) * v * burst + 500 * burst * burst; coin(bx, by, 10, Math.cos(burst * 20 + i), 1 - burst * 0.6); }
   return { top, R, x };
 }
 function drawChart(t, y) {
-  const x0 = 20, x1 = 270, y0 = GY - 480, y1 = GY - 320;
+  const x0 = 40, x1 = 345, y0 = GY - 525, y1 = GY - 290;
   ctx.save();
-  ctx.fillStyle = '#0B1426'; ctx.strokeStyle = '#2E4A6A'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.fill(); ctx.stroke();
-  const px0 = x0 + 16, px1 = x1 - 16, py0 = y0 + 30, py1 = y1 - 14;
-  const X = v => lerp(px0, px1, v / 30), Y = v => lerp(py1, py0, v / D30);
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px0, lerp(py1, py0, i / 4)); ctx.lineTo(px1, lerp(py1, py0, i / 4)); ctx.stroke(); }
-  // paid line
-  ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(200,200,220,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(y), Y(3285 * y)); ctx.stroke(); ctx.setLineDash([]);
-  // depot curve
+  ctx.fillStyle = '#0B1426'; ctx.strokeStyle = '#3A6A8A'; ctx.lineWidth = 7; ctx.shadowColor = 'rgba(94,240,160,0.35)'; ctx.shadowBlur = 20;
+  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 12); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  const px0 = x0 + 18, px1 = x1 - 62, py0 = y0 + 46, py1 = y1 - 20;
+  const X = v => lerp(px0, px1, v / 30), Y = v => lerp(py1, py0, v / 350000);
+  ctx.font = '600 18px Fred'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (const v of [100000, 200000, 300000]) { ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px0, Y(v)); ctx.lineTo(px1, Y(v)); ctx.stroke(); ctx.fillStyle = 'rgba(220,230,255,0.6)'; ctx.fillText((v / 1000) + 'k', px1 + 8, Y(v)); }
+  ctx.setLineDash([7, 6]); ctx.strokeStyle = 'rgba(210,210,230,0.75)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(y), Y(3285 * y)); ctx.stroke(); ctx.setLineDash([]);
   ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (let v = 0; v <= y + 1e-6; v += 0.25) ctx.lineTo(X(v), Y(depot(v))); ctx.lineTo(X(y), Y(depot(y)));
-  ctx.shadowColor = '#5EF0A0'; ctx.shadowBlur = 12; ctx.strokeStyle = '#5EF0A0'; ctx.lineWidth = 4; ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.lineTo(X(y), py1); ctx.lineTo(X(0), py1); ctx.closePath(); ctx.fillStyle = 'rgba(94,240,160,0.15)'; ctx.fill();
-  ctx.fillStyle = '#5EF0A0'; ctx.beginPath(); ctx.arc(X(y), Y(depot(y)), 5, 0, 7); ctx.fill();
-  ctx.font = '600 18px Fred'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(94,240,160,0.9)'; ctx.fillText('ETF-Depot', px0, y0 + 16);
-  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(200,200,220,0.7)'; ctx.fillText('- - eingezahlt', px1, y0 + 16);
+  ctx.shadowColor = '#5EF0A0'; ctx.shadowBlur = 14; ctx.strokeStyle = '#5EF0A0'; ctx.lineWidth = 5; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.lineTo(X(y), py1); ctx.lineTo(X(0), py1); ctx.closePath(); ctx.fillStyle = 'rgba(94,240,160,0.16)'; ctx.fill();
+  ctx.fillStyle = '#5EF0A0'; ctx.beginPath(); ctx.arc(X(y), Y(depot(y)), 7, 0, 7); ctx.fill();
+  ctx.font = '700 24px Fred'; ctx.fillStyle = '#5EF0A0'; ctx.textAlign = 'left'; ctx.fillText('ETF-Depot 📈', x0 + 16, y0 + 22);
+  ctx.font = '600 18px Fred'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(220,220,240,0.85)'; ctx.fillText('- - eingezahlt', x1 - 14, y0 + 22);
   ctx.restore();
 }
 function drawTomRoom(t) {
@@ -397,13 +396,13 @@ function drawTomRoom(t) {
   const stand = ss(t, 67.4, 68.0) * (1 - ss(t, 71.0, 71.6));
   const relax = ss(t, 79.5, 80.2);
   const typing = t < 64 ? 1 : t < 71 ? 1 - stand : 1 - relax;
-  const hair = hexL('#3A2A22', '#9E99B0', Math.pow(clamp((d - 0.4) / 0.6), 1.2) * 0.8);
+  const hair = hexL('#2B1D16', '#8E8A9C', Math.pow(clamp((d - 0.4) / 0.6), 1.2) * 0.7);
   const sitLegs = [[1.55, 1.55], [1.42, 1.45]];
   const f = {
     x: -150, dir: 1, s: 1, col: RB.col, lit: 1, seed: 0.4,
     legs: sitLegs,
     hipY: GY - 82, lean: lerp(lerp(0.16, -0.05, stand), -0.2, relax), headTilt: lerp(0.05, -0.15, stand),
-    acc: { hairNeat: true, hairCol: hair, hairCol2: hair, glasses: y >= 18 },
+    acc: { hairNat: { col: hair, hi: hexL(hair, '#FFE0B0', 0.45), thin: 0 }, glasses: y >= 18 },
     face: { smile: 0.45 + 0.35 * d + stand * 0.4 + relax * 0.3, happy: stand > 0.5 ? 1 : 0 },
   };
   if (stand >= 1) f.hipY = GY - 82 - Math.abs(Math.sin((t - 68) * 6)) * 10;
@@ -505,6 +504,53 @@ function card(R, lines, a, sc) {
   for (const [txt, f, col, h] of lines) { yy += h / 2; glowText(txt, 0, yy, fitFont(txt, f[0], f[1], 800, f[2]), col, col, 14); yy += h / 2; }
   ctx.restore();
 }
+
+// ---------- brand signature: the receipt ("DIE RECHNUNG") ----------
+function drawReceipt(t) {
+  const a0 = 71, a1 = 73.6;
+  if (t < a0 - 0.01 || t > a1) return;
+  const k = (t - a0) / (a1 - a0);
+  const al = ss(t, a0, a0 + 0.15) * (1 - ss(t, a1 - 0.15, a1));
+  ctx.save(); ctx.globalAlpha = al;
+  ctx.fillStyle = 'rgba(4,3,14,0.72)'; ctx.fillRect(0, 300, W, 1360);
+  const cx = W / 2, slotY = 560, PW = 640, PH = 660;
+  const vis = PH * easeOut(clamp(k / 0.72));
+  // paper
+  ctx.save(); ctx.beginPath(); ctx.rect(0, slotY, W, vis + 14); ctx.clip();
+  const top = slotY + (k > 0.72 ? 0 : Math.sin(t * 60) * 1.2);
+  ctx.save(); ctx.shadowColor = 'rgba(255,230,160,0.45)'; ctx.shadowBlur = 40;
+  ctx.fillStyle = '#FBF6EA'; ctx.beginPath(); ctx.moveTo(cx - PW / 2, top); ctx.lineTo(cx + PW / 2, top); ctx.lineTo(cx + PW / 2, top + PH);
+  for (let i = 0; i <= 20; i++) ctx.lineTo(cx + PW / 2 - i * PW / 20, top + PH + (i % 2 ? 0 : 12));
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  const ink = '#221E36', L0 = cx - PW / 2 + 40, R0 = cx + PW / 2 - 40;
+  let y = top + 62;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 52px Neon'; ctx.fillText('Alltagklar', cx, y); y += 52;
+  ctx.font = '700 26px "DejaVu Sans Mono", monospace'; ctx.fillText('*** DIE RECHNUNG ***', cx, y); y += 40;
+  const dash = () => { ctx.textAlign = 'center'; ctx.font = '700 24px "DejaVu Sans Mono", monospace'; ctx.fillStyle = 'rgba(34,30,54,0.6)'; ctx.fillText('- - - - - - - - - - - - - - - - - - -', cx, y); y += 40; };
+  const row = (l, r, col = ink, px = 30, wt = 700) => { ctx.fillStyle = col; ctx.font = `${wt} ${px}px "DejaVu Sans Mono", monospace, ${EMO}`; ctx.textAlign = 'left'; ctx.fillText(l, L0, y); ctx.textAlign = 'right'; ctx.fillText(r, R0, y); y += px + 18; };
+  dash();
+  row('9 € × 365 × 30 J.', '', ink, 28, 600);
+  row('Beide bezahlt:', '98.550 €', ink, 30);
+  dash();
+  row('MAX 🚬', '0 €', '#C8322E', 34);
+  row('TOM 📈', '333.967 €', '#138A4E', 34);
+  ctx.fillStyle = ink; ctx.font = '700 24px "DejaVu Sans Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('= = = = = = = = = = = = = = = = = = =', cx, y); y += 52;
+  // total (pops in after printing)
+  const pk = ss(t, a0 + (a1 - a0) * 0.72, a0 + (a1 - a0) * 0.8);
+  ctx.save(); ctx.translate(cx, y); ctx.scale(0.8 + 0.2 * pk, 0.8 + 0.2 * pk);
+  ctx.fillStyle = ink; ctx.font = '800 32px "DejaVu Sans Mono", monospace'; ctx.textAlign = 'center'; ctx.fillText('UNTERSCHIED', 0, -8);
+  ctx.font = '700 66px Fred'; ctx.fillStyle = '#138A4E'; ctx.fillText('333.967 €', 0, 52);
+  ctx.restore();
+  ctx.restore();
+  // printer
+  ctx.fillStyle = '#1C1932'; ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 4; ctx.shadowColor = '#FFD23F'; ctx.shadowBlur = 26;
+  ctx.beginPath(); ctx.roundRect(cx - PW / 2 - 50, slotY - 70, PW + 100, 82, 22); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#05040C'; ctx.fillRect(cx - PW / 2 - 6, slotY - 6, PW + 12, 10);
+  ctx.fillStyle = k < 0.72 ? (frac(t * 6) < 0.5 ? '#5EF0A0' : '#1E6B47') : '#5EF0A0'; ctx.beginPath(); ctx.arc(cx + PW / 2 + 15, slotY - 30, 8, 0, 7); ctx.fill();
+  ctx.font = '700 26px Fred'; ctx.fillStyle = '#FFD23F'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('🧾 Die Rechnung', cx - PW / 2 - 24, slotY - 30);
+  ctx.restore();
+}
 function drawReveal(t) {
   if (t < 63.9) return;
   // dim rooms slightly outside their card
@@ -514,7 +560,6 @@ function drawReveal(t) {
   card(RB, [['TOM nach 30 Jahren: im Depot', [600, 34], '#D8FFE8', 50], [fmt(D30) + ' €', [700, 88], '#5EF0A0', 96], ['98.550 € eingezahlt + 235.417 € Zinsen', [600, 36], '#FFFFFF', 54]], aT, sT);
   // center panels
   const panels = [
-    [71, 73.6, [['Gleiches Geld. 30 Jahre.', [600, 40], '#FFFFFF', 54], ['Max: 0 € · Tom: 333.967 €', [600, 44], '#FFFFFF', 66], ['333.967 € Unterschied.', [700, 68], '#FFD23F', 92]]],
     [73.6, 75.6, [['Und das Geld war', [600, 52], '#FFFFFF', 70], ['nicht mal das Teuerste.', [700, 56], '#FF8A8A', 86]]],
     [83.6, 86.1, [['Was gibst du jeden Tag aus,', [700, 58], '#FFFFFF', 80], ['ohne nachzudenken? 👇', [700, 62], '#FFD23F', 84]]],
   ];
@@ -558,7 +603,7 @@ function drawFoot(t) {
 
 
 // ---------- time warp: real time (58 s) -> story time (86 s layout) ----------
-const WARP = [[0, 0], [3, 4], [39, 64], [42.5, 67.5], [45, 71], [47, 73.6], [48.8, 75.6], [52.4, 79.5], [55.6, 83.6], [58, 86]];
+const WARP = [[0, 0], [3, 4], [39, 64], [42.0, 67.5], [44.2, 71], [47.4, 73.6], [49.2, 75.6], [52.6, 79.5], [55.6, 83.6], [58, 86]];
 function storyT(t) { for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1 || i === WARP.length - 1) return b0 + (t - a0) * (b1 - b0) / (a1 - a0); } }
 function draw(t) {
   t = storyT(t);
@@ -572,6 +617,7 @@ function draw(t) {
   drawCaption(t);
   drawEnding(t);
   drawReveal(t);
+  drawReceipt(t);
   drawFoot(t);
   // vignette
   const g = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
