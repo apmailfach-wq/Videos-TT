@@ -516,7 +516,7 @@ function drawReveal(t) {
   const panels = [
     [71, 73.6, [['Gleiches Geld. 30 Jahre.', [600, 48], '#FFFFFF', 74], ['235.417 € Unterschied.', [700, 70], '#FFD23F', 96]]],
     [73.6, 75.6, [['Und das Geld war', [600, 52], '#FFFFFF', 70], ['nicht mal das Teuerste.', [700, 56], '#FF8A8A', 86]]],
-    [83.6, 86.1, [['Max oder Tom?', [700, 76], '#FFFFFF', 100], ['Schreib’s in die Kommentare 👇', [600, 44], '#FFD23F', 66]]],
+    [83.6, 86.1, [['Was gibst du jeden Tag aus,', [700, 58], '#FFFFFF', 80], ['ohne nachzudenken? 👇', [700, 62], '#FFD23F', 84]]],
   ];
   for (const [a, b, lines] of panels) {
     if (t < a - 0.01 || t > b) continue;
