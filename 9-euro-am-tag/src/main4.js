@@ -11,7 +11,7 @@ const hexL = (a, b, k) => { const A = hex2rgb(a), B = hex2rgb(b); return '#' + A
 const h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const frac = v => v - Math.floor(v);
 const COUGH = [12, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
-const COINS = [2.6]; for (let y = 0; y < 30; y++) COINS.push(4 + 2 * y + 0.3);
+const COINS = []; for (let y = 0; y < 30; y++) COINS.push(4 + 2 * y + 0.3);
 const STEPLOG = [];
 const EMO = '"Noto Color Emoji"';
 const font = (w, px, fam = 'Fred') => `${w} ${px}px ${fam}, ${EMO}`;
@@ -356,11 +356,11 @@ function drawTree(t, y, burst) {
   return { top, R, x };
 }
 function drawChart(t, y) {
-  const x0 = 40, x1 = 345, y0 = GY - 525, y1 = GY - 290;
+  const x0 = 40, x1 = 300, y0 = GY - 505, y1 = GY - 305;
   ctx.save();
   ctx.fillStyle = '#0B1426'; ctx.strokeStyle = '#3A6A8A'; ctx.lineWidth = 7; ctx.shadowColor = 'rgba(94,240,160,0.35)'; ctx.shadowBlur = 20;
   ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 12); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
-  const px0 = x0 + 18, px1 = x1 - 62, py0 = y0 + 46, py1 = y1 - 20;
+  const px0 = x0 + 16, px1 = x1 - 54, py0 = y0 + 42, py1 = y1 - 18;
   const X = v => lerp(px0, px1, v / 30), Y = v => lerp(py1, py0, v / 350000);
   ctx.font = '600 18px Fred'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   for (const v of [100000, 200000, 300000]) { ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px0, Y(v)); ctx.lineTo(px1, Y(v)); ctx.stroke(); ctx.fillStyle = 'rgba(220,230,255,0.6)'; ctx.fillText((v / 1000) + 'k', px1 + 8, Y(v)); }
@@ -369,8 +369,8 @@ function drawChart(t, y) {
   ctx.shadowColor = '#5EF0A0'; ctx.shadowBlur = 14; ctx.strokeStyle = '#5EF0A0'; ctx.lineWidth = 5; ctx.stroke(); ctx.shadowBlur = 0;
   ctx.lineTo(X(y), py1); ctx.lineTo(X(0), py1); ctx.closePath(); ctx.fillStyle = 'rgba(94,240,160,0.16)'; ctx.fill();
   ctx.fillStyle = '#5EF0A0'; ctx.beginPath(); ctx.arc(X(y), Y(depot(y)), 7, 0, 7); ctx.fill();
-  ctx.font = '700 24px Fred'; ctx.fillStyle = '#5EF0A0'; ctx.textAlign = 'left'; ctx.fillText('ETF-Depot 📈', x0 + 16, y0 + 22);
-  ctx.font = '600 18px Fred'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(220,220,240,0.85)'; ctx.fillText('- - eingezahlt', x1 - 14, y0 + 22);
+  ctx.font = '700 21px Fred'; ctx.fillStyle = '#5EF0A0'; ctx.textAlign = 'left'; ctx.fillText('ETF-Depot', x0 + 14, y0 + 21);
+  ctx.font = '600 17px Fred'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(220,220,240,0.85)'; ctx.fillText('- - eingezahlt', x1 - 12, y0 + 21);
   ctx.restore();
 }
 function drawTomRoom(t) {
@@ -465,18 +465,18 @@ function drawCounters(t) {
 }
 // ---------- captions ----------
 const CAPS = [
-  [0, 2.1, 'Wer hat mit 55 mehr? 🤔'],
-  [2.1, 4.2, 'Beide 25. Beide 9 € am Tag.'],
-  [4.2, 9.5, 'Max raucht. Tom legt die 9 € an.'],
-  [10, 14.5, 'Jahr 5: fast gleich viel. 😐'],
-  [15, 20, 'Max: „Ich hör nächstes Jahr auf.“'],
-  [22, 27.5, 'Jahr 10: 14.532 € sind schon Zinsen 📈'],
-  [28, 33.5, 'Max hustet. „Wird schon.“ 😷'],
+  [0, 2.7, 'Wer hat mit 55 mehr? 🤔'],
+  [2.7, 5.6, 'Beide 25. Beide 9 € am Tag.'],
+  [5.8, 9.6, 'Max raucht. Tom legt die 9 € an.'],
+  [9.8, 13.6, 'Max: „Ich hör nächstes Jahr auf.“'],
+  [14, 18.6, 'Jahr 5: fast gleich viel. 😐'],
+  [24, 29, 'Jahr 10: 14.532 € sind schon Zinsen 📈'],
+  [29.4, 33.8, 'Max hustet. „Wird schon.“ 😷'],
   [34, 39.5, 'Jahr 15: Toms Baum trägt Früchte 🌳'],
   [44, 49.5, 'Jahr 20: mehr als die Hälfte sind Zinsen 🤯'],
   [50, 53.5, 'Gleiches Geld. Jeden Tag.'],
   [54, 59.5, 'Jahr 25: ~16.000 € Zinsen im Jahr – von allein'],
-  [60, 63.8, 'Jahr 30. Beide sind 55.'],
+  [60, 63.8, 'Gleich sind beide 55… ⏳'],
   [75.8, 79.3, '🚨 Max, 55. Notruf 112.'],
   [80.2, 83.5, 'Gleiche 9 € am Tag. Zwei Leben.'],
 ];
@@ -525,12 +525,12 @@ function drawReceipt(t) {
   const ink = '#221E36', L0 = cx - PW / 2 + 40, R0 = cx + PW / 2 - 40;
   let y = top + 62;
   ctx.textBaseline = 'middle';
-  ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 52px Neon'; ctx.fillText('Alltagklar', cx, y); y += 52;
-  ctx.font = '700 26px "DejaVu Sans Mono", monospace'; ctx.fillText('*** DIE RECHNUNG ***', cx, y); y += 40;
+  ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 50px Neon'; ctx.fillText('Die Lebensrechnung', cx, y); y += 52;
+  ctx.font = '700 24px "DejaVu Sans Mono", monospace'; ctx.fillText('*** 30 JAHRE · 9 € AM TAG ***', cx, y); y += 40;
   const dash = () => { ctx.textAlign = 'center'; ctx.font = '700 24px "DejaVu Sans Mono", monospace'; ctx.fillStyle = 'rgba(34,30,54,0.6)'; ctx.fillText('- - - - - - - - - - - - - - - - - - -', cx, y); y += 40; };
   const row = (l, r, col = ink, px = 30, wt = 700) => { ctx.fillStyle = col; ctx.font = `${wt} ${px}px "DejaVu Sans Mono", monospace, ${EMO}`; ctx.textAlign = 'left'; ctx.fillText(l, L0, y); ctx.textAlign = 'right'; ctx.fillText(r, R0, y); y += px + 18; };
   dash();
-  row('9 € × 365 × 30 J.', '', ink, 28, 600);
+  row('9 € × 365 Tage × 30 Jahre', '', ink, 26, 600);
   row('Beide bezahlt:', '98.550 €', ink, 30);
   dash();
   row('MAX 🚬', '0 €', '#C8322E', 34);
@@ -548,7 +548,7 @@ function drawReceipt(t) {
   ctx.beginPath(); ctx.roundRect(cx - PW / 2 - 50, slotY - 70, PW + 100, 82, 22); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
   ctx.fillStyle = '#05040C'; ctx.fillRect(cx - PW / 2 - 6, slotY - 6, PW + 12, 10);
   ctx.fillStyle = k < 0.72 ? (frac(t * 6) < 0.5 ? '#5EF0A0' : '#1E6B47') : '#5EF0A0'; ctx.beginPath(); ctx.arc(cx + PW / 2 + 15, slotY - 30, 8, 0, 7); ctx.fill();
-  ctx.font = '700 26px Fred'; ctx.fillStyle = '#FFD23F'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('🧾 Die Rechnung', cx - PW / 2 - 24, slotY - 30);
+  ctx.font = '700 26px Fred'; ctx.fillStyle = '#FFD23F'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('🧾 Die Lebensrechnung', cx - PW / 2 - 24, slotY - 30);
   ctx.restore();
 }
 function drawReveal(t) {

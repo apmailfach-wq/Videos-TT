@@ -156,7 +156,7 @@ fx = np.zeros((2, N), np.float32)
 add(fx, seg(ld('light2.wav'), 0, 0.5), 0.85, 0.35, -0.3)
 add(fx, seg(ld('light1.wav'), 0, 0.6), 0.95, 0.25, -0.3)
 coins = [seg(ld(f), 0, 0.9) for f in ('coin1.wav', 'coin2.wav', 'coin4.wav')]
-CO = [2.6] + [4 + 2 * y + 0.3 for y in range(30)]
+CO = [4 + 2 * y + 0.3 for y in range(30)]
 for i, tc in enumerate(CO): add(fx, coins[i % 3], tc + 0.75, 0.22, 0.35)
 def breath(d=0.9):
     L = int(d * SR); t = np.arange(L) / SR
