@@ -1,5 +1,5 @@
 // "Kindness chain" – seamless 24s loop, 1080x1920
-const W = 1080, H = 1920, T = 77, GY = 1250, LOOP = 2520;
+const W = 1080, H = 1920, T = 86, GY = 1250, LOOP = 2520;
 const LABEL = "🔁 Hast du den Anfang gefunden?";
 const COL = {
   girl: '#FF5C8A', grandpa: '#FFB547', homeless: '#5EF0A0', biz: '#5CC8FF',

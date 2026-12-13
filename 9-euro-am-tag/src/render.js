@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
     const times = (process.argv[4] || '0,1,2').split(',').map(Number);
     for (const t of times) { try { fs.writeFileSync(path.join(out, `f_${t.toFixed(2)}.jpg`), await grab(t)); } catch (e) { console.log('ERR', t, e.message); } }
   } else {
-    const fps = 30, N = 77 * fps;
+    const fps = 30, N = 86 * fps;
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = 0; i < N; i++) { const b = await grab(i / fps); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) console.log('frame', i); }
     ff.stdin.end(); await new Promise(r => ff.on('close', r));

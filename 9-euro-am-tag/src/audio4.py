@@ -1,5 +1,5 @@
 import numpy as np, wave, json, sys
-SR = 44100; T = 77.0; N = int(SR * T)
+SR = 44100; T = 86.0; N = int(SR * T)
 rng = np.random.default_rng(7)
 SFX = '/tmp/claude-0/s/764300373999/scratchpad/sfx4/'
 SFX2 = '/tmp/claude-0/s/764300373999/scratchpad/sfx2/'
@@ -129,8 +129,14 @@ chord(['A1', 'A2', 'E3', 'A3', 'C4'], 64.0, 3.4, 0.8, 0.9)       # Max: dark
 chord(['C2', 'C3', 'G3', 'C4', 'E4', 'G4'], 67.5, 3.4, 0.85, 1.0)  # Tom: bright
 for i, n in enumerate(['C5', 'E5', 'G5', 'C6']): add(music, glock(freq(n), 0.2), 67.5 + i * 0.08, 1.0, -0.3 + 0.2 * i)
 chord(['F1', 'F2', 'C3', 'F3', 'A3', 'C4'], 71.0, 2.5, 0.8, 1.0)
-chord(['D2', 'D3', 'F3', 'A3', 'D4'], 73.6, 1.8, 0.6, 0.8)
-chord(['G1', 'G2', 'D3', 'G3', 'B3', 'D4'], 75.5, 1.6, 0.8, 1.0)
+chord(['D2', 'D3', 'F3', 'A3', 'D4'], 73.6, 1.9, 0.6, 0.8)
+# tension drone during rescue
+for n in ['A1', 'E2', 'A2']: add(music, strings(n, 3.8, 0.7), 75.6, 1.0, rng.uniform(-0.3, 0.3))
+# hospital: slow sad piano
+for t0, ch in [(79.5, ['A2', 'E3', 'A3', 'C4']), (81.5, ['F2', 'C3', 'F3', 'A3'])]:
+    for i, n in enumerate(ch): add(music, piano(n, 2.0, 0.45), t0 + i * 0.12, 0.8, -0.2 + 0.15 * i)
+    add(music, piano(up(ch[3]), 1.5, 0.5), t0 + 0.9, 0.7, 0.2)
+chord(['F1', 'F2', 'C3', 'F3', 'A3', 'C4'], 83.6, 2.4, 0.75, 0.9)
 for t in (64.0, 67.5, 71.0): add(music, kick(), t, 0.9, 0)
 music = reverb(music, 0.35)
 
@@ -159,6 +165,31 @@ add(fx, seg(C2, 0.0, 1.9), 64.6, 0.45, -0.3)
 add(fx, ld('ching3.wav'), 67.55, 0.45, 0.3)
 add(fx, coins[0], 67.8, 0.3, 0.4); add(fx, coins[1], 68.1, 0.25, 0.2)
 add(fx, ld('ching2.wav')[:int(1.0 * SR)], 71.05, 0.25, 0)
+# body falls
+def thud(f=80, d=0.09):
+    L = int(0.5 * SR); t2 = np.arange(L) / SR
+    return ((np.sin(2 * np.pi * f * t2) * 0.7 + fft_filter(rng.standard_normal(L).astype(np.float32), lo=100, hi=1800) * 0.5) * np.exp(-t2 / d)).astype(np.float32)
+add(fx, thud(), 66.75, 0.55, -0.2)
+# siren (Martinshorn), approaches and leaves
+L = int(4.0 * SR); t2 = np.arange(L) / SR
+fsir = np.where((t2 % 1.3) < 0.65, 466.0, 622.0)
+dop = 1 + 0.02 * np.tanh((t2 - 2.0) * -1.5)
+ph = 2 * np.pi * np.cumsum(fsir * dop) / SR
+sir = sum(np.sin(k * ph) / k for k in (1, 2, 3, 4, 5))
+sir = fft_filter(sir.astype(np.float32), hi=2500)
+env = np.minimum(1, t2 / 1.2) * np.minimum(1, (4.0 - t2) / 0.8)
+add(fx, sir * env * (0.6 + 0.4 * np.minimum(1, t2 / 1.5)), 75.6, 0.10, 0.25)
+# footsteps of medics
+for tt0 in np.arange(76.0, 77.2, 0.33).tolist() + np.arange(78.0, 79.3, 0.33).tolist():
+    L = int(0.15 * SR); t3 = np.arange(L) / SR
+    add(fx, (np.sin(2 * np.pi * 110 * t3) * np.exp(-t3 / 0.03)).astype(np.float32), tt0, 0.12, 0.1)
+# flash whoosh
+L = int(0.8 * SR); t3 = np.arange(L) / SR
+add(fx, fft_filter(rng.standard_normal(L).astype(np.float32), lo=2000, hi=9000) * np.sin(np.pi * t3 / 0.8) ** 2, 79.0, 0.07, 0)
+# EKG beeps
+for tb in np.arange(79.62, 86, 0.75):
+    L = int(0.12 * SR); t3 = np.arange(L) / SR
+    add(fx, (np.sin(2 * np.pi * 1000 * t3) * np.minimum(1, (0.12 - t3) / 0.02) * np.minimum(1, t3 / 0.005)).astype(np.float32), tb, 0.09, 0.2)
 # year tick
 def tick():
     L = int(0.05 * SR); t = np.arange(L) / SR
