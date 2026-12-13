@@ -514,7 +514,7 @@ function drawReveal(t) {
   card(RB, [['TOM nach 30 Jahren: im Depot', [600, 34], '#D8FFE8', 50], [fmt(D30) + ' €', [700, 88], '#5EF0A0', 96], ['98.550 € eingezahlt + 235.417 € Zinsen', [600, 36], '#FFFFFF', 54]], aT, sT);
   // center panels
   const panels = [
-    [71, 73.6, [['Gleiches Geld. 30 Jahre.', [600, 48], '#FFFFFF', 74], ['235.417 € Unterschied.', [700, 70], '#FFD23F', 96]]],
+    [71, 73.6, [['Gleiches Geld. 30 Jahre.', [600, 40], '#FFFFFF', 54], ['Max: 0 € · Tom: 333.967 €', [600, 44], '#FFFFFF', 66], ['333.967 € Unterschied.', [700, 68], '#FFD23F', 92]]],
     [73.6, 75.6, [['Und das Geld war', [600, 52], '#FFFFFF', 70], ['nicht mal das Teuerste.', [700, 56], '#FF8A8A', 86]]],
     [83.6, 86.1, [['Was gibst du jeden Tag aus,', [700, 58], '#FFFFFF', 80], ['ohne nachzudenken? 👇', [700, 62], '#FFD23F', 84]]],
   ];
