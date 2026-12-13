@@ -1,5 +1,5 @@
 import numpy as np, wave, json, sys
-SR = 44100; T = 86.0; N = int(SR * T)
+SR = 44100; T = 58.0; N = int(SR * T)
 rng = np.random.default_rng(7)
 SFX = '/tmp/claude-0/s/764300373999/scratchpad/sfx4/'
 SFX2 = '/tmp/claude-0/s/764300373999/scratchpad/sfx2/'
@@ -88,7 +88,7 @@ def reverb(x, wet):
 
 def sm(k): return k * k * (3 - 2 * k)
 # ---------------- music: 120 bpm, 1 bar = 2 s = 1 year ----------------
-bar = 2.0; q = 0.5
+bar = 2.4; q = 0.6
 PROG = [['A2', 'A3', 'C4', 'E4'], ['F2', 'F3', 'A3', 'C4'], ['C3', 'G3', 'C4', 'E4'], ['G2', 'G3', 'B3', 'D4']]
 def up(n, k=1): return n[:-1] + str(int(n[-1]) + k)
 def kick():
@@ -98,29 +98,36 @@ def hat():
     L = int(0.08 * SR); t = np.arange(L) / SR
     return (fft_filter(rng.standard_normal(L).astype(np.float32), lo=7000, hi=14000) * np.exp(-t / 0.018)).astype(np.float32)
 music = np.zeros((2, N), np.float32)
-for b in range(32):           # 0..64 s
-    t0 = b * bar; ch = PROG[b % 4]; e = b / 31
+for b in range(16):           # 0.6..39 s real
+    t0 = 0.6 + b * bar; ch = PROG[b % 4]; e = b / 15
     # bass
-    if b >= 2: add(music, piano(ch[0], bar * 0.95, 0.5 + 0.2 * e), t0, 0.9, -0.2)
+    if b >= 1: add(music, piano(ch[0], bar * 0.95, 0.5 + 0.2 * e), t0, 0.9, -0.2)
     # arp
-    pat = [1, 2, 3, 2] if b < 12 else [1, 2, 3, 2, 3, 2, 1, 2]
-    st = q if b < 12 else q / 2
+    pat = [1, 2, 3, 2] if b < 6 else [1, 2, 3, 2, 3, 2, 1, 2]
+    st = q if b < 6 else q / 2
     for i, k in enumerate(pat):
-        n = ch[k] if b < 2 else up(ch[k]) if b >= 22 and i % 2 else ch[k]
-        if b < 2: add(music, glock(freq(up(n)), 0.10), t0 + i * st, 1.0, -0.3 + 0.2 * i)
+        n = ch[k] if b < 1 else up(ch[k]) if b >= 11 and i % 2 else ch[k]
+        if b < 1: add(music, glock(freq(up(n)), 0.10), t0 + i * st, 1.0, -0.3 + 0.2 * i)
         else: add(music, piano(n, st * 1.6, 0.30 + 0.18 * e), t0 + i * st, 0.85, -0.25 + 0.08 * i)
     # simple motif every 2 bars
-    if b >= 6 and b % 2 == 0:
+    if b >= 3:
         mot = [(0, up(ch[3], 1)), (1.5, up(ch[2], 1)), (2, up(ch[3], 1)), (3, up(ch[1], 2))]
         for bt, n in mot: add(music, piano(n, 0.45, 0.42 + 0.25 * e), t0 + bt * q, 0.75, 0.25)
     # strings
-    if b >= 10: 
+    if b >= 5: 
         for n in ch[1:]: add(music, strings(up(n), bar, 0.25 + 0.55 * e), t0, 1.0, rng.uniform(-0.5, 0.5))
     # drums
-    if b >= 14:
+    if b >= 7:
         for i in range(4): add(music, kick(), t0 + i * q, 0.30 + 0.15 * e, 0)
-    if b >= 18:
+    if b >= 9:
         for i in range(8): add(music, hat(), t0 + i * q / 2 + (q / 2 if i % 2 == 0 else 0) * 0, 0.05 + 0.04 * (i % 2), 0.3)
+WARP = [(0, 0), (3, 4), (39, 64), (42.5, 67.5), (45, 71), (47, 73.6), (48.8, 75.6), (52.4, 79.5), (55.6, 83.6), (58, 86)]
+def inv(st):
+    for i in range(1, len(WARP)):
+        a0, b0 = WARP[i - 1]; a1, b1 = WARP[i]
+        if st <= b1 or i == len(WARP) - 1: return a0 + (st - b0) * (a1 - a0) / (b1 - b0)
+_add_real = add
+def add(buf, sig, t0, gain=1.0, pan=0.0): _add_real(buf, sig, inv(t0), gain, pan)
 # reveal section
 def chord(notes, t0, dur, g, sg):
     for n in notes: add(music, piano(n, dur, g), t0, 0.8, rng.uniform(-0.3, 0.3))
@@ -187,7 +194,7 @@ for tt0 in np.arange(76.0, 77.2, 0.33).tolist() + np.arange(78.0, 79.3, 0.33).to
 L = int(0.8 * SR); t3 = np.arange(L) / SR
 add(fx, fft_filter(rng.standard_normal(L).astype(np.float32), lo=2000, hi=9000) * np.sin(np.pi * t3 / 0.8) ** 2, 79.0, 0.07, 0)
 # EKG beeps
-for tb in np.arange(79.62, 86, 0.75):
+for tb in np.arange(79.62, 85.8, 0.75):
     L = int(0.12 * SR); t3 = np.arange(L) / SR
     add(fx, (np.sin(2 * np.pi * 1000 * t3) * np.minimum(1, (0.12 - t3) / 0.02) * np.minimum(1, t3 / 0.005)).astype(np.float32), tb, 0.09, 0.2)
 # year tick

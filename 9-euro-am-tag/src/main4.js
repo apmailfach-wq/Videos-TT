@@ -556,7 +556,12 @@ function drawFoot(t) {
   ctx.fillText('Annahmen: 9 €/Tag, ETF 7 % p.a. (hist. Ø), ohne Steuern & Inflation · keine Anlageberatung', W / 2, 1648);
 }
 
+
+// ---------- time warp: real time (58 s) -> story time (86 s layout) ----------
+const WARP = [[0, 0], [3, 4], [39, 64], [42.5, 67.5], [45, 71], [47, 73.6], [48.8, 75.6], [52.4, 79.5], [55.6, 83.6], [58, 86]];
+function storyT(t) { for (let i = 1; i < WARP.length; i++) { const [a0, b0] = WARP[i - 1], [a1, b1] = WARP[i]; if (t <= a1 || i === WARP.length - 1) return b0 + (t - a0) * (b1 - b0) / (a1 - a0); } }
 function draw(t) {
+  t = storyT(t);
   screenTransform(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   drawBG(t);
   drawHeader(t);
