@@ -1,0 +1,426 @@
+// "9 € am Tag. 30 Jahre." – Max raucht, Tom investiert. 77 s, 1080x1920
+const OX = 470;
+const RA = { y0: 330, y1: 930, floor: 885, col: '#FF8A3D' };
+const RB = { y0: 1020, y1: 1620, floor: 1575, col: '#5EF0A0' };
+const MON = 9 * 365 / 12, RM = 0.07 / 12;
+const depot = y => MON * (Math.pow(1 + RM, 12 * y) - 1) / RM;
+const D30 = depot(30);
+const yearAt = t => clamp((t - 4) / 2, 0, 30);
+const fmt = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const hexL = (a, b, k) => { const A = hex2rgb(a), B = hex2rgb(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], clamp(k))).toString(16).padStart(2, '0')).join(''); };
+const h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const frac = v => v - Math.floor(v);
+const COUGH = [12, 14, 16, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
+const COINS = [2.6]; for (let y = 0; y < 30; y++) COINS.push(4 + 2 * y + 0.3);
+const STEPLOG = [];
+const EMO = '"Noto Color Emoji"';
+const font = (w, px, fam = 'Fred') => `${w} ${px}px ${fam}, ${EMO}`;
+
+// ---------- helpers ----------
+function enterRoom(R) { ctx.save(); ctx.beginPath(); ctx.roundRect(40, R.y0, 1000, R.y1 - R.y0, 30); ctx.clip(); ctx.setTransform(1, 0, 0, 1, OX, R.floor - GY); }
+function leaveRoom() { ctx.restore(); }
+function glowText(txt, x, y, f, fill, glow, blur = 18, align = 'center') {
+  ctx.font = f; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = blur; ctx.fillStyle = fill; ctx.fillText(txt, x, y); ctx.restore();
+  ctx.fillStyle = fill; ctx.fillText(txt, x, y);
+}
+function fitFont(txt, w, px, maxW, fam) { ctx.font = font(w, px, fam); let m = ctx.measureText(txt).width; while (m > maxW && px > 18) { px -= 2; ctx.font = font(w, px, fam); m = ctx.measureText(txt).width; } return font(w, px, fam); }
+function cloud(x, y, r, a, c = '200,195,175') {
+  const g = ctx.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+}
+function coin(x, y, r, spin = 1, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(Math.max(0.15, Math.abs(spin)), 1);
+  ctx.shadowColor = 'rgba(255,210,63,0.9)'; ctx.shadowBlur = 12;
+  ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = '#B8860B'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  if (r > 7) { ctx.fillStyle = '#B07A10'; ctx.font = `700 ${Math.round(r * 1.25)}px Fred`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('€', 0, 1); }
+  ctx.restore();
+}
+
+// ---------- background / header ----------
+function drawBG(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B0A22'); g.addColorStop(1, '#070616');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function drawHeader(t) {
+  const y = yearAt(t), fl = 0.92 + 0.08 * Math.sin(t * 11) * Math.sin(t * 3.7);
+  ctx.save(); ctx.globalAlpha = fl;
+  glowText('9 € am Tag. 30 Jahre.', W / 2, 128, '400 84px Neon', '#FFF6D8', '#FFB547', 30);
+  ctx.restore();
+  const yi = Math.floor(y), age = 25 + yi;
+  const lbl = t < 4 ? 'START · BEIDE 25' : `JAHR ${yi} · ALTER ${age}`;
+  const pop = t >= 4 ? 1 + 0.12 * Math.max(0, 1 - frac(y) * 6) * (y < 30 ? 1 : 0) : 1;
+  ctx.save(); ctx.translate(W / 2, 228); ctx.scale(pop, pop);
+  glowText(lbl, 0, 0, '700 50px Fred', '#FFFFFF', 'rgba(255,255,255,0.5)', 10);
+  ctx.restore();
+  // progress bar
+  const x0 = 140, x1 = 940, by = 284;
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.roundRect(x0, by - 8, x1 - x0, 16, 8); ctx.fill();
+  const gx = lerp(x0, x1, y / 30);
+  const gg = ctx.createLinearGradient(x0, 0, x1, 0); gg.addColorStop(0, '#5EF0A0'); gg.addColorStop(1, '#FFD23F');
+  ctx.save(); ctx.shadowColor = '#FFD23F'; ctx.shadowBlur = 14; ctx.fillStyle = gg; ctx.beginPath(); ctx.roundRect(x0, by - 8, Math.max(16, gx - x0), 16, 8); ctx.fill(); ctx.restore();
+  ctx.font = '500 22px Fred'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let k = 0; k <= 30; k += 5) { const xx = lerp(x0, x1, k / 30); ctx.fillStyle = k <= y ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.35)'; ctx.fillText(k, xx, by + 26); }
+}
+
+// ---------- room shells ----------
+function roomShell(R, t, wallA, wallB, border, borderA) {
+  ctx.save(); ctx.beginPath(); ctx.roundRect(40, R.y0, 1000, R.y1 - R.y0, 30); ctx.clip();
+  const g = ctx.createLinearGradient(0, R.y0, 0, R.floor); g.addColorStop(0, wallA); g.addColorStop(1, wallB);
+  ctx.fillStyle = g; ctx.fillRect(40, R.y0, 1000, R.floor - R.y0);
+  const fg = ctx.createLinearGradient(0, R.floor, 0, R.y1); fg.addColorStop(0, '#1C1830'); fg.addColorStop(1, '#0E0C1C');
+  ctx.fillStyle = fg; ctx.fillRect(40, R.floor, 1000, R.y1 - R.floor);
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, R.floor); ctx.lineTo(1040, R.floor); ctx.stroke();
+  ctx.restore();
+}
+function roomBorder(R, col, a) {
+  ctx.save(); ctx.strokeStyle = rgba(col, a); ctx.lineWidth = 5; ctx.shadowColor = rgba(col, a); ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(40, R.y0, 1000, R.y1 - R.y0, 30); ctx.stroke(); ctx.restore();
+}
+
+// ---------- MAX ----------
+const PACKS = (() => { const a = [], colH = new Array(9).fill(0); for (let i = 0; i < 150; i++) { let c = 0, best = 1e9; for (let q = 0; q < 9; q++) { const sc = colH[q] + Math.abs(q - 4) * 16 + h1(i * 9 + q) * 22; if (sc < best) { best = sc; c = q; } } const hgt = colH[c]; colH[c] += 15 + 6 * h1(i + 77); a.push({ x: 262 + c * 22 + (h1(i + 9) - 0.5) * 8, y: GY - hgt - 11, a: (h1(i + 3) - 0.5) * 1.6 }); } return a; })();
+function drawPack(x, y, a, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc);
+  ctx.fillStyle = '#E9E4F2'; ctx.strokeStyle = '#3A3550'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-11, -15, 22, 30, 3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#D9443A'; ctx.fillRect(-11, -15, 22, 10);
+  ctx.restore();
+}
+function maxState(t) {
+  const y = yearAt(t), d = y / 30, yi = Math.floor(y), p = frac(y);
+  let smoke = 0, cough = 0, light = 0;
+  if (t < 4) { light = ss(t, 0.5, 0.8) * (1 - ss(t, 1.7, 2.0)); smoke = t > 2.6 && t < 3.6 ? Math.sin(Math.PI * (t - 2.6)) : 0; }
+  else if (t < 64) {
+    smoke = p < 0.05 ? 0 : p < 0.2 ? ss(p, 0.05, 0.2) : p < 0.38 ? 1 : 1 - ss(p, 0.38, 0.52);
+    if (COUGH.includes(yi) && p > 0.58 && p < 0.97) cough = Math.sin(Math.PI * (p - 0.58) / 0.39) * (yi >= 22 ? 1 : 0.7);
+  } else {
+    if (t > 64.6 && t < 66.4) cough = Math.sin(Math.PI * (t - 64.6) / 1.8);
+    else if (t > 68.5 && t < 69.5) smoke = Math.sin(Math.PI * (t - 68.5));
+  }
+  const inhale = smoke > 0.95 && (t < 4 || (p > 0.2 && p < 0.38));
+  return { y, d, p, smoke, cough, light, inhale, lit: t < 4 ? true : true, cigLit: t > 0.9 };
+}
+function drawMaxRoom(t) {
+  const S = maxState(t), d = S.d;
+  roomShell(RA, t, hexL('#1B2150', '#3B3424', d), hexL('#141838', '#2A2418', d));
+  enterRoom(RA);
+  // window
+  ctx.save();
+  ctx.fillStyle = '#0A1030'; ctx.strokeStyle = hexL('#4A4F80', '#5A5040', d); ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.roundRect(70, GY - 500, 170, 190, 8); ctx.fill();
+  for (let i = 0; i < 14; i++) { ctx.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * h1(i + 40) * (0.6 + 0.4 * Math.sin(t * 2 + i))})`; ctx.fillRect(78 + h1(i) * 150, GY - 490 + h1(i + 20) * 170, 2.5, 2.5); }
+  ctx.beginPath(); ctx.arc(200, GY - 460, 16, 0, 7); ctx.fillStyle = '#F4F0D0'; ctx.fill();
+  ctx.stroke(); ctx.beginPath(); ctx.roundRect(70, GY - 500, 170, 190, 8); ctx.moveTo(155, GY - 500); ctx.lineTo(155, GY - 310); ctx.moveTo(70, GY - 405); ctx.lineTo(240, GY - 405); ctx.stroke();
+  // fog on window
+  ctx.fillStyle = `rgba(190,180,140,${0.55 * d})`; ctx.fillRect(70, GY - 500, 170, 190);
+  ctx.restore();
+  // floor lamp
+  ctx.strokeStyle = '#3A3550'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-300, GY); ctx.lineTo(-300, GY - 300); ctx.stroke();
+  ctx.fillStyle = '#5A4A3A'; ctx.beginPath(); ctx.moveTo(-335, GY - 300); ctx.lineTo(-265, GY - 300); ctx.lineTo(-280, GY - 345); ctx.lineTo(-320, GY - 345); ctx.closePath(); ctx.fill();
+  cloud(-300, GY - 290, 160, 0.16 * (1 - 0.5 * d), '255,190,110');
+  // armchair back + seat
+  const chC = hexL('#5B3A5E', '#4A3E36', d);
+  ctx.fillStyle = chC; ctx.strokeStyle = '#1B1630'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(-215, GY - 250, 48, 210, 18); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-205, GY - 80, 190, 50, 14); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-195, GY - 32, 12, 32); ctx.fillRect(-40, GY - 32, 12, 32);
+  // side table + ashtray
+  ctx.fillStyle = '#3B3150'; ctx.strokeStyle = '#1B1630';
+  ctx.beginPath(); ctx.roundRect(-20, GY - 98, 110, 12, 5); ctx.fill(); ctx.stroke();
+  ctx.fillRect(30, GY - 88, 10, 88); ctx.fillRect(5, GY - 6, 60, 6);
+  // pack on table
+  drawPack(72, GY - 113, 0, 0.8);
+  // ashtray with butts
+  const nb = Math.min(28, Math.floor(2 + S.y * 1.2));
+  for (let i = 0; i < nb; i++) { ctx.save(); ctx.translate(18 + h1(i + 200) * 34, GY - 104 - Math.floor(i / 7) * 4 - h1(i + 300) * 3); ctx.rotate((h1(i + 400) - 0.5) * 2.4); ctx.fillStyle = '#EDE7DA'; ctx.fillRect(-7, -2, 11, 4); ctx.fillStyle = '#D79A52'; ctx.fillRect(4, -2, 4, 4); ctx.restore(); }
+  ctx.fillStyle = '#6A6A86'; ctx.beginPath(); ctx.ellipse(35, GY - 100, 28, 7, 0, 0, 7); ctx.fill();
+  // pack mound
+  const np = Math.min(PACKS.length, Math.floor(S.y * 5));
+  for (let i = 0; i < np; i++) { const P = PACKS[i]; drawPack(P.x, P.y, P.a); }
+  // bin
+  ctx.fillStyle = '#2E2A48'; ctx.strokeStyle = '#4A4570'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(220, GY - 70); ctx.lineTo(250, GY - 70); ctx.lineTo(246, GY); ctx.lineTo(224, GY); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // ---- Max figure ----
+  const lean0 = 0.10 + 0.22 * d + 0.25 * S.cough;
+  const shake = S.cough * Math.sin(t * 46) * 3;
+  const hair = hexL('#2A2642', '#BDB8CC', Math.pow(d, 0.8));
+  const f = {
+    x: -110, dir: 1, s: 1, col: RA.col, lit: 1 - 0.78 * d, seed: 1.3,
+    legs: [[1.55, 1.55], [1.42, 1.45]], hipY: GY - 82, yOff: shake, lean: lean0, headTilt: -0.15 * d + 0.2 * S.cough,
+    arms: [[-0.25, 0.4], [0.3, 0.6]], acc: { hairNeat: true, hairCol: hair, hairCol2: hair },
+    face: { smile: S.cough > 0.1 ? -0.4 : 0.35 - 0.85 * d, bags: d > 0.3, worry: S.cough > 0.1 ? 1 : d > 0.6 ? 0.5 : 0, surprise: S.cough > 0.2 ? 0.7 : 0, open: S.inhale ? 0.55 : 1 },
+  };
+  let J = solve(f);
+  const mouth = [J.head[0] + 14, J.head[1] + 10];
+  const rest = [-8, GY - 112];
+  const k = Math.max(S.smoke, S.light);
+  const hand = [lerp(rest[0], mouth[0] + 6, k), lerp(rest[1], mouth[1] + 4, k)];
+  f.arms = [S.cough > 0.05 ? { to: [lerp(J.hip[0] + 15, mouth[0] - 2, clamp(S.cough * 1.5)), lerp(J.hip[1] - 20, mouth[1] + 4, clamp(S.cough * 1.5))], bend: -1 } : { to: [J.hip[0] + 30, J.hip[1] - 14], bend: -1 },
+  { to: hand, bend: -1 }];
+  J = solve(f);
+  drawFigure(f, J, t);
+  // cigarette in front hand
+  const H2 = J.arms[1].h;
+  const cang = lerp(-0.25, -0.05, k);
+  const tip = [H2[0] + Math.cos(cang) * 22, H2[1] + Math.sin(cang) * 22];
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = '#F2EEE4'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(H2[0] + 4, H2[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+  ctx.strokeStyle = '#D79A52'; ctx.beginPath(); ctx.moveTo(H2[0] + 2, H2[1]); ctx.lineTo(H2[0] + 7, H2[1] - 1); ctx.stroke();
+  if (S.cigLit) {
+    const glow = S.inhale ? 1 : 0.45 + 0.15 * Math.sin(t * 9);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; cloud(tip[0], tip[1], 12 + 14 * glow, 0.8 * glow, '255,110,40'); ctx.restore();
+    ctx.fillStyle = `rgb(255,${Math.round(120 + 80 * glow)},60)`; ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.5, 0, 7); ctx.fill();
+    // wisps
+    for (let i = 0; i < 7; i++) { const ph = frac(t * 0.45 + i / 7); cloud(tip[0] + Math.sin(ph * 7 + i) * 10 * ph, tip[1] - ph * 150, 6 + ph * 22, 0.22 * (1 - ph)); }
+  }
+  // lighter flame
+  if (t > 0.85 && t < 1.55) { const fl = 0.8 + 0.2 * Math.sin(t * 60); ctx.save(); ctx.globalCompositeOperation = 'lighter'; cloud(tip[0] + 2, tip[1] + 2, 26 * fl, 0.9, '255,200,80'); ctx.restore(); ctx.fillStyle = '#C84B4B'; ctx.fillRect(tip[0] - 4, tip[1] + 6, 10, 18); }
+  ctx.restore();
+  // exhale puff
+  const yy = yearAt(t), p = frac(yy);
+  let ex = -1;
+  if (t < 4 && t > 1.7) ex = (t - 1.7) / 1.3; else if (t >= 4 && t < 64 && p > 0.42) ex = (p - 0.42) / 0.5; else if (t > 69.2 && t < 71) ex = (t - 69.2) / 1.6;
+  if (ex >= 0 && ex <= 1) for (let i = 0; i < 4; i++) { const e = clamp(ex - i * 0.06); cloud(mouth[0] + 10 + 90 * e + i * 8, mouth[1] - 40 * e - i * 6, 10 + 45 * e, 0.38 * (1 - e)); }
+  // cough puffs
+  if (S.cough > 0.2) for (let i = 0; i < 3; i++) { const ph = frac(t * 2.2 + i / 3); cloud(mouth[0] + 14 + 50 * ph, mouth[1] + 4 - 10 * ph, 6 + 20 * ph, 0.3 * (1 - ph) * S.cough); }
+  // -3.285 € float
+  if (t >= 4 && t < 64) { const fl = clamp((p - 0.45) / 0.5); if (fl > 0 && fl < 1) { ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * fl); glowText('−3.285 €', 40, GY - 140 - 80 * fl, '700 30px Fred', '#FF6B5A', 'rgba(255,80,60,0.8)', 10); ctx.restore(); } }
+  // haze
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const hz = ctx.createLinearGradient(0, RA.y0, 0, RA.y1); hz.addColorStop(0, `rgba(185,175,135,${0.06 + 0.42 * d})`); hz.addColorStop(1, `rgba(185,175,135,${0.02 + 0.12 * d})`);
+  ctx.fillStyle = hz; ctx.fillRect(40, RA.y0, 1000, RA.y1 - RA.y0);
+  for (let i = 0; i < 6; i++) { const x = 40 + frac(h1(i) + t * 0.012 * (1 + i % 3)) * 1200 - 100; cloud(x, RA.y0 + 60 + 70 * h1(i + 9), 160 + 60 * h1(i + 5), 0.16 * d); }
+  ctx.restore();
+  leaveRoom();
+  roomBorder(RA, hexL(RA.col, '#7A7590', d), 0.85);
+}
+
+// ---------- TOM ----------
+function treeK(y) { return Math.max(0.07, Math.sqrt(depot(y) / D30)); }
+function drawTree(t, y, burst) {
+  const k = treeK(y), x = 400, potY = GY - 58;
+  const h = 30 + 230 * k, R = 26 + 112 * k, top = potY - h;
+  // trunk
+  ctx.strokeStyle = '#8A5A3A'; ctx.lineCap = 'round'; ctx.lineWidth = 6 + 14 * k;
+  ctx.beginPath(); ctx.moveTo(x, potY); ctx.quadraticCurveTo(x - 10 * k, potY - h * 0.5, x, top + R * 0.3); ctx.stroke();
+  ctx.lineWidth = 3 + 7 * k;
+  for (const [dx, dy] of [[-0.6, 0.55], [0.6, 0.45], [-0.25, 0.25], [0.35, 0.15]]) { ctx.beginPath(); ctx.moveTo(x, top + R * 0.3 + h * 0.18); ctx.lineTo(x + dx * R, top + R * 0.3 - dy * R * 0.7); ctx.stroke(); }
+  // canopy
+  const sway = Math.sin(t * 1.1) * 3;
+  ctx.save(); ctx.shadowColor = 'rgba(94,240,160,0.7)'; ctx.shadowBlur = 26;
+  ctx.fillStyle = '#1E6B47'; ctx.strokeStyle = '#5EF0A0'; ctx.lineWidth = 4;
+  const blobs = [[0, -0.15, 0.75], [-0.5, 0.15, 0.55], [0.5, 0.12, 0.58], [-0.25, -0.5, 0.5], [0.3, -0.48, 0.52], [0, 0.3, 0.55]];
+  ctx.beginPath(); for (const [bx, by, br] of blobs) { ctx.moveTo(x + bx * R + sway + br * R, top + by * R); ctx.arc(x + bx * R + sway, top + by * R, br * R, 0, 7); } ctx.stroke(); ctx.fill();
+  ctx.restore();
+  // coin leaves
+  const nf = 3 + 46 * Math.pow(k, 1.25), n = Math.floor(nf);
+  for (let i = 0; i < n + 1; i++) {
+    const sc = i < n ? 1 : nf - n; if (sc <= 0.02) continue;
+    const rr = R * 0.82 * Math.sqrt((i + 0.5) / (n + 1)), th = i * 2.39996;
+    const cx = x + sway + Math.cos(th) * rr, cy = top + Math.sin(th) * rr * 0.85;
+    coin(cx, cy, (7 + 5 * k) * sc, Math.cos(t * 2 + i), 1);
+  }
+  // pot
+  ctx.fillStyle = '#C0603A'; ctx.strokeStyle = '#5A2A1A'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - 46, potY); ctx.lineTo(x + 46, potY); ctx.lineTo(x + 34, GY); ctx.lineTo(x - 34, GY); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillRect(x - 52, potY - 12, 104, 14); ctx.strokeRect(x - 52, potY - 12, 104, 14);
+  // floor coin pile
+  const nc = Math.floor(clamp((y - 17) * 7, 0, 90));
+  for (let i = 0; i < nc; i++) { const row = Math.floor(Math.sqrt(i * 2)); const cx = x + 60 + h1(i + 900) * 110 - row * 2, cy = GY - 6 - (1 - Math.abs(cx - (x + 115)) / 70) * Math.min(40, nc * 0.5) * h1(i + 700); coin(cx, cy, 9, 0.35 + 0.2 * h1(i)); }
+  // burst
+  if (burst > 0 && burst < 1) for (let i = 0; i < 26; i++) { const a = -Math.PI * (0.1 + 0.8 * h1(i + 50)), v = 260 + 260 * h1(i + 60); const bx = x + Math.cos(a) * v * burst, by = top + Math.sin(a) * v * burst + 500 * burst * burst; coin(bx, by, 10, Math.cos(burst * 20 + i), 1 - burst * 0.6); }
+  return { top, R, x };
+}
+function drawChart(t, y) {
+  const x0 = 20, x1 = 270, y0 = GY - 480, y1 = GY - 320;
+  ctx.save();
+  ctx.fillStyle = '#0B1426'; ctx.strokeStyle = '#2E4A6A'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.fill(); ctx.stroke();
+  const px0 = x0 + 16, px1 = x1 - 16, py0 = y0 + 30, py1 = y1 - 14;
+  const X = v => lerp(px0, px1, v / 30), Y = v => lerp(py1, py0, v / D30);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px0, lerp(py1, py0, i / 4)); ctx.lineTo(px1, lerp(py1, py0, i / 4)); ctx.stroke(); }
+  // paid line
+  ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(200,200,220,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(y), Y(3285 * y)); ctx.stroke(); ctx.setLineDash([]);
+  // depot curve
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); for (let v = 0; v <= y + 1e-6; v += 0.25) ctx.lineTo(X(v), Y(depot(v))); ctx.lineTo(X(y), Y(depot(y)));
+  ctx.shadowColor = '#5EF0A0'; ctx.shadowBlur = 12; ctx.strokeStyle = '#5EF0A0'; ctx.lineWidth = 4; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.lineTo(X(y), py1); ctx.lineTo(X(0), py1); ctx.closePath(); ctx.fillStyle = 'rgba(94,240,160,0.15)'; ctx.fill();
+  ctx.fillStyle = '#5EF0A0'; ctx.beginPath(); ctx.arc(X(y), Y(depot(y)), 5, 0, 7); ctx.fill();
+  ctx.font = '600 18px Fred'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(94,240,160,0.9)'; ctx.fillText('ETF-Depot', px0, y0 + 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(200,200,220,0.7)'; ctx.fillText('- - eingezahlt', px1, y0 + 16);
+  ctx.restore();
+}
+function drawTomRoom(t) {
+  const y = yearAt(t), d = y / 30, p = frac(y);
+  roomShell(RB, t, '#122A3A', '#0E1C2C');
+  enterRoom(RB);
+  // shelf + plant deco
+  drawChart(t, y);
+  // desk legs
+  ctx.fillStyle = '#2A3550'; ctx.fillRect(-100, GY - 100, 10, 100); ctx.fillRect(110, GY - 100, 10, 100);
+  // office chair
+  ctx.fillStyle = '#2B3B5A'; ctx.strokeStyle = '#111A2E'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(-232, GY - 230, 30, 150, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-225, GY - 86, 130, 18, 8); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-165, GY - 70, 8, 52); ctx.fillRect(-205, GY - 22, 88, 8);
+  ctx.fillStyle = '#111A2E'; for (const wx of [-200, -122]) { ctx.beginPath(); ctx.arc(wx, GY - 7, 7, 0, 7); ctx.fill(); }
+
+  // tree (burst at reveal)
+  const burst = (t - 67.6) / 1.8;
+  const TR = drawTree(t, y, burst);
+
+  // Tom figure
+  const stand = ss(t, 67.4, 68.0);
+  const typing = t < 64 ? 1 : 1 - stand;
+  const hair = hexL('#3A2A22', '#9E99B0', Math.pow(clamp((d - 0.4) / 0.6), 1.2) * 0.8);
+  const sitLegs = [[1.55, 1.55], [1.42, 1.45]];
+  const f = {
+    x: -150, dir: 1, s: 1, col: RB.col, lit: 1, seed: 0.4,
+    legs: sitLegs,
+    hipY: stand > 0 ? null : GY - 82, lean: lerp(0.16, -0.05, stand), headTilt: lerp(0.05, -0.15, stand),
+    acc: { hairNeat: true, hairCol: hair, hairCol2: hair, glasses: y >= 18 },
+    face: { smile: 0.45 + 0.35 * d + stand * 0.4, happy: stand > 0.5 ? 1 : 0 },
+  };
+  if (stand >= 1) f.hipY = GY - 82 - Math.abs(Math.sin((t - 68) * 6)) * 10;
+  let J = solve({ ...f, arms: STAND.arms });
+  const tp = Math.sin(t * 18) * 3 * typing, tp2 = Math.sin(t * 18 + 2) * 3 * typing;
+  const kA = [-72, GY - 112 + tp], kB = [-56, GY - 112 + tp2];
+  if (stand > 0) {
+    const up = [J.shoulder[0] - 30, J.shoulder[1] - 100], up2 = [J.shoulder[0] + 35, J.shoulder[1] - 98];
+    f.arms = [{ to: [lerp(kA[0], up[0], stand), lerp(kA[1], up[1], stand)], bend: 1 }, { to: [lerp(kB[0], up2[0], stand), lerp(kB[1], up2[1], stand)], bend: -1 }];
+  } else f.arms = [{ to: kA, bend: -1 }, { to: kB, bend: -1 }];
+  J = solve(f);
+  drawFigure(f, J, t);
+  // desk top + laptop
+  ctx.fillStyle = '#34446A'; ctx.strokeStyle = '#141E36'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(-115, GY - 108, 250, 12, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#9AA4C0'; ctx.fillRect(-85, GY - 114, 75, 6);
+  ctx.save(); ctx.translate(-10, GY - 112); ctx.rotate(-0.28);
+  ctx.fillStyle = '#B8C0D8'; ctx.beginPath(); ctx.roundRect(-4, -78, 8, 78, 3); ctx.fill(); ctx.restore();
+  cloud(-40, GY - 150, 70, 0.2, '94,240,160');
+  // mug
+  ctx.fillStyle = '#E9E4F2'; ctx.fillRect(60, GY - 132, 22, 24); ctx.strokeStyle = '#E9E4F2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(84, GY - 120, 6, -1.4, 1.4); ctx.stroke();
+  // coin flights
+  for (const tc of COINS) {
+    const k = (t - tc) / 0.8;
+    if (k < 0 || k > 1) continue;
+    const sx0 = -20, sy0 = GY - 170, tx = TR.x + (h1(tc) - 0.5) * TR.R, ty = TR.top + (h1(tc + 1) - 0.3) * TR.R * 0.5;
+    const cx = lerp(sx0, tx, k), cy = lerp(sy0, ty, k) - Math.sin(Math.PI * k) * 120;
+    coin(cx, cy, 12, Math.cos(k * 18), 1);
+  }
+  // +3.285 € float
+  for (const tc of COINS) {
+    const k = (t - tc - 0.8) / 1.0; if (k < 0 || k > 1) continue;
+    ctx.save(); ctx.globalAlpha = Math.sin(Math.PI * k);
+    glowText('+3.285 €', TR.x, TR.top - TR.R - 10 - 50 * k, '700 30px Fred', '#9CFFC8', 'rgba(94,240,160,0.9)', 10); ctx.restore();
+  }
+  leaveRoom();
+  roomBorder(RB, RB.col, 0.9);
+}
+
+// ---------- counters ----------
+function counterPanel(R, name, emoji, val, valCol, sub, a) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(8,6,22,0.62)'; ctx.beginPath(); ctx.roundRect(62, R.y0 + 20, 430, 170, 22); ctx.fill();
+  glowText(name + ' ' + emoji, 86, R.y0 + 56, font(700, 40), R.col, rgba(R.col, 0.8), 12, 'left');
+  glowText(val, 86, R.y0 + 112, '700 64px Fred', valCol, valCol, 16, 'left');
+  ctx.font = '500 25px Fred'; ctx.fillStyle = 'rgba(230,228,245,0.85)'; ctx.textAlign = 'left'; ctx.fillText(sub, 88, R.y0 + 163);
+  ctx.restore();
+}
+function drawCounters(t) {
+  const y = yearAt(t), a = 1 - ss(t, 63.6, 64.0);
+  counterPanel(RA, 'MAX', '🚬', fmt(3285 * y) + ' €', '#FF6B5A', `verraucht · ${fmt(365 * y)} Schachteln`, a);
+  counterPanel(RB, 'TOM', '📈', fmt(depot(y)) + ' €', '#5EF0A0', `eingezahlt: ${fmt(3285 * y)} €`, a);
+}
+
+// ---------- captions ----------
+const CAPS = [
+  [0, 2.1, 'Wer hat mit 55 mehr? 🤔'],
+  [2.1, 4.2, 'Beide 25. Beide 9 € am Tag.'],
+  [4.2, 9.5, 'Max raucht. Tom legt die 9 € an.'],
+  [10, 14.5, 'Jahr 5: fast gleich viel. 😐'],
+  [15, 20, 'Max: „Ich hör nächstes Jahr auf.“'],
+  [22, 27.5, 'Jahr 10: 14.532 € sind schon Zinsen 📈'],
+  [28, 33.5, 'Max hustet. „Wird schon.“ 😷'],
+  [34, 39.5, 'Jahr 15: Toms Baum trägt Früchte 🌳'],
+  [44, 49.5, 'Jahr 20: mehr als die Hälfte sind Zinsen 🤯'],
+  [50, 53.5, 'Gleiches Geld. Jeden Tag.'],
+  [54, 59.5, 'Jahr 25: ~16.000 € Zinsen im Jahr – von allein'],
+  [60, 63.8, 'Jahr 30. Beide sind 55.'],
+];
+function drawCaption(t) {
+  const cy = (RA.y1 + RB.y0) / 2;
+  for (const [a, b, txt] of CAPS) {
+    if (t < a || t > b) continue;
+    const al = ss(t, a, a + 0.25) * (1 - ss(t, b - 0.25, b)), sc = 0.9 + 0.1 * easeOut(clamp((t - a) / 0.3));
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(W / 2, cy); ctx.scale(sc, sc);
+    const f = fitFont(txt, 600, 46, 960);
+    glowText(txt, 0, 0, f, '#FFFFFF', 'rgba(255,255,255,0.35)', 8);
+    ctx.restore();
+  }
+}
+
+// ---------- reveal ----------
+function card(R, lines, a, sc) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.fillStyle = 'rgba(6,4,18,0.3)'; ctx.beginPath(); ctx.roundRect(40, R.y0, 1000, R.y1 - R.y0, 30); ctx.fill();
+  ctx.translate(W / 2, R.y0 + 128); ctx.scale(sc, sc);
+  ctx.fillStyle = 'rgba(10,8,28,0.85)'; ctx.strokeStyle = rgba(R.col, 0.9); ctx.lineWidth = 4; ctx.shadowColor = R.col; ctx.shadowBlur = 30;
+  ctx.beginPath(); ctx.roundRect(-430, -105, 860, 210, 30); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  let yy = -100;
+  for (const [txt, f, col, h] of lines) { yy += h / 2; glowText(txt, 0, yy, fitFont(txt, f[0], f[1], 800, f[2]), col, col, 14); yy += h / 2; }
+  ctx.restore();
+}
+function drawReveal(t) {
+  if (t < 63.9) return;
+  // dim rooms slightly outside their card
+  const aM = ss(t, 64, 64.35) * (1 - ss(t, 70.8, 71.2)), sM = 0.8 + 0.2 * easeOut(clamp((t - 64) / 0.35));
+  card(RA, [['MAX nach 30 Jahren', [600, 34], '#FFD8C8', 50], [fmt(98550) + ' €', [700, 88], '#FF6B5A', 96], ['in Rauch aufgelöst 💨', [600, 40], '#FFFFFF', 54]], aM * (t < 64.6 ? 1 : 0.92), sM);
+  const aT = ss(t, 67.5, 67.85) * (1 - ss(t, 70.8, 71.2)), sT = 0.8 + 0.2 * easeOut(clamp((t - 67.5) / 0.35));
+  card(RB, [['TOM nach 30 Jahren', [600, 34], '#D8FFE8', 50], [fmt(D30) + ' €', [700, 88], '#5EF0A0', 96], ['eingezahlt: 98.550 € · Rest: Zinsen', [600, 36], '#FFFFFF', 54]], aT, sT);
+  // center panels
+  const panels = [
+    [71, 73.6, [['Gleiches Geld. 30 Jahre.', [600, 48], '#FFFFFF', 74], ['235.417 € Unterschied.', [700, 70], '#FFD23F', 96]]],
+    [73.6, 75.5, [['Und das Geld war', [600, 52], '#FFFFFF', 70], ['nicht mal das Teuerste.', [700, 56], '#FF8A8A', 86]]],
+    [75.5, 77.1, [['Max oder Tom?', [700, 76], '#FFFFFF', 100], ['Schreib’s in die Kommentare 👇', [600, 44], '#FFD23F', 66]]],
+  ];
+  for (const [a, b, lines] of panels) {
+    if (t < a - 0.01 || t > b) continue;
+    const al = ss(t, a, a + 0.25) * (b > 77 ? 1 : 1 - ss(t, b - 0.2, b)), sc = 0.85 + 0.15 * easeOut(clamp((t - a) / 0.3));
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(4,3,14,0.55)'; ctx.fillRect(0, 300, W, 1360);
+    ctx.translate(W / 2, (RA.y1 + RB.y0) / 2); ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(12,10,32,0.92)'; ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 4; ctx.shadowColor = '#FFD23F'; ctx.shadowBlur = 34;
+    ctx.beginPath(); ctx.roundRect(-460, -130, 920, 260, 32); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    const tot = lines.reduce((s, l) => s + l[3], 0); let yy = -tot / 2;
+    for (const [txt, f, col, h] of lines) { yy += h / 2; glowText(txt, 0, yy, fitFont(txt, f[0], f[1], 860, f[2]), col, col, 14); yy += h / 2; }
+    ctx.restore();
+  }
+}
+
+function drawFoot(t) {
+  ctx.font = '400 21px Fred'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(200,198,225,0.55)';
+  ctx.fillText('Annahmen: 9 €/Tag, ETF 7 % p.a. (hist. Ø), ohne Steuern & Inflation · keine Anlageberatung', W / 2, 1648);
+}
+
+function draw(t) {
+  screenTransform(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  drawBG(t);
+  drawHeader(t);
+  drawMaxRoom(t);
+  drawTomRoom(t);
+  screenTransform();
+  drawCounters(t);
+  drawCaption(t);
+  drawReveal(t);
+  drawFoot(t);
+  // vignette
+  const g = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+window.draw = draw; window.STEPLOG = STEPLOG;
