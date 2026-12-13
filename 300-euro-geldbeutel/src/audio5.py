@@ -1,5 +1,5 @@
 import numpy as np, wave, json, sys
-SR = 44100; T = 48.0; N = int(SR * T)
+SR = 44100; T = 52.5; N = int(SR * T)
 rng = np.random.default_rng(7)
 SFX = '/tmp/claude-0/s/764300373999/scratchpad/sfx4/'
 SFX2 = '/tmp/claude-0/s/764300373999/scratchpad/sfx2/'
@@ -120,12 +120,14 @@ def metal(f, d=0.8):
     t = env_t(d); return (sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / dd) for r, a, dd in [(1, 1, 0.35), (1.47, 0.6, 0.25), (2.09, 0.5, 0.2), (2.56, 0.4, 0.15), (3.9, 0.3, 0.08)]) * np.minimum(1, t / 0.001)).astype(np.float32)
 
 fx = np.zeros((2, N), np.float32); music = np.zeros((2, N), np.float32)
+add_raw = add
+def add(buf, sig, t0, gain=1.0, pan=0.0): add_raw(buf, sig, t0 + 4 if t0 >= 16.3 else t0, gain, pan)
 # ===== A hook =====
 add(fx, thud(45, 0.35, 1.2), 0.0, 0.9); add(fx, metal(140, 1.0), 0.0, 0.15)
 s = siren(3.2); s *= np.minimum(1, (3.2 - env_t(3.2)) / 0.3); add(fx, s, 0.0, 0.10, 0.4)
 for tb in (0.2, 0.95, 1.7, 2.45): add(fx, kick(0.9), tb, 0.5); add(fx, kick(0.6), tb + 0.22, 0.35)
 add(fx, whoosh(0.35, 800, 4000), 1.0, 0.12, 0.2)
-add(fx, chuckle(105), 1.4, 0.32, 0.2)
+
 add(fx, glock(freq('E7'), 0.4), 1.7, 0.10, 0.3)   # wink
 # ===== B rewind =====
 t = env_t(1.0); f = 2400 * np.exp(-t * 2.2) + 200 + 80 * np.sin(2 * np.pi * 14 * t)
@@ -148,15 +150,13 @@ for n in ['A2', 'F2', 'C3', 'G2']: pass
 add(music, piano('A2', 2.6, 0.5), 4.0, 0.8); add(music, piano('F2', 2.6, 0.5), 6.7, 0.8)
 # ===== D freeze =====
 tt = env_t(0.4); add(fx, (np.sin(2 * np.pi * np.cumsum(900 * np.exp(-tt * 8) + 80) / SR) * np.exp(-tt / 0.12)).astype(np.float32), 9.5, 0.25)  # record stop
-add(fx, chuckle(120, 4), 9.6, 0.28, -0.4)
 for i, n in enumerate(['C6', 'E6', 'G6', 'C7', 'E7']): add(fx, pluck(freq(n)), 9.9 + i * 0.06, 0.12, 0.4)
-for tb in np.arange(9.8, 16.4, 0.5): add(fx, tone(1700 if int(tb * 2) % 2 else 1300, 0.03, 0.001, 0.02), tb, 0.06, 0)
-for i, n in enumerate(['G5', 'C6', 'E6', 'G6']): add(fx, pluck(freq(n)), 11.8 + i * 0.08, 0.10, 0.4)
-add(fx, chuckle(115, 3), 13.8, 0.26, -0.4)
-dr = env_t(7.0); drone = (np.sin(2 * np.pi * 55 * dr) + 0.5 * np.sin(2 * np.pi * 82.4 * dr)) * np.minimum(1, dr / 1.0) * np.minimum(1, (7.0 - dr) / 0.3)
+for tb in np.arange(9.8, 20.4, 0.5): add_raw(fx, tone(1700 if int(tb * 2) % 2 else 1300, 0.03, 0.001, 0.02), tb, 0.06, 0)
+for i, n in enumerate(['G5', 'C6', 'E6', 'G6']): add(fx, pluck(freq(n)), 13.2 + i * 0.08, 0.10, 0.4)
+dr = env_t(11.0); drone = (np.sin(2 * np.pi * 55 * dr) + 0.5 * np.sin(2 * np.pi * 82.4 * dr)) * np.minimum(1, dr / 1.0) * np.minimum(1, (11.0 - dr) / 0.3)
 add(music, drone.astype(np.float32), 9.5, 0.18)
 rt = env_t(1.5); riser = noise(1.5, 500, 8000) * (rt / 1.5) ** 2 + np.sin(2 * np.pi * np.cumsum(200 + 600 * (rt / 1.5) ** 2) / SR) * 0.3 * (rt / 1.5)
-add(fx, riser.astype(np.float32), 15.0, 0.12)
+add_raw(fx, riser.astype(np.float32), 19.0, 0.12)
 # ===== E split =====
 add(fx, thud(55, 0.2, 0.8), 16.5, 0.6); add(fx, whoosh(0.4), 16.4, 0.12)
 add(fx, tone(425, 0.35), 16.55, 0.06, 0.3)
@@ -210,14 +210,14 @@ for n in ['C3', 'G3', 'C4', 'E4', 'G4']: add(music, strings(n, 1.6, 0.9), 41.85,
 add(music, piano('C3', 1.6, 0.7), 41.85, 0.9)
 add(fx, whoosh(0.3, 200, 2000), 43.45, 0.2); add(fx, thud(38, 0.5, 2.2), 43.5, 0.5)
 add(music, (np.sin(2 * np.pi * 49 * env_t(2.3)) * np.minimum(1, env_t(2.3) / 0.3) * np.minimum(1, (2.3 - env_t(2.3)) / 0.2)).astype(np.float32), 43.5, 0.25)
-add(fx, chuckle(85, 7, 0.13), 43.8, 0.45)
+
 add(fx, whoosh(0.55, 300, 5000), 45.8, 0.22)
 add(fx, thud(70, 0.1, 0.6), 46.35, 0.8); add(fx, noise(0.3, 800, 5000) * np.exp(-env_t(0.3) / 0.04), 46.35, 0.25)
 add(fx, thud(90, 0.05, 0.3), 46.62, 0.3)
 for i, n in enumerate(['A5', 'C#6', 'E6', 'A6']): add(fx, glock(freq(n), 0.4), 46.55 + i * 0.09, 0.14, -0.3 + 0.2 * i)
 add(fx, bell(freq('A5'), 1.8, 0.4), 46.9, 0.3)
 for n in ['A3', 'C#4', 'E4']: add(music, strings(n, 1.0, 0.6), 46.6, 1.0)
-add(fx, chuckle(130, 2, 0.12), 47.1, 0.15, -0.4)
+
 
 music = reverb(music, 0.35); fx = reverb(fx, 0.12)
 music *= 0.9 / np.abs(music).max()

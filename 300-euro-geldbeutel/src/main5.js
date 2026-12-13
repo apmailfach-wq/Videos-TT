@@ -279,10 +279,10 @@ function leonPick(t) {
   }
   return f;
 }
-function sceneStreet(t, freeze) {
+function sceneStreet(t, freeze, FR) {
   const tf = freeze ? 7.6 : t;
   let v;
-  if (freeze) v = V(540, 1600, -40, lerp(1.45, 1.6, lin(t, 9.5, 16.5)));
+  if (freeze) v = V(540, 1600, -40, lerp(1.45, 1.6, lin(t, 9.5, 20.5)));
   else { const zk = ss(t, 6.6, 7.6); v = V(540, lerp(1420, 1520, zk), lerp(lerp(-330, -40, lin(t, 4, 6.2)), -40, zk), lerp(1.3, 1.5, zk)); }
   sky(0, H, 'eve'); setV(v); street(tf, 'eve', { lamp: -520 });
   if (freeze) { screenTransform(); ctx.fillStyle = 'rgba(5,3,15,0.6)'; ctx.fillRect(0, 0, W, H); washes(t); setV(v); }
@@ -344,19 +344,19 @@ function walletCard(t) {
 }
 // ================= D: freeze =================
 function sceneFreeze(t) {
-  const { v, J } = sceneStreet(t, true);
+  const { v, J } = sceneStreet(t, true, FRZ);
   setV(v);
   const hd = J.head, da = ss(t, 9.55, 9.8), aa = ss(t, 9.85, 10.1);
-  const dTalk = (t > 9.8 && t < 11.8) || (t > 13.8 && t < 15.0), aTalk = t > 11.8 && t < 13.8;
+  const dTalk = (t > 9.75 && t < 13.2) || (t > 17.1 && t < 18.6), aTalk = t > 13.3 && t < 17.0;
   if (da > 0) { cloud(hd[0] - 170, hd[1] - 20, 90 * (1 - da) + 10, 0.6 * (1 - da), '255,60,80'); }
   const Jd = spirit('d', hd[0] - 175, hd[1] + 55, 0.78, t, { a: da, dir: 1, arms: dTalk ? devTalk(t) : undefined, face: { smile: dTalk ? 0.95 : 0.8, open: 1 } });
   const Ja = spirit('a', hd[0] + 175, hd[1] + 55, 0.78, t, { a: aa, dir: -1, arms: aTalk ? angTalk(t) : undefined, face: { smile: aTalk ? 0.3 : 0.6, worry: aTalk ? 0.6 : 0 } });
   const dS = toS(v, Jd.head[0], Jd.head[1] - 50), aS = toS(v, Ja.head[0], Ja.head[1] - 50);
-  bubble(t, 9.8, 11.8, 420, 420, '300 €! Niemand sieht’s! Neue Sneaker! 😈', { col: DEV, tail: dS, maxW: 640 });
-  bubble(t, 11.8, 13.8, 600, 420, 'Da ist ein Ausweis drin … und ein Kinderfoto. 😇', { col: ANG, tail: aS, maxW: 640 });
-  bubble(t, 13.8, 15.0, 420, 420, 'Und? Selbst schuld! 😈', { col: DEV, tail: dS, maxW: 640, px: 48 });
-  if (t > 15.0) {
-    screenTransform(); const a = ss(t, 15.0, 15.15), k = easeOutBack((t - 15.0) / 0.3);
+  bubble(t, 9.75, 13.2, 420, 420, '300 €! Niemand sieht’s! Neue Sneaker! 😈', { col: DEV, tail: dS, maxW: 640 });
+  bubble(t, 13.3, 17.0, 600, 420, 'Da ist ein Ausweis drin … und ein Kinderfoto. 😇', { col: ANG, tail: aS, maxW: 640 });
+  bubble(t, 17.1, 18.6, 420, 420, 'Und? Selbst schuld! 😈', { col: DEV, tail: dS, maxW: 640, px: 48 });
+  if (t > 18.6) {
+    screenTransform(); const a = ss(t, 18.6, 18.75), k = easeOutBack((t - 18.6) / 0.3);
     ctx.save(); ctx.globalAlpha = a; ctx.translate(540, 470); ctx.scale(k, k);
     glowText('Was würdest du tun?', 0, 0, fitFont('Was würdest du tun?', 400, 92, 900, 'Neon'), '#FFFFFF', '#FFD23F', 30);
     ctx.font = '100px ' + EMO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('😇', -170, 150); ctx.fillText('😈', 170, 150);
@@ -685,7 +685,15 @@ function sceneEnd(t) {
   flash(t, tl, 0.35);
 }
 // ================= main =================
+const FRZ = 1;
 function draw(t) {
+  if (t >= 20.5) t -= 4;
+  else if (t >= 16.5) { drawFreeze(t); return; }
+  drawStory(t);
+}
+function drawFreeze(t) { screenTransform(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; sceneFreeze(t); vign(); }
+function vign() { screenTransform(); const g = ctx.createRadialGradient(W / 2, H / 2, 520, W / 2, H / 2, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function drawStory(t) {
   screenTransform(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#070616'; ctx.fillRect(0, 0, W, H);
   if (t < 3.0) sceneHook(t);
