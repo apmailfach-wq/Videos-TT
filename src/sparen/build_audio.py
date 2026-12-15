@@ -14,7 +14,7 @@ N = int(SR * TOTAL)
 rng = np.random.default_rng(7)
 
 SPK = ["chef", "mit", "ava", "felix"]
-MAX_INNER_PAUSE = {"chef": 0.24, "mit": 0.26, "ava": 0.22, "felix": 0.22}
+MAX_INNER_PAUSE = {"chef": 0.18, "mit": 0.18, "ava": 0.16, "felix": 0.16}
 
 
 def load(p):

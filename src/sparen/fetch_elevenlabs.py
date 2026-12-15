@@ -8,7 +8,7 @@ OUT = HERE.parents[1] / "build" / "sparen"
 EL = OUT / "el"; EL.mkdir(parents=True, exist_ok=True)
 man = json.loads((HERE / "elevenlabs.json").read_text())["lines"]
 from voicematch import tempo_factors
-TEMPO = {k: min(max(v, 1.0), 1.1) for k, v in tempo_factors(man, LINES).items()}   # Folge soll knapp sein: nie langsamer als Original
+TEMPO = {"chef": 1.12, "mit": 1.12, "ava": 1.12, "felix": 1.25}   # Nutzerwunsch: deutlich schneller sprechen (Tonhöhe bleibt)
 print("Tempo-Faktoren:", {k: round(v, 3) for k, v in TEMPO.items()})
 res = []
 for lid, spk, text, *_ in LINES:
