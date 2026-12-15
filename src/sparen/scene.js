@@ -354,7 +354,7 @@ function drawHand(c, ch, x, y, kind, dir, flip = 1, curl = 0) {
 function drawArmCU(c, who, ch, side, A) {
   const sh = [side * ch.sw * 0.80, 56];
   const [hx, hy] = A.h;
-  const el = A.el || [side * 212 + (hx - side * 212) * 0.18, 305];
+  const el = A.el || [side * 205 + (hx - side * 205) * 0.18, 265];
   const sleeve = ch.shirt;
   const hose = (a, b, w0, w1, col, t0 = 0, t1 = 1, bend = 0) => {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
@@ -445,7 +445,7 @@ function drawArm(c, who, ch, side, A) {
   const S0 = [side * ch.sw * 0.80, 58];
   const [hx, hy] = A.h;
   const d = Math.hypot(hx - S0[0], hy - S0[1]) || 1;
-  const Lr = Math.max(d * 1.12, Math.min(215, d + 70));
+  const Lr = Math.max(d * 1.05, Math.min(185, d + 38));
   const bul = Math.sqrt(Math.max(0, Lr * Lr - d * d)) * 0.5 * (A.curl ?? 1);
   let nx = -(hy - S0[1]) / d, ny = (hx - S0[0]) / d;
   if (ny + 0.6 * side * nx < 0) { nx = -nx; ny = -ny; }
@@ -458,10 +458,10 @@ function drawArm(c, who, ch, side, A) {
   const sleeve = ch.shirt, W0 = 56, W1 = 40;
   const fill = (col, t0, t1, w0, w1) => { hosePath(c, S0, [hx, hy], cp, t0, t1, w0, w1); c.fillStyle = col; c.fill(); c.lineWidth = 4.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); };
   if (who !== 'chef') {
-    fill(ch.skin, 0.45, 0.97, lerp(W0, W1, 0.45) - 6, W1 - 6);
+    fill(ch.skin, 0.36, 0.97, lerp(W0, W1, 0.36) - 6, W1 - 6);
     drawHand(c, ch, end[0], end[1], A.kind || 'relaxed', dir, flip);
-    fill(sleeve, 0.0, 0.5, W0, lerp(W0, W1, 0.5));
-    fill(ch.shirtShade, 0.43, 0.53, lerp(W0, W1, 0.45) + 6, lerp(W0, W1, 0.53) + 6);
+    fill(sleeve, 0.0, 0.41, W0, lerp(W0, W1, 0.41));
+    fill(ch.shirtShade, 0.34, 0.44, lerp(W0, W1, 0.36) + 6, lerp(W0, W1, 0.44) + 6);
   } else {
     drawHand(c, ch, end[0], end[1], A.kind || 'relaxed', dir, flip);
     fill(sleeve, 0.0, 0.9, W0, W1 + 4);
@@ -1417,7 +1417,7 @@ const SHOTS = [
 
 
 // ================================================================== HALLE (Hook + Finale + Lachen)
-const HC = { x: 470, y: 800, s: 0.78 }, HK = { x: 740, y: 780, s: 0.8 };
+const HC = { x: 470, y: 800, s: 0.78 }, HK = { x: 700, y: 780, s: 0.8 };
 const CREW = [ // Halbkreis hinten
   { who: 'mia', x: 112, y: 610, s: 0.48 },
   { who: 'ava', x: 468, y: 600, s: 0.47 },
