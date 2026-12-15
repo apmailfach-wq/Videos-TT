@@ -1532,7 +1532,7 @@ function hallScene(c, t, o) {
 function cuPerson(c, who, t, x, ny, s, mood, armsFn, extra = {}) {
   const F = face(who, t, Object.assign({ mood }, extra.face || {}));
   const S = Object.assign(F, { x, y: ny, s, t, beat: beat(who, t), lean: extra.lean || 0, tilt: (extra.tilt || 0) + noise1(t * 1.2, who.length) * 0.025, bob: extra.bob || 0,
-    legs: extra.legs, belt: who === 'chef' && extra.belt !== false, prop: extra.prop, squash: 0 });
+    legs: extra.legs === undefined ? { amp: 0 } : extra.legs, belt: who === 'chef' && extra.belt !== false, prop: extra.prop, squash: 0 });
   S.arms = armsFn ? smoothArms(armsFn, t) : { l: restArm(-1), r: restArm(1) };
   drawPerson(c, who, S);
   return S;
@@ -1766,18 +1766,38 @@ function paleCard(c) {
   const g = c.createRadialGradient(540, 860, 100, 540, 960, 1300); g.addColorStop(0, '#EDA9A2'); g.addColorStop(1, '#D9837B');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
 }
+function redSign(c, lines, maxW = 900) { // lines: [text, color, size] — Serien-Schild (rot, wie Titelkarte)
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  let sc = 1;
+  for (const [txt, , sz] of lines) { c.font = `900 ${sz}px Unbounded`; sc = Math.min(sc, (maxW - 90) / c.measureText(txt).width); }
+  const hs = lines.map(l => l[2] * sc * 1.18), tot = hs.reduce((a, b) => a + b, 0);
+  let w = 0; lines.forEach(([txt, , sz]) => { c.font = `900 ${sz * sc}px Unbounded`; w = Math.max(w, c.measureText(txt).width); });
+  w += 80; const pad = lines[0][2] * sc * 0.32;
+  c.save(); c.rotate(-0.025);
+  c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 30; c.shadowOffsetY = 10;
+  c.fillStyle = '#E0312B'; rr(c, -w / 2, -tot / 2 - pad, w, tot + pad * 2, 28); c.fill();
+  c.shadowColor = 'transparent';
+  let y = -tot / 2;
+  lines.forEach(([txt, col, sz], i) => { c.font = `900 ${sz * sc}px Unbounded`; c.fillStyle = col; c.fillText(txt, 0, y + hs[i] / 2 + 3); y += hs[i]; });
+  c.restore();
+}
+function cardBg(c, tt) { // eingefrorenes, weichgezeichnetes Szenenbild hinter dem Schild
+  const sh = SHOTS.find(s => tt >= s[0] && tt < s[1]) || SHOTS[SHOTS.length - 1];
+  c.save(); c.filter = 'blur(10px)'; withCam(c, W / 2, H / 2, 1.06, () => renderShot(c, tt, sh)); c.restore();
+  c.fillStyle = 'rgba(20,10,10,0.25)'; c.fillRect(0, 0, W, H);
+}
 function introCard(c, t) {
-  paleCard(c);
-  const k = eback(seg(t, 0, 0.25), 1.6), k2 = eback(seg(t, 0.12, 0.4), 1.6);
-  c.save(); c.translate(540, 760); c.scale(k, k); textBlock(c, [['POV: Dein Chef sagt:', '#FFFFFF', 66]], 0); c.restore();
-  c.save(); c.translate(540, 960); c.scale(k2, k2); textBlock(c, [['WIR MÜSSEN', '#FFE14D', 112], ['ALLE SPAREN!', '#FFE14D', 112]], 0); c.restore();
+  cardBg(c, TL.intro + 0.05);
+  const k = eback(seg(t, 0, 0.3), 1.6);
+  c.save(); c.translate(540, 820); c.scale(k, k);
+  redSign(c, [['POV: Dein Chef sagt:', '#FFFFFF', 64], ['WIR MÜSSEN', '#FFE14D', 110], ['ALLE SPAREN!', '#FFE14D', 110]]);
+  c.restore();
 }
 function endCard(c, t) {
-  paleCard(c);
-  const d = t - ENDC, k = eback(seg(d, 0, 0.25), 1.6), k2 = eback(seg(d, 0.12, 0.4), 1.6);
-  c.save(); c.translate(540, 700); c.scale(k, k); textBlock(c, [['JETZT MAL EHRLICH:', '#FFFFFF', 70]], 0); c.restore();
-  c.save(); c.translate(540, 990); c.scale(k2, k2);
-  textBlock(c, [['WAS WÄRE BEI', '#FFE14D', 120], ['EUCH ALS ERSTES', '#FFE14D', 120], ['GESTRICHEN', '#FFE14D', 120], ['WORDEN?', '#FFE14D', 120]], 0);
+  cardBg(c, ENDC - 0.05);
+  const d = t - ENDC, k = eback(seg(d, 0, 0.3), 1.6);
+  c.save(); c.translate(540, 860); c.scale(k, k);
+  redSign(c, [['JETZT MAL EHRLICH:', '#FFFFFF', 70], ['WAS WÄRE BEI', '#FFE14D', 104], ['EUCH ALS ERSTES', '#FFE14D', 104], ['GESTRICHEN', '#FFE14D', 104], ['WORDEN?', '#FFE14D', 104]]);
   c.restore();
 }
 function freezeOverlay(c, t) {
