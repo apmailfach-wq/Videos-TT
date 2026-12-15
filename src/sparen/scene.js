@@ -407,7 +407,7 @@ function smoothArms(fn0, t) {
   return cur;
 }
 const REST = side => [side * 178, 168];
-function restArm(side) { return { cu: true, h: REST(side), kind: 'open', rot: side * 0.12, el: [side * 215, 300] }; }
+function restArm(side) { return { cu: true, h: REST(side), kind: 'open', rot: side * 0.12, el: [side * 222, 255] }; }
 function cuArm(side, k, hand, kind, lift = 0, extra = {}) {
   const rest = REST(side);
   return Object.assign({ cu: true, h: [lerp(rest[0], hand[0], k), lerp(rest[1], hand[1], k) - lift], kind }, extra);
@@ -1551,7 +1551,7 @@ function meetChef(c, t) {
     if (tt < tA - 0.2) { const w = Math.sin(tt * 10) * 10; return { r: cuArm(1, 1, [185 + w, -30], 'point', 0, { rot: -0.1 }) }; }
     if (tt < tG - 0.15) { const k = eback(seg(tt, tA - 0.2, tA + 0.05), 1.3); return { l: cuArm(-1, k, [-220, 40], 'open', 0, { rot: -0.6 }), r: cuArm(1, k, [220, 40], 'open', 0, { rot: 0.6 }) }; }
     const k = eo(seg(tt, tG - 0.15, tG + 0.15)), pull = Math.sin(clamp((tt - wordT('c2', 14)) * 5, 0, Math.PI)) * 30;
-    return { l: cuArm(-1, k, [-150 + pull, 330], 'fist', 0, { rot: 0.2, el: [-210, 420] }), r: cuArm(1, k, [150 - pull, 330], 'fist', 0, { rot: -0.2, el: [210, 420] }) };
+    return { l: cuArm(-1, k, [-150 + pull, 370], 'fist', 0, { rot: 0.2, el: [-240, 255] }), r: cuArm(1, k, [150 - pull, 370], 'fist', 0, { rot: -0.2, el: [240, 255] }) };
   }, { legs: { amp: 0 } });
   backHeads(c, t);
   emojiPop(c, t, wordT('c2', 5), '💸', 850, 470, 140, 0.12);
@@ -1559,7 +1559,7 @@ function meetChef(c, t) {
 }
 function meetKevin(c, t) {
   c.drawImage(BG.meet, 0, 0);
-  const low = sd => cuArm(sd, 1, [sd * 150, 330], 'relaxed', 0, { el: [sd * 215, 430], rot: sd * 0.3 });
+  const low = sd => cuArm(sd, 1, [sd * 200, 440], 'relaxed', 0, { el: [sd * 218, 262], rot: sd * 0.1 });
   colleague(c, 'ava', 80, 1150, 1.05, t, { mood: 'sad', turn: 0.4, px: 0.6, legs: null, arms: { l: low(-1), r: low(1) } });
   colleague(c, 'felix', 1000, 1150, 1.05, t, { mood: 'sad', turn: -0.4, px: -0.6, legs: null, arms: { l: low(-1), r: low(1) } });
   const nod = Math.max(0, Math.sin(clamp((t - EV.nod) / 0.55, 0, 1) * Math.PI * 2)) ;
@@ -1690,7 +1690,7 @@ function hallChef(c, t) {
   c.drawImage(BG.hall, 0, 0);
   const tk = wordT('c4', 0);
   cuPerson(c, 'chef', t, 520, 1070, 1.3, 'stern', tt => { const k = eback(seg(tt, tk - 0.2, tk + 0.1), 1.3);
-    return { r: cuArm(1, k, [210, 60], 'point', 0, { rot: 1.15 }), l: cuArm(-1, eo(seg(tt, tk, tk + 0.3)), [-200, 300], 'fist', 0, { el: [-230, 420] }) }; }, { legs: { amp: 0 }, face: { turn: 0.35, px: 0.9 } });
+    return { r: cuArm(1, k, [210, 60], 'point', 0, { rot: 1.15, el: [240, 245] }), l: cuArm(-1, eo(seg(tt, tk, tk + 0.3)), [-160, 385], 'fist', 0, { el: [-262, 255] }) }; }, { legs: { amp: 0 }, face: { turn: 0.35, px: 0.9 } });
   emojiPop(c, t, tk + 0.1, '😤', 850, 470, 140, 0.12);
 }
 function hallKevin(c, t) {
