@@ -29,7 +29,26 @@ def pop(t):  # overshoot scale
     t=min(max(t,0),1); c=1.9; return 1+ (c+1)*(t-1)**3 + c*(t-1)**2
 # overlays: (img, center_y, t_in, t_out)
 OV=[(hook,690,0.05,3.75),(ask,500,37.6,99)]
+def arm(frame,t):
+    if not (11.87<=t<=13.37): return frame
+    k=(t-11.87)/1.5; hx=int(533-31*k)+32; hy=int(1500+8*k)
+    sx,sy=hx-110,hy-150
+    orig=frame.copy(); d=ImageDraw.Draw(frame)
+    d.line([(sx,sy),(hx-20,hy)],fill=(20,18,22,255),width=74,joint='curve')
+    d.line([(sx,sy),(hx-20,hy)],fill=(181,73,48,255),width=60,joint='curve')
+    import numpy as np
+    o=np.array(orig);f=np.array(frame)
+    coat=(abs(o[...,0].astype(int)-181)<28)&(abs(o[...,1].astype(int)-73)<28)&(abs(o[...,2].astype(int)-48)<28)
+    f[coat]=o[coat]                      # sleeve emerges from behind the coat
+    y0,y1,x0,x1=hy-55,hy+62,hx-38,hx+75  # hand stays on top
+    sub=o[y0:y1,x0:x1].astype(int)
+    hand=((abs(sub[...,0]-239)<35)&(abs(sub[...,1]-159)<40))|(sub.sum(-1)<120)
+    from scipy.ndimage import binary_dilation
+    hand=binary_dilation(hand,iterations=2)
+    f[y0:y1,x0:x1][hand]=o[y0:y1,x0:x1][hand]
+    return Image.fromarray(f)
 def comp(frame,t):
+    frame=arm(frame,t)
     for img,cy,ti,to in OV:
         if t<ti or t>to+0.35: continue
         k=(t-ti)/0.32; s=max(pop(k),0.01) if k<1 else 1.0
@@ -104,6 +123,6 @@ while True:
     raw=dec.stdout.read(W*H*4)
     if len(raw)<W*H*4: break
     t=i/FPS; fr=Image.frombytes('RGBA',(W,H),raw)
-    if any(ti<=t<=to+0.35 for _,_,ti,to in OV): fr=comp(fr,t)
+    if 11.8<t<13.4 or any(ti<=t<=to+0.35 for _,_,ti,to in OV): fr=comp(fr,t)
     enc.stdin.write(fr.tobytes()); i+=1
 enc.stdin.close(); enc.wait(); print('frames',i)
