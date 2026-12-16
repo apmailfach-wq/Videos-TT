@@ -77,3 +77,10 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## schwiegermutter-kofferraum-viral.mp4
+
+**Thema:** Berlin 1963 – Heinz fährt mit einem tiefergelegten Sportwagen unter dem DDR-Schlagbaum durch, Braut hinter den Sitzen, Schwiegermutter im Kofferraum. Ca. 41 s.
+Aufgewertete Fassung des fertigen Cartoon-Videos (`src/schwiegermutter/enhance.py <eingang.mp4> <ausgang.mp4> <arbeitsordner>`):
+Hook-Einblendung „WAHRE GESCHICHTE · 5 cm bis zur Freiheit“ (0–3,7 s), Whooshes auf jedem Schnitt, Ticks bei 95/90 cm,
+schneller werdender Herzschlag + Riser bis zum Durchbruch, Impact bei „5 cm Luft“, Kommentar-Frage am Ende, -14 LUFS, CRF 16.
