@@ -32,7 +32,7 @@ Nicht 1:1 kopieren (Figuren, Logo, Thema): TikTok stuft nachgemachte Inhalte als
   - 0,3 ‰: Straftat, wenn du auffällig fährst
   - 0,5 ‰: 500 €, 2 Punkte, 1 Monat Fahrverbot
   - 1,1 ‰: absolut fahruntüchtig → Straftat, Führerschein weg
-- **Überhol-Moment:** Lisa knackt 0,5 ‰ schon nach **1 Becher** → roter Stempel „LAPPEN WEG!“
+- **Überhol-Moment:** Lisa ist nach **1 Becher** schon fast bei 0,5 ‰ und nach 2 Bechern bei ca. 1 ‰ → roter Stempel „LAPPEN WEG!“ (Max ist da erst bei 0,6 ‰)
 - **Twist:** Uhr läuft nachts weiter: Abbau nur ca. 0,1–0,15 ‰ pro Stunde → „Am nächsten Morgen noch drüber?“ (Brücke zu deinem „Gestern gefeiert“-Video)
 - **Hook:** „Ein Glühwein geht noch, sagen alle. STIMMT DAS?“
 - **Frage am Ende:** „Wie viele Becher trinkst DU auf dem Weihnachtsmarkt? Kommentare!“
