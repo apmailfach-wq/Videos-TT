@@ -78,15 +78,19 @@ python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
 
-## fakepolizei-video.mp4 (True-Story-Kurzvideo, 36 s)
+## fakepolizei-video.mp4 (True-Story-Kurzvideo, 38 s)
 
 **Thema:** „Zwei Typen spielen Polizei – live auf TikTok“ – basierend auf dem echten Fall aus Villingen-Schwenningen
 (Dezember 2026: 18- und 19-Jähriger, illegales Blaulicht, Verkehrskontrollen im TikTok-Livestream, Festnahme).
-Nacht-/Neon-Look mit Blaulicht-Flackern, Live-Handy, Stempeln, Wort-für-Wort-Untertiteln, Loop-Ende mit Kommentarfrage.
+Neon-Look mit 3D-Figuren aus `src/fuehrerschein` (die zwei Typen, Autofahrer, Polizist), 14 Szenen: Blaulicht aufs Dach,
+Handy-Livestream, Ortsschild, Kontrolle am Fahrerfenster, Streifenwagen, Comic-Freeze „Festnahme“, Gitter, Fahrer-POV
+mit Kommentarfrage, Loop-Ende. Stimme: ElevenLabs „Daniel Dark – Crime Narrator“ (eleven_v4).
 Fakten laut Polizei/dpa; Amtsanmaßung § 132 StGB: bis zu zwei Jahre Freiheitsstrafe.
 
 ```bash
 cd src/fakepolizei
-python3 tts.py && python3 render.py      # -> ../../fakepolizei-video.mp4
-python3 render.py preview 3 15 30        # Standbilder -> build/fakepolizei/stills/
+# ElevenLabs-Export nach build/fakepolizei11/voice.mp3, Wort-Timings in el_timings.json
+python3 render11.py                 # Bild + Ton -> ../../fakepolizei-video.mp4
+python3 render11.py preview 3 15 30 # Standbilder -> build/fakepolizei11/stills/
 ```
+Ältere Version ohne Figuren (edge-tts): `tts.py` + `render.py`.
