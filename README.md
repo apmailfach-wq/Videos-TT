@@ -85,3 +85,11 @@ Glühwein-Rennen im Stil „Wanne vs. Dusche“: Max (80 kg) und Lisa (60 kg) st
 Glühwein füllt; Promille-Zähler, Uhr, Schwellen 0,5 ‰ / 1,1 ‰, Stempel „FAHRVERBOT!“ und „LAPPEN WEG!“,
 Nacht-Zeitraffer (−0,1 ‰/h) und Community-Frage. Werte nach Widmark (16 g pro Becher), grobe Richtwerte.
 Quelle: `src/gluehwein/` (`python3 tts.py && python3 render.py`, Vorschau: `python3 render.py preview 5 20 30`).
+
+## weihnachtsmarkt.mp4 (Cartoon-Sketch, 37,9 s)
+
+Format „Facharzt-Termin“: Kevin am Glühweinstand („Einen Glühwein noch – ich muss ja noch fahren!“),
+Promille-Anzeige, Doppelt-Sehen, Lebkuchenherz statt Autoschlüssel, Polizeikontrolle (1,3 ‰, „Ja. Pro Stunde.“),
+Stempel „LAPPEN WEG!“, Zeitraffer am Taxistand bis zum Schneemann an Silvester, Loop zurück zum Stand.
+Stimmen: ElevenLabs eleven_v4 (Synchro Sam, DeMandy, Ken Guru, Reinhardt Ego), 1 Take je Satz → `assets/weihnachtsmarkt/voice/`.
+Quelle: `src/weihnachtsmarkt/render.py` (nutzt `src/zeit/cartoon.py`); Cover `weihnachtsmarkt-cover.png`, Post `weihnachtsmarkt-post.txt`.

@@ -1,0 +1,10 @@
+# Weihnachtsmarkt – eleven_v4, 1 Take, Wort-Startzeiten (s) laut ElevenLabs
+k1 Kevin (Synchro Sam): Einen 0.08, Glühwein 0.40, noch 0.92, ich 1.36, muss 1.52, ja 1.72, noch 1.84, fahren 2.20 (Ende 2.72)
+v1 Verkäuferin (DeMandy): Mit 0.00, Schuss 0.32 (Ende 1.04)
+k2 Kevin: Na 0.16, klar 0.40 (Ende 1.12)
+k3 Kevin: Ich 0.08, bin 0.32, total 0.80, nüchtern 1.20, [hicks] 2.08 (Ende 2.72)
+p1 Polizist (Ken Guru): Allgemeine 0.00, Verkehrskontrolle 0.56, Einmal 1.84, pusten 2.20, Meister 2.67 (Ende 3.36)
+k4 Kevin: Ich 0.08, hatte 0.32, nur 0.60, EINEN 0.96 (Ende 1.84)
+p2 Polizist: Ja 0.16, Pro 0.96, Stunde 1.20 (Ende 2.08)
+t1 Taxifahrer (Reinhardt Ego): Wohin 0.24 (Ende 1.44)
+k5 Kevin (zitternd): Zum 1.20, Weihnachtsmarkt 1.52 (Ende 2.72)
