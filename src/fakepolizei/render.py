@@ -92,9 +92,20 @@ def text_img(text, path, size, fill=WHITE, stroke=0, sfill=INK, glow=None):
     return im
 
 
+SAFE_L, SAFE_R = 90, W - 90          # keep clear of frame edges and TikTok's right-hand buttons
+VIOL = []
+
+
+def solid_bbox(im):
+    return im.getchannel("A").point(lambda v: 255 if v > 140 else 0).getbbox() or (0, 0, im.width, im.height)
+
+
 def paste_c(frame, im, cx, cy, scale=1.0, alpha=1.0, rot=0):
     if alpha <= 0.01 or scale <= 0.02:
         return
+    l, _, r, _ = solid_bbox(im)
+    room = 2 * min(cx - SAFE_L, SAFE_R - cx) * (0.94 if rot else 1.0)
+    scale = min(scale, room / max(1, r - l))
     if scale != 1.0:
         im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.BILINEAR)
     if rot:
@@ -103,7 +114,12 @@ def paste_c(frame, im, cx, cy, scale=1.0, alpha=1.0, rot=0):
         a = im.getchannel("A").point(lambda v: int(v * alpha))
         im = im.copy()
         im.putalpha(a)
-    frame.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+    x0 = int(cx - im.width / 2)
+    if os.environ.get("CHECK"):
+        bl, _, br, _ = solid_bbox(im)
+        if x0 + bl < SAFE_L - 2 or x0 + br > SAFE_R + 2:
+            VIOL.append((x0 + bl, x0 + br))
+    frame.alpha_composite(im, (x0, int(cy - im.height / 2)))
 
 
 def pop(frame, im, cx, cy, t, t0, dur=0.35, rot=0, out=None):
@@ -277,10 +293,10 @@ def captions(frame, t):
     ims = [text_img(w[2].upper(), F_HEAD, 64, YEL if w is cur[-1] else WHITE, 8, INK) for w in grp]
     gap = 6
     total = sum(im.width for im in ims) + gap * (len(ims) - 1)
-    sc = min(1.0, 1000 / total)
+    sc = min(1.0, (SAFE_R - SAFE_L) / total)
     x = W / 2 - total * sc / 2
     for im in ims:
-        paste_c(frame, im, x + im.width * sc / 2, 1585, sc)
+        paste_c(frame, im, x + im.width * sc / 2, 1450, sc)
         x += (im.width + gap) * sc
 
 
@@ -328,7 +344,7 @@ def scene_hook(f, t):
     ImageDraw.Draw(mask).rounded_rectangle((62, 62, 678, 998), 54, fill=255)
     base = p.copy()
     base.paste(pi, (0, 0), mask)
-    paste_c(f, base, W / 2, 1140, sc * 0.9)
+    paste_c(f, base, W / 2, 1030, sc * 0.72)
     headline(f, t, [("ZWEI TYPEN", s), ("SPIELEN", at("hook", "spielen")), ("POLIZEI", at("hook", "Polizei"))],
              y0=300, size=118)
 
@@ -350,10 +366,10 @@ def scene_stop(f, t):
     pop(f, text_img("JAHRE ALT", F_BOLD, 60, WHITE), W / 2, 520, t, at("stop", "19"))
     xc = W + 400 - (W / 2 + 400) * eout((t - at("stop", "halten")) / 1.0)
     if t >= at("stop", "halten"):
-        paste_c(f, car(), xc, 1300)
+        paste_c(f, car(), xc, 1215)
     pop(f, bubble(""), W / 2 + 40, 790, t, at("stop", "Führerschein"), out=at("stop", "Polizei") + 0.6)
     if t >= at("stop", "Polizei"):
-        pop(f, stamp("LAUT POLIZEI", BLUE, 64), W / 2, 1010, t, at("stop", "Polizei"), rot=4)
+        pop(f, stamp("LAUT POLIZEI", BLUE, 64), W / 2, 990, t, at("stop", "Polizei"), rot=4)
 
 
 def scene_content(f, t):
