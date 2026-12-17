@@ -1,0 +1,10 @@
+# Notaufnahme – eleven_v4, Wort-Startzeiten (s) laut ElevenLabs
+k1 Kevin (Synchro Sam, take1): Notfall 0.24, Mein 1.20, Bein 1.52 (Ende ~1.91)
+r1 Rezeption (DeMandy, take1): Versichertenkarte 0.38 (Ende ~1.57)
+r2 Rezeption (take2): Erst 0.22, mal 0.40, Fragebogen 0.64, ausfüllen 1.44 (Ende ~2.23)
+p1 Privatpatient (Reinhardt Ego, take1): Papierschnitt 0.32-1.60, Ich 1.84, bin 2.12, privat 2.36, versichert 2.84 (Ende ~3.39)
+r3 Rezeption sweet (take1): Der 0.09, Herr 0.27, Doktor 0.41, kommt 0.81, SOFORT 1.09 (Ende ~1.90)
+a1 Arzt (Marek, take1): Ibuprofen 0.16, Viel 1.60, trinken 1.92 (Ende ~2.45)
+k2 Kevin (take1): Mein 0.08, Bein 0.40, ist 0.72, UMGEKNICKT 1.04 (Ende ~1.92)
+a2 Arzt (take2): Dann 0.32, ZWEI 0.80, Ibuprofen 1.12 (Ende ~1.94)
+n1 Nächster Patient (Ken Guru, take1): Notfall 0.61?? (Ton 0.12-1.16)
