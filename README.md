@@ -77,3 +77,16 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## fakepolizei-video.mp4 (True-Story-Kurzvideo, 36 s)
+
+**Thema:** „Zwei Typen spielen Polizei – live auf TikTok“ – basierend auf dem echten Fall aus Villingen-Schwenningen
+(Dezember 2026: 18- und 19-Jähriger, illegales Blaulicht, Verkehrskontrollen im TikTok-Livestream, Festnahme).
+Nacht-/Neon-Look mit Blaulicht-Flackern, Live-Handy, Stempeln, Wort-für-Wort-Untertiteln, Loop-Ende mit Kommentarfrage.
+Fakten laut Polizei/dpa; Amtsanmaßung § 132 StGB: bis zu zwei Jahre Freiheitsstrafe.
+
+```bash
+cd src/fakepolizei
+python3 tts.py && python3 render.py      # -> ../../fakepolizei-video.mp4
+python3 render.py preview 3 15 30        # Standbilder -> build/fakepolizei/stills/
+```
