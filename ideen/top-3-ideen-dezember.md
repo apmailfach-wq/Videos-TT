@@ -65,3 +65,28 @@ Promille-Kurve aus `src/fuehrerschein2/` wiederverwenden, und sie passt zu deine
 
 Alle Zahlen sind Richtwerte zum Drehen, keine Rechtsberatung. Vor dem Posten bitte gegenprüfen
 (Bußgeldkatalog, Ticketpreis 2027).
+
+---
+
+# Update 17.12.2026: 3 neue Ideen zu aktuellen News und Trends
+
+## A) „Fake-Polizisten auf TikTok-Live: Was droht ihnen?“ ⭐
+- **Anlass:** Zwei Männer (18/19) sollen bei Villingen-Schwenningen mit Blaulicht Autos angehalten und das live auf TikTok gestreamt haben (Meldung 8.12.)
+- **Format:** Strafen-Rennen. Ein Zähler „Jahre Haft möglich“ springt bei jedem Delikt hoch:
+  Amtsanmaßung § 132 StGB (bis 2 Jahre) → Autos stoppen = Nötigung § 240 (bis 3 Jahre) → unerlaubtes Blaulicht
+- **Hook:** „Polizist spielen für TikTok-Views. WIE TEUER WIRD DAS?“
+- **Frage:** „Würdest du anhalten, wenn ein Auto mit Blaulicht hinter dir ist?“
+
+## B) „KI-Wikinger-Trend: Ab wann ist das strafbar?“
+- **Anlass:** KI-Wikinger-Verwandlungen gehen gerade viral (DWDL, 15.12.), und am **18.12.** berät der Bundestag zum ersten Mal das Gesetz gegen digitale Gewalt (sexualisierte Deepfakes: bis 2 Jahre)
+- **Format:** Schnelles „ERLAUBT ✅ / VERBOTEN ❌“, alle 4 s ein Fall, Stempel knallt drauf:
+  dich selbst zum Wikinger machen ✅ · deinen Kumpel ohne zu fragen posten ⚠️ (Recht am eigenen Bild) · Promi-Fake-Werbung ❌ · sexualisierter Deepfake ❌ bis 2 Jahre (Entwurf)
+- **Hook:** Erst 2 s der Trend selbst (Wikinger-Verwandlung), dann ein Schnitt: „STOPP. Das kann dich bald in den Knast bringen.“
+
+## C) „Silvester-Böller: Erlaubt oder Strafe?“
+- **Anlass:** In 2 Wochen ist Silvester, das Thema ist jedes Jahr ein sicherer Klick-Garant
+- **Format:** Countdown 10…0 als Rahmen, dazu bei jeder Zahl ein Fakt mit ✅/❌:
+  Verkauf nur 29.–31.12. · zünden nur 31.12. und 1.1. · F2 erst ab 18 · Polenböller ohne Registrierungsnummer ❌ (Sprengstoffgesetz, Straftat) · nicht vor Kirchen, Krankenhäusern, Altenheimen
+- **Frage:** „Kaufst du dieses Jahr Böller: ja oder nein?“
+
+Alle Paragrafen und Termine vor dem Dreh kurz gegenprüfen. Keine Rechtsberatung.
