@@ -36,8 +36,28 @@ SAFE_L, SAFE_R = 90, W - 90
 
 C.CHAR["fake1"] = dict(shirt=(22, 24, 34), rim=TEAL, hair=(28, 22, 18), skin=(232, 180, 148), beard=False,
                        bald=False, accent=TEAL)
-C.CHAR["fake2"] = dict(shirt=(70, 22, 96), rim=MAGENTA, hair=(80, 50, 28), skin=(214, 160, 126), beard=True,
+C.CHAR["fake2"] = dict(shirt=(70, 22, 96), rim=MAGENTA, hair=(80, 50, 28), skin=(214, 160, 126), beard=False,
                        bald=False, accent=MAGENTA)
+_head_orig = C.head_sprite
+
+
+@lru_cache(maxsize=32)
+def _head_with_beard(who, d=260, glasses=False, worried=False):
+    """core draws the beard straight into the alpha channel (face turns see-through); composite it instead."""
+    im = _head_orig(who, d, glasses, worried)
+    if who != "fake2":
+        return im
+    im = im.copy()
+    pad = 40
+    beard = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(beard).chord([pad + d * 0.12, pad + d * 0.35, pad + d * 0.88, pad + d * 1.0], 10, 170,
+                                fill=(60, 42, 32, 170))
+    beard.putalpha(Image.composite(beard.getchannel("A"), Image.new("L", im.size, 0), im.getchannel("A")))
+    im.alpha_composite(beard)
+    return im
+
+
+C.head_sprite = _head_with_beard
 
 
 def wt(word, occ=0, end=False):
