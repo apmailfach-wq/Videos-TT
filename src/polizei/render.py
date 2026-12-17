@@ -34,6 +34,7 @@ from cartoon import (upright, C, OUT, KEVIN, person_style, figure, mix, src, fs,
 from render import (Frame, clamp, lerp, ss, eo, back_out, kf, blink, np_view, boil,  # noqa: E402
                     GRAIN, W, H, FPS)
 import timeline as ZT  # noqa: E402
+import cartoon as CT  # noqa: E402
 
 
 def _lib(name, rel):
@@ -140,10 +141,72 @@ TYP1 = person_style(61, hair_style='cap', cap=C('#d8322b'), hair=C('#2a1a12'), t
 TYP2 = person_style(62, hair_style='short', hair=C('#d9a441'), top=C('#d7f23a'), top_kind='jacket',
                     bottom=C('#26446e'), bottom_kind='jeans', shoe=C('#2b2b2b'), skin=C('#f6cfae'), detail=2,
                     head_rx=92, head_ry=100, eye_scale=0.95, thigh=130, shin=126, torso=200, badge='POLIZEI?')
-COP = person_style(63, hair_style='cap', cap=C('#1f3566'), hair=C('#6b6b6b'), top=C('#2c4f8f'), top_kind='jacket',
-                   bottom=C('#1f3566'), bottom_kind='jeans', shoe=C('#151515'), skin=C('#efc2a0'), detail=2,
-                   head_rx=96, head_ry=104, eye_scale=0.85, mustache=True, badge='POLIZEI', shoulder_w=80,
-                   torso=210)
+COP = person_style(63, hair_style='short', hair=C('#6b6b6b'), top=C('#23407a'), top_kind='jacket',
+                   bottom=C('#1c2a4a'), bottom_kind='jeans', shoe=C('#151515'), skin=C('#efc2a0'), detail=2,
+                   head_rx=96, head_ry=104, eye_scale=0.85, mustache=True, shoulder_w=84,
+                   torso=214, chest_label='POLIZEI', label_kind='police')
+TYP2['badge'] = None
+TYP2.update(chest_label='POLIZEI', label_kind='paper')
+
+_orig_torso = CT.draw_torso
+
+
+def _torso(ctx, st, hip_y, sh_y, lw):
+    """Torso + chest lettering: real uniform (silver POLIZEI + reflective stripes) or a taped paper sign."""
+    _orig_torso(ctx, st, hip_y, sh_y, lw)
+    lab = st.get('chest_label')
+    if not lab:
+        return
+    sw = st['shoulder_w']
+    if st.get('label_kind') == 'police':
+        for y in (sh_y + 104, hip_y - 34):           # reflective stripes
+            ctx.rectangle(-sw * 0.96, y, sw * 1.92, 20)
+            src(ctx, C('#e9e23a'))
+            ctx.fill()
+            ctx.rectangle(-sw * 0.96, y + 7, sw * 1.92, 6)
+            src(ctx, C('#dfe6ee'))
+            ctx.fill()
+        text(ctx, lab, -sw * 0.22, sh_y + 84, 27, C('#ffffff'), outline=C('#0e1a33'), ow=4)
+        ell(ctx, -sw * 0.5, sh_y + 40, 13, 15)        # star badge
+        fs(ctx, C('#f2c230'), 3)
+    else:
+        ctx.save()
+        ctx.translate(-sw * 0.2, sh_y + 78)
+        ctx.rotate(-0.09)
+        rrect(ctx, -sw * 0.78, -34, sw * 1.56, 62, 3)
+        fs(ctx, C('#fbfbf4'), 3)
+        for tx in (-sw * 0.78, sw * 0.78):            # tape
+            ctx.save()
+            ctx.translate(tx, -34)
+            ctx.rotate(0.6)
+            ctx.rectangle(-14, -6, 28, 12)
+            src(ctx, (0.95, 0.9, 0.7, 0.85))
+            ctx.fill()
+            ctx.restore()
+        text(ctx, lab, 0, 10, 25, C('#141414'), font='DejaVu Sans')
+        ctx.restore()
+
+
+CT.draw_torso = _torso
+
+
+def police_cap(ctx, cx, cy, rx, ry, lw):
+    """Peaked police cap with band and gold star."""
+    ctx.new_path()
+    ctx.move_to(cx - rx * 0.98, cy - ry * 0.62)
+    ctx.curve_to(cx - rx * 1.25, cy - ry * 1.25, cx + rx * 1.3, cy - ry * 1.32, cx + rx * 1.12, cy - ry * 0.66)
+    ctx.close_path()
+    fs(ctx, C('#23407a'), lw)
+    rrect(ctx, cx - rx * 0.98, cy - ry * 0.78, rx * 2.0, ry * 0.24, 6)
+    fs(ctx, C('#121c33'), lw * 0.8)
+    ctx.new_path()                                   # visor
+    ctx.move_to(cx + rx * 0.2, cy - ry * 0.56)
+    ctx.curve_to(cx + rx * 0.9, cy - ry * 0.6, cx + rx * 1.35, cy - ry * 0.45, cx + rx * 1.3, cy - ry * 0.36)
+    ctx.curve_to(cx + rx * 0.9, cy - ry * 0.42, cx + rx * 0.5, cy - ry * 0.46, cx + rx * 0.2, cy - ry * 0.5)
+    ctx.close_path()
+    fs(ctx, C('#0d0d0d'), lw * 0.8)
+    ell(ctx, cx + rx * 0.35, cy - ry * 0.92, rx * 0.16, ry * 0.15)
+    fs(ctx, C('#f2c230'), lw * 0.6)
 
 
 # ------------------------------------------------------------------ props
@@ -435,6 +498,8 @@ def police_wash(F, t, k=1.0):
 
 # ------------------------------------------------------------------ figures
 def fig(c, st, who, t, x, y=0, s=1.0, **kw):
+    if st is COP:
+        kw.setdefault('head_extra', police_cap)
     kw.setdefault('blink', blink(t, hash(who) % 7 * 0.31))
     if 'mouth' not in kw:
         kw['mouth'] = mouth(who, t)
@@ -678,7 +743,7 @@ def shot_hook(F, t):
     live_hud(F.ctx, t, T1A + 1.4, WIN, 0.2)
     if WALK + 0.3 <= t:
         sx, sy = cam.to_screen(-580, -700)
-        N.badge(F.ctx, clamp(sx, SAFE_X0 + 170, SAFE_X1 - 170), sy - 60, 'Amazon 12,99 €', '#ffd23a',
+        N.badge(F.ctx, clamp(sx, SAFE_X0 + 280, SAFE_X1 - 280), sy - 60, 'Blaulicht online: 12,99 €', '#ffd23a',
                 back_out(clamp((t - WALK - 0.3) / 0.2), 3.0), rot=-0.12, size=36, fg='#1d1d1d')
 
 
@@ -806,10 +871,10 @@ def shot_cuff(F, t):
     def draw(c):
         car(c, -1050, t, CAR_POL, face=1)
         light_bar(c, -1090, -615, t)
-        fig(c, COP, 'cop', t, -300, face=1, expr='smirk', look=(0.8, 0), arm_f=(30, 40), arm_b=(15, 20))
-        fig(c, TYP2, 'typ2', t, 260, face=-1, expr='nervous', look=(-0.6, 0.2), arm_f=(-10, 10), arm_b=(-10, 10),
+        fig(c, COP, 'cop', t, -140, face=1, expr='smirk', look=(0.8, 0), arm_f=(30, 40), arm_b=(15, 20))
+        fig(c, TYP2, 'typ2', t, 300, face=-1, expr='nervous', look=(-0.6, 0.2), arm_f=(-10, 10), arm_b=(-10, 10),
             sweat=0.8)
-        handcuffs(c, 300, -350, 0.9)
+        handcuffs(c, 300, -250, 0.9)
         fig(c, TYP1, 'typ1', t, 620, face=-1, expr='grin' if talk else 'nervous', look=(-0.2, 0.0 if talk else 0.3),
             arm_f=(125, 75) if talk else (60, 80), arm_b=(55, 85),
             hold_f=phone_live, sweat=0.8)
