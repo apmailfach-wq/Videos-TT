@@ -57,36 +57,37 @@ SR = ZT.SR
 TIM = json.load(open(os.path.join(ASSETS, 'voice', 'timings.json'), encoding='utf-8'))
 
 # ------------------------------------------------------------------ timeline (global seconds)
-K1 = 0.25            # Kevin: "Oh nein. Polizei."                 (file 0.08–2.12)
-WALK = 2.30          # the two walk up to the window
-T1A = 2.65           # Typ 1: "Yo Leute, wir sind live! Der hält echt an!"   (0.08–3.40)
-WIN = 5.30           # window two-shot
-T2A = 6.15           # Typ 2: "Allgemeine Verkehrskontrolle. Führerschein und Fahrzeugpapiere, bitte." (0.08–3.76)
-K2 = 10.05           # Kevin: "Seid ihr überhaupt schon achtzehn?"  (2.96–4.51)
-T2B = 11.85          # Typ 2: "Seit Dienstag."                    (4.72–5.60)
-BITE = 13.00         # flashlight check + bite the licence
-T1B = 14.25          # Typ 1: "Chat sagt: Zehntausend Euro Strafe!" (4.00–7.12)
-K3 = 17.55           # Kevin: "Wofür?!"                           (5.12–5.88)
-VAPE = 18.45
-T2C = 18.55          # Typ 2: "Alkoholtest. Hier reinpusten."     (6.688–8.80)
-BOING = 20.85
-REAL = 21.85         # real patrol car rolls up
-CP1 = 23.05          # Polizist: "Guten Abend. Hab euch live gesehen. Starker Content." (0.08–4.48)
-CUFF = 27.65         # handcuffs + fact card
-T1C = 29.55          # Typ 1: "Leute… Stream endet gleich."       (7.92–10.32)
-DRIVE = 32.15        # Kevin drives off
-K4 = 32.30           # Kevin: "[sigh] Endlich."                   (6.48–8.16)
-AGAIN = 34.30        # blue light in the mirror again
-K5 = 34.75           # Kevin: "Oh nein. Polizei."  -> loop        (0.08–2.12)
-CTA = 35.0
-END = 37.10
+K1 = 0.10            # Kevin: "Oh nein. Polizei."  (close-up hook)  (file 0.08–2.12)
+WALK = 2.25          # cut to wide: the two walk up to the window
+T1A = 2.40           # Typ 1: "Yo Leute, wir sind live! Der hält echt an!"   (0.08–3.40)
+WIN = 5.55           # window two-shot
+T2A = 5.85           # Typ 2: "Allgemeine Verkehrskontrolle. Führerschein und Fahrzeugpapiere, bitte." (0.08–3.76)
+K2 = 9.65            # Kevin: "Seid ihr überhaupt schon achtzehn?"  (2.96–4.51)
+T2B = 11.30          # Typ 2: "Seit Dienstag."                    (4.72–5.60)
+BITE = 12.35         # flashlight check + bite the licence
+T1B = 13.45          # Typ 1: "Chat sagt: Zehntausend Euro Strafe!" (4.00–7.12)
+K3 = 16.65           # Kevin: "Wofür?!"                           (5.12–5.88)
+VAPE = 17.40
+T2C = 17.50          # Typ 2: "Alkoholtest. Hier reinpusten."     (6.688–8.80)
+BOING = 19.75
+REAL = 20.45         # real patrol car rolls up
+CP1 = 21.45          # Polizist: "Guten Abend. Hab euch live gesehen. Starker Content." (0.08–4.48)
+UPS = CP1 + 2.75     # punch-in on the frozen teens: "Ups."
+CUFF = 26.05         # handcuffs + fact card
+FOLGEN = 26.45       # Typ 1 (cuffed, into his phone): "Leute, vergesst nicht zu folgen!"
+DRIVE = 28.75        # Kevin drives off
+K4 = 28.85           # Kevin: "[sigh] Endlich."                   (6.48–8.16)
+AGAIN = 30.55        # blue light behind him again
+K5 = 31.00           # Kevin: "Oh nein. Polizei."  -> loop        (0.08–2.12)
+CTA = 31.20
+END = 33.40
 
 # (who, file, seg_start, seg_end, global_start)
 VOICES = [('kevin', 'kevin.mp3', 0.0, 2.25, K1), ('typ1', 'typ1.mp3', 0.0, 3.55, T1A),
           ('typ2', 'typ2.mp3', 0.0, 3.85, T2A), ('kevin', 'kevin.mp3', 2.9, 4.6, K2),
           ('typ2', 'typ2.mp3', 4.66, 5.7, T2B), ('typ1', 'typ1.mp3', 3.95, 7.3, T1B),
           ('kevin', 'kevin.mp3', 5.08, 6.0, K3), ('typ2', 'typ2.mp3', 6.62, 8.9, T2C),
-          ('cop', 'cop.mp3', 0.0, 4.55, CP1), ('typ1', 'typ1.mp3', 7.85, 10.4, T1C),
+          ('cop', 'cop.mp3', 0.0, 4.55, CP1), ('typ1', 'folgen.mp3', 0.15, 2.2, FOLGEN),
           ('kevin', 'kevin.mp3', 6.42, 8.24, K4), ('kevin', 'kevin.mp3', 0.0, 2.25, K5)]
 
 
@@ -461,38 +462,47 @@ TITLE_YEL = (1.0, 0.9, 0.0)
 
 
 def hook_text(ctx, t):
-    k = clamp((t - 2.2) / 0.25)
+    """0–WALK: huge POV title + curiosity line. Afterwards: big two-line POV pill at the top."""
+    k = clamp((t - WALK) / 0.2)
     ctx.save()
-    ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
     if k > 0:
-        lab = 'POV: Polizeikontrolle in Deutschland'
-        ctx.set_font_size(36)
-        bw = ctx.text_extents(lab).x_advance + 44
-        rrect(ctx, W / 2 - bw / 2, 236, bw, 58, 24)
-        src(ctx, (0, 0, 0, 0.6 * k))
+        rrect(ctx, W / 2 - 420, 232, 840, 132, 30)
+        src(ctx, (0, 0, 0, 0.62 * k))
         ctx.fill()
-        text(ctx, lab, W / 2, 277, 36, (*TITLE_YEL, k), outline=(0, 0, 0, k), ow=8)
-    lab2 = 'Echter Fall · überspitzt nachgestellt'
-    ctx.set_font_size(28)
-    bw = ctx.text_extents(lab2).x_advance + 36
-    y2 = 312 if k > 0.5 else 430
-    rrect(ctx, W / 2 - bw / 2, y2, bw, 46, 20)
-    src(ctx, (0.85, 0.1, 0.15, 0.85))
-    ctx.fill()
-    text(ctx, lab2, W / 2, y2 + 33, 28, (1, 1, 1, 1))
+        text(ctx, 'POV: Polizeikontrolle', W / 2, 290, 50, (*TITLE_YEL, k), outline=(0, 0, 0, k), ow=9)
+        text(ctx, 'in Deutschland 2026', W / 2, 346, 44, (*TITLE_YEL, k), outline=(0, 0, 0, k), ow=8)
+        lab2 = 'Echter Fall · überspitzt nachgestellt'
+        rrect(ctx, W / 2 - 290, 374, 580, 46, 20)
+        src(ctx, (0.85, 0.1, 0.15, 0.85 * k))
+        ctx.fill()
+        text(ctx, lab2, W / 2, 407, 28, (1, 1, 1, k))
     ctx.restore()
-    a = clamp(t / 0.1) * (1 - k)
+    a = clamp(t / 0.08) * (1 - k)
     if a <= 0:
         return
-    pop = 1 + 0.2 * math.exp(-t * 8) * math.sin(t * 30)
+    pop = 1 + 0.22 * math.exp(-t * 7) * math.sin(t * 28)
     ctx.save()
-    ctx.translate(W / 2, 330)
+    ctx.translate(W / 2, 340)
     ctx.scale(pop, pop)
-    rrect(ctx, -410, -88, 820, 176, 30)
-    src(ctx, (0, 0, 0, 0.62 * a))
+    rrect(ctx, -432, -100, 864, 200, 34)
+    src(ctx, (0, 0, 0, 0.68 * a))
     ctx.fill()
-    text(ctx, 'POV: Polizeikontrolle', 0, -28, 56, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=10)
-    text(ctx, 'in Deutschland 2026', 0, 48, 54, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=10)
+    text(ctx, 'POV: Polizeikontrolle', 0, -18, 66, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=12)
+    text(ctx, 'in Deutschland 2026', 0, 64, 62, (*TITLE_YEL, a), outline=(0, 0, 0, a), ow=12)
+    ctx.restore()
+    b = clamp((t - 0.45) / 0.12) * (1 - k)            # curiosity line
+    if b <= 0:
+        return
+    s2 = back_out(clamp((t - 0.45) / 0.25), 2.5)
+    ctx.save()
+    ctx.translate(W / 2, 560)
+    ctx.scale(s2, s2)
+    ctx.rotate(-0.03)
+    rrect(ctx, -420, -70, 840, 150, 26)
+    src(ctx, (1, 1, 1, 0.95 * b))
+    ctx.fill()
+    text(ctx, 'Die \u201ePolizei\u201c war 18 \u2026', 0, -8, 54, (0.1, 0.1, 0.12, b))
+    text(ctx, 'und hat LIVE gestreamt', 0, 58, 54, (0.95, 0.1, 0.25, b))
     ctx.restore()
 
 
@@ -516,7 +526,7 @@ def laugh_face(ctx, x, y, r):
         ctx.fill()
 
 
-def live_hud(ctx, t, t0, t1, flood=0.0, x=W - 300, y=430):
+def live_hud(ctx, t, t0, t1, flood=0.0, x=W - 290, y=490):
     """Phone-stream overlay: LIVE pill, eye, floating hearts/laugh faces."""
     if not (t0 <= t < t1):
         return
@@ -542,12 +552,42 @@ def live_hud(ctx, t, t0, t1, flood=0.0, x=W - 300, y=430):
     ctx.restore()
 
 
-def fact_card(ctx, t):
-    if not (CUFF + 0.3 <= t < DRIVE):
+CHAT = [(WALK + 1.2, 'lena_04', 'Bro hat echt angehalten xD'),
+        (T2A + 1.4, 'maxi.k', 'Kevin zittert lol'),
+        (T2B + 0.5, 'jonas_', 'SEIT DIENSTAG ???'),
+        (BITE + 0.8, 'sarah.m', 'Er beißt in den Führerschein?!'),
+        (T2C + 0.9, 'tim_ok', 'Vape als Alkoholtest bruh'),
+        (BOING + 0.1, 'blaulicht_fan', 'ECHTE Polizei incoming...')]
+
+
+def chat(ctx, t):
+    """TikTok-live style comments, bottom left, newest at the bottom."""
+    if not (WALK + 1.0 <= t < REAL + 1.6):
         return
-    k = back_out(clamp((t - CUFF - 0.3) / 0.25), 1.8)
+    vis = [c for c in CHAT if c[0] <= t][-3:]
+    end_a = 1 - ss(REAL + 1.3, REAL + 1.6, t)
     ctx.save()
-    ctx.translate(W / 2, 560)
+    ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    for k, (t0, user, msg) in enumerate(reversed(vis)):
+        y = 960 - k * 84
+        a = (1.0 - 0.28 * k) * clamp((t - t0) / 0.12) * end_a
+        ctx.set_font_size(34)
+        w = max(ctx.text_extents(msg).x_advance, ctx.text_extents(user).x_advance * 0.8) + 40
+        x0 = SAFE_X0 + 6
+        rrect(ctx, x0, y - 62, w, 74, 18)
+        src(ctx, (0, 0, 0, 0.55 * a))
+        ctx.fill()
+        text(ctx, user, x0 + 20, y - 34, 24, (0.75, 0.85, 1, a), align=0.0)
+        text(ctx, msg, x0 + 20, y + 0, 34, (1, 1, 1, a), align=0.0)
+    ctx.restore()
+
+
+def fact_card(ctx, t):
+    if not (FOLGEN + 2.0 <= t < AGAIN + 0.25):
+        return
+    k = back_out(clamp((t - FOLGEN - 2.0) / 0.25), 1.8)
+    ctx.save()
+    ctx.translate(W / 2, 640)
     ctx.scale(k, k)
     rrect(ctx, -420, -170, 840, 360, 28)
     src(ctx, (0.08, 0.07, 0.1, 0.92))
@@ -569,7 +609,7 @@ def cta(ctx, t):
         return
     s = back_out(k, 2.0)
     ctx.save()
-    ctx.translate(W / 2, 560)
+    ctx.translate(W / 2, 640)
     ctx.scale(s, s)
     rrect(ctx, -400, -120, 800, 230, 30)
     src(ctx, (0.08, 0.07, 0.1, 0.9))
@@ -605,6 +645,18 @@ def wide_scene(c, t, golf_x=-620, kevin_x=420, kevin_wheel=0.0, people=None, pol
         people(c)
 
 
+def shot_closeup(F, t):
+    """Hook: punch-in on Kevin's panicking face, blue/red light flicker."""
+    z = 1.85 + 0.35 * eo(clamp(t / 2.2))
+    cam = Cam(300, -390, z).shaken(5 + 6 * math.exp(-t * 3), t)
+    F.draw(cam, lambda c: night_street(c, t))
+    F.blur(2.0)
+    F.hero(cam, lambda c: car(c, 420, t, CAR_KEVIN, face=1,
+                              driver=kevin_driver(t, expr='panic', look=(-0.9, -0.1), arm=(70, 60), sweat=1.0)),
+           ga=0.0)
+    police_wash(F, t, 1.6)
+
+
 def shot_hook(F, t):
     """Wide night street: Kevin's car stopped, the Golf with a crooked blue light behind. 'Oh nein. Polizei.'"""
     cam = Cam(*WIDE)
@@ -624,11 +676,25 @@ def shot_hook(F, t):
     F.hero(cam, lambda c: wide_scene(c, t, people=people, k_expr='panic' if t < 2.4 else 'nervous'), ga=0.0)
     police_wash(F, t, 0.8)
     live_hud(F.ctx, t, T1A + 1.4, WIN, 0.2)
+    if WALK + 0.3 <= t:
+        sx, sy = cam.to_screen(-580, -700)
+        N.badge(F.ctx, clamp(sx, SAFE_X0 + 170, SAFE_X1 - 170), sy - 60, 'Amazon 12,99 €', '#ffd23a',
+                back_out(clamp((t - WALK - 0.3) / 0.2), 3.0), rot=-0.12, size=36, fg='#1d1d1d')
+
+
+PUNCH = [(T2B, T2B + 1.0, (430, -620, 1.45)),          # "Seit Dienstag."
+         (BITE + 0.5, BITE + 1.3, (380, -600, 1.5)),     # bite
+         (K3 - 0.05, K3 + 0.8, (-220, -500, 1.55)),      # "Wofür?!"
+         (VAPE + 0.6, VAPE + 1.5, (360, -600, 1.35)),    # vape held out
+         (BOING - 0.05, REAL, (-220, -500, 1.4))]        # deadpan stare
 
 
 def shot_window(F, t):
     """Two-shot at the driver window: Typ 2 asks for papers, Typ 1 films, Kevin hands over the licence."""
     cam = Cam(*TWO)
+    for p0, p1, pc in PUNCH:                     # hard punch-in cuts on the jokes
+        if p0 <= t < p1:
+            cam = Cam(pc[0], pc[1], pc[2] * (1 + 0.04 * (t - p0)))
     hit = ss(BITE + 0.55, BITE + 0.6, t)
     cam = cam.shaken(6 * hit * math.exp(-max(0, t - BITE - 0.55) * 7), t)
     F.draw(cam, lambda c: night_street(c, t))
@@ -682,21 +748,24 @@ def shot_window(F, t):
     live_hud(F.ctx, t, WIN, REAL, 1.0 if T1B < t < T1B + 3.4 else 0.25)
     if BITE + 0.6 <= t < BITE + 1.4:
         sx, sy = cam.to_screen(370, -760)
-        N.badge(F.ctx, clamp(sx, SAFE_X0 + 160, SAFE_X1 - 160), sy, 'ECHT?', '#ffd23a',
+        N.badge(F.ctx, clamp(sx, SAFE_X0 + 160, SAFE_X1 - 160), clamp(sy, SAFE_Y0 + 360, SAFE_Y1 - 400), 'ECHT?', '#ffd23a',
                 back_out(clamp((t - BITE - 0.6) / 0.2), 3.0), rot=0.1, size=60, fg='#1d1d1d')
     if T1B + 1.0 <= t < K3 + 0.6:
         sx, sy = cam.to_screen(700, -980)
-        N.badge(F.ctx, clamp(sx, SAFE_X0 + 220, SAFE_X1 - 220), max(sy, SAFE_Y0 + 260), '10.000 € ?!', '#ff3b2f',
+        N.badge(F.ctx, clamp(sx, SAFE_X0 + 220, SAFE_X1 - 220), clamp(sy, SAFE_Y0 + 380, SAFE_Y1 - 400), '10.000 € ?!', '#ff3b2f',
                 back_out(clamp((t - T1B - 1.0) / 0.2), 3.0), rot=-0.08, size=60)
     if BOING <= t < REAL:
         sx, sy = cam.to_screen(-20, -640)
-        N.badge(F.ctx, clamp(sx, SAFE_X0 + 160, SAFE_X1 - 160), sy, '…', '#ffffff',
+        N.badge(F.ctx, clamp(sx, SAFE_X0 + 160, SAFE_X1 - 160), clamp(sy, SAFE_Y0 + 360, SAFE_Y1 - 400), '…', '#ffffff',
                 back_out(clamp((t - BOING) / 0.2), 3.0), size=70, fg='#1d1d1d')
 
 
 def shot_real(F, t):
     """Wide: a real patrol car rolls in silently behind the Golf, the officer walks up showing his phone."""
     cam = Cam(-330, -560, 0.5)
+    ups = UPS <= t < UPS + 0.9
+    if ups:
+        cam = Cam(95, -600, 1.3).shaken(10 * math.exp(-(t - UPS) * 6), t)
     F.draw(cam, lambda c: night_street(c, t))
     roll = eo(clamp((t - REAL) / 1.2))
     px = lerp(-2600, -1000, roll)
@@ -718,7 +787,10 @@ def shot_real(F, t):
                 hold_f=phone_live, arm_b=(15, 20))
     F.hero(cam, lambda c: wide_scene(c, t, people=people, police=px, k_expr='amazed', k_look=(-0.9, 0)), ga=0.0)
     police_wash(F, t, 1.0)
-    if CP1 + 1.6 <= t:
+    if ups:
+        N.badge(F.ctx, W / 2, 620, 'Ups.', '#ffffff', back_out(clamp((t - UPS) / 0.15), 3.0), rot=-0.08,
+                size=110, fg='#1d1d1d')
+    elif CP1 + 1.6 <= t:
         sx, sy = cam.to_screen(-330, -1050)
         N.badge(F.ctx, clamp(sx, SAFE_X0 + 200, SAFE_X1 - 200), max(sy, SAFE_Y0 + 280), 'LIVE gesehen', '#fe2c55',
                 back_out(clamp((t - CP1 - 1.6) / 0.2), 3.0), rot=-0.06, size=52)
@@ -726,9 +798,10 @@ def shot_real(F, t):
 
 def shot_cuff(F, t):
     """Medium shot: both teens in handcuffs, Typ 1 still filming; officer beside them."""
-    cam = Cam(260, -470, 0.78)
+    cam = Cam(260, -330, 0.78)
     F.draw(cam, lambda c: night_street(c, t))
     F.blur(1.0)
+    talk = FOLGEN <= t < FOLGEN + 2.2
 
     def draw(c):
         car(c, -1050, t, CAR_POL, face=1)
@@ -737,12 +810,13 @@ def shot_cuff(F, t):
         fig(c, TYP2, 'typ2', t, 260, face=-1, expr='nervous', look=(-0.6, 0.2), arm_f=(-10, 10), arm_b=(-10, 10),
             sweat=0.8)
         handcuffs(c, 300, -350, 0.9)
-        fig(c, TYP1, 'typ1', t, 620, face=-1, expr='nervous', look=(-0.2, 0.3), arm_f=(60, 80), arm_b=(55, 85),
+        fig(c, TYP1, 'typ1', t, 620, face=-1, expr='grin' if talk else 'nervous', look=(-0.2, 0.0 if talk else 0.3),
+            arm_f=(125, 75) if talk else (60, 80), arm_b=(55, 85),
             hold_f=phone_live, sweat=0.8)
         handcuffs(c, 560, -470, 0.8)
     F.hero(cam, draw, ga=0.0)
     police_wash(F, t, 0.6)
-    live_hud(F.ctx, t, T1C - 0.3, DRIVE, 0.0)
+    live_hud(F.ctx, t, FOLGEN - 0.3, DRIVE, 0.6 if talk else 0.0)
 
 
 def shot_drive(F, t):
@@ -767,7 +841,8 @@ def shot_drive(F, t):
 
 
 SHOTS = [
-    (0.0, shot_hook),
+    (0.0, shot_closeup),
+    (WALK, shot_hook),
     (WIN, shot_window),
     (REAL, shot_real),
     (CUFF, shot_cuff),
@@ -777,16 +852,16 @@ SHOTS = [
 # ------------------------------------------------------------------ subtitles (word offsets relative to start)
 
 
-def _words(who, a, b, emph=()):
+def _words(who, a, b, emph=(), key=None):
     out = []
-    for ws, we, w in TIM[who]['words']:
+    for ws, we, w in TIM[key or who]['words']:
         if a <= ws < b and not w.startswith('['):
             out.append((w, ws - a))
     return out, set(emph)
 
 
-def _line(start, who, a, b, emph=()):
-    words, em = _words(who, a, b, emph)
+def _line(start, who, a, b, emph=(), key=None):
+    words, em = _words(who, a, b, emph, key)
     return (start, who, words[-1][1] + 0.6, words, em)
 
 
@@ -800,7 +875,7 @@ SUB_LINES = [
     _line(K3, 'kevin', 5.08, 6.0, {'Wofür?!'}),
     _line(T2C, 'typ2', 6.62, 8.9, {'reinpusten.'}),
     _line(CP1, 'cop', 0.0, 4.55, {'live', 'Content.'}),
-    _line(T1C, 'typ1', 7.85, 10.4, {'Stream'}),
+    _line(FOLGEN, 'typ1', 0.15, 2.2, {'folgen!'}, key='folgen'),
     _line(K4, 'kevin', 6.42, 8.24, {'Endlich.'}),
     _line(K5, 'kevin', 0.0, 2.25, {'Polizei.'}),
 ]
@@ -818,6 +893,7 @@ def post(F, t):
     ctx.set_source(g)
     ctx.paint()
     hook_text(ctx, t)
+    chat(ctx, t)
     fact_card(ctx, t)
     T.subtitles(ctx, t)
     cta(ctx, t)
@@ -928,10 +1004,15 @@ def build_audio(path):
     for k in range(3):
         put(ZT.ding(1760 + 200 * k) * 0.4, T1B + 0.2 + k * 0.2, 0.25)   # chat pings
     put(T.boing(), BOING, 0.5)
+    for p0, _, _ in PUNCH:
+        put(ZT.whoosh(0.25), p0 - 0.05, 0.22)
+    for t0, _, _ in CHAT:
+        put(ZT.pop(900), t0, 0.12)
+    put(ZT.whoosh(0.3), UPS - 0.05, 0.3)
     put(T.tape_stop(), REAL - 0.25, 0.4)
     put(engine(1.4, 0.3) * 0.6, REAL, 0.35)
     put(N.siren(0.6), REAL + 1.0, 0.15)               # one polite blip
-    put(ZT.scratch(), CP1 + 0.4, 0.35)
+    put(ZT.scratch(), UPS, 0.45)
     for k in range(2):
         put(click() * 1.5, CUFF + 0.1 + k * 0.18, 0.7)
     put(ZT.ding(1047), CUFF + 0.3, 0.3)
