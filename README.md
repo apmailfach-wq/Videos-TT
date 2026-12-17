@@ -103,3 +103,15 @@ seinen Nudelsalat, drinnen geht der Streit weiter. Frage-Karte: TEAM MAYO oder T
 Stimmen: ElevenLabs eleven_v4 (Synchro Sam, Elinor – The Gruff Aunt, DeMandy), 1 Take je Satz → `assets/kartoffelsalat/voice/`.
 Quelle: `src/kartoffelsalat/render.py`; Cover `kartoffelsalat-cover.png`, Post `kartoffelsalat-post.txt`,
 Safe-Check `kartoffelsalat-safecheck.png`.
+
+## Familien-Serie (Oma vs. Tante, Kevin in der Mitte)
+
+Gemeinsamer Baukasten: `src/familie/fam.py` (nutzt Figuren, Raum und Effekte aus Folge 1 `src/kartoffelsalat/render.py`).
+Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederverwendet.
+
+- **Folge 2 – `raclette.mp4` (27,2 s):** Silvester, Raclette vs. Fondue, RUNDE 39, Sicherung fliegt raus (nur noch Augen
+  im Dunkeln, *schmatz*), Licht an: Kevin mit Döner. Draußen Feuerwerk. Quelle `src/raclette/render.py`,
+  Stimmen `assets/raclette/voice/`, Cover/Post/Safe-Check `raclette-*`.
+- **Folge 3 – `bescherung.mp4` (26,2 s):** Heiligabend 17:59, Bescherung vor oder nach dem Essen, die Gans friert ein
+  (68 °C → 4 °C), Kevin verschwindet, Papier reißt, alles ausgepackt – Oma bekommt Essig & Öl. Draußen packt Kevin
+  Nudelsalat aus. Quelle `src/bescherung/render.py`, Stimmen `assets/bescherung/voice/`, Cover/Post/Safe-Check `bescherung-*`.

@@ -1,0 +1,13 @@
+# word timings (s), ElevenLabs eleven_v4
+k1  [groaning] Bitte nicht dieses Jahr…
+    Bitte 1.12 | nicht 1.36 | dieses 1.64 | Jahr… 2.08 (-> 2.88)
+k2  [casual, mouth full] Ich hab vorher Döner gegessen.
+    mouth 0.14 | full] 0.18 | Ich 0.22 | hab 0.32 | vorher 0.48 | Döner 0.88 | gegessen. 1.28 (-> 2.08)
+o1  [proud] Raclette ist Tradition!
+    Raclette 0.14 | ist 0.72 | Tradition! 1.12 (-> 2.08)
+o2  [shouting] Fondue ist Brot ertränken!
+    Fondue 0.08 | ist 0.76 | Brot 0.96 | ertränken! 1.36 (-> 2.48)
+r1  [mocking] Raclette ist Käse mit Pfännchen-Gewurschtel!
+    Raclette 0.24 | ist 0.84 | Käse 1.04 | mit 1.60 | Pfännchen-Gewurschtel! 1.79 (-> 3.28)
+r2  [shouting] Und dein Raclette frisst den ganzen Strom!
+    Und 0.08 | dein 0.20 | Raclette 0.48 | frisst 0.96 | den 1.32 | ganzen 1.56 | Strom! 1.92 (-> 2.88)

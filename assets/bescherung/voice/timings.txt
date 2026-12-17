@@ -1,0 +1,13 @@
+# word timings (s), ElevenLabs eleven_v4
+k1  [excited, like a child] Ist schon Bescherung?
+    like 0.04 | a 0.05 | child] 0.06 | Ist 0.08 | schon 0.28 | Bescherung? 0.60 (-> 1.44)
+k2  [nervous, small voice] Oma… ich hab dir Essig und Öl geschenkt.
+    small 0.15 | voice] 0.19 | Oma… 0.24 | ich 1.28 | hab 1.56 | dir 1.84 | Essig 2.12 | und 2.52 | Öl 2.68 | geschenkt. 2.88 (-> 3.68)
+o1  [strict] Erst wird gegessen, dann gibt's Geschenke!
+    Erst 0.08 | wird 0.44 | gegessen, 0.64 | dann 1.56 | gibt's 1.92 | Geschenke! 2.24 (-> 3.12)
+o2  [shouting] Die Gans wird kalt!
+    Die 0.08 | Gans 0.40 | wird 0.76 | kalt! 1.12 (-> 2.00)
+r1  [annoyed] Der Junge wartet seit sechs Stunden!
+    Der 0.08 | Junge 0.32 | wartet 0.64 | seit 1.00 | sechs 1.28 | Stunden! 1.68 (-> 2.72)
+r2  [shouting] Die Gans war eh zu trocken!
+    Die 0.08 | Gans 0.32 | war 0.64 | eh 0.96 | zu 1.20 | trocken! 1.40 (-> 2.32)
