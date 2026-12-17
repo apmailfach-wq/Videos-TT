@@ -77,3 +77,11 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+
+## gluehwein-rennen.mp4 (Rennen-Format, 39,9 s)
+
+Glühwein-Rennen im Stil „Wanne vs. Dusche“: Max (80 kg) und Lisa (60 kg) stehen je in einem Glas, das sich mit
+Glühwein füllt; Promille-Zähler, Uhr, Schwellen 0,5 ‰ / 1,1 ‰, Stempel „FAHRVERBOT!“ und „LAPPEN WEG!“,
+Nacht-Zeitraffer (−0,1 ‰/h) und Community-Frage. Werte nach Widmark (16 g pro Becher), grobe Richtwerte.
+Quelle: `src/gluehwein/` (`python3 tts.py && python3 render.py`, Vorschau: `python3 render.py preview 5 20 30`).
