@@ -2,7 +2,7 @@
 
 Status: **freigegeben und umgesetzt** → `wandergeschenk.mp4` + `wandergeschenk-ohne-musik.mp4`.
 
-Länge ca. 29 s · 9:16 · Wohnzimmer-Set aus `fam.py` · Hook-Pille: **„Bescherung in Deutschland:“**
+Länge ca. 29 s · 9:16 · Wohnzimmer-Set aus `fam.py` · Hook: **„POV: Du schenkst es zurück“** (rote Schleife, Goldschrift; anfangs „Bescherung in Deutschland:“)
 
 ## Viralitäts-Check
 - In 1 Sekunde verständlich: Kevin überreicht ein Geschenk, darin ein hässlicher, angeschlagener Porzellan-Engel.

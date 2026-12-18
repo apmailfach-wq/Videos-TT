@@ -572,7 +572,7 @@ def thought_bubble(ctx, t):
         for k in range(10):
             a = k / 10 * TAU
             r = 300 * pl
-            ell(ctx, 540 + math.cos(a) * r * 1.3, 520 + math.sin(a) * r * 0.6, 26 * (1 - pl), 26 * (1 - pl))
+            ell(ctx, 540 + math.cos(a) * r * 1.3, 580 + math.sin(a) * r * 0.6, 26 * (1 - pl), 26 * (1 - pl))
             fs(ctx, (1, 1, 1, 1 - pl), 4)
         return
     k = back_out(clamp(lt / 0.3))
@@ -582,7 +582,7 @@ def thought_bubble(ctx, t):
             ell(ctx, sx + dx, sy + dy, r, r)
             fs(ctx, (1, 1, 1, 1), 5)
     ctx.save()
-    ctx.translate(540, 520)
+    ctx.translate(540, 580)
     ctx.scale(k, k)
     ctx.new_path()
     for i in range(14):
