@@ -15,7 +15,7 @@ OUT = Path(__file__).resolve().parents[2] / "build" / "blinzeln"
 OUT.mkdir(parents=True, exist_ok=True)
 SR, DUR, FPS = 48000, 25.0, 30
 
-CHEF, KEVIN = "de-DE-ConradNeural", "de-DE-KillianNeural"
+CHEF, KEVIN = "de-DE-ConradNeural", "de-DE-FlorianMultilingualNeural"   # wie in der Serie (weihnachtsgeld)
 # start, voice, text, rate, pitch, volume, post-fx
 LINES = [
     (0.10, CHEF, "Wer blinzelt, arbeitet an Heiligabend.", "+22%", "-6Hz", "+0%", "strict"),
@@ -23,7 +23,7 @@ LINES = [
     (10.70, CHEF, "Trockene Augen, hm?", "+0%", "+4Hz", "+0%", "plain"),
     (18.35, CHEF, "KEVIN!", "+10%", "+18Hz", "+50%", "shout"),
     (19.30, KEVIN, "Ich hab doch gar nicht mitgespielt!", "+18%", "+14Hz", "+20%", "plain"),
-    (21.40, CHEF, "Und du ... hast auch geblinzelt.", "-12%", "-6Hz", "-20%", "whisper"),
+    (21.40, CHEF, "Und du… hast auch geblinzelt.", "-12%", "-6Hz", "-20%", "whisper"),
 ]
 
 
@@ -154,6 +154,19 @@ async def main():
         m[rms < 0.012] = 0
         env[who] = [round(float(v), 3) for v in m]
     (OUT / "envelope.json").write_text(json.dumps(env))
+    # timeline for the canvas renderer (scene.js of the Chef & Kevin series)
+    ids = ["c1", "c2", "c3", "c4", "k1", "c5"]
+    tl_lines = []
+    for lid, (st, voice, text, *_), tm in zip(ids, LINES, timings):
+        toks = text.split(" ")
+        ws = tm["words"]
+        if len(ws) != len(toks):
+            ws = [{"text": tk, "start": tm["duration"] * 0.85 * k / len(toks)} for k, tk in enumerate(toks)]
+        tl_lines.append({"id": lid, "speaker": "mit" if voice == KEVIN else "chef", "text": text,
+                         "start": st, "end": st + tm["duration"],
+                         "words": [{"text": w["text"], "start": round(st + w["start"], 3)} for w in ws]})
+    tl = {"fps": FPS, "total": DUR, "freeze": 99.0, "lines": tl_lines, "env": {"chef": env["chef"], "mit": env["kevin"]}}
+    (OUT / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False))
 
     # sfx
     fx = np.zeros(tlen(DUR), np.float32)

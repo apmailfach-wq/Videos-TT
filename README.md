@@ -78,10 +78,12 @@ python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
 
-## blinzeln-video.mp4 (Cartoon-Mitmach-Video)
+## blinzeln-video.mp4 (Chef & Kevin – Mitmach-Video)
 
 **Idee:** „Wer blinzelt, arbeitet an Heiligabend.“ – der Chef starrt den Zuschauer an, Countdown 15 → 0,
-Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · flacher Cartoon-Look nach den Referenzbildern (pycairo; Montserrat + Nunito, SIL OFL) · keine Musik.
+Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · keine Musik.
+Figuren, Büro, Untertitel und Sprecher-Pillen 1:1 aus der Serie „Chef & Kevin“
+(`src/weihnachtsgeld/scene.js` auf Branch `claude/chef-tiktok-comedy-video-hlihrn`) → `src/blinzeln/scene_base.js`.
 
 | Zeit | Szene |
 |---|---|
@@ -94,7 +96,7 @@ Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · flacher Cartoon-L
 
 ```bash
 cd src/blinzeln
-python3 tts.py       # edge-tts-Stimmen (Chef: Conrad, Kevin: Killian) + synthetische Geräusche -> build/blinzeln/
-python3 render.py    # rendert ../../blinzeln-video.mp4 (Mundbewegung aus Lautstärke, Untertitel aus Wortzeiten)
-python3 render.py preview 1 6.2 9.75   # Standbilder
+python3 tts.py                      # edge-tts (Chef: Conrad, Kevin: Florian) + Geräusche -> build/blinzeln/
+node render.js                      # Canvas-Rendering via Playwright -> ../../blinzeln-video.mp4
+node render.js stills 1 6.2 9.75    # Standbilder
 ```
