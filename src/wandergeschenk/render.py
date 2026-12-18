@@ -971,25 +971,67 @@ def shot_out(F, t):
     tossed = t >= TOSS
     in_window = t >= TOSS + 0.3
 
-    def interior(c):
+    def ralf_fig(c):
+        """Ralf leans in the OPEN window (no mullion in front of his face) – strong emotions."""
         if not in_window:
             return
         c.save()
-        c.translate(x0 + ww / 2, y0 + hh + 40)
-        c.scale(0.76, 0.76)
+        c.translate(x0 + ww / 2 - 50, y0 + hh + 300)
+        c.scale(1.2, 1.2)
         opened = UNBOX <= t < REWRAP
+        anger = 0.0
+        shake = 0.0
+        sweat = 0.0
+        look = (-0.3, 0.1)
         if opened:
             hold = held_angel(5, 0.0, 1.5)
-            ex = 'shock' if t < UNBOX + 0.35 else 'bored'
+            if t < UNBOX + 0.4:           # horror
+                ex, sweat, shake = 'panic', 0.8, 1.0
+            else:                          # disgust / anger
+                ex, anger = 'shout', clamp((t - UNBOX - 0.4) / 0.15)
+                look = (-0.6, 0.0)
         else:
             hold = upright(lambda cc: (cc.translate(0, 60), package(cc, 190, 170, '#d94f4f', '#ffd23f')))
-            ex = 'smirk' if t >= REWRAP else 'neutral'
-        figure(c, RALF, -140, 10, 1.0, face=1, expr=ex, look=(-0.3, 0.1), arm_f=(95, 25), arm_b=(20, 60),
-               hold_f=hold, blink=blink(t, 1.1), head_extra=ralf_extra)
+            if t >= REWRAP:
+                ex = 'smug'                # sly: it goes to Oma!
+                look = (-0.7, 0.0)
+            else:
+                ex = 'amazed'              # oh, a present!
+        dx = math.sin(t * 70) * 9 * shake
+        mark = fam.anger_mark(anger)
+
+        def extra(cc, cx, cy, rx, ry, lw):
+            ralf_extra(cc, cx, cy, rx, ry, lw)
+            mark(cc, cx, cy, rx, ry, lw)
+        figure(c, RALF, -60 + dx, 10, 1.0, face=1, expr=ex, look=look, arm_f=(95, 25), arm_b=(20, 60),
+               hold_f=hold, blink=blink(t, 1.1), head_extra=extra, sweat=sweat)
         c.restore()
 
+    def open_window(c):
+        """Window with both sashes swung open: warm room, no cross in the middle."""
+        rrect(c, x0 - 22, y0 - 22, ww + 44, hh + 44, 10)
+        fs(c, C('#f4efe6'), 6)
+        c.save()
+        rrect(c, x0, y0, ww, hh, 4)
+        c.clip()
+        c.rectangle(x0, y0, ww, hh)
+        src(c, C('#f2c97e'))
+        c.fill()
+        ralf_fig(c)
+        c.restore()
+        if in_window:   # Ralf's arms may reach over the sill
+            pass
+        for sx in (-1, 1):   # open sashes, seen at an angle
+            xa = x0 - 22 if sx < 0 else x0 + ww + 22
+            xb = xa + sx * 90
+            poly(c, [(xa, y0 - 18), (xb, y0 + 20), (xb, y0 + hh - 20), (xa, y0 + hh + 18)])
+            fs(c, C('#f4efe6'), 5)
+            poly(c, [(xa + sx * 14, y0 + 6), (xb - sx * 12, y0 + 36), (xb - sx * 12, y0 + hh - 36),
+                     (xa + sx * 14, y0 + hh - 6)])
+            fs(c, C('#bcd7ea'), 4)
+
     def draw(c):
-        fam.window(c, x0, y0, ww, hh, t, inside=interior)
+        open_window(c)
         shadow(c, kx, 4, 170)
         walking = walk_u < 1
         kw = dict(expr='nervous', look=(0.8, -0.1), arm_b=(20, 60))
@@ -998,9 +1040,11 @@ def shot_out(F, t):
         elif t < UNBOX + 0.15:
             kw.update(arm_f=(140, 20), hand_f='open', expr='grin')
         elif t < REWRAP:
-            kw.update(arm_f=(30, 60), expr='shock', look=(0.9, -0.3))
-        else:
-            kw.update(arm_f=(30, 60), expr='bored', look=(0.9, -0.3))
+            kw.update(arm_f=(30, 60), expr='shock', look=(0.9, -0.3), sweat=0.9)
+        elif t < NEWTAG:
+            kw.update(arm_f=(30, 60), expr='nervous', look=(0.9, -0.3), sweat=0.5)
+        else:   # 'Für Oma' – it comes back to his own family
+            kw.update(arm_f=SCRATCH, expr='panic', look=(0.6, -0.4), sweat=1.0)
         figure(c, KEVIN, kx, 0, 1.0, face=1, walk=(lt * 9) if walking else None, blink=blink(t, 0.3),
                mouth=0.0, head_extra=bobble_hat, **kw)
         if tossed and not in_window:   # package flies into the window
@@ -1017,6 +1061,15 @@ def shot_out(F, t):
     if UNBOX <= t < UNBOX + 0.45:
         sx, sy = cam.to_screen(x0 + ww / 2, y0 + hh * 0.45)
         fam.radial_lines(F.ctx, sx, sy, 1 - (t - UNBOX) / 0.45, t, col=(1, 0.9, 0.4))
+    if in_window and UNBOX <= t < REWRAP:   # Ralf's reaction mark
+        sx, sy = cam.to_screen(x0 + ww / 2 - 20, y0 + 40)
+        k = back_out(clamp((t - UNBOX) / 0.2))
+        F.ctx.save()
+        F.ctx.translate(sx, sy)
+        F.ctx.scale(k, k)
+        F.ctx.rotate(-0.12)
+        fam.bubble(F.ctx, 0, 0, '?!' if t < UNBOX + 0.4 else 'BÄH.', size=60, w=200)
+        F.ctx.restore()
     if t >= NEWTAG:   # the new tag – the circle closes
         sx, sy = cam.to_screen(x0 + ww / 2, y0 + hh + 150)
         k = back_out(clamp((t - NEWTAG) / 0.25))
