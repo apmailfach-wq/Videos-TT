@@ -56,6 +56,8 @@ SH_OUT = 28.60
 TOSS = 29.60
 UNBOX = 30.10
 REWRAP = 30.70
+GWRAP0, GWRAP1 = REWRAP - 0.15, REWRAP + 0.3   # Ralf wraps the angel in green paper
+GREEN, GREEN_RIB = '#2fae7a', '#e5484d'       # Oma's present = the green one
 NEWTAG = 31.20
 SH_LOOP = 32.15      # Heiligabend 2026: Oma unwraps Ralf's present
 LOOP_RIP = 32.35
@@ -260,6 +262,30 @@ def package(c, w, h, col, rib, tag=None):
         c.restore()
 
 
+def green_wrap(c, p):
+    """Angel disappears in rising green paper (p 0..1), then it is a green present with red ribbon."""
+    if p >= 1:
+        package(c, 210, 250, GREEN, GREEN_RIB)
+        return
+    angel(c, 5, 1.5)
+    hh = 250 * ss(0.0, 0.8, p)
+    if hh > 1:
+        rrect(c, -105, -hh, 210, hh, 8)
+        fs(c, C(GREEN), 5)
+        src(c, C('#bdf0d6'))
+        for k in range(int(hh // 45)):
+            ell(c, -60 + (k % 3) * 60, -22 - k * 45, 7, 7)
+            c.fill()
+    if p > 0.8:
+        k = back_out(clamp((p - 0.8) / 0.2))
+        c.rectangle(-11, -250, 22, 250)
+        src(c, C(GREEN_RIB))
+        c.fill()
+        for sx in (-1, 1):
+            ell(c, sx * 30 * k, -262, 32 * k, 19 * k)
+            fs(c, C(GREEN_RIB), 4)
+
+
 def held_package(w=150, h=130, col='#d94f4f', rib='#ffd23f'):
     return upright(lambda c: (c.translate(0, 50), package(c, w, h, col, rib)))
 
@@ -288,7 +314,7 @@ def women_kw(t):
     r = dict(expr='smug', look=(-0.8, 0.0))
     if t >= SH_LOOP:   # Heiligabend 2026: Oma unwraps her own angel
         if t < LOOP_REV:
-            o.update(expr='grin', look=(0.5, 0.5), arm_f=(95, 25), hold_f=held_package(150, 130, '#d94f4f', '#ffd23f'))
+            o.update(expr='grin', look=(0.3, -0.6), arm_f=(150, 10), hold_f=held_package(180, 160, GREEN, GREEN_RIB))
         else:
             wink = WINK <= t < WINK + 0.55
             o.update(expr='amazed', look=(0.3, -0.8), arm_f=(168, 8), hold_f=held_angel(5, 0.0, 1.35, wink))
@@ -455,7 +481,7 @@ def table_items(c, t):
                 c.translate(OMA_X + 60 + rnd.uniform(-300, 300) * lt, -900 + rnd.uniform(-800, -400) * lt + 1600 * lt * lt)
                 c.rotate(lt * rnd.uniform(-8, 8))
                 poly(c, [(-22, -14), (18, -18), (22, 10), (-6, 18)])
-                fs(c, C('#d94f4f' if i % 2 else '#ffd23f'), 3)
+                fs(c, C(GREEN if i % 2 else GREEN_RIB), 3)
                 c.restore()
         return
     c.save()
@@ -976,27 +1002,28 @@ def shot_out(F, t):
         if not in_window:
             return
         c.save()
-        c.translate(x0 + ww / 2 - 50, y0 + hh + 300)
+        c.translate(x0 + ww / 2 - 110, y0 + hh + 300)
         c.scale(1.2, 1.2)
-        opened = UNBOX <= t < REWRAP
+        opened = UNBOX <= t < GWRAP0
         anger = 0.0
         shake = 0.0
         sweat = 0.0
         look = (-0.3, 0.1)
         if opened:
             hold = held_angel(5, 0.0, 1.5)
-            if t < UNBOX + 0.4:           # horror
+            if t < UNBOX + 0.3:           # horror
                 ex, sweat, shake = 'panic', 0.8, 1.0
             else:                          # disgust / anger
-                ex, anger = 'shout', clamp((t - UNBOX - 0.4) / 0.15)
+                ex, anger = 'shout', clamp((t - UNBOX - 0.3) / 0.12)
                 look = (-0.6, 0.0)
+        elif t >= GWRAP0:                  # rewraps it in GREEN paper – for Oma
+            gp = clamp((t - GWRAP0) / (GWRAP1 - GWRAP0))
+            hold = upright(lambda cc: (cc.translate(0, 60), green_wrap(cc, gp)))
+            ex = 'smirk' if gp < 1 else 'smug'
+            look = (0.0, 0.6) if gp < 1 else (-0.7, 0.0)
         else:
             hold = upright(lambda cc: (cc.translate(0, 60), package(cc, 190, 170, '#d94f4f', '#ffd23f')))
-            if t >= REWRAP:
-                ex = 'smug'                # sly: it goes to Oma!
-                look = (-0.7, 0.0)
-            else:
-                ex = 'amazed'              # oh, a present!
+            ex = 'amazed'                  # oh, a present!
         dx = math.sin(t * 70) * 9 * shake
         mark = fam.anger_mark(anger)
 
@@ -1061,14 +1088,14 @@ def shot_out(F, t):
     if UNBOX <= t < UNBOX + 0.45:
         sx, sy = cam.to_screen(x0 + ww / 2, y0 + hh * 0.45)
         fam.radial_lines(F.ctx, sx, sy, 1 - (t - UNBOX) / 0.45, t, col=(1, 0.9, 0.4))
-    if in_window and UNBOX <= t < REWRAP:   # Ralf's reaction mark
+    if in_window and UNBOX <= t < GWRAP0:   # Ralf's reaction mark
         sx, sy = cam.to_screen(x0 + ww / 2 - 20, y0 + 40)
         k = back_out(clamp((t - UNBOX) / 0.2))
         F.ctx.save()
         F.ctx.translate(sx, sy)
         F.ctx.scale(k, k)
         F.ctx.rotate(-0.12)
-        fam.bubble(F.ctx, 0, 0, '?!' if t < UNBOX + 0.4 else 'BÄH.', size=60, w=200)
+        fam.bubble(F.ctx, 0, 0, '?!' if t < UNBOX + 0.3 else 'BÄH.', size=60, w=200)
         F.ctx.restore()
     if t >= NEWTAG:   # the new tag – the circle closes
         sx, sy = cam.to_screen(x0 + ww / 2, y0 + hh + 150)
