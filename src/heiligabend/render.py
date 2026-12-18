@@ -1,9 +1,11 @@
-"""HEILIGABEND-RENNEN – Jede peinliche Frage = ein Schluck (Alltagsklar, ~40 s, 9:16).
+"""HEILIGABEND-RENNEN v2 – "Antworten oder trinken" (Alltagsklar, ~39 s, 9:16).
 
-Kevin sitzt zwischen Onkel Ralf und Tante Doris. Jede Stichelei = Kevin trinkt. Oben laufen zwei Promille-Zähler
-(Kevin vs. Tante) wie im Glühwein-Rennen, dazu eine Uhr und ein Fragen-Zähler. Schnellfeuer-Fragen, Kevin reißt die
-1,1-‰-Linie ("TAXI BESTELLEN!"), wird mutig und stichelt zurück (Toupet!). Twist: Oma am Tischende hat bei jeder Frage
-mitgetrunken (2,3 ‰) – und fragt Kevin nach seiner Freundin. Loop. Frage-Karte.
+Regel: Peinliche Frage beantworten … oder einen Schluck trinken. Vier Promille-Zähler (Oma, Ralf, Kevin, Tante).
+Hook = Blick nach vorn: 23:30, Kevin mit dem Kopf im Kartoffelsalat, Ralf glatzköpfig, Toupet im Glühwein, nur Oma
+nüchtern (0,0 ‰) – "Warum?". Zurückspulen auf 18:00. Kevin trinkt bei jeder Frage ("So wenig?!"), dann fragt er zurück:
+Tante exet, Ralfs Toupet rutscht beim Trinken in den Becher. Oma wird gefragt – und ANTWORTET ("Euer Opa … und sein
+Bruder. Und der Postbote. Und der halbe Kegelclub."). Alle trinken vor Schock. "Ich hab nix zu verbergen." – "So, Kevin…
+hast du eigentlich 'ne Freundin?" – Kevin kippt mit dem Gesicht in den Kartoffelsalat = Bild aus dem Hook (Loop).
 
 python3 render.py                       # -> ../../heiligabend-rennen.mp4 (+ -ohne-musik, -nur-stimmen)
 python3 render.py extras                # nur die Zusatzfassungen neu muxen
@@ -25,141 +27,138 @@ from fam import (C, OUT, upright, fs, src, ell, rrect, poly, text, figure, clamp
 OUTNAME = 'heiligabend-rennen'
 
 # ------------------------------------------------------------------ timeline
-CLINK = 0.10
-T1 = 0.25            # Tante: "Na Kevin… immer noch keine Freundin?"           (-> 3.95)
-D1 = 3.75            # Kevin: Sekt
-R1 = 4.35            # Ralf: "Und, was verdienste so? Mit deinem… Internet-Ding?"  (-> 8.3)
-TS1 = 6.10           # Tante sips
-D2 = 8.05            # Kevin: Schnaps
-T2 = 8.35            # Tante: "Du bist aber dick geworden!" (giggle first)     (-> 11.6)
-D3 = 11.30           # Kevin: Glühwein
-T3 = 12.05           # Tante: "Wann wird denn geheiratet?"                     (-> 13.6)
-D4 = 13.55           # Kevin: Sekt  -> overtakes Tante
-R2 = 14.05           # Ralf: "Was macht eigentlich das Studium?"              (-> 15.8)
-D5 = 15.75           # Kevin: Schnaps
-T4 = 16.10           # Tante: "Hast du zugenommen?"                            (-> 18.0)
-K1 = 17.95           # Kevin: "Das hast du schon gefragt! [hic]"               (-> 20.3)
-CHUG0, CHUG1 = 20.15, 21.35   # Kevin drinks from the bottle
-LINE11 = 20.75       # crosses 1,1 promille -> TAXI BESTELLEN!
-K2 = 21.90           # Kevin: "Tante Doris… wann kommst DU eigentlich mal pünktlich? [hic] Und Onkel Ralf… dein Toupet rutscht."
-PUENKT = K2 + 3.00
-RALF_TURN = K2 + 4.15
-TOUPET = K2 + 5.90   # the toupet slides off
-SILENCE = K2 + 6.85
-TGULP = SILENCE + 0.15   # Tante downs her mug in shock
-T5 = SILENCE + 0.95  # Tante: "…Ich hol mir noch'n Glühwein."               (-> +2.1)
-SH_OMA = T5 + 2.05   # cut: Oma at the end of the table
-O1 = SH_OMA + 0.30   # Oma: "Ich hab bei jeder Frage mitgetrunken… [hic] Kevin, hast du eigentlich 'ne Freundin?"
-OMA_KEVIN = O1 + 3.42
-GRAB = O1 + 5.75     # Kevin reaches for the bottle again (loop)
-CARD = GRAB + 0.65
-END = CARD + 3.2
+REWIND = 2.30        # hook (flash-forward) -> rewind
+T1 = 2.75            # Tante: "Na Kevin… immer noch keine Freundin?"            (Freundin 5.39, -> 6.05)
+BTN0, BTN_PICK, BTN1 = 5.15, 5.75, 6.40   # ANTWORTEN / TRINKEN buttons, check jumps to TRINKEN
+D1 = 6.00            # Kevin: Sekt
+R1 = 6.55            # Ralf: "Und, was verdienste so?"   (cut 1.85)
+D2 = 8.35            # Kevin: Schnaps, instantly
+R3 = 8.85            # Ralf: "So wenig?!"                                       (wenig 9.57 -> 10.45)
+TURN = 10.35         # pill: "Kevin fragt zurück!"
+K3 = 10.40           # Kevin: "Tante Doris… wie alt bist du WIRKLICH?"         (WIRKLICH 13.13 -> 13.94)
+TG = 13.95           # Tante exes her mug
+K4 = 14.60           # Kevin: "Onkel Ralf… sind das deine echten Haare?"       (Haare 17.48 -> 17.96)
+RD = 17.95           # Ralf drinks, head back
+TOUPET = RD + 0.30   # toupet slips off ...
+SPLASH = RD + 0.75   # ... into his mug
+LAUGH = RD + 0.95
+T6 = 19.05           # Tante: "Oma, und du? Wer war dein erster Freund?"      (Freund 21.90 -> 22.38)
+O2 = 22.50           # Oma: "Euer Opa. … und sein Bruder. Und der Postbote. Und der halbe Kegelclub."
+OPA_END = O2 + 0.96
+BRUDER = O2 + 2.07
+POSTBOTE = O2 + 3.45
+KEGEL = O2 + 5.37
+O2_END = O2 + 6.15
+ALL = O2_END + 0.05  # everybody drinks in shock
+O3 = ALL + 0.40      # Oma: (sips tea) "Ich hab nix zu verbergen. … So, Kevin… hast du eigentlich 'ne Freundin?"
+VERB_END = O3 + 2.73
+CROWN = VERB_END + 0.05
+SO_KEVIN = O3 + 3.54
+O3_END = O3 + 6.69
+FACE = O3_END + 0.05     # Kevin's face drops into the potato salad (= hook picture)
+CARD = FACE + 0.75
+END = CARD + 2.8
+HOOK_T = FACE + 0.6      # the hook shows the world at this moment
 
-VOICES = [('t1', 'tante', 't1.mp3', T1, None), ('r1', 'ralf', 'r1.mp3', R1, None),
-          ('t2', 'tante', 't2.mp3', T2, None), ('t3', 'tante', 't3.mp3', T3, None),
-          ('r2', 'ralf', 'r2.mp3', R2, None), ('t4', 'tante', 't4.mp3', T4, None),
-          ('k1', 'kevin', 'k1.mp3', K1, None), ('k2', 'kevin', 'k2.mp3', K2, None),
-          ('t5', 'tante', 't5.mp3', T5, None), ('o1', 'oma', 'o1.mp3', O1, None)]
+VOICES = [('t1', 'tante', 't1.mp3', T1, None), ('r1', 'ralf', 'r1.mp3', R1, 1.85),
+          ('r3', 'ralf', 'r3.mp3', R3, None), ('k3', 'kevin', 'k3.mp3', K3, None),
+          ('k4', 'kevin', 'k4.mp3', K4, None), ('t6', 'tante', 't6.mp3', T6, None),
+          ('o2', 'oma', 'o2.mp3', O2, None), ('o3', 'oma', 'o3.mp3', O3, None)]
 
 SUB_LINES = [
     (T1, 'tante', 3.3, [('Na', 0.06), ('Kevin…', 0.57), ('immer', 1.86), ('noch', 2.16), ('keine', 2.34),
                         ('Freundin?', 2.64)], {'Freundin?'}),
-    (R1, 'ralf', 3.66, [('Und,', 0.09), ('was', 0.72), ('verdienste', 0.90), ('so?', 1.41), ('Mit', 1.92),
-                        ('deinem…', 2.13), ('Internet-Ding?', 2.73)], {'verdienste', 'Internet-Ding?'}),
-    (T2, 'tante', 2.91, [('Du', 1.20), ('bist', 1.41), ('aber', 1.68), ('dick', 1.92), ('geworden!', 2.22)],
-     {'dick'}),
-    (T3, 'tante', 1.53, [('Wann', 0.18), ('wird', 0.39), ('denn', 0.54), ('geheiratet?', 0.69)], {'geheiratet?'}),
-    (R2, 'ralf', 1.68, [('Was', 0.12), ('macht', 0.33), ('eigentlich', 0.54), ('das', 0.90), ('Studium?', 1.05)],
-     {'Studium?'}),
-    (T4, 'tante', 1.77, [('Hast', 0.24), ('du', 0.60), ('zugenommen?', 0.75)], {'zugenommen?'}),
-    (K1, 'kevin', 1.83, [('Das', 0.06), ('hast', 0.30), ('du', 0.54), ('SCHON', 0.63), ('gefragt!', 0.90)],
-     {'SCHON'}),
-    (K2, 'kevin', 3.66, [('Tante', 0.06), ('Doris…', 0.45), ('wann', 1.41), ('kommst', 1.65), ('DU', 2.07),
-                         ('eigentlich', 2.34), ('mal', 2.82), ('pünktlich?', 3.00)], {'DU', 'pünktlich?'}),
-    (K2 + 4.2, 'kevin', 2.6, [('Und', 0.06), ('Onkel', 0.33), ('Ralf…', 0.63), ('dein', 1.47), ('Toupet', 1.68),
-                              ('rutscht.', 2.13)], {'Toupet'}),
-    (T5, 'tante', 1.77, [('…Ich', 0.15), ('hol', 0.45), ('mir', 0.69), ("noch'n", 0.84), ('Glühwein.', 1.11)],
-     {'Glühwein.'}),
-    (O1, 'oma', 2.7, [('Ich', 0.03), ('hab', 0.30), ('bei', 0.51), ('JEDER', 0.78), ('Frage', 1.32),
-                      ('mitgetrunken…', 1.77)], {'JEDER', 'mitgetrunken…'}),
-    (O1 + 3.4, 'oma', 2.27, [('Kevin,', 0.02), ('hast', 0.80), ('du', 1.07), ('eigentlich', 1.16), ("'ne", 1.49),
-                             ('Freundin?', 1.64)], {'Freundin?'}),
+    (R1, 'ralf', 1.74, [('Und,', 0.09), ('was', 0.72), ('verdienste', 0.90), ('so?', 1.41)], {'verdienste'}),
+    (R3, 'ralf', 1.6, [('So', 0.32), ('wenig?!', 0.72)], {'wenig?!'}),
+    (K3, 'kevin', 3.54, [('Tante', 0.33), ('Doris…', 0.78), ('wie', 1.86), ('alt', 2.13), ('bist', 2.37),
+                         ('du', 2.61), ('WIRKLICH?', 2.73)], {'WIRKLICH?'}),
+    (K4, 'kevin', 3.36, [('Onkel', 0.16), ('Ralf…', 0.64), ('sind', 1.60), ('das', 1.92), ('deine', 2.04),
+                         ('echten', 2.40), ('Haare?', 2.88)], {'echten', 'Haare?'}),
+    (T6, 'tante', 3.33, [('Oma,', 0.15), ('und', 0.81), ('du?', 1.08), ('Wer', 1.83), ('war', 2.07),
+                         ('dein', 2.22), ('erster', 2.52), ('Freund?', 2.85)], {'erster', 'Freund?'}),
+    (O2, 'oma', 1.0, [('Euer', 0.09), ('Opa.', 0.45)], {'Opa.'}),
+    (O2 + 1.80, 'oma', 2.4, [('…und', 0.06), ('sein', 0.27), ('Bruder.', 0.48), ('Und', 1.32), ('der', 1.53),
+                             ('Postbote.', 1.65)], {'Bruder.', 'Postbote.'}),
+    (O2 + 4.40, 'oma', 1.75, [('Und', 0.07), ('der', 0.43), ('halbe', 0.64), ('Kegelclub.', 0.97)],
+     {'Kegelclub.'}),
+    (O3, 'oma', 2.73, [('Ich', 1.26), ('hab', 1.47), ('nix', 1.65), ('zu', 1.95), ('verbergen.', 2.10)],
+     {'nix', 'verbergen.'}),
+    (O3 + 3.50, 'oma', 3.19, [('So,', 0.04), ('Kevin…', 0.58), ('hast', 1.69), ('du', 1.96), ('eigentlich', 2.05),
+                              ("'ne", 2.47), ('Freundin?', 2.59)], {'Freundin?'}),
 ]
 
 fam.ks.SUB_COL['ralf'] = C('#8fd0ff')
 fam.setup('heiligabend', VOICES, SUB_LINES)
-mouth, talking = fam.mouth, fam.talking
-TABLE_Y, HEAD_Y = fam.TABLE_Y, fam.HEAD_Y
+_mouth, _talking = fam.mouth, fam.talking
+TABLE_Y = fam.TABLE_Y
 KEVIN, OMA, TANTE = fam.ks.KEVIN, fam.OMA, fam.TANTE
-RALF_X, KEV_X, TANTE_X, OMA_X = -320.0, 0.0, 320.0, -860.0
+OMA_X, RALF_X, KEV_X, TANTE_X = -600.0, -300.0, 0.0, 300.0
 RALF = dict(fam.ks.person_style(5), hair_style='opa', top_kind='shirt', hair=C('#9a9a9a'), top=C('#556070'),
             detail=2, head_rx=90, head_ry=96, eye_scale=0.85, torso=200, shoulder_w=78)
 
+
+def story_t(t):
+    """The hook shows the end of the evening."""
+    return HOOK_T if t < REWIND else t
+
+
+def mouth(who, t):
+    return _mouth(who, t) if t >= REWIND else 0.0
+
+
+def talking(who, t):
+    return _talking(who, t) if t >= REWIND else False
+
+
 # ------------------------------------------------------------------ the race
-DUR = 0.75   # one sip
-KEV_DRINKS = [(D1, 'sekt', 0.2), (D2, 'schnaps', 0.2), (D3, 'gluehwein', 0.3), (D4, 'sekt', 0.15),
-              (D5, 'schnaps', 0.15)]
-TANTE_DRINKS = [(TS1, 0.1), (TGULP, 0.6)]
-QUESTIONS = [T1 + 0.6, R1 + 0.7, T2 + 1.3, T3 + 0.2, R2 + 0.2, T4 + 0.3, OMA_KEVIN]
+DUR = 0.6
+ALL_DUR = 1.0
 
 
 def drink_phase(t, t0, dur=DUR):
-    """0 = arm down, 1 = glass at the mouth (tilted)."""
     lt = (t - t0) / dur
     if not 0 <= lt < 1:
         return 0.0
     return ss(0.0, 0.3, lt) * (1 - ss(0.75, 1.0, lt))
 
 
-def kev_promille(t):
-    p = 0.0
-    for t0, _, add in KEV_DRINKS:
-        p += add * ss(t0 + 0.35, t0 + 0.7, t)
-    p += 0.4 * ss(CHUG0 + 0.2, CHUG1 - 0.1, t)
-    p += 0.15 * ss(GRAB + 0.3, GRAB + 0.9, t)
-    return p
+def kev_p(t):
+    return 0.2 * ss(D1 + 0.3, D1 + 0.55, t) + 0.2 * ss(D2 + 0.3, D2 + 0.55, t) + 1.2 * ss(ALL + 0.2, ALL + 0.9, t)
 
 
-def tante_promille(t):
-    p = 0.5
-    for t0, add in TANTE_DRINKS:
-        p += add * ss(t0 + 0.3, t0 + 0.8, t)
-    return p
+def tante_p(t):
+    return 0.3 + 0.6 * ss(TG + 0.2, TG + 0.8, t) + 0.5 * ss(ALL + 0.2, ALL + 0.9, t)
 
 
-OMA_FINAL = 2.3
+def ralf_p(t):
+    return 0.3 + 0.4 * ss(RD + 0.2, RD + 0.8, t) + 0.5 * ss(ALL + 0.2, ALL + 0.9, t)
 
 
-def oma_promille(t):
-    return OMA_FINAL * ss(SH_OMA + 0.15, SH_OMA + 1.3, t)
+def oma_p(t):
+    return 0.0
 
 
 def drunk(p):
-    return clamp(p / 1.4)
-
-
-def questions(t):
-    return sum(1 for q in QUESTIONS if t >= q)
+    return clamp(p / 1.5)
 
 
 # ------------------------------------------------------------------ props
 def sekt_glass(c, fill=1.0):
-    c.new_path()
-    c.move_to(-16, -110)
-    c.line_to(16, -110)
-    c.line_to(11, -40)
-    c.curve_to(8, -30, -8, -30, -11, -40)
-    c.close_path()
-    fs(c, (0.88, 0.95, 1.0, 0.6), 4)
-    if fill > 0:
-        c.save()
-        c.rectangle(-20, -40 - 62 * fill, 40, 62 * fill)
-        c.clip()
+    def body():
         c.move_to(-16, -110)
         c.line_to(16, -110)
         c.line_to(11, -40)
         c.curve_to(8, -30, -8, -30, -11, -40)
         c.close_path()
+    c.new_path()
+    body()
+    fs(c, (0.88, 0.95, 1.0, 0.6), 4)
+    if fill > 0:
+        c.save()
+        c.rectangle(-20, -40 - 62 * fill, 40, 62 * fill)
+        c.clip()
+        c.new_path()
+        body()
         src(c, C('#f2d45c'))
         c.fill()
         c.restore()
@@ -174,12 +173,12 @@ def shot_glass(c, fill=1.0):
     fs(c, (0.88, 0.95, 1.0, 0.6), 4)
     if fill > 0:
         h = 46 * fill
-        poly(c, [(-16 + 2 * (1 - fill), -4 - h), (16 - 2 * (1 - fill), -4 - h), (13, -4), (-13, -4)])
+        poly(c, [(-16, -4 - h), (16, -4 - h), (13, -4), (-13, -4)])
         src(c, (1, 1, 1, 0.85))
         c.fill()
 
 
-def mug(c, fill=1.0, col='#c9302c'):
+def mug(c, fill=1.0, col='#c9302c', toupet=False):
     rrect(c, -30, -78, 60, 78, 10)
     fs(c, C(col), 5)
     c.new_path()
@@ -190,13 +189,52 @@ def mug(c, fill=1.0, col='#c9302c'):
     src(c, C(col))
     c.set_line_width(6)
     c.stroke()
-    for k in range(3):   # white stars
+    for k in range(3):
         ell(c, -14 + k * 14, -40 + (k % 2) * 12, 4, 4)
         src(c, (1, 1, 1, 0.9))
         c.fill()
     if fill > 0.2:
         ell(c, 0, -76, 26, 6)
         fs(c, C('#6e1420'), 2)
+    if toupet:   # the toupet floating in the Glühwein
+        c.new_path()
+        c.move_to(-40, -76)
+        c.curve_to(-38, -118, 38, -118, 40, -76)
+        c.curve_to(14, -84, -14, -84, -40, -76)
+        c.close_path()
+        fs(c, C('#3a2216'), 5)
+        for k in range(3):
+            c.move_to(-22 + k * 18, -92)
+            c.curve_to(-16 + k * 18, -104, -8 + k * 18, -100, -6 + k * 18, -90)
+        src(c, (0.65, 0.45, 0.3, 0.9))
+        c.set_line_width(4)
+        c.stroke()
+
+
+def tea(c):
+    ell(c, 0, -4, 46, 10)
+    fs(c, C('#f4f1ea'), 4)
+    rrect(c, -28, -58, 56, 54, 14)
+    fs(c, C('#f4f1ea'), 5)
+    c.new_path()
+    c.arc(30, -32, 13, -math.pi / 2, math.pi / 2)
+    src(c, OUT)
+    c.set_line_width(10)
+    c.stroke_preserve()
+    src(c, C('#f4f1ea'))
+    c.set_line_width(4)
+    c.stroke()
+    for k in range(3):   # little flowers
+        ell(c, -14 + k * 14, -30, 5, 5)
+        src(c, C('#b77fe0'))
+        c.fill()
+    c.move_to(-26, -54)   # tea bag string
+    c.curve_to(-36, -40, -34, -20, -40, -10)
+    src(c, (0.4, 0.4, 0.4, 1))
+    c.set_line_width(2)
+    c.stroke()
+    rrect(c, -48, -14, 14, 16, 2)
+    fs(c, C('#e5c75a'), 2)
 
 
 def bottle(c, label='SEKT', col='#2b6e3a', lab='#f4e3b0', s=1.0):
@@ -217,7 +255,37 @@ def bottle(c, label='SEKT', col='#2b6e3a', lab='#f4e3b0', s=1.0):
     fs(c, C('#e0b23a'), 4)
     rrect(c, -24, -100, 48, 50, 5)
     fs(c, C(lab), 3)
-    text(c, label, 0, -68, 13 if len(label) > 5 else 15, C('#7a1f1f'))
+    text(c, label, 0, -68, 15, C('#7a1f1f'))
+    c.restore()
+
+
+def salad_bowl(c, s=1.0):
+    """Kartoffelsalat bowl, origin = bottom centre."""
+    rnd = random.Random(7)
+    c.save()
+    c.scale(s, s)
+    c.new_path()
+    c.move_to(-160, -120)
+    c.curve_to(-140, -215, 140, -215, 160, -120)
+    c.close_path()
+    fs(c, C('#f6eec9'), 5)
+    for k in range(16):
+        bx = rnd.uniform(-125, 125)
+        by = -130 - rnd.uniform(0, 60) * (1 - abs(bx) / 160)
+        rrect(c, bx - 13, by - 11, 26, 22, 6)
+        fs(c, [C('#e8c766'), C('#f0d27a'), C('#7fbf4a')][k % 3], 3)
+    c.new_path()
+    c.move_to(-180, -125)
+    c.curve_to(-170, -20, -90, 0, 0, 0)
+    c.curve_to(90, 0, 170, -20, 180, -125)
+    c.close_path()
+    fs(c, C('#fbfbfb'), 6)
+    rrect(c, -186, -136, 372, 24, 12)
+    fs(c, C('#2f5fb3'), 5)
+    for k in range(5):
+        ell(c, -120 + k * 60, -70, 12, 12)
+        src(c, C('#2f5fb3'))
+        c.fill()
     c.restore()
 
 
@@ -231,32 +299,29 @@ def drink_item(kind, tilt=0.0, fill=1.0):
             shot_glass(c, fill)
         elif kind == 'gluehwein':
             mug(c, fill)
+        elif kind == 'toupetmug':
+            mug(c, fill, toupet=True)
+        elif kind == 'tea':
+            tea(c)
         elif kind == 'bottle':
             c.translate(0, 60)
             bottle(c, s=0.8)
-        elif kind == 'eier':
-            c.translate(0, 60)
-            bottle(c, 'EIERLIKÖR', '#f2d25c', '#fffdf3', s=0.8)
     return upright(f)
 
 
 DRINK_ARM = (142, 140)
 
 
-def drink_pose(kw, kind, ph, rest=(30, 60), hold_rest=True):
-    """Blend arm from resting (glass in hand on the table) to the mouth."""
-    if ph <= 0 and not hold_rest:
-        return
-    a0, a1 = rest
-    kw['arm_f'] = (lerp(a0, DRINK_ARM[0], ph), lerp(a1, DRINK_ARM[1], ph))
-    kw['hold_f'] = drink_item(kind, tilt=1.1 * ph, fill=1 - 0.9 * ss(0.5, 1.0, ph))
+def drink_pose(kw, kind, ph, tilt=1.1, deep=1.0):
+    kw['arm_f'] = (lerp(30, DRINK_ARM[0] + 6 * (deep - 1), ph), lerp(60, DRINK_ARM[1] + 10 * (deep - 1), ph))
+    kw['hold_f'] = drink_item(kind, tilt=tilt * ph, fill=1 - 0.9 * ss(0.5, 1.0, ph))
     if ph > 0.6:
         kw['expr'] = 'sip'
         kw['mouth'] = 0.0
-    kw['head_tilt'] = -9 * ph
+    kw['head_tilt'] = -9 * ph * deep
 
 
-# ------------------------------------------------------------------ drunk faces
+# ------------------------------------------------------------------ faces
 def rosy(amount, nose=True):
     def f(ctx, cx, cy, rx, ry, lw):
         if amount < 0.02:
@@ -272,36 +337,19 @@ def rosy(amount, nose=True):
     return f
 
 
-def combine(*fns):
-    def f(*a):
-        for fn in fns:
-            if fn:
-                fn(*a)
+def salad_bits(amount):
+    def f(ctx, cx, cy, rx, ry, lw):
+        if amount <= 0:
+            return
+        for k, (dx, dy) in enumerate(((-0.4, -0.9), (0.2, -1.05), (0.55, -0.8), (-0.1, -0.7))):
+            rrect(ctx, cx + rx * dx - 11, cy + ry * dy - 9, 22, 18, 5)
+            fs(ctx, C('#e8c766' if k % 2 else '#f6eec9'), 3)
     return f
-
-
-def hiccup_bubble(ctx, sx, sy, t, t0, txt='hicks!'):
-    lt = t - t0
-    if not 0 <= lt < 0.75:
-        return
-    k = back_out(clamp(lt / 0.18))
-    a = 1 - ss(0.55, 0.75, lt)
-    ctx.save()
-    ctx.translate(sx, sy - 40 * lt)
-    ctx.scale(max(k, 1e-3), max(k, 1e-3))
-    ctx.rotate(-0.12)
-    rrect(ctx, -95, -42, 190, 70, 30)
-    fs(ctx, (1, 1, 1, a), 5, out=(0.1, 0.1, 0.1, a))
-    text(ctx, txt, 0, 10, 38, (0.75, 0.15, 0.2, a))
-    ctx.restore()
-
-
-KEV_HIC = [K1 + 1.95, K2 + 3.85]
-OMA_HIC = [O1 + 2.85]
 
 
 def kevin_fig(c, t, x=KEV_X, y=0.0, s=1.0, **kw):
     bl = kw.pop('blush', 0.0)
+    extra = kw.pop('extra', None)
     kw.setdefault('blink', blink(t, 0.3))
     if 'mouth' not in kw:
         kw['mouth'] = mouth('kevin', t)
@@ -309,7 +357,7 @@ def kevin_fig(c, t, x=KEV_X, y=0.0, s=1.0, **kw):
     sweat = fam.ks.sweat_drops(kw.pop('sweat_amt', 0.0), t)
 
     def he(ctx, cx, cy, rx, ry, lw):
-        if bl > 0.01:   # red, glowing face
+        if bl > 0.01:
             ctx.save()
             ell(ctx, cx, cy, rx, ry)
             ctx.clip()
@@ -320,86 +368,79 @@ def kevin_fig(c, t, x=KEV_X, y=0.0, s=1.0, **kw):
             ctx.set_source(g)
             ctx.paint()
             ctx.restore()
-        rosy(bl, nose=True)(ctx, cx, cy, rx, ry, lw)
+        rosy(bl)(ctx, cx, cy, rx, ry, lw)
         sweat(ctx, cx, cy, rx, ry, lw)
+        if extra:
+            extra(ctx, cx, cy, rx, ry, lw)
     figure(c, KEVIN, x, y, s, head_extra=he, **kw)
 
 
-def hic_jump(t, times):
-    j = 0.0
-    for h in times:
-        j = max(j, math.sin(math.pi * clamp((t - h) / 0.22)))
-    return j
+def face_drop(t):
+    return eo(clamp((t - FACE) / 0.22))
 
 
 def kevin_kw(t):
-    p = kev_promille(t)
-    d = drunk(p)
-    kw = dict(face=1, arm_b=(20, 60), expr='nervous' if t < CHUG0 else 'smirk', look=(0.85, 0.0),
-              blush=0.9 * d, lean=5 * d * math.sin(t * 2.2))
-    y = -16 * hic_jump(t, KEV_HIC)
-    # who is talking -> look at them
-    if talking('ralf', t):
-        kw.update(face=-1, look=(0.85, 0.0))
-    if t < CLINK + 0.4:   # clinking glasses
-        kw.update(expr='grin', arm_f=(80, 20), hold_f=drink_item('sekt'))
-        return y, kw
-    # sips
-    for t0, kind, _ in KEV_DRINKS:
+    d = drunk(kev_p(t))
+    kw = dict(face=1, arm_b=(20, 60), arm_f=(30, 60), expr='bored', look=(0.85, 0.0), blush=0.9 * d,
+              lean=6 * d * math.sin(t * 2.2))
+    y = 0.0
+    if talking('tante', t) or talking('ralf', t):
+        kw['expr'] = 'nervous'
+    if R1 - 0.1 <= t < TURN:
+        kw.update(face=-1)
+    for t0, kind in ((D1, 'sekt'), (D2, 'schnaps')):
         if t0 <= t < t0 + DUR:
             drink_pose(kw, kind, drink_phase(t, t0))
-            return y, kw
-    if CHUG0 <= t < CHUG1:   # bottle, longer
-        ph = ss(CHUG0, CHUG0 + 0.25, t) * (1 - ss(CHUG1 - 0.2, CHUG1, t))
-        kw.update(arm_f=(lerp(30, 150, ph), lerp(60, 150, ph)), hold_f=drink_item('bottle', 1.6 * ph),
-                  expr='sip', mouth=0.0, head_tilt=-16 * ph)
-        return y, kw
-    if K1 <= t < CHUG0:
-        kw.update(face=1, expr='shout' if talking('kevin', t) else 'bored', look=(0.85, 0.1),
-                  arm_f=(60, 40), hand_f='open', brow_extra=10)
-    elif K2 <= t < RALF_TURN:   # brave: points at Tante
-        kw.update(face=1, expr='smug' if not talking('kevin', t) else 'talk', look=(0.9, 0.0), arm_f=(78, 42),
-                  hand_f='point', lean=4 + 4 * d * math.sin(t * 2.2))
-        if t >= PUENKT:
-            kw['expr'] = 'smirk'
-    elif RALF_TURN <= t < SILENCE:   # turns to Ralf
-        kw.update(face=-1, expr='smug' if not talking('kevin', t) else 'talk', look=(0.9, -0.05), arm_f=(78, 42),
+    if R3 + 0.3 <= t < TURN:   # "So wenig?!" – offended
+        kw.update(face=-1, expr='bored', look=(0.85, 0.05), brow_extra=8)
+    if TURN <= t < K4:   # attacks Tante
+        kw.update(face=1, expr='smirk' if not talking('kevin', t) else 'talk', look=(0.9, 0.0), arm_f=(78, 42),
                   hand_f='point')
-    elif SILENCE <= t < SH_OMA:
-        kw.update(face=1, expr='smirk', look=(0.0, 0.1), arm_f=(30, 60))
-    elif t >= SH_OMA:
-        kw.update(face=-1, expr='smirk', look=(0.9, 0.0), arm_f=(30, 60))
-        if t >= OMA_KEVIN:
-            kw.update(expr='nervous', look=(0.9, 0.05), sweat_amt=0.8)
-        if t >= GRAB:
-            ph = ss(GRAB, GRAB + 0.25, t)
-            kw.update(arm_f=(lerp(30, 150, ph), lerp(60, 150, ph)), hold_f=drink_item('bottle', 1.6 * ph),
-                      expr='sip', mouth=0.0, head_tilt=-16 * ph)
-    else:   # between questions: glum, glass in hand
-        kw.update(arm_f=(30, 60))
-        if t >= D3 + DUR:
-            kw['expr'] = 'bored'
-        if talking('tante', t) or talking('ralf', t):
-            kw['expr'] = 'nervous'
+        if t >= TG:
+            kw.update(expr='surprised', hand_f=None, arm_f=(30, 60))
+    if K4 <= t < T6:     # attacks Ralf
+        kw.update(face=-1, expr='smirk' if not talking('kevin', t) else 'talk', look=(0.9, 0.0), arm_f=(78, 42),
+                  hand_f='point')
+        if t >= RD:
+            kw.update(hand_f=None, arm_f=(30, 60), expr='surprised')
+        if t >= SPLASH:
+            kw.update(expr='laugh', arm_f=(60, 100), hand_f='open')
+    if T6 <= t < ALL:    # looks at Oma
+        kw.update(face=-1, look=(0.9, 0.0), expr='grin' if t < BRUDER + 0.3 else 'surprised')
+        if t >= POSTBOTE:
+            kw['expr'] = 'shock'
+        if t >= KEGEL:
+            kw['expr'] = 'panic'
+    if ALL <= t < ALL + ALL_DUR:   # the bottle
+        ph = ss(ALL, ALL + 0.2, t) * (1 - ss(ALL + ALL_DUR - 0.2, ALL + ALL_DUR, t))
+        kw.update(face=1, arm_f=(lerp(30, 150, ph), lerp(60, 150, ph)), hold_f=drink_item('bottle', 1.6 * ph),
+                  expr='sip', mouth=0.0, head_tilt=-16 * ph)
+    elif ALL + ALL_DUR <= t < FACE:
+        kw.update(face=-1, expr='smirk', look=(0.9, 0.1))
+        if t >= SO_KEVIN:
+            kw.update(expr='nervous', look=(0.9, 0.0), sweat_amt=0.9, squash=0.97)
+    if t >= FACE:   # face in the potato salad, out cold
+        u = face_drop(t)
+        y = 265 * u
+        kw.update(face=1, expr='sip', mouth=0.0, look=(0.0, 0.5), arm_f=(30, 60), lean=0, head_tilt=0,
+                  blink=1.0, extra=salad_bits(u))
     return y, kw
 
 
-# ------------------------------------------------------------------ Onkel Ralf (toupet)
+# ------------------------------------------------------------------ Onkel Ralf
 def toupet_state(t):
-    """(dx, dy, rot) offset of the toupet; None while still on the head."""
     lt = t - TOUPET
     if lt < 0:
-        return 0.0, 0.0, 0.0
-    u = clamp(lt / 0.55)
-    dx = -70 * eo(u)
-    dy = 260 * u * u
-    return dx, dy, -1.2 * eo(u)
+        return None
+    u = clamp(lt / (SPLASH - TOUPET))
+    return -60 * eo(u), 330 * u * u, -1.0 * eo(u)
 
 
 def toupet(ctx, cx, cy, rx, ry, lw, t):
-    dx, dy, rot = toupet_state(t)
-    if dy > 200:
+    st = toupet_state(t)
+    if st is not None and t >= SPLASH:
         return
+    dx, dy, rot = st if st else (0.0, 0.0, 0.0)
     ctx.save()
     ctx.translate(cx + dx, cy - ry * 0.80 + dy)
     ctx.scale(1.08, 1.25)
@@ -412,8 +453,9 @@ def toupet(ctx, cx, cy, rx, ry, lw, t):
     ctx.close_path()
     fs(ctx, C('#3a2216'), lw)
     for k in range(4):
-        ctx.move_to(-rx * 0.5 + k * rx * 0.3, -ry * 0.16)
-        ctx.curve_to(-rx * 0.4 + k * rx * 0.3, -ry * 0.28, -rx * 0.3 + k * rx * 0.3, -ry * 0.2, -rx * 0.25 + k * rx * 0.3, -ry * 0.1)
+        x0 = -rx * 0.5 + k * rx * 0.3
+        ctx.move_to(x0, -ry * 0.16)
+        ctx.curve_to(x0 + rx * 0.1, -ry * 0.28, x0 + rx * 0.2, -ry * 0.2, x0 + rx * 0.25, -ry * 0.1)
     src(ctx, (0.65, 0.45, 0.3, 0.9))
     ctx.set_line_width(5)
     ctx.stroke()
@@ -434,135 +476,123 @@ def ralf_extra(t, rosy_amt):
 
 
 def ralf(c, t):
+    d = drunk(ralf_p(t))
+    mugkind = 'toupetmug' if t >= SPLASH else 'gluehwein'
     kw = dict(face=1, expr='smug', look=(0.85, 0.0), arm_f=(30, 60), arm_b=(20, 60),
-              hold_f=drink_item('gluehwein'), mouth=mouth('ralf', t), blink=blink(t, 1.1),
-              lean=2.5 * math.sin(t * 1.9 + 1))
+              hold_f=drink_item(mugkind), mouth=mouth('ralf', t), blink=blink(t, 1.1),
+              lean=4 * d * math.sin(t * 1.9 + 1))
     if talking('ralf', t):
         kw.update(expr='talk' if mouth('ralf', t) > 0.2 else 'smug', arm_f=(75, 30), hold_f=None, hand_f='open')
-    elif t < CLINK + 0.4:
-        kw.update(arm_f=(80, 20), expr='grin')
-    elif T1 <= t < R1 or T2 <= t < R2:
-        kw.update(expr='smirk')
-    if K2 <= t < RALF_TURN:
-        kw.update(expr='grin', look=(0.85, 0.0))
-    if RALF_TURN <= t < TOUPET:
-        kw.update(expr='surprised', look=(0.85, 0.0))
-    if TOUPET <= t < SH_OMA + 30:
-        if t < TOUPET + 0.6:
-            kw.update(expr='shock', arm_f=(lerp(30, 165, ss(TOUPET, TOUPET + 0.25, t)), 60), hold_f=None,
-                      hand_f='open')
-        else:
-            kw.update(expr='panic' if t < SH_OMA else 'nervous', arm_f=(165, 60), hold_f=None, hand_f='open',
-                      sweat=0.8, look=(0.3, 0.6) if t < SH_OMA else (-0.8, 0.0))
-    if t >= SH_OMA and t < TOUPET:
-        kw['look'] = (-0.8, 0.0)
-    kw['head_extra'] = ralf_extra(t, 0.45)
+    if R3 <= t < R3 + 1.7:   # pity
+        kw.update(expr='shock' if mouth('ralf', t) > 0.2 else 'nervous', arm_f=(70, 30), hand_f='open', hold_f=None)
+    if TURN <= t < K4:
+        kw.update(expr='grin', look=(0.9, 0.0))
+    if K4 <= t < RD:
+        kw.update(expr='surprised' if t < K4 + 2.0 else 'nervous', look=(0.9, 0.0), sweat=0.6 if t > K4 + 2 else 0)
+    if RD <= t < RD + 1.0:   # drinks, head back – the toupet slips
+        ph = ss(RD, RD + 0.2, t) * (1 - ss(RD + 0.8, RD + 1.0, t))
+        drink_pose(kw, mugkind, ph, tilt=1.4, deep=1.6)
+    if RD + 1.0 <= t < ALL:   # bald, staring at his mug
+        kw.update(expr='bored', look=(0.3, 0.7), sweat=0.5)
+        if t >= T6:
+            kw.update(look=(-0.9, 0.0), face=-1, expr='surprised' if t < POSTBOTE else 'shock')
+            if t >= KEGEL:
+                kw['expr'] = 'panic'
+    if ALL <= t < ALL + ALL_DUR:
+        ph = ss(ALL, ALL + 0.2, t) * (1 - ss(ALL + ALL_DUR - 0.2, ALL + ALL_DUR, t))
+        drink_pose(kw, mugkind, ph, tilt=1.4, deep=1.6)
+    elif t >= ALL + ALL_DUR:
+        kw.update(expr='bored', look=(0.6, 0.3), lean=5 * math.sin(t * 1.7))
+    kw['head_extra'] = ralf_extra(t, 0.35 + 0.65 * d)
     figure(c, RALF, RALF_X, 0, 1.0, **kw)
-
-
-def toupet_on_table(c, t):
-    dx, dy, rot = toupet_state(t)
-    if t < TOUPET or dy <= 200:
-        return
-    c.save()
-    c.translate(RALF_X + 20, TABLE_Y - 8)
-    c.rotate(0.25)
-    c.new_path()
-    c.move_to(-75, 0)
-    c.curve_to(-80, -45, 80, -45, 75, 0)
-    c.curve_to(30, -10, -30, -10, -75, 0)
-    c.close_path()
-    fs(c, C('#3a2216'), 6)
-    c.restore()
 
 
 # ------------------------------------------------------------------ Tante Doris
 def tante(c, t):
-    p = tante_promille(t)
-    d = drunk(p)
+    d = drunk(tante_p(t))
     kw = dict(face=-1, expr='smug', look=(0.85, 0.0), arm_f=(30, 60), arm_b=(20, 60),
-              hold_f=drink_item('gluehwein'), lean=3 * d * math.sin(t * 2.0 + 2),
-              head_extra=rosy(0.4 + 0.6 * d))
+              hold_f=drink_item('gluehwein'), lean=4 * d * math.sin(t * 2.0 + 2),
+              head_extra=rosy(0.4 + 0.6 * d), blink=blink(t, 2.4))
     if talking('tante', t):
         kw.update(expr='talk' if mouth('tante', t) > 0.2 else 'smirk', arm_f=(62, 45), hold_f=None, hand_f='point')
-        if T2 <= t < T2 + 1.15:   # giggling first
-            kw.update(expr='laugh', arm_f=(120, 120), hand_f='open')
-    elif t < CLINK + 0.4:
-        kw.update(arm_f=(80, 20), expr='grin')
-    for t0, _ in TANTE_DRINKS[:1]:
-        if t0 <= t < t0 + DUR:
-            drink_pose(kw, 'gluehwein', drink_phase(t, t0))
-    if D4 + 0.4 <= t < D4 + 1.6:   # Kevin overtakes: she looks surprised
-        kw.update(expr='surprised', look=(0.85, 0.0))
-    if K2 <= t < RALF_TURN:   # gets attacked
-        kw.update(expr='surprised' if t < PUENKT else 'shock', look=(0.85, 0.0), hold_f=drink_item('gluehwein'),
-                  arm_f=(30, 60))
-    if RALF_TURN <= t < TGULP:
-        kw.update(expr='shock', look=(0.85, 0.0), arm_f=(30, 60))
-    if TGULP <= t < TGULP + 0.9:   # downs the whole mug
-        ph = ss(TGULP, TGULP + 0.2, t) * (1 - ss(TGULP + 0.7, TGULP + 0.9, t))
-        kw.update(arm_f=(lerp(30, DRINK_ARM[0] + 8, ph), lerp(60, DRINK_ARM[1] + 10, ph)),
-                  hold_f=drink_item('gluehwein', 1.5 * ph, 1 - ss(0.3, 1.0, ph)), expr='sip', mouth=0.0,
-                  head_tilt=-15 * ph)
-    elif TGULP + 0.9 <= t:
-        kw.update(expr='nervous' if not talking('tante', t) else 'talk', look=(0.3, 0.3), arm_f=(30, 60),
-                  hold_f=drink_item('gluehwein', 0.0, 0.0))
+    if R1 <= t < TURN:
+        kw.update(expr='smirk', look=(0.85, 0.0))
+    if K3 <= t < TG:   # gets attacked
+        kw.update(expr='surprised' if t < K3 + 2.6 else 'shock', look=(0.85, 0.0))
+    if TG <= t < TG + 0.8:   # exes the mug without a word
+        ph = ss(TG, TG + 0.15, t) * (1 - ss(TG + 0.65, TG + 0.8, t))
+        drink_pose(kw, 'gluehwein', ph, tilt=1.5, deep=1.7)
+    if TG + 0.8 <= t < T6:
+        kw.update(expr='smirk', look=(0.85, 0.0))
+        if t >= SPLASH:
+            kw.update(expr='laugh')
+    if T6 <= t < ALL:
+        kw.update(look=(0.9, 0.0))
+        if not talking('tante', t):
+            kw.update(expr='grin' if t < BRUDER + 0.3 else 'surprised')
+            if t >= POSTBOTE:
+                kw.update(expr='shock', arm_f=(160, 50), hand_f='open', hold_f=None)
+            if t >= KEGEL:
+                kw['expr'] = 'panic'
+    if ALL <= t < ALL + ALL_DUR:
+        ph = ss(ALL, ALL + 0.15, t) * (1 - ss(ALL + ALL_DUR - 0.2, ALL + ALL_DUR, t))
+        drink_pose(kw, 'gluehwein', ph, tilt=1.5, deep=1.7)
+    elif t >= ALL + ALL_DUR:   # wasted, swaying
+        kw.update(expr='smirk', look=(0.3 * math.sin(t * 3), 0.2), lean=7 * math.sin(t * 1.5 + 2))
     kw['mouth'] = kw.get('mouth', mouth('tante', t))
-    kw['blink'] = blink(t, 2.4)
     figure(c, TANTE, TANTE_X, 0, 1.0, **kw)
 
 
-# ------------------------------------------------------------------ Oma at the end of the table
+# ------------------------------------------------------------------ Oma: sober, sweet, terrifying
 def oma(c, t):
-    p = oma_promille(t) if t >= SH_OMA else 1.0
-    d = drunk(p)
-    kw = dict(face=1, expr='smirk', look=(0.85, 0.0), arm_f=(30, 60), arm_b=(20, 60),
-              hold_f=drink_item('eier'), mouth=mouth('oma', t), blink=blink(t, 1.7),
-              lean=7 * d * math.sin(t * 1.6), head_tilt=6 * d * math.sin(t * 1.3 + 1),
-              head_extra=rosy(0.5 + 0.5 * d))
-    if t >= SH_OMA:
-        if talking('oma', t):
-            kw['expr'] = 'talk' if mouth('oma', t) > 0.2 else 'smirk'
-        if SH_OMA <= t < SH_OMA + 0.5:   # raises the bottle: cheers!
-            kw.update(arm_f=(130, 30), expr='grin')
-        if t >= OMA_KEVIN:
-            kw.update(look=(0.9, -0.05), arm_f=(90, 20), hand_f='point', hold_f=None)
-            if not talking('oma', t):
-                kw['expr'] = 'wink'
-    y = -14 * hic_jump(t, OMA_HIC)
-    figure(c, OMA, OMA_X, y, 1.0, **kw)
-
-
-def oma_bottles(c):
-    for k, (x, rot) in enumerate(((-170, -1.45), (-60, 0.0), (55, 0.0))):
-        c.save()
-        c.translate(OMA_X + x + 120, TABLE_Y + 10 if rot == 0 else TABLE_Y - 18)
-        c.rotate(rot)
-        bottle(c, 'EIERLIKÖR', '#f2d25c', '#fffdf3', s=0.7)
-        c.restore()
+    kw = dict(face=1, expr='calm', look=(0.85, 0.0), arm_f=(30, 60), arm_b=(20, 60), hold_f=drink_item('tea'),
+              mouth=mouth('oma', t), blink=blink(t, 1.7), lean=0.0)
+    if talking('oma', t):
+        kw['expr'] = 'talk' if mouth('oma', t) > 0.2 else 'calm'
+    if T6 <= t < O2:   # everyone looks at her – she smiles
+        kw.update(expr='smug', look=(0.4, -0.2))
+    if O2 <= t < O2_END:
+        kw.update(look=(0.3, -0.5) if t < OPA_END + 0.2 else (0.9, 0.0))
+        if not talking('oma', t):
+            kw['expr'] = 'smug' if t < OPA_END + 0.5 else 'calm'
+    if O3 <= t < O3 + 1.2:   # sips her tea
+        ph = ss(O3, O3 + 0.25, t) * (1 - ss(O3 + 0.95, O3 + 1.2, t))
+        kw.update(arm_f=(lerp(30, 140, ph), lerp(60, 140, ph)), hold_f=drink_item('tea', 0.5 * ph), expr='sip',
+                  mouth=0.0, head_tilt=-5 * ph)
+    if VERB_END <= t < SO_KEVIN:
+        kw.update(expr='smug', look=(0.9, 0.0))
+    if t >= SO_KEVIN:
+        kw.update(expr='smug' if not talking('oma', t) else 'talk', look=(0.9, 0.0))
+    figure(c, OMA, OMA_X, 0, 1.0, **kw)
 
 
 # ------------------------------------------------------------------ scene
 def table_props(c, t):
-    """Kevin's next drinks waiting on the table (the empties pile up in front of him)."""
-    done = sum(1 for t0, _, _ in KEV_DRINKS if t >= t0 + DUR)
-    for k in range(done):
-        kind = KEV_DRINKS[k][1]
+    done = sum(1 for t0 in (D1, D2) if t >= t0 + DUR)
+    for k, kind in enumerate(('sekt', 'schnaps')[:done]):
         c.save()
-        c.translate(KEV_X - 150 + k * 52, TABLE_Y + 12)
+        c.translate(KEV_X + 150 + k * 44, TABLE_Y + 12)
         c.scale(0.7, 0.7)
         if kind == 'sekt':
             sekt_glass(c, 0.0)
-        elif kind == 'schnaps':
-            shot_glass(c, 0.0)
         else:
-            mug(c, 0.0)
+            shot_glass(c, 0.0)
         c.restore()
-    if t < CHUG0:   # the bottle waits
+    if t < ALL:   # the bottle waits
         c.save()
-        c.translate(KEV_X + 130, TABLE_Y + 12)
-        bottle(c, s=0.75)
+        c.translate(KEV_X - 150, TABLE_Y + 12)
+        bottle(c, s=0.7)
         c.restore()
+    elif t >= ALL + ALL_DUR:   # empty bottle lying on the table
+        c.save()
+        c.translate(KEV_X - 160, TABLE_Y - 10)
+        c.rotate(-1.5)
+        bottle(c, s=0.7)
+        c.restore()
+    c.save()   # Kartoffelsalat in front of Kevin
+    c.translate(KEV_X, TABLE_Y + 14)
+    salad_bowl(c, 0.62)
+    c.restore()
 
 
 def table_scene(F, cam, t, bg_blur=0.9):
@@ -574,65 +604,71 @@ def table_scene(F, cam, t, bg_blur=0.9):
         oma(c, t)
         ralf(c, t)
         tante(c, t)
-        kevin_fig(c, t, KEV_X, y=ky, **kkw)
+        if ky > 0:   # slumped: hide everything below the table edge
+            c.save()
+            c.rectangle(-3000, -3000, 6000, 3000 + TABLE_Y + 10)
+            c.clip()
+            kevin_fig(c, t, KEV_X, y=ky, **kkw)
+            c.restore()
+        else:
+            kevin_fig(c, t, KEV_X, y=ky, **kkw)
         fam.table_front(c, t)
-        oma_bottles(c)
         table_props(c, t)
-        toupet_on_table(c, t)
     F.hero(cam, draw, ga=0.0)
-    return cam
 
 
-WIDE = (0, -500, 0.95)
-OMA_CAM = (-430, -540, 0.80)
+WIDE = (-150, -521, 0.78)
+OMA_CU = (-520, -600, 1.12)
 
 
 def shot_wide(F, t):
+    st = story_t(t)
     cam = Cam(*WIDE)
-    table_scene(F, cam, t)
-    for h in KEV_HIC:
-        sx, sy = cam.to_screen(KEV_X + 150, -880)
-        hiccup_bubble(F.ctx, sx, sy, t, h)
-    if TOUPET <= t < TOUPET + 0.45:
-        sx, sy = cam.to_screen(RALF_X, -800)
-        fam.radial_lines(F.ctx, sx, sy, 1 - (t - TOUPET) / 0.45, t, col=(1, 0.9, 0.4))
+    table_scene(F, cam, st)
+    if SPLASH <= st < SPLASH + 0.45:
+        sx, sy = cam.to_screen(RALF_X + 40, -560)
+        fam.radial_lines(F.ctx, sx, sy, 1 - (st - SPLASH) / 0.45, st, col=(1, 0.9, 0.4))
+    if st >= FACE + 0.1:   # zzz
+        sx, sy = cam.to_screen(KEV_X + 110, -520)
+        for k in range(3):
+            ph = (st * 0.7 + k / 3) % 1.0
+            text(F.ctx, 'Z', sx + 30 * k + 20 * ph, sy - 120 * ph - 30 * k, 30 + 14 * k, (1, 1, 1, 1 - ph),
+                 outline=OUT, ow=6)
+    if t < REWIND:   # hook: night tint
+        F.ctx.set_source_rgba(0.05, 0.05, 0.2, 0.18)
+        F.ctx.paint()
 
 
 def shot_oma(F, t):
-    lt = t - SH_OMA
-    cam = Cam(OMA_CAM[0], OMA_CAM[1], lerp(0.84, 0.80, eo(clamp(lt / 0.6))))
-    table_scene(F, cam, t)
-    for h in OMA_HIC:
-        sx, sy = cam.to_screen(OMA_X + 140, -880)
-        hiccup_bubble(F.ctx, sx, sy, t, h)
-    if lt < 0.4:
-        fam.radial_lines(F.ctx, *cam.to_screen(OMA_X, -650), 1 - lt / 0.4, t, col=(1, 0.9, 0.4))
+    table_scene(F, Cam(*OMA_CU), t, bg_blur=1.4)
 
 
-SHOTS = [(0.0, shot_wide), (SH_OMA, shot_oma)]
+SHOTS = [(0.0, shot_wide), (O2 - 0.05, shot_oma), (KEGEL + 0.55, shot_wide), (O3 + 1.25, shot_oma),
+         (SO_KEVIN - 0.05, shot_wide)]
 
 
 # ------------------------------------------------------------------ HUD
-HOOK_SMALL = 'POV'
-HOOK_BIG = 'Jede Frage = ein Schluck'
+def safe_scale(ctx, k):
+    k = max(k, 1e-3)
+    ctx.scale(k, k)
 
 
 def hook_ribbon(ctx, t):
-    """Red ribbon with the rule of the game, red 'POV' on a gold tag."""
+    """Two-line red ribbon with the rule of the game, red 'POV' on a gold tag."""
     k = back_out(clamp(t / 0.3))
     ctx.save()
-    ctx.translate(W / 2, 330)
-    ctx.scale(max(k, 1e-3), max(k, 1e-3))
-    x0, x1, h = -412, 412, 112
+    ctx.translate(W / 2, 335)
+    safe_scale(ctx, k)
+    x0, x1, h = -420, 420, 150
     for sx in (-1, 1):
-        xe = sx * 432
-        poly(ctx, [(sx * 360, -h / 2 + 22), (xe, -h / 2 + 22), (sx * 416, 28), (xe, h / 2 + 22), (sx * 360, h / 2 + 22)])
+        xe = sx * 440
+        poly(ctx, [(sx * 370, -h / 2 + 24), (xe, -h / 2 + 24), (sx * 424, 30), (xe, h / 2 + 24), (sx * 370, h / 2 + 24)])
         fs(ctx, C('#8f1d1d'), 6)
     ctx.new_path()
     ctx.move_to(x0, -h / 2)
-    ctx.curve_to(-140, -h / 2 - 14, 140, -h / 2 - 14, x1, -h / 2)
+    ctx.curve_to(-140, -h / 2 - 12, 140, -h / 2 - 12, x1, -h / 2)
     ctx.line_to(x1, h / 2)
-    ctx.curve_to(140, h / 2 - 14, -140, h / 2 - 14, x0, h / 2)
+    ctx.curve_to(140, h / 2 - 12, -140, h / 2 - 12, x0, h / 2)
     ctx.close_path()
     g = cairo.LinearGradient(0, -h / 2, 0, h / 2)
     g.add_color_stop_rgb(0, 0.88, 0.2, 0.2)
@@ -643,33 +679,38 @@ def hook_ribbon(ctx, t):
     src(ctx, OUT)
     ctx.set_line_width(6)
     ctx.stroke()
-    ctx.select_font_face('Inter', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-    size = 72
-    ctx.set_font_size(size)
-    ext = ctx.text_extents(HOOK_BIG)
-    if ext.x_advance > 780:
-        size = size * 780 / ext.x_advance
+
+    def line(txt, y, size, grad):
+        ctx.select_font_face('Inter', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         ctx.set_font_size(size)
-        ext = ctx.text_extents(HOOK_BIG)
-    y = -9 - (ext.y_bearing + ext.height / 2)
-    ctx.move_to(-ext.x_advance / 2, y)
-    ctx.text_path(HOOK_BIG)
-    src(ctx, (0.25, 0.05, 0.03, 1))
-    ctx.set_line_width(10)
-    ctx.stroke_preserve()
-    gg = cairo.LinearGradient(0, y + ext.y_bearing, 0, y + ext.y_bearing + ext.height)
-    gg.add_color_stop_rgb(0, 1.0, 0.95, 0.65)
-    gg.add_color_stop_rgb(1, 0.95, 0.72, 0.2)
-    ctx.set_source(gg)
-    ctx.fill()
-    ty = -h / 2 - 18
-    ctx.set_font_size(40)
-    pe = ctx.text_extents(HOOK_SMALL)
-    tw, th = pe.x_advance + 40, 54
+        ext = ctx.text_extents(txt)
+        if ext.x_advance > 790:
+            ctx.set_font_size(size * 790 / ext.x_advance)
+            ext = ctx.text_extents(txt)
+        ctx.move_to(-ext.x_advance / 2 - ext.x_bearing, y)
+        ctx.text_path(txt)
+        src(ctx, (0.25, 0.05, 0.03, 1))
+        ctx.set_line_width(9)
+        ctx.stroke_preserve()
+        if grad:
+            gg = cairo.LinearGradient(0, y + ext.y_bearing, 0, y)
+            gg.add_color_stop_rgb(0, 1.0, 0.95, 0.65)
+            gg.add_color_stop_rgb(1, 0.95, 0.72, 0.2)
+            ctx.set_source(gg)
+        else:
+            src(ctx, (1, 1, 1, 1))
+        ctx.fill()
+    line('Peinliche Frage beantworten', -12, 50, False)
+    line('… oder einen Schluck trinken!', 50, 58, True)
+    ty = -h / 2 - 16
+    ctx.select_font_face('Inter', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(38)
+    pe = ctx.text_extents('POV')
+    tw, th = pe.x_advance + 40, 52
     rrect(ctx, -tw / 2, ty - th / 2, tw, th, 16)
     fs(ctx, C('#ffd23f'), 5)
-    ctx.move_to(-pe.x_advance / 2 - pe.x_bearing / 2, ty - (pe.y_bearing + pe.height / 2))
-    ctx.text_path(HOOK_SMALL)
+    ctx.move_to(-pe.x_advance / 2 - pe.x_bearing, ty - (pe.y_bearing + pe.height / 2))
+    ctx.text_path('POV')
     src(ctx, C('#c8102e'))
     ctx.fill()
     ctx.restore()
@@ -679,154 +720,218 @@ def fmt(p):
     return f'{p:.1f}'.replace('.', ',') + ' ‰'
 
 
-def counter_box(ctx, x, y, label, col, p, leader=False, w=300, h=138, big=1.0, fsz=66):
+BOXES = [('OMA', '#d9b0ff', oma_p, 216), ('RALF', '#8fd0ff', ralf_p, 432), ('KEVIN', '#ffb14a', kev_p, 648),
+         ('TANTE', '#7fe08a', tante_p, 864)]
+BOX_Y = 528
+POPS = {'KEVIN': (D1 + 0.55, D2 + 0.55, ALL + 0.9), 'TANTE': (TG + 0.8, ALL + 0.9), 'RALF': (RD + 0.8, ALL + 0.9),
+        'OMA': ()}
+
+
+def counter_box(ctx, x, y, label, col, p, w=200, h=120, pop=1.0, crown=0.0, ring=0.0):
     danger = p >= 1.1
     ctx.save()
     ctx.translate(x, y)
-    ctx.scale(max(big, 1e-3), max(big, 1e-3))
-    rrect(ctx, -w / 2, -h / 2, w, h, 26)
+    safe_scale(ctx, pop)
+    rrect(ctx, -w / 2, -h / 2, w, h, 22)
     fs(ctx, C('#7a0f14', 0.92) if danger else (0.06, 0.06, 0.08, 0.82), 6, out=C(col))
-    text(ctx, label, 0, -h / 2 + 40, 32, C(col))
-    text(ctx, fmt(p), 0, h / 2 - 22, fsz, C('#ffe14d') if danger else (1, 1, 1, 1), outline=OUT, ow=8)
-    # fill bar against the 1,1 line
-    bw = w - 50
-    rrect(ctx, -bw / 2, h / 2 + 10, bw, 16, 8)
+    text(ctx, label, 0, -h / 2 + 34, 28, C(col))
+    text(ctx, fmt(p), 0, h / 2 - 20, 50, C('#ffe14d') if danger else (1, 1, 1, 1), outline=OUT, ow=7)
+    bw = w - 36
+    rrect(ctx, -bw / 2, h / 2 + 8, bw, 14, 7)
     src(ctx, (0, 0, 0, 0.55))
     ctx.fill()
-    fr = clamp(p / 1.6)
+    fr = clamp(p / 1.8)
     if fr > 0:
-        rrect(ctx, -bw / 2, h / 2 + 10, bw * fr, 16, 8)
+        rrect(ctx, -bw / 2, h / 2 + 8, bw * fr, 14, 7)
         src(ctx, C('#e5484d') if danger else C(col))
         ctx.fill()
-    lx = -bw / 2 + bw * 1.1 / 1.6
-    ctx.move_to(lx, h / 2 + 4)
-    ctx.line_to(lx, h / 2 + 32)
+    lx = -bw / 2 + bw * 1.1 / 1.8
+    ctx.move_to(lx, h / 2 + 3)
+    ctx.line_to(lx, h / 2 + 27)
     src(ctx, (1, 1, 1, 0.95))
     ctx.set_line_width(4)
     ctx.stroke()
-    if leader:
-        rrect(ctx, -58, -h / 2 - 26, 116, 38, 14)
-        fs(ctx, C('#ffd23f'), 4)
-        text(ctx, 'VORNE', 0, -h / 2 + 2, 24, C('#1b1b1b'))
+    if ring > 0:   # red hand-drawn circle (hook)
+        ctx.save()
+        ctx.rotate(-0.08)
+        ctx.scale(1.0, 0.72)
+        ctx.new_path()
+        ctx.arc(0, 8, 128, -2.6, -2.6 + 6.0 * ring)
+        src(ctx, C('#ff2d3d'))
+        ctx.set_line_width(10)
+        ctx.stroke()
+        ctx.restore()
+    if crown > 0:
+        ctx.save()
+        ctx.translate(0, -h / 2 - 22)
+        safe_scale(ctx, crown * 0.7)
+        poly(ctx, [(-60, 22), (-70, -30), (-32, -2), (0, -42), (32, -2), (70, -30), (60, 22)])
+        fs(ctx, C('#ffd23f'), 6)
+        for xx in (-34, 0, 34):
+            ell(ctx, xx, 8, 7, 7)
+            src(ctx, C('#e5484d'))
+            ctx.fill()
+        ctx.restore()
     ctx.restore()
-
-
-def clock(t):
-    m = 18 * 60 + int((t / END) * 330)
-    return f'{m // 60:02d}:{m % 60:02d}'
 
 
 def hud(ctx, t):
     if t >= CARD + 0.2:
         return
-    kp, tp = kev_promille(t), tante_promille(t)
-    pop_k = 1 + 0.14 * max([math.exp(-max(0.0, t - (t0 + 0.7)) * 8) * (t >= t0 + 0.35) for t0, _, _ in KEV_DRINKS]
-                           + [0.0])
-    counter_box(ctx, 265, 520, 'KEVIN', '#ffb14a', kp, leader=kp > tp + 0.01 and t < SH_OMA, big=pop_k)
-    counter_box(ctx, 815, 520, 'TANTE', '#7fe08a', tp, leader=tp > kp + 0.01 and t < SH_OMA)
-    if t >= SH_OMA + 0.1:
-        oma_counter(ctx, t)
+    st = story_t(t)
+    for label, col, fn, x in BOXES:
+        p = fn(st)
+        pop = 1.0
+        for t0 in POPS[label]:
+            if st >= t0:
+                pop = max(pop, 1 + 0.16 * math.exp(-(st - t0) * 8))
+        crown = back_out(clamp((st - CROWN) / 0.3)) if label == 'OMA' and st >= CROWN else 0.0
+        ring = ss(0.5, 1.0, t) if (label == 'OMA' and t < REWIND) else 0.0
+        counter_box(ctx, x, BOX_Y, label, col, p, pop=pop, crown=crown, ring=ring)
+    if CROWN <= st and t >= REWIND:
+        k = back_out(clamp((st - CROWN) / 0.3))
+        ctx.save()
+        ctx.translate(216, BOX_Y + 104)
+        ctx.rotate(-0.06)
+        safe_scale(ctx, k)
+        rrect(ctx, -100, -28, 200, 50, 16)
+        fs(ctx, C('#ffd23f'), 5)
+        text(ctx, 'SIEGERIN', 0, 11, 30, C('#1b1b1b'))
+        ctx.restore()
+
+
+def hook_overlay(ctx, t):
+    if t >= REWIND:
         return
-    # clock + question counter in the middle
+    k = back_out(clamp((t - 0.1) / 0.3))
     ctx.save()
-    ctx.translate(W / 2, 505)
-    rrect(ctx, -92, -50, 184, 120, 22)
-    fs(ctx, (0.06, 0.06, 0.08, 0.8), 5, out=C('#ffffff'))
-    text(ctx, clock(t), 0, 2, 44, (1, 1, 1, 1))
-    q = questions(t)
-    text(ctx, f'Fragen: {q}', 0, 50, 28, C('#ff8f8f'))
+    ctx.translate(W / 2, 1300)
+    ctx.rotate(-0.03)
+    safe_scale(ctx, k)
+    rrect(ctx, -420, -110, 840, 210, 34)
+    fs(ctx, (0.05, 0.05, 0.08, 0.88), 7, out=C('#ffd23f'))
+    text(ctx, 'Nur Oma ist nüchtern.', 0, -22, 62, (1, 1, 1, 1), outline=OUT, ow=9)
+    text(ctx, 'WARUM?', 0, 70, 80, C('#ffd23f'), outline=OUT, ow=10)
     ctx.restore()
-    # overtaking moment
-    lt = t - (D4 + 0.55)
-    if 0 <= lt < 1.3:
-        k = back_out(clamp(lt / 0.2)) * (1 - ss(1.1, 1.3, lt))
-        ctx.save()
-        ctx.translate(265, 680)
-        ctx.rotate(-0.08)
-        ctx.scale(max(k, 1e-3), max(k, 1e-3))
-        rrect(ctx, -150, -40, 300, 76, 20)
-        fs(ctx, C('#ffd23f'), 6)
-        text(ctx, 'ÜBERHOLT!', 0, 14, 44, C('#c9302c'))
-        ctx.restore()
-
-
-def oma_counter(ctx, t):
-    if not SH_OMA + 0.1 <= t < CARD + 0.2:
-        return
-    lt = t - SH_OMA - 0.1
-    k = back_out(clamp(lt / 0.3))
     ctx.save()
-    ctx.translate(W / 2, 535)
-    ctx.scale(max(k, 1e-3), max(k, 1e-3))
-    counter_box(ctx, 0, 0, 'OMA', '#d9b0ff', oma_promille(t), w=232, h=170, big=1.0, fsz=56)
-    if t > SH_OMA + 1.35:   # crown
-        kk = back_out(clamp((t - SH_OMA - 1.35) / 0.25))
-        ctx.save()
-        ctx.translate(0, -100)
-        ctx.scale(0.7, 0.7)
-        ctx.scale(max(kk, 1e-3), max(kk, 1e-3))
-        poly(ctx, [(-70, 24), (-80, -34), (-38, -4), (0, -48), (38, -4), (80, -34), (70, 24)])
-        fs(ctx, C('#ffd23f'), 6)
-        for x in (-40, 0, 40):
-            ell(ctx, x, 8, 8, 8)
-            src(ctx, C('#e5484d'))
+    ctx.translate(W / 2, 668)
+    rrect(ctx, -100, -36, 200, 62, 20)
+    fs(ctx, (0.05, 0.05, 0.08, 0.8), 5, out=(1, 1, 1, 1))
+    text(ctx, '23:30', 0, 12, 42, (1, 1, 1, 1))
+    ctx.restore()
+
+
+def rewind_fx(ctx, t):
+    lt = t - REWIND
+    if not 0 <= lt < 1.25:
+        return
+    if lt < 0.45:   # VHS rewind
+        rnd = random.Random(int(t * 30))
+        ctx.set_source_rgba(1, 1, 1, 0.22 * (1 - lt / 0.45))
+        ctx.paint()
+        for _ in range(7):
+            y = rnd.uniform(240, 1500)
+            ctx.rectangle(0, y, W, rnd.uniform(4, 16))
+            ctx.set_source_rgba(1, 1, 1, 0.35)
             ctx.fill()
+        poly(ctx, [(200, 1300), (260, 1260), (260, 1340)])
+        poly(ctx, [(260, 1300), (320, 1260), (320, 1340)])
+        src(ctx, (1, 1, 1, 0.9))
+        ctx.fill()
+    a = 1 - ss(1.0, 1.25, lt)
+    k = back_out(clamp(lt / 0.25))
+    ctx.save()
+    ctx.translate(W / 2, 730)
+    ctx.rotate(0.03)
+    safe_scale(ctx, k)
+    rrect(ctx, -330, -62, 660, 112, 28)
+    fs(ctx, (0.05, 0.05, 0.08, 0.88 * a), 6, out=C('#ffd23f', a))
+    text(ctx, '18:00 · 5 Stunden vorher', 0, 14, 46, C('#ffd23f', a), outline=(0, 0, 0, a), ow=8)
+    ctx.restore()
+
+
+def buttons(ctx, t):
+    if not BTN0 <= t < BTN1:
+        return
+    lt = t - BTN0
+    out = ss(BTN1 - 0.15, BTN1, t)
+    picked = t >= BTN_PICK
+    for i, (label, x) in enumerate((('ANTWORTEN', 330), ('TRINKEN', 750))):
+        k = back_out(clamp((lt - 0.08 * i) / 0.2)) * (1 - out)
+        if k <= 0.01:
+            continue
+        ctx.save()
+        ctx.translate(x, 760)
+        safe_scale(ctx, k * (1.12 if (picked and i == 1) else (0.9 if picked else 1.0)))
+        rrect(ctx, -180, -46, 360, 92, 46)
+        if i == 0:
+            fs(ctx, C('#9aa3b0') if picked else C('#ffffff'), 6)
+            text(ctx, label, 0, 16, 40, C('#3a3a3a'))
+            if picked:
+                ctx.move_to(-150, 0)
+                ctx.line_to(150, 0)
+                src(ctx, C('#e5484d'))
+                ctx.set_line_width(8)
+                ctx.stroke()
+        else:
+            fs(ctx, C('#ffd23f') if picked else C('#ffffff'), 6)
+            text(ctx, label, 0, 16, 40, C('#c9302c') if picked else C('#3a3a3a'))
+            if picked:
+                ctx.move_to(130, -6)
+                ctx.line_to(150, 18)
+                ctx.line_to(190, -36)
+                src(ctx, OUT)
+                ctx.set_line_width(16)
+                ctx.stroke_preserve()
+                src(ctx, C('#3fd16b'))
+                ctx.set_line_width(8)
+                ctx.stroke()
         ctx.restore()
-        text(ctx, 'SIEGERIN', 0, 150, 44, C('#ffd23f'), outline=OUT, ow=9)
+    text(ctx, 'Bedenkzeit: 0,0 s', W / 2, 862, 34, (1, 1, 1, 0.95 * (1 - out)), outline=OUT, ow=7)
+
+
+def turn_pill(ctx, t):
+    lt = t - TURN
+    if not 0 <= lt < 1.1:
+        return
+    k = back_out(clamp(lt / 0.2)) * (1 - ss(0.9, 1.1, lt))
+    ctx.save()
+    ctx.translate(W / 2, 740)
+    ctx.rotate(-0.05)
+    safe_scale(ctx, k)
+    rrect(ctx, -300, -50, 600, 92, 28)
+    fs(ctx, C('#1b1b1b', 0.9), 7, out=C('#ffb14a'))
+    text(ctx, 'Kevin fragt zurück!', 0, 14, 48, C('#ffb14a'))
     ctx.restore()
 
 
 def taxi_stamp(ctx, t):
-    lt = t - LINE11
-    if not 0 <= lt < 1.25:
+    lt = t - (ALL + 0.75)
+    if not 0 <= lt < 1.2:
         return
-    a = 1 - ss(1.05, 1.25, lt)
-    if lt < 0.6:   # red flash over the screen
-        ctx.set_source_rgba(0.9, 0.05, 0.1, 0.25 * (1 - lt / 0.6))
+    a = 1 - ss(1.0, 1.2, lt)
+    if lt < 0.5:
+        ctx.set_source_rgba(0.9, 0.05, 0.1, 0.22 * (1 - lt / 0.5))
         ctx.paint()
     k = lerp(2.2, 1.0, eo(clamp(lt / 0.16)))
     ctx.save()
-    ctx.translate(W / 2, 860)
+    ctx.translate(W / 2, 800)
     ctx.rotate(-0.12)
-    ctx.scale(max(k, 1e-3), max(k, 1e-3))
-    rrect(ctx, -330, -95, 660, 190, 24)
+    ctx.scale(k, k)
+    rrect(ctx, -330, -85, 660, 170, 24)
     src(ctx, (1, 1, 1, 0.85 * a))
     ctx.fill_preserve()
     src(ctx, (0.85, 0.08, 0.12, a))
     ctx.set_line_width(14)
     ctx.stroke()
-    text(ctx, 'TAXI BESTELLEN!', 0, -8, 70, (0.85, 0.08, 0.12, a))
-    text(ctx, 'ab 1,1 ‰ absolut fahruntüchtig', 0, 56, 32, (0.25, 0.25, 0.25, a))
-    ctx.restore()
-
-
-def question_card(ctx, t):
-    lt = t - CARD
-    if lt < 0:
-        return
-    k = back_out(clamp(lt / 0.3))
-    ctx.save()
-    ctx.translate(W / 2, 640)
-    ctx.scale(max(k, 1e-3), max(k, 1e-3))
-    rrect(ctx, -420, -150, 840, 330, 40)
-    fs(ctx, (0.06, 0.06, 0.08, 0.88), 8, out=C('#ffd23f'))
-    text(ctx, 'Welche Frage kam', 0, -60, 60, (1, 1, 1, 1), outline=OUT, ow=10)
-    text(ctx, 'bei DIR an Heiligabend?', 0, 12, 56, C('#ffd23f'), outline=OUT, ow=10)
-    bob = 10 * math.sin(t * 7)
-    ctx.save()
-    ctx.translate(0, 110 + bob)
-    poly(ctx, [(-26, -30), (26, -30), (26, 0), (48, 0), (0, 44), (-48, 0), (-26, 0)])
-    fs(ctx, C('#ff8f8f'), 6)
-    ctx.restore()
-    text(ctx, 'Kommentare', -190, 125, 36, (1, 1, 1, 0.9))
-    text(ctx, 'Kommentare', 190, 125, 36, (1, 1, 1, 0.9))
+    text(ctx, 'TAXI BESTELLEN!', 0, -2, 70, (0.85, 0.08, 0.12, a))
+    text(ctx, 'für alle außer Oma', 0, 54, 34, (0.25, 0.25, 0.25, a))
     ctx.restore()
 
 
 def footnote(ctx, t):
-    if t >= CARD:
-        return
-    text(ctx, 'Promille grob geschätzt · nicht nachmachen ;)', W / 2, 1520, 24, (1, 1, 1, 0.75), outline=OUT, ow=5)
+    if REWIND <= t < CARD:
+        text(ctx, 'Promille grob geschätzt · nicht nachmachen ;)', W / 2, 1522, 24, (1, 1, 1, 0.75), outline=OUT, ow=5)
 
 
 def post(F, t):
@@ -834,13 +939,20 @@ def post(F, t):
     ctx.save()
     ctx.identity_matrix()
     fam.vignette(ctx)
-    fam.flash(ctx, t, SH_OMA, 0.4)
+    fam.flash(ctx, t, O2 - 0.05, 0.3)
+    fam.flash(ctx, t, FACE + 0.2, 0.5)
     hook_ribbon(ctx, t)
     hud(ctx, t)
+    hook_overlay(ctx, t)
+    rewind_fx(ctx, t)
+    buttons(ctx, t)
+    turn_pill(ctx, t)
     taxi_stamp(ctx, t)
-    question_card(ctx, t)
+    fam.question_card(ctx, t, CARD - 0.004, 'ANTWORTEN', C('#7fe08a'), C('#0f3a17'),
+                      'TRINKEN', C('#ffd23f'), C('#5a1010'), size=36, head='Und du?')
     footnote(ctx, t)
-    fam.subtitles(ctx, t)
+    if t >= REWIND:
+        fam.subtitles(ctx, t)
     fam.safe_overlay(ctx)
     ctx.restore()
     fam.grain(F, t)
@@ -848,30 +960,29 @@ def post(F, t):
 
 # ------------------------------------------------------------------ audio
 def voices_into(put):
-    pans = {'kevin': 0.0, 'oma': -0.3, 'tante': 0.25, 'ralf': -0.2}
+    pans = {'kevin': 0.0, 'oma': -0.35, 'tante': 0.3, 'ralf': -0.15}
     for vid, who, fn, start, cut in VOICES:
         v = ZT.decode(os.path.join(fam.EP['assets'], 'voice', fn))
         r = np.sqrt(np.mean(v[np.abs(v) > 0.02] ** 2)) + 1e-6
-        put(v * (0.2 / r), start, 1.0, pan=pans[who])
-
-
-def clink():
-    n = int(0.9 * SR)
-    t = np.arange(n) / SR
-    x = sum(np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, d in ((2730, 5), (3920, 7), (5110, 9)))
-    return x * 0.4
+        v = v * (0.2 / r)
+        if cut:
+            v = v[:int(cut * SR)]
+            v = v * np.minimum(1, (len(v) - np.arange(len(v))) / (0.03 * SR))
+        put(v, start, 1.0, pan=pans[who])
 
 
 def glug(n_glugs=3):
     out = []
-    for k in range(n_glugs):
+    for _ in range(n_glugs):
         out.append(ZT.gulp())
         out.append(np.zeros(int(0.05 * SR)))
     return np.concatenate(out)
 
 
-def counter_tick(up=True):
-    return ZT.ding(1760 if up else 1318)
+def splash():
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    return ZT.onepole(ZT.noise(n, 77), 2500) * np.exp(-t * 9) * 1.6
 
 
 def crickets(dur):
@@ -879,6 +990,20 @@ def crickets(dur):
     t = np.arange(n) / SR
     chirp = (np.sin(2 * np.pi * 26 * t) > 0.3) * (np.sin(2 * np.pi * 0.9 * t) > -0.2)
     return np.sin(2 * np.pi * 4300 * t) * chirp * 0.25 * np.minimum(1, t / 0.1)
+
+
+def rewind_sound(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 1800 - 1200 * t / dur
+    return np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.12 + ZT.onepole(ZT.noise(n, 5), 4000) * 0.4
+
+
+def snore(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    env = np.clip(np.sin(2 * np.pi * 0.7 * t), 0, 1) ** 2
+    return ZT.onepole(ZT.noise(n, 9), 300) * env * 2.0
 
 
 def build_audio(path, music=True, sfx=True):
@@ -889,33 +1014,36 @@ def build_audio(path, music=True, sfx=True):
     if not sfx:
         return fam.write_wav(mixb, path)
     if music:
-        put(fam.jingle(CHUG0, bpm=112, seed=11), 0.0, 0.10)
-        put(fam.jingle(LINE11 + 1.2 - CHUG0, bpm=150, seed=12), CHUG0, 0.12)
-        put(fam.jingle(SILENCE - LINE11 - 1.2, bpm=120, seed=13), LINE11 + 1.2, 0.08)
-        put(fam.jingle(END - SH_OMA, bpm=96, seed=14), SH_OMA, 0.11)
-    put(clink(), CLINK, 0.35)
-    for t0, kind, _ in KEV_DRINKS:
-        put(ZT.whoosh(0.2), t0, 0.15)
-        put(glug(1 if kind == 'schnaps' else 2), t0 + 0.25, 0.55)
-        put(counter_tick(), t0 + 0.6, 0.3)
-        put(fam.thud(), t0 + DUR - 0.05, 0.25)
-    put(glug(6), CHUG0 + 0.25, 0.55)
-    put(counter_tick(), TS1 + 0.6, 0.18)
-    put(ZT.ding(2093), D4 + 0.55, 0.35)
-    put(ZT.ding(2637), D4 + 0.7, 0.3)
-    put(fam.thud(), LINE11, 0.7)
-    put(fam.bell(880), LINE11 + 0.05, 0.35)
-    put(ZT.whoosh(0.4), TOUPET, 0.4)
-    put(fam.thud(), TOUPET + 0.55, 0.6)
-    put(ZT.scratch(), SILENCE - 0.05, 0.4)
-    put(crickets(TGULP + 0.9 - SILENCE), SILENCE + 0.1, 0.2)
-    put(glug(4), TGULP + 0.2, 0.5)
-    put(ZT.scratch(), SH_OMA - 0.1, 0.45)
-    put(ZT.whoosh(0.3), SH_OMA - 0.1, 0.35)
-    put(ZT.ding(1568), SH_OMA + 1.35, 0.4)
-    put(ZT.ding(2093), SH_OMA + 1.5, 0.35)
-    put(ZT.whoosh(0.3), GRAB, 0.3)
-    put(glug(3), GRAB + 0.3, 0.5)
+        put(ZT.onepole(fam.jingle(REWIND, bpm=80, seed=21), 1500), 0.0, 0.12)
+        put(fam.jingle(O2 - REWIND - 0.3, bpm=116, seed=11), REWIND + 0.3, 0.09)
+        put(fam.jingle(END - O3_END, bpm=104, seed=14), O3_END, 0.11)
+    put(snore(REWIND), 0.0, 0.35)
+    put(rewind_sound(0.45), REWIND, 0.45)
+    put(ZT.scratch(), REWIND, 0.35)
+    put(ZT.pop(600), BTN0, 0.35)
+    put(ZT.ding(2093), BTN_PICK, 0.4)
+    for t0, kind in ((D1, 'sekt'), (D2, 'schnaps')):
+        put(glug(1 if kind == 'schnaps' else 2), t0 + 0.15, 0.55)
+        put(ZT.ding(1760), t0 + 0.5, 0.25)
+    put(ZT.whoosh(0.3), TURN, 0.3)
+    put(ZT.ding(1318), TURN + 0.05, 0.3)
+    put(glug(4), TG + 0.12, 0.55)
+    put(glug(3), RD + 0.15, 0.5)
+    put(ZT.whoosh(0.35), TOUPET, 0.35)
+    put(splash(), SPLASH, 0.6)
+    put(crickets(T6 - LAUGH), LAUGH, 0.15)
+    put(ZT.whoosh(0.25), O2 - 0.08, 0.25)
+    put(ZT.ding(2637), OPA_END + 0.1, 0.2)
+    put(ZT.whoosh(0.25), KEGEL + 0.5, 0.25)
+    put(ZT.scratch(), KEGEL + 0.85, 0.5)
+    put(glug(5), ALL + 0.15, 0.6)
+    put(fam.thud(), ALL + 0.75, 0.7)
+    put(fam.bell(880), ALL + 0.8, 0.3)
+    put(ZT.ding(1568), CROWN, 0.4)
+    put(ZT.ding(2093), CROWN + 0.15, 0.35)
+    put(fam.thud(), FACE + 0.2, 0.8)
+    put(splash(), FACE + 0.22, 0.35)
+    put(snore(END - FACE - 0.6), FACE + 0.6, 0.3)
     put(ZT.pop(700), CARD, 0.45)
     return fam.write_wav(mixb, path)
 

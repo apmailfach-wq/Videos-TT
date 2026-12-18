@@ -144,23 +144,23 @@ Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederver
   (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` (nur Stimmen).
   Quelle `src/wandergeschenk/render.py`, Stimmen `assets/wandergeschenk/voice/`, Cover/Post/Safe-Check `wandergeschenk-*`.
 
-## heiligabend-rennen.mp4 (Alltagsklar)
+## heiligabend-rennen.mp4 (Alltagsklar) – v2 „Antworten oder trinken“
 
-**POV: Jede Frage = ein Schluck** · Cartoon-Sketch im Rennen-Format des Glühwein-Videos, ca. 42 s, 1080×1920
+**POV: Peinliche Frage beantworten … oder einen Schluck trinken!** · Cartoon-Sketch, ca. 39 s, 1080×1920
 Stimmen: ElevenLabs eleven_v4 – Kevin (Synchro Sam), Tante Doris (DeMandy), Onkel Ralf (Ken Guru), Oma (Elinor)
 
 | Zeit | Inhalt |
 |---|---|
-| 0–4 s | Rote Schleife „Jede Frage = ein Schluck“, Zähler Kevin 0,0 ‰ vs. Tante 0,5 ‰, Uhr 18:00, Tante: „Na Kevin… immer noch keine Freundin?“ |
-| 4–16 s | Ralf (Gehalt), Tante („dick geworden“), Schnellfeuer (Heiraten, Studium) – jede Frage ein Glas, Kevin überholt die Tante |
-| 16–21 s | „Hast du zugenommen?“ – „Das hast du SCHON gefragt!“, Flasche, 1,1-‰-Linie: „TAXI BESTELLEN!“ |
-| 22–31 s | Kevin stichelt zurück (Pünktlichkeit, Toupet rutscht), Stille, Tante kippt ihren Glühwein |
-| 31–38 s | Twist: Oma am Tischende, 2,3 ‰, „SIEGERIN“ – „Kevin, hast du eigentlich ’ne Freundin?“ → Kevin greift zur Flasche (Loop) |
-| 38–42 s | Frage-Karte „Welche Frage kam bei DIR an Heiligabend?“ |
+| 0–2 s | Hook: 23:30, alle betrunken, Kevin schläft im Kartoffelsalat – „Nur Oma ist nüchtern. WARUM?“ (Oma 0,0 ‰) |
+| 2–10 s | Rückspulen „18:00 · 5 Stunden vorher“. Tante: „Immer noch keine Freundin?“ → Kevin trinkt (Bedenkzeit 0,0 s). Ralf: „Was verdienste so?“ → Schluck → „So wenig?!“ |
+| 10–19 s | „Kevin fragt zurück!“: „Tante Doris… wie alt bist du WIRKLICH?“ → Tante kippt das Glas. „Onkel Ralf… sind das deine echten Haare?“ → Ralf trinkt, Toupet fällt in den Becher |
+| 19–29 s | Tante: „Oma, und du? Wer war dein erster Freund?“ – Oma antwortet: „Euer Opa. … und sein Bruder. Und der Postbote. Und der halbe Kegelclub.“ → alle trinken, TAXI BESTELLEN! |
+| 29–36 s | Oma: „Ich hab nix zu verbergen.“ – Krone, SIEGERIN. „So, Kevin… hast du eigentlich ’ne Freundin?“ → Kevin landet im Kartoffelsalat (Loop zum Hook) |
+| 36–39 s | Frage-Karte „Und du? ANTWORTEN oder TRINKEN“ |
 
 ```bash
 cd src/heiligabend
-SAFE=1 python3 render.py preview 1 21 34   # Standbilder -> build/heiligabend/stills/
+SAFE=1 python3 render.py preview 1 18 37   # Standbilder -> build/heiligabend/stills/
 python3 render.py                         # -> ../../heiligabend-rennen.mp4 (+ -ohne-musik, -nur-stimmen)
 python3 ../../tools/safe_check.py ../../heiligabend-rennen.mp4
 ```
