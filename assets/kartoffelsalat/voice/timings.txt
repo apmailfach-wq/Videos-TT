@@ -1,0 +1,11 @@
+# word timings (s) from ElevenLabs, eleven_v4
+k1  Kevin   Oh 0.72 | nein… 1.04 | nicht 2.00 | schon 2.24 | wieder. 2.56-3.36
+o1  Oma     Kartoffelsalat 0.07 | ohne 1.04 | Mayo 1.36 | ist 1.76 | kein 2.08 | Kartoffelsalat! 2.36-3.68
+r1  Tante   Mayo 0.16 | ist 0.56 | was 0.72 | für 0.88 | Leute, 1.04 | die 1.33 | nicht 1.44 | kochen 1.72 | können! 2.08-2.88
+o2  Oma     In 0.08 | MEINEM 0.32 | Haus 0.72 | wird 1.08 | Mayo 1.44 | gegessen! 1.84-2.72
+r2  Tante   Das 0.08 | Haus 0.40 | ist 0.72 | auch 0.92 | MEIN 1.28 | Erbe! 1.60-2.40
+o3  Oma     KEVIN! 0.08 | Entscheide 0.88 | dich! 1.56-2.08
+r3  Tante   KEVIN! 0.08 | Entscheide 0.88 | dich! 1.52-2.08
+k2  Kevin   Ich… 0.16 | hab 1.04 | Nudelsalat 1.52 | mitgebracht. 2.24-3.28
+o4  Oma     RAUS. 0.24-1.12
+r4  Tante   RAUS. 0.24-1.04

@@ -98,3 +98,40 @@ python3 tts.py          # Sprechtext aus script.py -> build/stromausfall/ (Pause
 python3 render.py       # rendert ../../stromausfall-video.mp4
 python3 render.py preview 6 12 30   # Standbilder
 ```
+
+## gluehwein-rennen.mp4 (Rennen-Format, 39,9 s)
+
+Glühwein-Rennen im Stil „Wanne vs. Dusche“: Max (80 kg) und Lisa (60 kg) stehen je in einem Glas, das sich mit
+Glühwein füllt; Promille-Zähler, Uhr, Schwellen 0,5 ‰ / 1,1 ‰, Stempel „FAHRVERBOT!“ und „LAPPEN WEG!“,
+Nacht-Zeitraffer (−0,1 ‰/h) und Community-Frage. Werte nach Widmark (16 g pro Becher), grobe Richtwerte.
+Quelle: `src/gluehwein/` (`python3 tts.py && python3 render.py`, Vorschau: `python3 render.py preview 5 20 30`).
+
+## weihnachtsmarkt.mp4 (Cartoon-Sketch, 37,9 s)
+
+Format „Facharzt-Termin“: Kevin am Glühweinstand („Einen Glühwein noch – ich muss ja noch fahren!“),
+Promille-Anzeige, Doppelt-Sehen, Lebkuchenherz statt Autoschlüssel, Polizeikontrolle (1,3 ‰, „Ja. Pro Stunde.“),
+Stempel „LAPPEN WEG!“, Zeitraffer am Taxistand bis zum Schneemann an Silvester, Loop zurück zum Stand.
+Stimmen: ElevenLabs eleven_v4 (Synchro Sam, DeMandy, Ken Guru, Reinhardt Ego), 1 Take je Satz → `assets/weihnachtsmarkt/voice/`.
+Quelle: `src/weihnachtsmarkt/render.py` (nutzt `src/zeit/cartoon.py`); Cover `weihnachtsmarkt-cover.png`, Post `weihnachtsmarkt-post.txt`.
+
+## kartoffelsalat.mp4 (Cartoon-Sketch, 29,6 s)
+
+„Kartoffelsalat-Krieg“: Heiligabend, Oma (MAYO) und Tante (ESSIG & ÖL) knallen ihre Schüsseln auf den Tisch,
+Kevin in der Mitte („Oh nein… nicht schon wieder.“). RUNDE 38, Schüsseln rücken vor, Blitze zwischen den Frauen,
+„KEVIN! Entscheide dich!“ – „Ich… hab Nudelsalat mitgebracht.“ – „RAUS.“ Draußen im Schnee isst Kevin glücklich
+seinen Nudelsalat, drinnen geht der Streit weiter. Frage-Karte: TEAM MAYO oder TEAM ESSIG?
+Stimmen: ElevenLabs eleven_v4 (Synchro Sam, Elinor – The Gruff Aunt, DeMandy), 1 Take je Satz → `assets/kartoffelsalat/voice/`.
+Quelle: `src/kartoffelsalat/render.py`; Cover `kartoffelsalat-cover.png`, Post `kartoffelsalat-post.txt`,
+Safe-Check `kartoffelsalat-safecheck.png`.
+
+## Familien-Serie (Oma vs. Tante, Kevin in der Mitte)
+
+Gemeinsamer Baukasten: `src/familie/fam.py` (nutzt Figuren, Raum und Effekte aus Folge 1 `src/kartoffelsalat/render.py`).
+Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederverwendet.
+
+- **Folge 2 – `raclette.mp4` (27,2 s):** Silvester, Raclette vs. Fondue, RUNDE 39, Sicherung fliegt raus (nur noch Augen
+  im Dunkeln, *schmatz*), Licht an: Kevin mit Döner. Draußen Feuerwerk. Quelle `src/raclette/render.py`,
+  Stimmen `assets/raclette/voice/`, Cover/Post/Safe-Check `raclette-*`.
+- **Folge 3 – `bescherung.mp4` (26,2 s):** Heiligabend 17:59, Bescherung vor oder nach dem Essen, die Gans friert ein
+  (68 °C → 4 °C), Kevin verschwindet, Papier reißt, alles ausgepackt – Oma bekommt Essig & Öl. Draußen packt Kevin
+  Nudelsalat aus. Quelle `src/bescherung/render.py`, Stimmen `assets/bescherung/voice/`, Cover/Post/Safe-Check `bescherung-*`.
