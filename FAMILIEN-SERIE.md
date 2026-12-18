@@ -38,11 +38,12 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
 3. `bescherung.mp4` – Bescherung vor/nach dem Essen. (Nutzer: Pointe „Essig und Öl“ ohne Folge 1 unverständlich)
 
 4. `wandergeschenk.mp4` – Das Wandergeschenk (Porzellan-Engel seit 1987, Rückblende, Onkel Ralf). Dazu
-   `wandergeschenk-ohne-musik.mp4` für einen TikTok-Sound. Szenario: `ideen/wandergeschenk-szenario.md`.
+   `wandergeschenk-ohne-musik.mp4` (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` für einen TikTok-Sound. Szenario: `ideen/wandergeschenk-szenario.md`.
 
 ## Nächste Ideen (noch NICHT freigegeben)
 „Oma: Iss doch noch was!“ (Tupperdosen-Turm), „Familienfragen-Bingo“.
 
 ## Tipp: Fassung ohne Musik
-`src/wandergeschenk/render.py` schreibt nach dem Rendern automatisch eine zweite Datei ohne Hintergrundmusik
-(`build_audio(..., music=False)` + ffmpeg-Remux, Video wird nicht neu gerendert). Für neue Folgen übernehmen.
+`src/wandergeschenk/render.py` schreibt nach dem Rendern automatisch zwei Zusatzfassungen: ohne Musik und nur Stimmen
+(`build_audio(..., music=False, sfx=False)` + ffmpeg-Remux, Video wird nicht neu gerendert;
+`python3 render.py extras` macht nur diese). Für neue Folgen übernehmen.

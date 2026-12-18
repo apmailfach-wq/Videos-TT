@@ -7,7 +7,8 @@ der Engel wandert hin und her und geht dabei kaputt. Alle nicken. "…Onkel Ralf
 einpacken, "RAUS.", Kevin bringt ihn rüber – Onkel Ralf packt aus und sofort wieder ein: "Für Oma ❤️".
 Frage: Weiterverschenken – OKAY oder NO-GO?
 
-python3 render.py                       # -> ../../wandergeschenk.mp4 + ../../wandergeschenk-ohne-musik.mp4
+python3 render.py                       # -> ../../wandergeschenk.mp4 + -ohne-musik.mp4 + -nur-stimmen.mp4
+python3 render.py extras                # nur die Zusatzfassungen neu muxen (ohne neu zu rendern)
 SAFE=1 python3 render.py preview 1 7    # stills -> build/wandergeschenk/stills/
 """
 import math
@@ -736,11 +737,13 @@ def post(F, t):
 
 
 # ------------------------------------------------------------------ audio
-def build_audio(path, music=True):
+def build_audio(path, music=True, sfx=True):
     n = int((END + 0.2) * SR)
     mixb = np.zeros((n, 2))
     put = fam.put_into(mixb, n)
     fam.voices_into(put)
+    if not sfx:   # voices only
+        return fam.write_wav(mixb, path)
     if music:
         fam.calm(put, 0.0, SH_WAR, 0.14)
         put(fam.war_drums(FLASH - SH_WAR, bpm=140), SH_WAR, 0.22)
@@ -787,12 +790,21 @@ def build_audio(path, music=True):
     return fam.write_wav(mixb, path)
 
 
-if __name__ == '__main__':
-    fam.run(SHOTS, post, build_audio, END)
-    if len(sys.argv) == 1:   # second version without background music (for a TikTok sound on top)
-        dry = build_audio(os.path.join(fam.EP['build'], 'mix_dry.wav'), music=False)
-        out2 = os.path.join(fam.ROOT, 'wandergeschenk-ohne-musik.mp4')
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', fam.EP['out'], '-i', dry, '-map', '0:v',
+def extra_versions():
+    """Remux the rendered video with other mixes (no re-render): for a TikTok sound on top."""
+    for name, kw in (('ohne-musik', dict(music=False)), ('nur-stimmen', dict(music=False, sfx=False))):
+        wav = build_audio(os.path.join(fam.EP['build'], f'mix_{name}.wav'), **kw)
+        out = os.path.join(fam.ROOT, f'wandergeschenk-{name}.mp4')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', fam.EP['out'], '-i', wav, '-map', '0:v',
                         '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest',
-                        '-movflags', '+faststart', out2], check=True)
-        print('wrote', out2)
+                        '-movflags', '+faststart', out], check=True)
+        print('wrote', out)
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['extras']:   # python3 render.py extras  -> only the extra audio versions
+        extra_versions()
+    else:
+        fam.run(SHOTS, post, build_audio, END)
+        if len(sys.argv) == 1:
+            extra_versions()

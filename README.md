@@ -138,5 +138,6 @@ Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederver
 - **Folge 4 – `wandergeschenk.mp4` (29,7 s):** Bescherung, Kevin schenkt der Tante einen hässlichen Porzellan-Engel –
   „DEN hab ICH dir letztes Jahr geschenkt!“ Oma dreht ihn um: Preisschild „KARSTADT 1987“. Sepia-Rückblende 1987 → 2024
   mit Zähler „Weitergeschenkt: 23×“, alle packen ihn für Onkel Ralf ein, „RAUS.“, Ralf packt ihn sofort wieder ein:
-  „Für Oma ❤“. Zusätzlich `wandergeschenk-ohne-musik.mp4` (ohne Hintergrundmusik, für einen TikTok-Sound).
+  „Für Oma ❤“. Zusätzlich für einen TikTok-Sound: `wandergeschenk-ohne-musik.mp4` (Stimmen + Geräusche) und
+  `wandergeschenk-nur-stimmen.mp4` (nur Stimmen).
   Quelle `src/wandergeschenk/render.py`, Stimmen `assets/wandergeschenk/voice/`, Cover/Post/Safe-Check `wandergeschenk-*`.
