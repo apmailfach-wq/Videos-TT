@@ -63,7 +63,7 @@ def noise1(t, seed=0.0):
     return (math.sin(t * 1.7 + seed) * 0.5 + math.sin(t * 3.1 + seed * 2.3) * 0.3
             + math.sin(t * 7.3 + seed * 0.7) * 0.2)
 
-INK = "#2a1a14"
+INK = "#2b2420"
 SKIN, SKIN_SH, LID = "#f3c39c", "#dc9c76", "#e6ad86"
 
 # ---------------------------------------------------------------- timeline
@@ -140,24 +140,24 @@ def cam_focus(world_pt, screen_pt, z):
 
 KEVIN_WORLD_STOP = (-330.0, -790.0)      # Kevin's head (world) when standing still
 KEVIN_SCALE = 1.55
-CLOSE = (1.62, (0.0, -40.0))
+CLOSE = (1.95, (0.0, -77.0))
 MEDIUM = (0.80, cam_focus((0, 0), (560, 1270), 0.80))
 KEVSHOT = (1.0, cam_focus((KEVIN_WORLD_STOP[0] + 150, KEVIN_WORLD_STOP[1] + 120), (500, 820), 1.0))
 YELLSHOT = (0.98, cam_focus((0, 60), (610, 1170), 0.98))
-XCLOSE = (1.78, (0.0, -30.0))
+XCLOSE = (2.12, (0.0, -70.0))
 
 
 def camera(t):
     if t < 2.0:
         z, f = CLOSE[0] + 0.03 * t, CLOSE[1]
     elif t < 12.75:
-        z = kf(t, [(2.0, 1.68), (8.0, 1.95), (12.75, 2.05)])
-        f = (0.0, kf(t, [(2.0, -40.0), (8.0, -45.0), (8.4, -20.0), (9.6, -20.0), (10.6, -45.0)]))
+        z = kf(t, [(2.0, 2.0), (8.0, 2.3), (12.75, 2.4)])
+        f = (0.0, kf(t, [(2.0, -77.0), (8.0, -80.0), (8.4, -45.0), (9.6, -45.0), (10.6, -80.0)]))
     elif t < 18.3:
         u = ramp(t, 12.75, 13.55)
-        z = CLOSE[0] + (MEDIUM[0] - CLOSE[0]) * u
+        z = 2.4 + (MEDIUM[0] - 2.4) * u
         # interpolate in screen-consistent manner
-        f = (MEDIUM[1][0] * u, -45 + (MEDIUM[1][1] + 45) * u)
+        f = (MEDIUM[1][0] * u, -34 + (MEDIUM[1][1] + 34) * u)
         z *= 1 + 0.035 * ramp(t, 13.6, 18.3)
     elif t < 19.05:
         u = ramp(t, 18.3, 18.5)
@@ -171,6 +171,8 @@ def camera(t):
     else:
         z = XCLOSE[0] + 0.12 * ramp(t, 21.0, 25.0)
         f = XCLOSE[1]
+    if t < 12.75 or t >= 21.0:
+        f = (f[0], f[1] + 110.0 / z)      # eyes a bit higher, mouth stays above the subtitles
     # shake
     sh = 0.0
     if BLOW + 0.1 < t < BLOW + 0.95:
@@ -197,76 +199,91 @@ def apply_cam(ctx, cam):
 
 # ---------------------------------------------------------------- background
 BG_SCALE = 1.5
+LWS = 1.0          # line-width scale, set per frame from the camera zoom
 
 
 def build_background():
+    import random
     bw, bh = int(W * BG_SCALE), int(H * BG_SCALE)
     s = cairo.ImageSurface(cairo.FORMAT_ARGB32, bw, bh)
     c = cairo.Context(s)
     c.scale(BG_SCALE, BG_SCALE)
-    g = cairo.LinearGradient(0, 0, 0, H)
-    g.add_color_stop_rgb(0, *hexc("#bba78c")[:3]); g.add_color_stop_rgb(1, *hexc("#8f7a62")[:3])
-    c.set_source(g); c.rectangle(0, 0, W, H); c.fill()
-    # back wall panels
-    src(c, "#a8937a"); c.rectangle(0, 1180, W, 30); c.fill()
-    src(c, "#6f6a66"); c.rectangle(0, 1210, W, H); c.fill()       # concrete floor
-    # left: pallet racking with boxes
-    for ux in (-40, 250, 540):
-        src(c, "#e07b2a"); c.rectangle(ux, 60, 34, 1180); c.fill()
-    for by in (260, 560, 860, 1150):
-        src(c, "#2f5d8a"); c.rectangle(-60, by, 640, 30); c.fill()
-    import random
     rnd = random.Random(4)
-    for by in (260, 560, 860, 1150):
-        x = -30
-        while x < 560:
-            bwid = rnd.randint(90, 170); bhei = rnd.randint(110, 230)
-            col = rnd.choice(["#c89b63", "#b5854f", "#d4aa72", "#a87a46"])
-            src(c, col); c.rectangle(x, by - bhei, bwid, bhei); c.fill()
-            src(c, "#e9d6a8", 0.7); c.rectangle(x + bwid * 0.42, by - bhei, bwid * 0.16, bhei); c.fill()
-            x += bwid + rnd.randint(4, 16)
-    # right: office corner
-    src(c, "#e8e2d6"); c.rectangle(640, 220, 360, 420); c.fill()          # window frame
-    g = cairo.LinearGradient(0, 240, 0, 620)
-    g.add_color_stop_rgb(0, *hexc("#1d2d55")[:3]); g.add_color_stop_rgb(1, *hexc("#3f5f93")[:3])
-    c.set_source(g); c.rectangle(660, 240, 320, 380); c.fill()
-    for _ in range(60):
-        src(c, "#ffffff", 0.8); c.arc(rnd.uniform(660, 980), rnd.uniform(240, 620), rnd.uniform(2, 5), 0, 7); c.fill()
-    src(c, "#e8e2d6"); c.rectangle(812, 240, 16, 380); c.fill(); c.rectangle(660, 420, 320, 14); c.fill()
-    # wall calendar "24"
-    src(c, "#fbfaf4"); c.rectangle(1010, 300, 130, 160); c.fill()
-    src(c, "#c0292b"); c.rectangle(1010, 300, 130, 40); c.fill()
-    src(c, "#c0292b"); c.set_line_width(6); c.arc(1075, 400, 40, 0, 7); c.stroke()
-    # desk + monitor
-    src(c, "#7a5536"); c.rectangle(620, 900, 520, 40); c.fill()
-    src(c, "#5c3f28"); c.rectangle(650, 940, 30, 280); c.fill(); c.rectangle(1080, 940, 30, 280); c.fill()
-    src(c, "#2b2b30"); c.rectangle(720, 680, 280, 190); c.fill()
-    src(c, "#8fd0ff"); c.rectangle(735, 695, 250, 160); c.fill()
-    src(c, "#2b2b30"); c.rectangle(840, 870, 40, 30); c.fill()
-    # small christmas tree on desk
-    src(c, "#2e7d4f"); c.move_to(1040, 640); c.line_to(1110, 900); c.line_to(970, 900); c.close_path(); c.fill()
-    # light-string wire along the rack top
-    src(c, "#2a3a2a", 0.8); c.set_line_width(4)
-    c.move_to(-40, 230); c.curve_to(150, 320, 350, 320, 560, 240); c.stroke()
-    c.move_to(-40, 530); c.curve_to(150, 600, 350, 600, 560, 530); c.stroke()
+    g = cairo.LinearGradient(0, 0, 0, H)
+    g.add_color_stop_rgb(0, *hexc("#e2d8ca")[:3]); g.add_color_stop_rgb(1, *hexc("#cdbfae")[:3])
+    c.set_source(g); c.rectangle(0, 0, W, H); c.fill()
+    src(c, "#b9a993"); c.rectangle(0, 1250, W, 24); c.fill()
+    g = cairo.LinearGradient(0, 1270, 0, H)
+    g.add_color_stop_rgb(0, *hexc("#8c7a66")[:3]); g.add_color_stop_rgb(1, *hexc("#5e4c3c")[:3])
+    c.set_source(g); c.rectangle(0, 1270, W, H); c.fill()
+    # window with blinds + city
+    src(c, "#f1eee9"); c.rectangle(40, 180, 620, 1000); c.fill()
+    g = cairo.LinearGradient(0, 200, 0, 1160)
+    g.add_color_stop_rgb(0, *hexc("#c4d3e4")[:3]); g.add_color_stop_rgb(1, *hexc("#a9bdd3")[:3])
+    c.set_source(g); c.rectangle(60, 200, 580, 960); c.fill()
+    for (x, w, top, col) in ((70, 110, 640, "#8e9fb6"), (180, 90, 520, "#7f91aa"), (270, 130, 700, "#93a4ba"),
+                             (400, 80, 460, "#7a8ca6"), (480, 150, 600, "#889ab2")):
+        src(c, col); c.rectangle(x, top, w, 1160 - top); c.fill()
+        src(c, "#c9d6e4", 0.6)
+        for yy in range(top + 30, 1150, 60):
+            for xx in range(x + 14, x + w - 14, 30):
+                c.rectangle(xx, yy, 12, 22); c.fill()
+    src(c, "#ffffff", 0.35)
+    for yy in range(210, 760, 26):
+        c.rectangle(60, yy, 580, 9); c.fill()
+    src(c, "#f1eee9"); c.rectangle(340, 200, 18, 960); c.fill(); c.rectangle(60, 760, 580, 18); c.fill()
+    # garland across the window top
+    src(c, "#3a4a3a", 0.8); c.set_line_width(4)
+    c.move_to(50, 150); c.curve_to(200, 200, 450, 200, 650, 150); c.stroke()
+    # clock
+    src(c, "#f7f5f0"); c.arc(880, 250, 92, 0, 7); c.fill()
+    src(c, "#555555"); c.set_line_width(10); c.arc(880, 250, 92, 0, 7); c.stroke()
+    c.set_line_width(7); c.move_to(880, 250); c.line_to(880, 185); c.stroke(); c.move_to(880, 250); c.line_to(925, 270); c.stroke()
+    # bookshelf with binders (light string on the shelf)
+    for sy in (600, 920):
+        x = 715
+        for col in ("#3a5a8c", "#c0443c", "#e0b040", "#4a8a5a", "#7a5a9a", "#3a5a8c", "#c0443c"):
+            h = rnd.randint(150, 185)
+            src(c, col); c.rectangle(x, sy - h, 48, h); c.fill()
+            src(c, "#ffffff", 0.55); c.rectangle(x + 10, sy - h + 25, 28, 14); c.fill()
+            x += 54
+        src(c, "#8a6a4a"); c.rectangle(700, sy, 380, 20); c.fill()
+        src(c, "#3a4a3a", 0.8); c.set_line_width(4)
+        c.move_to(700, sy - 185); c.curve_to(800, sy - 140, 950, sy - 140, 1080, sy - 190); c.stroke()
+    # warehouse corner: carton stack + pallet
+    for (x, y, w, h, col) in ((40, 1090, 230, 170, "#c99a62"), (60, 930, 200, 160, "#b98a52"), (90, 790, 170, 140, "#d3a86f"),
+                              (280, 1120, 170, 140, "#c08f57")):
+        src(c, col); c.rectangle(x, y, w, h); c.fill()
+        src(c, "#ead6a8", 0.8); c.rectangle(x + w * 0.42, y, w * 0.16, h); c.fill()
+    src(c, "#9c7a52"); c.rectangle(30, 1255, 440, 30); c.fill()
+    # christmas tree
+    src(c, "#2f7d4d")
+    for k in range(3):
+        y0 = 900 + k * 110
+        c.move_to(970, y0 - 60); c.line_to(1070, y0 + 120); c.line_to(870, y0 + 120); c.close_path(); c.fill()
+    src(c, "#8a5a3a"); c.rectangle(950, 1230, 40, 40); c.fill()
+    src(c, "#c0443c"); c.rectangle(925, 1255, 90, 40); c.fill()
     img = Image.frombuffer("RGBA", (bw, bh), bytes(s.get_data()), "raw", "BGRA", 0, 1).convert("RGB")
-    img = img.filter(ImageFilter.GaussianBlur(22))
+    img = img.filter(ImageFilter.GaussianBlur(16))
     arr = np.asarray(img.convert("RGBA"))[:, :, [2, 1, 0, 3]].copy()
     return cairo.ImageSurface.create_for_data(arr, cairo.FORMAT_ARGB32, bw, bh), arr
 
-# bokeh bulbs (in unscaled bg coordinates)
+
 def _bulbs():
+    cols = ["#ffd36b", "#ff5a4f", "#6bd88f", "#7fb8ff", "#ff9ad5", "#ffb347"]
     pts = []
-    cols = ["#ffd36b", "#ff5a4f", "#6bff8f", "#ffe9a8", "#ffb347", "#7fc8ff"]
-    for k, (y0, y1) in enumerate(((230, 320), (530, 600))):
-        for i in range(10):
-            u = i / 9
-            x = -40 + 600 * u
-            # cubic sag approximation
-            y = (1 - u) ** 3 * y0 + 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y1 + u ** 3 * (y0 + 10)
-            pts.append((x, y + 14, cols[(i + k * 3) % len(cols)], i * 1.7 + k))
-    for i in range(7):   # tree lights
-        pts.append((985 + (i * 37) % 110, 690 + i * 30, cols[i % len(cols)], i * 2.1))
+    def bez(p0, p1, p2, p3, u):
+        return tuple((1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u * u * cc + u ** 3 * d
+                     for a, b, cc, d in zip(p0, p1, p2, p3))
+    k = 0
+    for (p0, p1, p2, p3, n) in (((50, 150), (200, 200), (450, 200), (650, 150), 12),
+                                ((700, 415), (800, 460), (950, 460), (1080, 410), 7),
+                                ((700, 735), (800, 780), (950, 780), (1080, 730), 7)):
+        for i in range(n):
+            x, y = bez(p0, p1, p2, p3, (i + 0.5) / n)
+            pts.append((x, y + 12, cols[k % len(cols)], k * 1.3)); k += 1
+    for i in range(8):
+        pts.append((900 + (i * 53) % 150, 920 + i * 38, cols[i % len(cols)], i * 2.1))
     return pts
 BULBS = _bulbs()
 
@@ -274,9 +291,9 @@ BULBS = _bulbs()
 def draw_background(ctx, cam, t):
     z, f, (dx, dy) = cam
     par = 0.22
-    s = 1.0 + 0.18 * (z - 0.8)
+    s = 1.0 + 0.12 * (z - 0.8)
     ox = -(f[0] - MEDIUM[1][0]) * z * par
-    oy = -(f[1] - MEDIUM[1][1]) * z * par
+    oy = -(f[1] - MEDIUM[1][1]) * z * par * 0.6
     ctx.save()
     ctx.translate(W / 2 + ox + dx * 0.5, H / 2 + oy + dy * 0.5)
     ctx.scale(s, s)
@@ -284,14 +301,14 @@ def draw_background(ctx, cam, t):
     ctx.save(); ctx.scale(1 / BG_SCALE, 1 / BG_SCALE)
     ctx.set_source_surface(BG_SURF, 0, 0); ctx.paint(); ctx.restore()
     for (x, y, col, ph) in BULBS:
-        tw = 0.65 + 0.35 * math.sin(t * 2.2 + ph)
-        r = 26
-        g = cairo.RadialGradient(x, y, 0, x, y, r * 2.2)
+        tw = 0.7 + 0.3 * math.sin(t * 2.2 + ph)
+        r = 22
+        g = cairo.RadialGradient(x, y, 0, x, y, r * 2)
         cr, cg, cb, _ = hexc(col)
-        g.add_color_stop_rgba(0, cr, cg, cb, 0.85 * tw)
-        g.add_color_stop_rgba(0.35, cr, cg, cb, 0.55 * tw)
+        g.add_color_stop_rgba(0, cr, cg, cb, 0.9 * tw)
+        g.add_color_stop_rgba(0.4, cr, cg, cb, 0.55 * tw)
         g.add_color_stop_rgba(1, cr, cg, cb, 0)
-        ctx.set_source(g); ctx.arc(x, y, r * 2.2, 0, 7); ctx.fill()
+        ctx.set_source(g); ctx.arc(x, y, r * 2, 0, 7); ctx.fill()
     ctx.restore()
 
 # ---------------------------------------------------------------- chef
@@ -350,235 +367,252 @@ def chef_state(t):
     return st
 
 
-def draw_eye(ctx, cx, cy, side, st, t):
-    rx, ry = 142, 120
+# ---------------------------------------------------------------- shared face (reference style)
+CHEF_LOOK = dict(skin="#e2a67e", sh="#c98c66", hair="#383432", side="#8f8b87", brow="#2b2726", iris="#5b3a22",
+                 lips="#8a3a32", wrinkles=True, blush=False, style="chef")
+KEVIN_LOOK = dict(skin="#dfa27a", sh="#c78a62", hair="#6e4a2e", side="#6e4a2e", brow="#5a3a20", iris="#4a2c18",
+                  lips="#8a3a32", wrinkles=False, blush=True, style="kevin")
+EYE_Y = -35
+
+
+def head_path(ctx, puff=0.0):
+    w = 168 + 16 * puff
+    ctx.move_to(0, -208)
+    ctx.curve_to(150, -208, 172, -120, 170, -20)
+    ctx.curve_to(w, 80, 145, 168, 62, 196)
+    ctx.curve_to(22, 208, -22, 208, -62, 196)
+    ctx.curve_to(-145, 168, -w, 80, -170, -20)
+    ctx.curve_to(-172, -120, -150, -208, 0, -208)
+    ctx.close_path()
+
+
+def almond(ctx, cx, cy, hw, top, bot):
+    ctx.move_to(cx - hw, cy + 3)
+    ctx.curve_to(cx - hw * 0.55, cy - top * 1.25, cx + hw * 0.55, cy - top * 1.25, cx + hw, cy - 2)
+    ctx.curve_to(cx + hw * 0.55, cy + bot * 1.3, cx - hw * 0.55, cy + bot * 1.3, cx - hw, cy + 3)
+    ctx.close_path()
+
+
+def face_eye(ctx, cx, side, st, look, t):
+    cy = EYE_Y
+    op = st.get("open", 1.0)
+    hw, top, bot = 49, 29 * op, 21 * op
     lid = st["lidL"] if side < 0 else st["lidR"]
     low = st["lowL"] if side < 0 else st["lowR"]
-    # socket shadow
-    src(ctx, SKIN_SH, 0.55); ellipse(ctx, cx, cy + 6, rx + 22, ry + 18); ctx.fill()
-    ctx.save()
-    ellipse(ctx, cx, cy, rx, ry); ctx.clip()
-    src(ctx, "#fbfaf3"); ctx.paint()
-    # veins
-    if st["red"] > 0.01:
-        src(ctx, "#d83a3a", 0.75 * st["red"]); ctx.set_line_width(3)
-        for k in range(9):
-            a = k / 9 * 2 * math.pi + side
-            x0, y0 = cx + math.cos(a) * rx * 1.05, cy + math.sin(a) * ry * 1.05
-            ctx.move_to(x0, y0)
-            x1, y1 = cx + math.cos(a + 0.15) * rx * 0.55, cy + math.sin(a + 0.15) * ry * 0.55
-            ctx.curve_to(x0 * 0.6 + x1 * 0.4 + 10, y0 * 0.6 + y1 * 0.4, x1 - 8, y1 + 6, x1, y1)
-            ctx.stroke()
-        src(ctx, "#ff8080", 0.18 * st["red"]); ctx.paint()
-    # iris
-    px, py = st["pup"]
-    px += 0.015 * noise1(t * 2.0, side * 3)        # each pupil jitters on its own
-    ix, iy = cx + px * 66, cy + py * 50
-    g = cairo.RadialGradient(ix, iy, 8, ix, iy, 64)
-    g.add_color_stop_rgb(0, *hexc("#8cc0e0")[:3]); g.add_color_stop_rgb(1, *hexc("#2f6690")[:3])
-    ctx.set_source(g); ctx.arc(ix, iy, 64, 0, 7); ctx.fill_preserve()
-    src(ctx, "#1d3d58"); ctx.set_line_width(6); ctx.stroke()
-    src(ctx, "#0e0e12"); ctx.arc(ix, iy, 30 * st["dil"], 0, 7); ctx.fill()
-    src(ctx, "#ffffff", 0.95); ctx.arc(ix - 20, iy - 22, 13, 0, 7); ctx.fill()
-    src(ctx, "#ffffff", 0.8); ctx.arc(ix + 18, iy + 16, 6, 0, 7); ctx.fill()
-    # tear film
-    if st["wet"] > 0.01:
-        src(ctx, "#bfe6ff", 0.55 * st["wet"]); ellipse(ctx, cx, cy + ry - 10, rx * 0.8, 18 * st["wet"] + 2); ctx.fill()
-    # lid shadow
-    g = cairo.LinearGradient(0, cy - ry, 0, cy - ry + 60)
-    g.add_color_stop_rgba(0, 0.5, 0.3, 0.2, 0.35); g.add_color_stop_rgba(1, 0.5, 0.3, 0.2, 0.0)
-    ctx.set_source(g); ctx.rectangle(cx - rx, cy - ry, 2 * rx, 70); ctx.fill()
-    # upper lid
-    ye = cy - ry + lid * 2 * ry - 4
-    ctx.move_to(cx - rx - 20, cy - ry - 40)
-    ctx.line_to(cx - rx - 20, ye - 28)
-    ctx.curve_to(cx - rx * 0.5, ye + 22, cx + rx * 0.5, ye + 22, cx + rx + 20, ye - 28)
-    ctx.line_to(cx + rx + 20, cy - ry - 40); ctx.close_path()
-    src(ctx, LID); ctx.fill()
-    ctx.move_to(cx - rx - 20, ye - 28)
-    ctx.curve_to(cx - rx * 0.5, ye + 22, cx + rx * 0.5, ye + 22, cx + rx + 20, ye - 28)
-    src(ctx, INK); ctx.set_line_width(12 if lid > 0.05 else 0); ctx.stroke()
-    # lower lid
-    yl = cy + ry - low * ry
-    ctx.move_to(cx - rx - 20, cy + ry + 20); ctx.line_to(cx - rx - 20, yl + 20)
-    ctx.curve_to(cx - rx * 0.4, yl - 14, cx + rx * 0.4, yl - 14, cx + rx + 20, yl + 20)
-    ctx.line_to(cx + rx + 20, cy + ry + 20); ctx.close_path()
-    src(ctx, SKIN); ctx.fill()
-    ctx.move_to(cx - rx - 20, yl + 20)
-    ctx.curve_to(cx - rx * 0.4, yl - 14, cx + rx * 0.4, yl - 14, cx + rx + 20, yl + 20)
-    src(ctx, INK, 0.6); ctx.set_line_width(5); ctx.stroke()
-    ctx.restore()
-    ellipse(ctx, cx, cy, rx, ry); src(ctx, INK); ctx.set_line_width(9); ctx.stroke()
-    # eye bags
-    src(ctx, INK, 0.45); ctx.set_line_width(5)
-    ctx.move_to(cx - rx * 0.7, cy + ry + 22)
-    ctx.curve_to(cx - rx * 0.2, cy + ry + 48, cx + rx * 0.3, cy + ry + 46, cx + rx * 0.75, cy + ry + 18)
+    # crease above the eye
+    src(ctx, INK, 0.45); ctx.set_line_width(2.6 * LWS)
+    ctx.move_to(cx - hw * 0.8, cy - top - 8); ctx.curve_to(cx - 15, cy - top - 22, cx + 20, cy - top - 22, cx + hw * 0.85, cy - top - 6)
     ctx.stroke()
-
-
-def draw_brow(ctx, side, dy, ang):
-    cx, cy = side * 175, -205 + dy
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ang * side)
-    L = 160
-    pts_top, pts_bot = [], []
-    n = 14
-    for i in range(n + 1):
-        u = i / n
-        x = side * (-L + 2 * L * u)            # inner (-L*side) -> outer
-        thick = 46 * (1 - 0.55 * u) + 10
-        arch = -26 * math.sin(math.pi * (0.2 + 0.7 * u))
-        jag = (9 if i % 2 else -4) * (1 - u * 0.5)
-        pts_top.append((x, arch - thick * 0.6 - jag))
-        pts_bot.append((x, arch + thick * 0.45))
-    ctx.move_to(*pts_bot[0])
-    for p in pts_top:
-        ctx.line_to(*p)
-    for p in reversed(pts_bot):
-        ctx.line_to(*p)
-    ctx.close_path()
-    fill_stroke(ctx, "#4b4241", 7)
-    src(ctx, "#77706c", 0.8); ctx.set_line_width(4)
-    for i in range(2, n - 1, 2):
-        x, y = pts_top[i]
-        ctx.move_to(x, y + 18); ctx.line_to(x + side * 22, y + 4); ctx.stroke()
+    ctx.save(); almond(ctx, cx, cy, hw, top, bot); ctx.clip()
+    src(ctx, "#fdfcf8"); ctx.paint()
+    if st["red"] > 0.01:
+        src(ctx, "#d8443c", 0.8 * st["red"]); ctx.set_line_width(1.3)
+        for k in range(8):
+            a = k / 8 * 2 * math.pi + side
+            x0, y0 = cx + math.cos(a) * hw, cy + math.sin(a) * top
+            x1, y1 = cx + math.cos(a + 0.2) * hw * 0.5, cy + math.sin(a + 0.2) * top * 0.5
+            ctx.move_to(x0, y0); ctx.curve_to(x0 * 0.5 + x1 * 0.5 + 4, y0 * 0.5 + y1 * 0.5, x1, y1 + 3, x1, y1); ctx.stroke()
+        src(ctx, "#ff8a80", 0.15 * st["red"]); ctx.paint()
+    px, py = st["pup"]
+    px += 0.02 * noise1(t * 2.0, side * 3)
+    ix, iy = cx + px * 22, cy + 2 + py * 9
+    src(ctx, look["iris"]); ctx.arc(ix, iy, 19.5, 0, 7); ctx.fill()
+    src(ctx, "#1a120c"); ctx.arc(ix, iy, 9.5 * st["dil"], 0, 7); ctx.fill()
+    src(ctx, "#ffffff", 0.95); ctx.arc(ix - 6, iy - 7, 4.5, 0, 7); ctx.fill()
+    src(ctx, "#ffffff", 0.7); ctx.arc(ix + 6, iy + 6, 2.2, 0, 7); ctx.fill()
+    if st["wet"] > 0.01:
+        src(ctx, "#bfe6ff", 0.6 * st["wet"]); ellipse(ctx, cx, cy + bot, hw * 0.75, 5 * st["wet"] + 1); ctx.fill()
+    # upper lid
+    ye = cy - top * 1.1 + lid * (top + bot) * 1.15
+    ctx.move_to(cx - hw - 4, cy - top - 30); ctx.line_to(cx - hw - 4, ye + 6)
+    ctx.curve_to(cx - hw * 0.5, ye - 10, cx + hw * 0.5, ye - 10, cx + hw + 4, ye + 4)
+    ctx.line_to(cx + hw + 4, cy - top - 30); ctx.close_path()
+    src(ctx, look["sh"]); ctx.fill()
+    yl = cy + bot * 1.1 - low * bot * 1.6
+    ctx.move_to(cx - hw - 4, cy + bot + 30); ctx.line_to(cx - hw - 4, yl - 4)
+    ctx.curve_to(cx - hw * 0.4, yl + 6, cx + hw * 0.4, yl + 6, cx + hw + 4, yl - 4)
+    ctx.line_to(cx + hw + 4, cy + bot + 30); ctx.close_path()
+    src(ctx, look["skin"]); ctx.fill()
+    ctx.restore()
+    # lash line (follows the upper lid) + thin outline
+    almond(ctx, cx, cy, hw, top, bot); src(ctx, INK); ctx.set_line_width(2.2 * LWS); ctx.stroke()
+    ctx.save(); almond(ctx, cx, cy, hw + 3, top + 3, bot + 3); ctx.clip()
+    if lid < 0.04:
+        ctx.move_to(cx - hw, cy + 3)
+        ctx.curve_to(cx - hw * 0.55, cy - top * 1.25, cx + hw * 0.55, cy - top * 1.25, cx + hw, cy - 2)
+    else:
+        ctx.move_to(cx - hw - 4, ye + 6); ctx.curve_to(cx - hw * 0.5, ye - 10, cx + hw * 0.5, ye - 10, cx + hw + 4, ye + 4)
+    src(ctx, INK); ctx.set_line_width(5.5 * LWS); ctx.stroke()
     ctx.restore()
 
 
-def draw_mouth(ctx, st):
+def face_brow(ctx, side, dy, ang, look):
+    ctx.save(); ctx.translate(side * 72, -84 + dy); ctx.rotate(-ang * side * 0.8)
+    xi, xo = side * -46, side * 48
+    ctx.move_to(xi, 9)
+    ctx.curve_to(xi + side * 30, -16, xo - side * 30, -18, xo, -4)
+    ctx.curve_to(xo + side * 5, 2, xo + side * 2, 6, xo - side * 2, 6)
+    ctx.curve_to(xo - side * 30, -4, xi + side * 30, 0, xi, 13 + 9)
+    ctx.curve_to(xi - side * 6, 18, xi - side * 6, 10, xi, 9)
+    ctx.close_path()
+    src(ctx, look["brow"]); ctx.fill()
+    ctx.restore()
+
+
+def face_mouth(ctx, st, look):
     o, w, sm, pu = st["mouth_open"], st["mouth_w"], st["smile"], st["purse"]
-    cy = 248
+    cy = 98
+    lw = 2.4 * LWS
     if pu > 0.05:
-        r = 30 + 6 * pu
-        ellipse(ctx, 0, cy + 5, r + 16, r + 12); fill_stroke(ctx, "#d9776e", 7)
-        ellipse(ctx, 0, cy + 5, r * 0.55, r * 0.6); src(ctx, "#4a1414"); ctx.fill()
+        r = 10 + 3 * pu
+        ellipse(ctx, 0, cy, r + 6, r + 5); src(ctx, "#c86a5e"); ctx.fill_preserve(); src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+        ellipse(ctx, 0, cy, r * 0.5, r * 0.55); src(ctx, "#4a1414"); ctx.fill()
         return
-    hw = 88 * w
-    if o < 0.04:
-        ctx.move_to(-hw, cy - 10 * sm)
-        ctx.curve_to(-hw * 0.4, cy + 18 * sm, hw * 0.4, cy + 18 * sm, hw, cy - 10 * sm - (12 * sm if sm > 0 else 0))
-        src(ctx, INK); ctx.set_line_width(9); ctx.stroke()
+    hw = 33 * w
+    if o < 0.05:
+        ctx.move_to(-hw, cy - 6 * sm)
+        ctx.curve_to(-hw * 0.4, cy + 8 * sm, hw * 0.4, cy + 8 * sm, hw, cy - 6 * sm)
+        src(ctx, INK); ctx.set_line_width(3 * LWS); ctx.stroke()
         return
-    h = 14 + 115 * o
-    top = cy - 8
-    cy_ = top + 28 * max(0.0, -sm) - 10 * max(0.0, sm)      # frown pulls the corners down
-    bot = top + h * 1.05
-    ctx.move_to(-hw, cy_)
-    ctx.curve_to(-hw * 0.4, top - 4 * max(0.0, -sm), hw * 0.4, top - 4 * max(0.0, -sm), hw, cy_)
-    ctx.curve_to(hw * 0.95, cy_ + h * 0.55, hw * 0.6, bot, 0, bot)
-    ctx.curve_to(-hw * 0.6, bot, -hw * 0.95, cy_ + h * 0.55, -hw, cy_)
+    h = 6 + 44 * o
+    top = cy - 6
+    cyc = top + 9 * max(0.0, -sm) - 5 * max(0.0, sm)
+    bot = top + h
+    ctx.move_to(-hw, cyc)
+    ctx.curve_to(-hw * 0.4, top - 2, hw * 0.4, top - 2, hw, cyc)
+    ctx.curve_to(hw * 0.95, cyc + h * 0.6, hw * 0.55, bot, 0, bot)
+    ctx.curve_to(-hw * 0.55, bot, -hw * 0.95, cyc + h * 0.6, -hw, cyc)
     ctx.close_path()
     path = ctx.copy_path()
     ctx.save(); ctx.clip()
-    src(ctx, "#5a1a1e"); ctx.paint()
-    src(ctx, "#f4f1e6"); ctx.rectangle(-hw, top - 30, 2 * hw, 40 + 8 * o); ctx.fill()
-    src(ctx, "#c4505a"); ellipse(ctx, 0, top + h * 1.15, hw * 0.6, h * 0.35); ctx.fill()
+    src(ctx, "#6b1e1e"); ctx.paint()
+    src(ctx, "#fbfaf5"); ctx.rectangle(-hw, top - 10, 2 * hw, 14 + 2 * o); ctx.fill()
+    src(ctx, "#e07a7a"); ellipse(ctx, 0, bot + 2, hw * 0.55, h * 0.32); ctx.fill()
     ctx.restore()
-    ctx.new_path(); ctx.append_path(path)
-    src(ctx, INK); ctx.set_line_width(8); ctx.stroke()
+    ctx.new_path(); ctx.append_path(path); src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+
+
+def draw_face(ctx, st, look, t):
+    pf = st.get("puff", 0.0)
+    lw = 2.6 * LWS
+    # ears
+    for s in (-1, 1):
+        ellipse(ctx, s * 168, -5, 19, 32); src(ctx, look["skin"]); ctx.fill_preserve()
+        src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+        src(ctx, look["sh"]); ellipse(ctx, s * 170, -5, 8, 18); ctx.fill()
+    head_path(ctx, pf)
+    ctx.save(); ctx.clip_preserve()
+    src(ctx, look["skin"]); ctx.fill_preserve()
+    src(ctx, look["sh"], 0.55); ellipse(ctx, 215, 30, 110, 260); ctx.fill()      # side shading like the reference
+    src(ctx, look["sh"], 0.35); ellipse(ctx, 0, 230, 160, 50); ctx.fill()       # jaw shadow
+    if look["blush"]:
+        for s in (-1, 1):
+            src(ctx, "#e88a7a", 0.45); ellipse(ctx, s * 102, 42, 30, 16); ctx.fill()
+    for s in (-1, 1):   # puffed cheeks
+        if pf > 0.05:
+            src(ctx, "#e98c78", 0.4 * pf); ellipse(ctx, s * 112, 70, 50 * pf + 10, 40 * pf + 8); ctx.fill()
+    ctx.restore()
+    src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+    # hair
+    if look["style"] == "chef":
+        ctx.move_to(-170, -40); ctx.curve_to(-178, -150, -120, -222, 0, -224)
+        ctx.curve_to(120, -222, 178, -150, 170, -40)
+        ctx.line_to(152, -50); ctx.curve_to(150, -110, 130, -140, 95, -150)
+        ctx.curve_to(40, -162, -40, -162, -95, -150)
+        ctx.curve_to(-130, -140, -150, -110, -152, -50); ctx.close_path()
+        src(ctx, look["hair"]); ctx.fill_preserve(); src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+        for s in (-1, 1):
+            ctx.move_to(s * 170, -38); ctx.curve_to(s * 175, -90, s * 168, -130, s * 150, -150)
+            ctx.line_to(s * 140, -135); ctx.curve_to(s * 150, -110, s * 152, -80, s * 152, -48); ctx.close_path()
+            src(ctx, look["side"]); ctx.fill()
+        src(ctx, "#6a6563"); ctx.set_line_width(2.2 * LWS)
+        for k in range(4):
+            ctx.move_to(-60 + k * 30, -205); ctx.curve_to(-20 + k * 30, -222, 20 + k * 32, -224, 50 + k * 32, -212); ctx.stroke()
+        src(ctx, look["hair"]); ctx.set_line_width(3 * LWS)
+        ctx.move_to(10, -222); ctx.curve_to(50, -238, 90, -236, 110, -222); ctx.stroke()
+    else:
+        ctx.move_to(-172, -30); ctx.curve_to(-185, -160, -110, -232, 0, -234)
+        ctx.curve_to(115, -232, 185, -160, 172, -30)
+        ctx.line_to(156, -40); ctx.curve_to(152, -100, 130, -130, 70, -128)
+        ctx.curve_to(20, -150, -20, -150, -40, -132)
+        ctx.curve_to(-110, -140, -150, -100, -156, -40); ctx.close_path()
+        src(ctx, look["hair"]); ctx.fill_preserve(); src(ctx, INK); ctx.set_line_width(lw); ctx.stroke()
+        src(ctx, "#8e6a48"); ctx.set_line_width(3 * LWS)
+        for k in range(4):
+            ctx.move_to(-40 + k * 25, -140); ctx.curve_to(-10 + k * 28, -200, 30 + k * 28, -220, 70 + k * 25, -215); ctx.stroke()
+        src(ctx, look["hair"]); ctx.set_line_width(5 * LWS)          # forelock strand sticking up
+        ctx.move_to(20, -228); ctx.curve_to(60, -270, 110, -268, 140, -248); ctx.stroke()
+        ctx.move_to(40, -230); ctx.curve_to(70, -258, 100, -258, 120, -246); ctx.stroke()
+    # forehead lines (chef)
+    if look["wrinkles"]:
+        raise_ = clamp(-st["browR"][0] / 25)
+        src(ctx, INK, 0.12 + 0.35 * raise_); ctx.set_line_width(2.4 * LWS)
+        for k, yy in enumerate((-118, -134)):
+            ctx.move_to(-60 + k * 10, yy + 4); ctx.curve_to(-20, yy - 5 - 4 * raise_, 20, yy - 5 - 4 * raise_, 60 - k * 10, yy + 3); ctx.stroke()
+    face_eye(ctx, -70, -1, st, look, t)
+    face_eye(ctx, 70, 1, st, look, t)
+    face_brow(ctx, -1, *st["browL"], look)
+    face_brow(ctx, 1, *st["browR"], look)
+    # nose
+    src(ctx, look["sh"], 0.8); ellipse(ctx, 2, 50, 19, 13); ctx.fill()
+    src(ctx, "#ffffff", 0.25); ellipse(ctx, -3, 45, 7, 4); ctx.fill()
+    src(ctx, INK, 0.55); ctx.set_line_width(2.2 * LWS)
+    ctx.move_to(10, -5); ctx.curve_to(16, 15, 22, 35, 16, 50); ctx.stroke()
+    for s in (-1, 1):
+        src(ctx, "#7a3a28", 0.75); ellipse(ctx, s * 9, 58, 4.5, 2.6); ctx.fill()
+    if look["wrinkles"]:
+        src(ctx, INK, 0.35); ctx.set_line_width(2.4 * LWS)
+        for s in (-1, 1):
+            ctx.move_to(s * 30, 52); ctx.curve_to(s * 48, 70, s * 52, 92, s * 46, 116); ctx.stroke()
+            ctx.move_to(s * 58, EYE_Y + 32); ctx.curve_to(s * 70, EYE_Y + 38, s * 85, EYE_Y + 38, s * 98, EYE_Y + 30); ctx.stroke()
+            ctx.move_to(s * 30, 140); ctx.curve_to(s * 34, 150, s * 32, 158, s * 26, 164); ctx.stroke()
+    face_mouth(ctx, st, look)
+
+
+def fill_stroke(ctx, fill, lw=2.6, line=None):
+    src(ctx, fill); ctx.fill_preserve()
+    if lw > 0:
+        src(ctx, line or INK); ctx.set_line_width(lw * LWS); ctx.stroke()
+    else:
+        ctx.new_path()
+
+
+CHEF_S = 2.2
 
 
 def draw_chef(ctx, st, t, body=True):
-    ctx.save(); ctx.rotate(st["tilt"])
-    pf = st["puff"]
+    ctx.save(); ctx.rotate(st["tilt"]); ctx.scale(CHEF_S, CHEF_S)
+    L = CHEF_LOOK
+    fst = dict(st)
+    fst["browL"] = (st["browL"][0] / CHEF_S, st["browL"][1])
+    fst["browR"] = (st["browR"][0] / CHEF_S, st["browR"][1])
     if body:
-        # jacket + shirt + tie
-        ctx.move_to(-640, 1300); ctx.line_to(-600, 640)
-        ctx.curve_to(-560, 520, -380, 470, -170, 440)
-        ctx.line_to(170, 440); ctx.curve_to(380, 470, 560, 520, 600, 640); ctx.line_to(640, 1300); ctx.close_path()
-        fill_stroke(ctx, "#2e3a55", 9)
-        ctx.move_to(-190, 430); ctx.line_to(190, 430); ctx.line_to(120, 900); ctx.line_to(-120, 900); ctx.close_path()
-        fill_stroke(ctx, "#f6f6f2", 8)
-        ctx.move_to(-38, 520); ctx.line_to(38, 520); ctx.line_to(62, 860); ctx.line_to(0, 930); ctx.line_to(-62, 860); ctx.close_path()
-        fill_stroke(ctx, "#c0292b", 7)
-        for (x, y) in ((0, 600), (-22, 690), (24, 760), (-6, 840)):
-            src(ctx, "#2e8b57"); ctx.arc(x, y, 9, 0, 7); ctx.fill()
-            src(ctx, "#ffffff"); ctx.arc(x + 12, y + 4, 4, 0, 7); ctx.fill()
-        for s in (-1, 1):   # collar points
-            ctx.move_to(s * 30, 470); ctx.line_to(s * 200, 420); ctx.line_to(s * 150, 560); ctx.close_path()
-            fill_stroke(ctx, "#ffffff", 7)
-            ctx.move_to(s * 120, 540); ctx.line_to(s * 330, 500); ctx.line_to(s * 250, 820); ctx.close_path()
-            fill_stroke(ctx, "#25304a", 7)
-    # neck
-    ctx.rectangle(-170, 330, 340, 140); fill_stroke(ctx, SKIN_SH, 0)
-    # ears
-    for s in (-1, 1):
-        ellipse(ctx, s * 382, 10, 58, 90); fill_stroke(ctx, SKIN, 8)
-        ctx.arc(s * 382, 10, 30, 0, 7); src(ctx, SKIN_SH); ctx.fill()
-    # head
-    w = 375 + 30 * pf
-    ctx.move_to(0, -440)
-    ctx.curve_to(230, -440, 370, -300, 375, -80)
-    ctx.curve_to(380, 120, w - 30, 330, 205, 412)
-    ctx.curve_to(120, 458, -120, 458, -205, 412)
-    ctx.curve_to(-(w - 30), 330, -380, 120, -375, -80)
-    ctx.curve_to(-370, -300, -230, -440, 0, -440)
-    ctx.close_path()
-    ctx.save(); ctx.clip_preserve()
-    src(ctx, SKIN); ctx.fill_preserve()
-    g = cairo.RadialGradient(-80, -160, 120, 0, 0, 470)
-    g.add_color_stop_rgba(0, 1, 1, 1, 0); g.add_color_stop_rgba(1, *hexc(SKIN_SH)[:3], 0.9)
-    ctx.set_source(g); ctx.fill()
-    src(ctx, "#ffffff", 0.35); ellipse(ctx, -110, -360, 120, 45); ctx.fill()
-    ctx.restore()
-    src(ctx, INK); ctx.set_line_width(9); ctx.stroke()
-    # side hair
-    for s in (-1, 1):
-        ctx.move_to(s * 330, -260)
-        for i in range(7):
-            y = -260 + i * 45
-            ctx.line_to(s * (395 + (i % 2) * 22), y + 22); ctx.line_to(s * 360, y + 45)
-        ctx.line_to(s * 345, 70); ctx.close_path()
-        fill_stroke(ctx, "#9a9aa0", 6)
-    # forehead wrinkles (deepen with raised brow)
-    raise_ = clamp(-st["browR"][0] / 60)
-    src(ctx, INK, 0.25 + 0.45 * raise_); ctx.set_line_width(6)
-    for k, yy in enumerate((-300, -345, -390)):
-        ctx.move_to(-140 + k * 15, yy + 10); ctx.curve_to(-50, yy - 12 - 10 * raise_, 50, yy - 12 - 10 * raise_, 150 - k * 15, yy + 8)
-        ctx.stroke()
-    # eyes + brows
-    draw_eye(ctx, -170, -40, -1, st, t)
-    draw_eye(ctx, 170, -40, 1, st, t)
-    draw_brow(ctx, -1, *st["browL"])
-    draw_brow(ctx, 1, *st["browR"])
-    # cheeks
-    for s in (-1, 1):
-        src(ctx, "#ee8d7a", 0.35 + 0.25 * pf); ellipse(ctx, s * (250 + 20 * pf), 175, 80 + 40 * pf, 55 + 35 * pf); ctx.fill()
-        if pf > 0.2:
-            src(ctx, INK, 0.5 * pf); ctx.set_line_width(5)
-            ctx.arc(s * (250 + 20 * pf), 175, 95 + 30 * pf, math.pi / 2 - 0.6 if s > 0 else math.pi / 2 + 0.1,
-                    math.pi / 2 - 0.1 if s > 0 else math.pi / 2 + 0.6)
-            ctx.stroke()
-    # mouth (under mustache)
-    draw_mouth(ctx, st)
-    # nose
-    ellipse(ctx, 0, 95, 80, 70); fill_stroke(ctx, "#eaa583", 8)
-    src(ctx, "#ffffff", 0.45); ellipse(ctx, -25, 70, 22, 14); ctx.fill()
-    for s in (-1, 1):
-        src(ctx, "#7a3a2a"); ellipse(ctx, s * 30, 135, 15, 9); ctx.fill()
-    # mustache
-    lift = 18 * st["mouth_open"] + 10 * st["purse"]
-    ctx.move_to(0, 150 - lift * 0.3)
-    ctx.curve_to(70, 118, 170, 128, 215, 178 - lift * 0.5)
-    ctx.curve_to(240, 205, 232, 238, 210, 246 - lift)
-    ctx.curve_to(190, 222, 110, 206, 0, 210 - lift)
-    ctx.curve_to(-110, 206, -190, 222, -210, 246 - lift)
-    ctx.curve_to(-232, 238, -240, 205, -215, 178 - lift * 0.5)
-    ctx.curve_to(-170, 128, -70, 118, 0, 150 - lift * 0.3)
-    ctx.close_path(); fill_stroke(ctx, "#6e625a", 8)
-    src(ctx, "#9b8f86", 0.9); ctx.set_line_width(4)
-    for x in (-160, -110, -60, 60, 110, 160):
-        ctx.move_to(x, 160); ctx.line_to(x * 1.08, 200 - lift * 0.5); ctx.stroke()
-    # chin line
-    src(ctx, INK, 0.4); ctx.set_line_width(5)
-    ctx.move_to(-60, 395); ctx.curve_to(-20, 410, 20, 410, 60, 395); ctx.stroke()
+        ctx.rectangle(-52, 140, 104, 140); fill_stroke(ctx, L["sh"], 2.6)
+        ctx.move_to(-270, 760); ctx.line_to(-258, 350)
+        ctx.curve_to(-248, 292, -185, 268, -66, 252); ctx.line_to(66, 252)
+        ctx.curve_to(185, 268, 248, 292, 258, 350); ctx.line_to(270, 760); ctx.close_path()
+        fill_stroke(ctx, "#f4f4f1", 2.6)
+        src(ctx, "#d9dde3", 0.9); ctx.move_to(150, 280); ctx.curve_to(230, 300, 255, 330, 262, 400); ctx.line_to(266, 760); ctx.line_to(170, 760); ctx.close_path(); ctx.fill()
+        src(ctx, INK, 0.5); ctx.set_line_width(2.4 * LWS)
+        for s in (-1, 1):
+            ctx.move_to(s * 190, 320); ctx.curve_to(s * 185, 450, s * 188, 600, s * 195, 760); ctx.stroke()
+        # tie
+        ctx.move_to(-17, 262); ctx.line_to(17, 262); ctx.line_to(13, 292); ctx.line_to(-13, 292); ctx.close_path()
+        fill_stroke(ctx, "#1e2a4a", 2.2)
+        ctx.move_to(-13, 292); ctx.line_to(13, 292); ctx.line_to(24, 640); ctx.line_to(0, 672); ctx.line_to(-24, 640); ctx.close_path()
+        fill_stroke(ctx, "#1e2a4a", 2.2)
+        for s in (-1, 1):   # collar
+            ctx.move_to(s * 10, 262); ctx.line_to(s * 66, 244); ctx.line_to(s * 80, 300); ctx.line_to(s * 22, 300); ctx.close_path()
+            fill_stroke(ctx, "#ffffff", 2.4)
+    draw_face(ctx, fst, L, t)
     ctx.restore()
 
 # ---------------------------------------------------------------- kevin
 BOXES = [  # (x, y, w, h, color) in Kevin-local coords, bottom first
-    (130, 220, 210, 125, "#c89b63"),
-    (140, 100, 190, 120, "#b5854f"),
-    (120, -15, 215, 115, "#d4aa72"),
-    (150, -125, 180, 110, "#c08c52"),
+    (130, 220, 210, 125, "#c99a62"),
+    (140, 100, 190, 120, "#b98a52"),
+    (120, -15, 215, 115, "#d3a86f"),
+    (150, -125, 180, 110, "#c08f57"),
     (135, -235, 200, 110, "#cfa36a"),
 ]
 
@@ -588,14 +622,13 @@ def kevin_state(t):
     if t < 13.3 or t >= 21.0:
         return st
     st["visible"] = True
-    walk_end = KEVIN_STOP
-    if t < walk_end:
-        u = (t - 13.3) / (walk_end - 13.3)
-        st["x"] = -760 * (1 - u) + 0 * u - 40 * (1 - u) * u
+    if t < KEVIN_STOP:
+        u = (t - 13.3) / (KEVIN_STOP - 13.3)
+        st["x"] = -760 * (1 - u) - 40 * (1 - u) * u
         st["step"] = (t - 13.3) * 2.0
         st["bob"] = -abs(math.sin(st["step"] * math.pi)) * 14
     else:
-        st["bob"] = 3 * math.sin((t - walk_end) * 2.5)
+        st["bob"] = 3 * math.sin((t - KEVIN_STOP) * 2.5)
     st["blink"] = kf(t, [(KEVIN_BLINK - 0.06, 0.0), (KEVIN_BLINK, 1.0), (KEVIN_BLINK + 0.22, 1.0), (KEVIN_BLINK + 0.34, 0.0)])
     st["startle"] = kf(t, [(BOX_FALL - 0.05, 0.0), (BOX_FALL + 0.08, 1.0), (BOX_FALL + 0.6, 1.0), (BOX_FALL + 0.9, 0.0)])
     st["angry"] = ramp(t, 19.2, 19.45)
@@ -605,108 +638,73 @@ def kevin_state(t):
 
 
 def box_pose(i, t):
-    """Box offset (dx, dy, rot) after the fall begins."""
     if t < BOX_FALL:
-        sway = 0.0
-        return (0.0, 0.0, sway)
+        return (0.0, 0.0, 0.0)
     u = t - BOX_FALL
     vx = [-60, 140, -220, 260, -40][i]
     vy = [-150, -380, -560, -700, -900][i]
     w_ = [1.2, -2.0, 2.6, -3.1, 3.8][i]
-    g = 2600
-    dy = vy * u + 0.5 * g * u * u
+    dy = vy * u + 0.5 * 2600 * u * u
     return (vx * u, min(dy, 1600), w_ * u)
 
 
+SHIRT, SHIRT_SH = "#93b8e4", "#7a9fcf"
+
+
 def draw_kevin(ctx, st, t):
-    lw = 7
+    global LWS
     s = st["startle"]
+    L = KEVIN_LOOK
     ctx.save(); ctx.translate(0, st["bob"] - 45 * s)
     hold = st["arms_up"] < 0.5
-    # legs
-    for k, sx in enumerate((-50, 50)):
+    for k, sx in enumerate((-50, 50)):        # legs
         ph = math.sin(st["step"] * math.pi + k * math.pi)
         ctx.save(); ctx.translate(sx, 470); ctx.rotate(0.28 * ph)
-        ctx.rectangle(-36, 0, 72, 320); fill_stroke(ctx, "#3b5b8c", lw)
-        ellipse(ctx, 18, 330, 55, 26); fill_stroke(ctx, "#2b2b2b", lw)
+        ctx.rectangle(-38, 0, 76, 320); fill_stroke(ctx, "#2f3f5f", 3)
+        ellipse(ctx, 16, 330, 52, 24); fill_stroke(ctx, "#2b2522", 3)
         ctx.restore()
-    # torso: hoodie + vest
-    ctx.move_to(-125, 140); ctx.curve_to(-150, 300, -140, 420, -120, 490)
-    ctx.line_to(120, 490); ctx.curve_to(140, 420, 150, 300, 125, 140); ctx.close_path()
-    fill_stroke(ctx, "#7d8a96", lw)
-    ctx.move_to(-115, 170); ctx.line_to(-40, 160); ctx.line_to(-30, 480); ctx.line_to(-118, 480); ctx.close_path()
-    fill_stroke(ctx, "#f08a24", lw)
-    ctx.move_to(115, 170); ctx.line_to(40, 160); ctx.line_to(30, 480); ctx.line_to(118, 480); ctx.close_path()
-    fill_stroke(ctx, "#f08a24", lw)
-    src(ctx, "#e8f0f0"); ctx.rectangle(-116, 380, 84, 20); ctx.fill(); ctx.rectangle(32, 380, 84, 20); ctx.fill()
-    # boxes (behind arms when holding)
+    ctx.rectangle(-34, 95, 68, 60); fill_stroke(ctx, L["sh"], 3)
+    ctx.move_to(-128, 175); ctx.curve_to(-140, 300, -136, 420, -122, 495)
+    ctx.line_to(122, 495); ctx.curve_to(136, 420, 140, 300, 128, 175)
+    ctx.curve_to(100, 150, 60, 140, 0, 140); ctx.curve_to(-60, 140, -100, 150, -128, 175); ctx.close_path()
+    fill_stroke(ctx, SHIRT, 3)
+    src(ctx, SHIRT_SH, 0.9); ctx.move_to(60, 150); ctx.curve_to(110, 160, 132, 220, 134, 300); ctx.line_to(124, 492); ctx.line_to(70, 492); ctx.close_path(); ctx.fill()
+    for sgn in (-1, 1):
+        ctx.move_to(sgn * 4, 145); ctx.line_to(sgn * 52, 138); ctx.line_to(sgn * 40, 190); ctx.close_path(); fill_stroke(ctx, SHIRT, 2.6)
+    src(ctx, INK, 0.5); ctx.set_line_width(2.4 * LWS); ctx.move_to(0, 160); ctx.line_to(0, 490); ctx.stroke()
     for i, (bx, by, bw, bh, col) in enumerate(BOXES):
         dx, dy, rot = box_pose(i, t)
         ctx.save(); ctx.translate(bx + bw / 2 + dx, by + bh / 2 + dy + 45 * s); ctx.rotate(rot)
-        ctx.rectangle(-bw / 2, -bh / 2, bw, bh); fill_stroke(ctx, col, lw)
-        src(ctx, "#ead9ab", 0.85); ctx.rectangle(-bw * 0.08, -bh / 2, bw * 0.16, bh); ctx.fill()
-        src(ctx, INK, 0.5); ctx.set_line_width(4); ctx.move_to(-bw * 0.35, bh * 0.15); ctx.line_to(-bw * 0.15, bh * 0.15); ctx.stroke()
+        ctx.rectangle(-bw / 2, -bh / 2, bw, bh); fill_stroke(ctx, col, 3)
+        src(ctx, "#ecdcae", 0.9); ctx.rectangle(-bw * 0.08, -bh / 2, bw * 0.16, bh); ctx.fill()
+        src(ctx, "#000000", 0.08); ctx.rectangle(bw * 0.2, -bh / 2, bw * 0.3, bh); ctx.fill()
         ctx.restore()
-    # arms
     def arm(x0, y0, x1, y1, x2, y2):
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         ctx.move_to(x0, y0); ctx.curve_to(x1, y1, x1, y1, x2, y2)
-        src(ctx, INK); ctx.set_line_width(52); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke_preserve()
-        src(ctx, "#7d8a96"); ctx.set_line_width(38); ctx.stroke()
-        ctx.arc(x2, y2, 27, 0, 7); fill_stroke(ctx, "#f1c6a4", lw)
+        src(ctx, INK); ctx.set_line_width(50 + 6 * LWS); ctx.stroke_preserve()
+        src(ctx, SHIRT); ctx.set_line_width(50); ctx.stroke()
+        ctx.arc(x2, y2, 26, 0, 7); fill_stroke(ctx, L["skin"], 3)
     if hold:
-        arm(-110, 170, -60, 330, 128, 300)
-        arm(110, 170, 360, 230, 335, 120)
+        arm(-110, 180, -60, 330, 128, 300)
+        arm(110, 180, 360, 230, 335, 120)
     else:
         a = st["arms_up"]
-        arm(-110, 170, -230, 110 - 60 * a, -250, -40 - 60 * a)
-        arm(110, 170, 230, 110 - 60 * a, 250, -40 - 60 * a)
-    # head
-    ctx.save(); ctx.translate(0, 0)
-    ellipse(ctx, -108, 10, 24, 36); fill_stroke(ctx, "#f1c6a4", lw)
-    ellipse(ctx, 108, 10, 24, 36); fill_stroke(ctx, "#f1c6a4", lw)
-    ctx.rectangle(-40, 100, 80, 50); fill_stroke(ctx, "#e5b08c", 0)
-    ellipse(ctx, 0, 0, 105, 122); fill_stroke(ctx, "#f1c6a4", lw)
-    # hair (spikier when startled)
-    sp = 1 + 0.6 * s
-    ctx.move_to(-112, -10)
-    pts = [(-120, -70), (-95, -125 * sp), (-60, -110), (-40, -160 * sp), (0, -125), (30, -165 * sp), (55, -118), (95, -140 * sp), (90, -95), (120, -70), (112, -10)]
-    for x, y in pts:
-        ctx.line_to(x, y)
-    ctx.curve_to(80, -70, 20, -80, -10, -60); ctx.curve_to(-40, -80, -90, -60, -112, -10)
-    ctx.close_path(); fill_stroke(ctx, "#6b3f22", lw)
-    # eyes
-    big = 1 + 0.35 * s
-    for sx in (-40, 40):
-        ellipse(ctx, sx, 0, 28 * big, 34 * big); fill_stroke(ctx, "#ffffff", 6)
-        if st["blink"] < 0.5:
-            src(ctx, "#2a1a14"); ctx.arc(sx + 4, 4, 12 / big, 0, 7); ctx.fill()
-            src(ctx, "#ffffff"); ctx.arc(sx, -2, 4, 0, 7); ctx.fill()
-        if st["blink"] > 0.01:
-            b = st["blink"]
-            ctx.save(); ellipse(ctx, sx, 0, 28, 34); ctx.clip()
-            src(ctx, "#e5b08c"); ctx.rectangle(sx - 30, -36, 60, 72 * b); ctx.fill(); ctx.restore()
-            src(ctx, INK); ctx.set_line_width(6)
-            yb = -34 + 68 * b
-            ctx.move_to(sx - 28, yb - 4); ctx.curve_to(sx - 10, yb + 8, sx + 10, yb + 8, sx + 28, yb - 4); ctx.stroke()
-    # brows
+        arm(-110, 180, -230, 110 - 60 * a, -250, -40 - 60 * a)
+        arm(110, 180, 230, 110 - 60 * a, 250, -40 - 60 * a)
     an = st["angry"]
-    src(ctx, "#4a2a16"); ctx.set_line_width(10); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
-    for sgn in (-1, 1):
-        lift = -18 * s
-        ctx.move_to(sgn * 18, -46 + lift + 10 * an); ctx.line_to(sgn * 66, -54 + lift - 12 * an); ctx.stroke()
-    # freckles + nose
-    src(ctx, "#c9835a", 0.7)
-    for (x, y) in ((-60, 40), (-48, 50), (-70, 52), (60, 40), (48, 50), (70, 52)):
-        ctx.arc(x, y, 3.5, 0, 7); ctx.fill()
-    src(ctx, INK, 0.7); ctx.set_line_width(5); ctx.move_to(0, 25); ctx.curve_to(10, 45, 6, 52, -6, 52); ctx.stroke()
-    # mouth
-    m = max(st["mouth"], 0.8 * s)
-    if m < 0.05:
-        ctx.move_to(-22, 80); ctx.curve_to(-8, 86, 8, 86, 22, 80); src(ctx, INK); ctx.set_line_width(6); ctx.stroke()
-    else:
-        ellipse(ctx, 0, 84, 22 + 8 * m, 8 + 26 * m); fill_stroke(ctx, "#5a1a1e", 6)
+    fst = dict(lidL=st["blink"] * 1.05, lidR=st["blink"] * 1.05, lowL=0.05, lowR=0.05,
+               pup=(0.15 - 0.15 * s, 0.0), dil=1.0 - 0.3 * s, open=1.0 + 0.35 * s,
+               browL=(-14 * s - 4 * an, 0.45 * an - 0.25 * s), browR=(-14 * s - 4 * an, 0.45 * an - 0.25 * s),
+               mouth_open=max(st["mouth"], 0.8 * s), mouth_w=0.85, smile=0.15 - 0.6 * an, purse=0.0,
+               puff=0.0, red=0.0, wet=0.0)
+    keep = LWS; LWS = keep * 1.7
+    ctx.save(); ctx.translate(0, -30); ctx.scale(0.8, 0.8)
+    draw_face(ctx, fst, L, t)
     ctx.restore()
+    LWS = keep
     ctx.restore()
+
 
 # ---------------------------------------------------------------- effects
 def draw_snowflake(ctx, x, y, r, rot, alpha=1.0):
@@ -783,78 +781,85 @@ def draw_frost(ctx, t):
     g.add_color_stop_rgba(0, 1, 1, 1, 0); g.add_color_stop_rgba(1, 0.85, 0.93, 1, 0.75 * f)
     ctx.set_source(g); ctx.paint()
 
-# ---------------------------------------------------------------- text overlays
+# ---------------------------------------------------------------- text overlays (reference style)
+MONT = str(ROOT / "fonts" / "Montserrat-VF.ttf")
+NUNI = str(ROOT / "fonts" / "Nunito-VF.ttf")
 _fonts = {}
-def font(path, size):
-    k = (path, size)
+def font(path, size, weight=b"Black"):
+    k = (path, size, weight)
     if k not in _fonts:
-        _fonts[k] = ImageFont.truetype(path, size)
+        f = ImageFont.truetype(path, size)
+        try:
+            f.set_variation_by_name(weight)
+        except Exception:
+            pass
+        _fonts[k] = f
     return _fonts[k]
 
-YELLOW = (255, 212, 0)
+YELLOW = (255, 217, 59)
+RED = (226, 54, 43)
 
 
-def text_center(draw, cx, y, s, f, fill=(255, 255, 255), stroke=10, scol=(20, 14, 10)):
+def text_center(draw, cx, y, s, f, fill=(255, 255, 255), stroke=0, scol=(20, 14, 10)):
     w = draw.textlength(s, font=f)
     draw.text((cx - w / 2, y), s, font=f, fill=fill, stroke_width=stroke, stroke_fill=scol)
 
 
+def red_box(img, rows, cy_top, alpha=1.0, pop=1.0, pad=34):
+    """rows: [(text, color, size)] -> red rounded box like the reference title card."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    fonts = [font(MONT, int(sz * pop)) for _, _, sz in rows]
+    widths = [d.textlength(tx, font=f) for (tx, _, _), f in zip(rows, fonts)]
+    heights = [f.size * 1.08 for f in fonts]
+    bw = max(widths) + 2 * pad; bh = sum(heights) + pad * 1.2
+    cx = 520
+    x0, y0 = cx - bw / 2, cy_top
+    d.rounded_rectangle((x0 + 6, y0 + 8, x0 + bw + 6, y0 + bh + 8), radius=26, fill=(0, 0, 0, 70))
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=26, fill=RED + (255,))
+    y = y0 + pad * 0.5
+    for (tx, col, _), f, w, h in zip(rows, fonts, widths, heights):
+        d.text((cx - w / 2, y), tx, font=f, fill=col)
+        y += h
+    if alpha < 1:
+        layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha)))
+    img.alpha_composite(layer)
+
+
 def draw_overlays(img, t):
-    d = ImageDraw.Draw(img)
-    # Scene 1 title
     if t < 2.35:
-        a = ramp(t, 0.0, 0.12) * (1 - ramp(t, 2.0, 2.35))
-        pop = 1 + 0.25 * (1 - ramp(t, 0.0, 0.18))
-        size = int(118 * pop)
-        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        text_center(ld, 520, 190, "SCHAFFST", font(FONT_BLACK, size), stroke=12)
-        text_center(ld, 520, 190 + size * 1.1, "DU ES?", font(FONT_BLACK, size), fill=YELLOW, stroke=12)
-        if a < 1:
-            layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
-        img.alpha_composite(layer)
-    # countdown badge
+        a = ramp(t, 0.0, 0.1) * (1 - ramp(t, 2.0, 2.35))
+        pop = 1 + 0.18 * (1 - ramp(t, 0.0, 0.2))
+        red_box(img, [("SCHAFFST", (255, 255, 255), 104), ("DU ES?", YELLOW, 104)], 170, a, pop)
     cv = countdown_value(t)
     if cv is not None and t < 18.6:
         app = ramp(t, 2.0, 2.25)
         fade = 1 - ramp(t, 18.3, 18.6)
-        base_d = d
         layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         tick = (t - 2.0) % 1.0
-        pulse = 1 + (0.22 if cv <= 3 else 0.1) * math.exp(-tick * 8)
+        pulse = 1 + (0.2 if cv <= 3 else 0.08) * math.exp(-tick * 8)
         if t >= 17.0:
-            pulse = 1 + 0.25 * math.exp(-(t - 17.0) * 6)
-        bw, bh = 360 * app, 300 * app
+            pulse = 1 + 0.22 * math.exp(-(t - 17.0) * 6)
+        bw, bh = 330 * app, 290 * app
         cx, cy = 520, 300
-        col = (200, 30, 35, 235) if cv <= 3 else (24, 22, 26, 215)
-        d.rounded_rectangle((cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2), radius=40, fill=col,
-                            outline=(255, 255, 255, 255), width=6)
+        col = RED + (250,) if cv <= 3 else (28, 25, 24, 235)
+        d.rounded_rectangle((cx - bw / 2 + 6, cy - bh / 2 + 8, cx + bw / 2 + 6, cy + bh / 2 + 8), radius=30, fill=(0, 0, 0, 70))
+        d.rounded_rectangle((cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2), radius=30, fill=col)
         if app > 0.6:
-            f = font(FONT_BLACK, int(180 * pulse))
+            f = font(MONT, int(190 * pulse))
             s = str(cv)
-            w = d.textlength(s, font=f)
-            bb = f.getbbox(s)
-            d.text((cx - w / 2, cy - 40 - (bb[1] + bb[3]) / 2), s, font=f, fill=(255, 255, 255), stroke_width=8, stroke_fill=(10, 8, 8))
+            w = d.textlength(s, font=f); bb = f.getbbox(s)
+            d.text((cx - w / 2, cy - 38 - (bb[1] + bb[3]) / 2), s, font=f, fill=(255, 255, 255))
             lab = "NICHT BLINZELN" if cv > 0 else "GEBLINZELT!"
-            text_center(d, cx, cy + 86, lab, font(FONT_BOLD, 28), fill=YELLOW if cv > 0 else (255, 255, 255), stroke=5)
+            text_center(d, cx, cy + 82, lab, font(MONT, 30, b"ExtraBold"), fill=YELLOW if cv > 3 else (255, 255, 255))
         if fade < 1:
             layer.putalpha(layer.getchannel("A").point(lambda v: int(v * fade)))
         img.alpha_composite(layer)
-        d = base_d
-    # scene 6 question
     if t >= 23.6:
         a = ramp(t, 23.6, 23.8)
-        pop = 1 + 0.2 * (1 - ramp(t, 23.6, 23.85))
-        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        ld.rounded_rectangle((90, 150, 950, 470), radius=44, fill=(20, 18, 22, 210), outline=(255, 212, 0, 255), width=6)
-        text_center(ld, 520, 185, "EHRLICH:", font(FONT_BLACK, int(84 * pop)), fill=YELLOW, stroke=8)
-        text_center(ld, 520, 290, "Bei welcher", font(FONT_BLACK, int(70 * pop)), stroke=8)
-        text_center(ld, 520, 375, "Sekunde?", font(FONT_BLACK, int(70 * pop)), stroke=8)
-        if a < 1:
-            layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
-        img.alpha_composite(layer)
+        pop = 1 + 0.15 * (1 - ramp(t, 23.6, 23.85))
+        red_box(img, [("EHRLICH:", YELLOW, 84), ("BEI WELCHER", (255, 255, 255), 74), ("SEKUNDE?", (255, 255, 255), 74)], 150, a, pop)
     draw_subtitles(img, t)
 
 
@@ -865,38 +870,40 @@ def draw_subtitles(img, t):
         shown = [i for i, wt in enumerate(L["times"]) if t >= wt]
         if not shown:
             continue
-        f = font(FONT_BLACK, 78)
-        d = ImageDraw.Draw(img)
-        space = d.textlength(" ", font=f) * 1.8
-        words = L["words"]
-        # layout all words (stable positions), max width 820, centred at x=500
+        f = font(NUNI, 70)
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        space = d.textlength(" ", font=f)
+        words = [w.upper() for w in L["words"]]
         lines, cur, curw = [], [], 0
-        for i, w in enumerate(words):
-            ww = d.textlength(w.upper(), font=f)
-            if cur and curw + space + ww > 820:
+        for i, w in enumerate(words):        # chunks of max 2-3 words, like the reference
+            ww = d.textlength(w, font=f)
+            if cur and (curw + space + ww > 640 or len(cur) >= 3):
                 lines.append(cur); cur, curw = [], 0
             cur.append((i, ww)); curw += (space if len(cur) > 1 else 0) + ww
         lines.append(cur)
-        y0 = 1470
         last = max(shown)
-        for li, ln in enumerate(lines):
-            if last not in [i for i, _ in ln]:
-                continue                      # rolling: only the line being spoken
-            tw = sum(w for _, w in ln) + space * (len(ln) - 1)
-            x = 500 - tw / 2
-            y = y0
-            for i, ww in ln:
-                if i in shown:
-                    age = t - L["times"][i]
-                    pop = 1 + 0.12 * math.exp(-age * 14)
-                    fs = font(FONT_BLACK, int(78 * pop))
-                    col = YELLOW if i == L["key"] else (255, 255, 255)
-                    wws = d.textlength(words[i].upper(), font=fs)
-                    d.text((x + ww / 2 - wws / 2, y - (fs.size - 78) / 2), words[i].upper(), font=fs, fill=col,
-                           stroke_width=9, stroke_fill=(15, 10, 8))
-                x += ww + space
-        if L["who"] == "kevin":
-            text_center(d, 500, y0 - 62, "KEVIN", font(FONT_BOLD, 38), fill=(240, 138, 36), stroke=6)
+        ln = next(l for l in lines if last in [i for i, _ in l])
+        vis = [(i, ww) for i, ww in ln if i in shown]
+        tw = sum(w for _, w in vis) + space * (len(vis) - 1)
+        y = 1440
+        x = 500 - tw / 2
+        d.rounded_rectangle((x - 30, y - 14, x + tw + 30, y + 92), radius=22, fill=(30, 26, 24, 225))
+        for i, ww in vis:
+            col = YELLOW if i == L["key"] else (255, 255, 255)
+            age = t - L["times"][i]
+            dy = -10 * math.exp(-age * 16)
+            d.text((x, y + dy), words[i], font=f, fill=col)
+            x += ww + space
+        who = L["who"]
+        lab = "KEVIN" if who == "kevin" else "CHEF"
+        lf = font(MONT, 30, b"ExtraBold")
+        lw_ = d.textlength(lab, font=lf)
+        bgc = (127, 224, 192, 255) if who == "kevin" else (240, 128, 58, 255)
+        fg = (30, 40, 36) if who == "kevin" else (255, 255, 255)
+        d.rounded_rectangle((500 - lw_ / 2 - 18, y - 58, 500 + lw_ / 2 + 18, y - 14), radius=22, fill=bgc)
+        d.text((500 - lw_ / 2, y - 54), lab, font=lf, fill=fg)
+        img.alpha_composite(layer)
         break
 
 # ---------------------------------------------------------------- frame
@@ -907,7 +914,9 @@ def render_frame(t):
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(surf)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    global LWS
     cam = camera(t)
+    LWS = (1.0 / cam[0]) ** 0.6
     draw_background(ctx, cam, t)
     # Kevin (behind chef)
     ks = kevin_state(t)
@@ -926,7 +935,7 @@ def render_frame(t):
     ctx.scale(lean, lean)
     draw_chef(ctx, st, t)
     ctx.restore()
-    mouth_screen = world_to_screen((0, 255), cam)
+    mouth_screen = world_to_screen((0, 216), cam)
     draw_wind(ctx, t, mouth_screen)
     fl = snow_flake_pos(t, mouth_screen)
     if fl:
@@ -939,7 +948,7 @@ def render_frame(t):
         d = ImageDraw.Draw(img)
         a = 1 - ramp(t, KEVIN_BLINK + 0.35, KEVIN_BLINK + 0.6)
         ksx, ksy = world_to_screen((KEVIN_WORLD_STOP[0], KEVIN_WORLD_STOP[1] + 200), cam)
-        f = font(FONT_BLACK, int(70 * (1 + 0.3 * math.exp(-(t - KEVIN_BLINK) * 10))))
+        f = font(MONT, int(72 * (1 + 0.3 * math.exp(-(t - KEVIN_BLINK) * 10))))
         d.text((ksx - d.textlength("KLACK!", font=f) / 2, ksy), "KLACK!", font=f, fill=(255, 255, 255, int(255 * a)), stroke_width=8, stroke_fill=(20, 14, 10, int(255 * a)))
     draw_overlays(img, t)
     return img.convert("RGB")

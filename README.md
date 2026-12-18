@@ -81,7 +81,7 @@ python3 render.py preview 5 30 # Standbilder
 ## blinzeln-video.mp4 (Cartoon-Mitmach-Video)
 
 **Idee:** „Wer blinzelt, arbeitet an Heiligabend.“ – der Chef starrt den Zuschauer an, Countdown 15 → 0,
-Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · gezeichneter Cartoon-Look (pycairo) · keine Musik.
+Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · flacher Cartoon-Look nach den Referenzbildern (pycairo; Montserrat + Nunito, SIL OFL) · keine Musik.
 
 | Zeit | Szene |
 |---|---|
