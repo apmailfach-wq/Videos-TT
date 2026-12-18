@@ -1,4 +1,4 @@
-"""Voices (edge-tts) + synthesized sound effects -> build/blinzeln/audio.wav, timings.json, envelope.json."""
+"""Voices (ElevenLabs-Takes in voices/, sonst edge-tts) + synthesized sound effects -> build/blinzeln/audio.wav, timings.json, envelope.json."""
 import asyncio, json, os, ssl, subprocess, sys
 from pathlib import Path
 
@@ -25,6 +25,33 @@ LINES = [
     (19.30, KEVIN, "Ich hab doch gar nicht mitgespielt!", "+18%", "+14Hz", "+20%", "plain"),
     (21.40, CHEF, "Und du… hast auch geblinzelt.", "-12%", "-6Hz", "-20%", "whisper"),
 ]
+
+
+VOICES = Path(__file__).resolve().parent / "voices"      # ElevenLabs-Takes: c1 c2 c3 c4 k1 c5 (.mp3)
+IDS = ["c1", "c2", "c3", "c4", "k1", "c5"]
+MAXLEN = {"c1": 2.15, "c2": 2.4, "c3": 2.0, "c4": 0.9, "k1": 2.0, "c5": 2.45}   # Platz im Timing
+EL_FX = {
+    "strict": "highpass=f=60,acompressor=threshold=-20dB:ratio=2.5:makeup=2",
+    "low": "highpass=f=55,acompressor=threshold=-24dB:ratio=2:makeup=3",
+    "plain": "highpass=f=60",
+    "shout": "highpass=f=90,acompressor=threshold=-20dB:ratio=4:makeup=2,aecho=0.8:0.5:45:0.18",
+    "whisper": "highpass=f=150,acompressor=threshold=-34dB:ratio=3:makeup=6",
+}
+
+
+def guess_words(x, text):
+    """Word timings from the audio itself: spread words (by letters) over the voiced parts."""
+    hop = SR // 100
+    e = np.array([np.sqrt(np.mean(x[k:k + hop] ** 2)) for k in range(0, len(x) - hop, hop)])
+    voiced = e > max(0.02, 0.12 * e.max())
+    cum = np.cumsum(voiced) / max(1, voiced.sum())
+    toks = text.split(" ")
+    w = np.array([max(2, sum(c.isalnum() for c in t)) for t in toks], float)
+    starts = np.concatenate([[0], np.cumsum(w)[:-1]]) / w.sum()
+    ends = np.cumsum(w) / w.sum()
+    def at(frac):
+        return float(np.searchsorted(cum, frac + 1e-6) * hop / SR)
+    return [{"text": t, "start": 0.0 if i == 0 else at(a), "end": at(b)} for i, (t, a, b) in enumerate(zip(toks, starts, ends))]
 
 
 async def synth(i, voice, text, rate, pitch, vol):
@@ -140,13 +167,21 @@ async def main():
     voice_ch = {"chef": np.zeros(tlen(DUR), np.float32), "kevin": np.zeros(tlen(DUR), np.float32)}
     timings = []
     for i, (st, voice, text, rate, pitch, vol, fx) in enumerate(LINES):
-        mp3, words = await synth(i, voice, text, rate, pitch, vol)
-        x = decode(mp3, FX[fx])
-        if fx == "whisper":
-            x = whisperize(x)
+        el = VOICES / f"{IDS[i]}.mp3"
+        if el.exists():
+            x = decode(el, EL_FX[fx])
+            if len(x) / SR > MAXLEN[IDS[i]]:          # zu lang -> leicht schneller, Tonhöhe bleibt
+                tempo = min(1.35, len(x) / SR / MAXLEN[IDS[i]])
+                x = decode(el, EL_FX[fx] + f",atempo={tempo:.3f}")
+            words = guess_words(x, text)
+        else:
+            mp3, words = await synth(i, voice, text, rate, pitch, vol)
+            x = decode(mp3, FX[fx])
+            if fx == "whisper":
+                x = whisperize(x)
         x = x / (np.abs(x).max() + 1e-9) * (0.95 if fx == "shout" else 0.8 if fx != "whisper" else 0.6)
         # word timing relative to trimmed clip: shift by first word offset
-        off = words[0]["start"] if words else 0.0
+        off = words[0]["start"] if words and not el.exists() else 0.0
         for w in words:
             w["start"] = max(0.0, w["start"] - off); w["end"] -= off
         who = "kevin" if voice == KEVIN else "chef"
