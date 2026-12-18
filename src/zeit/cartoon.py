@@ -259,6 +259,8 @@ def hand(ctx, u, skin, lw, pose='relax', spread=0.0):
     fingers, +x = thumb side.  u ~ wrist radius.
     poses: relax, grip (wrapped around a held prop), fist, point, open."""
     shade = mix(skin, (0.45, 0.15, 0.1, 1), 0.18)
+    if pose == 'hidden':   # hand is covered by a held prop (glove puppet etc.)
+        return
     if pose == 'open':
         sp = 0.35 + 0.25 * spread
         fingers = [(-sp * 1.15, 2.35), (-sp * 0.35, 2.55), (sp * 0.45, 2.45)]

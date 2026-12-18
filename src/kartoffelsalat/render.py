@@ -1,9 +1,12 @@
-"""KARTOFFELSALAT-KRIEG – TikTok cartoon sketch (~29 s, 9:16), format "Weihnachtsmarkt".
+"""KARTOFFELSALAT-KRIEG v2 – TikTok cartoon sketch (~49 s, 9:16), format "Weihnachtsmarkt".
+
+v2: POV ribbon hook (as in Wandergeschenk), bowls slam in frame 1; new outside ending: Kevin swigs OMAS
+EIERLIKÖR, mimics Oma and Tante with glove puppets, the window opens ("Kevin… is das MEIN Eierlikör?!"),
+drunk toast, window slammed, roof snow buries him.
 
 Heiligabend. Oma (MAYO) and Tante (ESSIG & ÖL) slam their potato salads on the table, Kevin sits in
 the middle: "Oh nein… nicht schon wieder." Bowls advance like chess pieces, RUNDE 38, lightning
 between the two women. "KEVIN! Entscheide dich!" – "Ich… hab Nudelsalat mitgebracht." – "RAUS."
-Outside in the snow Kevin happily eats his Nudelsalat, inside the war goes on.
 Question card: TEAM MAYO oder TEAM ESSIG?
 
 python3 render.py                    # -> ../../kartoffelsalat.mp4
@@ -47,35 +50,53 @@ OUT_MP4 = os.path.join(ROOT, 'kartoffelsalat.mp4')
 SR = ZT.SR
 
 # ------------------------------------------------------------------ timeline
-SLAM = 0.40                   # both bowls hit the table
-K1 = 0.45                     # "[sigh] Oh nein… nicht schon wieder."  (Oh 1.17, -> 3.81)
-SH_OMA = 3.85
-O1 = 3.90                     # "Kartoffelsalat ohne Mayo ist kein Kartoffelsalat!"  (-> 7.58)
-SH_TANTE = 7.65
-R1 = 7.70                     # "Mayo ist was für Leute, die nicht kochen können!"  (-> 10.58)
-SH_WAR = 10.70                # wide, RUNDE 38
-BELL = 10.80
-O2 = 11.55                    # "In MEINEM Haus wird Mayo gegessen!"  (-> 14.27)
-R2 = 14.35                    # "Das Haus ist auch MEIN Erbe!"  (-> 16.75)
-SH_DUO = 16.85
-DUO = 16.95                   # both: "KEVIN! Entscheide dich!"  (-> 19.03)
-K2 = 19.35                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.87, -> 22.63)
-REVEAL = 20.80
-FREEZE = 22.72                # record scratch, deadpan stare
-RAUS = 23.45                  # both: "RAUS."  (-> 24.57)
-SH_OUT = 24.85
-REPLAY = 25.30                # muffled o1 through the window, cut before the last word
-REPLAY_CUT = 2.36
-BITE = 27.10
-CARD = 25.70
-END = 29.60
+SLAM = 0.0                    # both bowls hit the table in the very first frame
+K1 = 0.05                     # "[sigh] Oh nein… nicht schon wieder."  (Oh 0.77, -> 3.41)
+SH_OMA = 3.45
+O1 = 3.50                     # "Kartoffelsalat ohne Mayo ist kein Kartoffelsalat!"  (-> 7.18)
+SH_TANTE = 7.25
+R1 = 7.30                     # "Mayo ist was für Leute, die nicht kochen können!"  (-> 10.18)
+SH_WAR = 10.30                # wide, RUNDE 38
+BELL = 10.40
+O2 = 11.15                    # "In MEINEM Haus wird Mayo gegessen!"  (-> 13.87)
+R2 = 13.95                    # "Das Haus ist auch MEIN Erbe!"  (-> 16.35)
+SH_DUO = 16.45
+DUO = 16.55                   # both: "KEVIN! Entscheide dich!"  (-> 18.63)
+K2 = 18.95                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.47, -> 22.23)
+REVEAL = 20.40
+FREEZE = 22.32                # record scratch, deadpan stare
+RAUS = 23.05                  # both: "RAUS."  (-> 24.17)
+# --- outside (v2): Eierlikör, glove puppets, window, drunk congratulation, snow avalanche
+SH_OUT = 24.45
+LAND = 24.70                  # Kevin lands in the snow
+BOTTLE = 24.85                # pulls OMAS EIERLIKÖR out of the hoodie
+SWIG = 25.15                  # big swig (-> 26.05)
+AHH = 25.95                   # sigh from k1 as "Ahhh"
+PLANT = 26.15                 # bottle into the snow
+SH_PUP = 26.45                # medium shot, glove puppets pop on
+K3 = 26.70                    # Kevin as Oma: "Ohne Mayo is des kein Kartoffelsalat!"  (-> 29.94)
+K4 = 30.05                    # Kevin as Tante: "Mayo is für Leude, die nich kochn könn!"  (-> 33.21)
+BONK = K4 + 2.40              # Tante puppet bonks Oma puppet on "könn!"
+HIC1 = 33.30
+SH_WIN = 33.75                # wide again
+WOPEN = 33.95                 # window opens, both stare, crickets
+O5 = 34.50                    # Oma: "Kevin… is das MEIN Eierlikör?!"  (-> 38.37)
+TURN = 38.15                  # bottle up as a toast
+K5 = 38.45                    # drunk: "Frohe Weihnachten, ihr Hübschen! *hicks* …"  (-> 45.84)
+SHUT = 45.95                  # window slammed shut
+SNOWT = 46.10                 # roof snow falls (lands +0.3)
+HIC2 = 46.95
+CARD = 46.75
+END = 49.20
 
 VOICES = [('k1', 'kevin', 'k1.mp3', K1, None), ('o1', 'oma', 'o1.mp3', O1, None),
           ('r1', 'tante', 'r1.mp3', R1, None), ('o2', 'oma', 'o2.mp3', O2, None),
           ('r2', 'tante', 'r2.mp3', R2, None), ('o3', 'oma', 'o3.mp3', DUO, None),
           ('r3', 'tante', 'r3.mp3', DUO + 0.02, None), ('k2', 'kevin', 'k2.mp3', K2, None),
           ('o4', 'oma', 'o4.mp3', RAUS, None), ('r4', 'tante', 'r4.mp3', RAUS + 0.02, None),
-          ('o1r', 'oma', 'o1.mp3', REPLAY, REPLAY_CUT)]
+          ('k1a', 'kevin', 'k1.mp3', AHH, 0.55), ('k3', 'kevin', 'k3.mp3', K3, None),
+          ('k4', 'kevin', 'k4.mp3', K4, None), ('o5', 'oma', 'o5.mp3', O5, None),
+          ('k5', 'kevin', 'k5.mp3', K5, None)]
 
 
 def load_env():
@@ -190,7 +211,18 @@ def kevin(ctx, t, x=KEV_X, y=0, s=1.0, **kw):
         kw['mouth'] = mouth('kevin', t)
     kw.setdefault('squash', 1 + 0.012 * math.sin(t * 2.6))
     sw = kw.pop('sweat_amt', 0.0)
-    kw['head_extra'] = sweat_drops(sw, t)
+    ch = kw.pop('cheeks', 0.0)
+    drops = sweat_drops(sw, t)
+    if ch > 0:
+        def extra(c, cx, cy, rx, ry, lw):
+            for dx in (-0.48, 0.42):
+                ell(c, cx + dx * rx, cy + 0.32 * ry, 0.22 * rx, 0.13 * ry)
+                src(c, (0.95, 0.25, 0.25, 0.55 * ch))
+                c.fill()
+            drops(c, cx, cy, rx, ry, lw)
+        kw['head_extra'] = extra
+    else:
+        kw['head_extra'] = drops
     figure(ctx, KEVIN, x, y, s, **kw)
 
 
@@ -445,6 +477,114 @@ def hook_text(ctx, t):
     ctx.restore()
 
 
+HOOK_SMALL = 'POV'
+HOOK_L1 = [('Du sitzt zwischen', None)]
+HOOK_L2 = [('Team Mayo', C('#fff4cf')), (' und ', None), ('Team Essig', C('#45e39b'))]
+
+
+def _ribbon_line(ctx, segs, yc, size, maxw):
+    ctx.set_font_size(size)
+    total = sum(ctx.text_extents(sg).x_advance for sg, _ in segs)
+    if total > maxw:
+        size *= maxw / total
+        ctx.set_font_size(size)
+        total = sum(ctx.text_extents(sg).x_advance for sg, _ in segs)
+    ref = ctx.text_extents('Team')
+    y = yc - (ref.y_bearing + ref.height / 2)
+    x = -total / 2
+    pos = []
+    for sg, col in segs:
+        pos.append((x, sg, col))
+        x += ctx.text_extents(sg).x_advance
+    for x, sg, col in pos:                       # outlines first, then the fills
+        ctx.move_to(x, y)
+        ctx.text_path(sg)
+    src(ctx, (0.25, 0.05, 0.03, 1))
+    ctx.set_line_width(10)
+    ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+    ctx.stroke()
+    for x, sg, col in pos:
+        ctx.move_to(x, y)
+        ctx.text_path(sg)
+        if col is None:
+            gg = cairo.LinearGradient(0, y + ref.y_bearing, 0, y + ref.y_bearing + ref.height)
+            gg.add_color_stop_rgb(0, 1.0, 0.93, 0.6)
+            gg.add_color_stop_rgb(0.55, 0.96, 0.76, 0.25)
+            gg.add_color_stop_rgb(1, 0.8, 0.55, 0.12)
+            ctx.set_source(gg)
+        else:
+            src(ctx, col)
+        ctx.fill()
+
+
+def hook_ribbon(ctx, t):
+    """Hook as a red Christmas ribbon (as in Wandergeschenk): gold sentence on two lines,
+    'Team Mayo' cream, 'Team Essig' green, red 'POV' on a gold tag on top. Visible from frame 1."""
+    out = 1 - ss(CARD - 0.25, CARD, t)
+    if out <= 0.01:
+        return
+    k = lerp(0.82, 1.0, back_out(clamp(t / 0.25))) * out
+    cy = 378
+    ctx.save()
+    ctx.translate(W / 2, cy)
+    ctx.scale(k, k)
+    x0, x1, h = -412, 412, 176
+    for sx in (-1, 1):
+        xe = sx * 432
+        poly(ctx, [(sx * 360, -h / 2 + 22), (xe, -h / 2 + 22), (sx * 414, 6 + 22), (xe, h / 2 + 22),
+                   (sx * 360, h / 2 + 22)])
+        fs(ctx, C('#8f1d1d'), 6)
+    ctx.new_path()
+    ctx.move_to(x0, -h / 2)
+    ctx.curve_to(-140, -h / 2 - 14, 140, -h / 2 - 14, x1, -h / 2)
+    ctx.line_to(x1, h / 2)
+    ctx.curve_to(140, h / 2 - 14, -140, h / 2 - 14, x0, h / 2)
+    ctx.close_path()
+    g = cairo.LinearGradient(0, -h / 2, 0, h / 2)
+    g.add_color_stop_rgb(0, 0.88, 0.2, 0.2)
+    g.add_color_stop_rgb(0.5, 0.78, 0.1, 0.12)
+    g.add_color_stop_rgb(1, 0.6, 0.06, 0.08)
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    src(ctx, OUT)
+    ctx.set_line_width(6)
+    ctx.stroke()
+    for yy in (-h / 2 + 11, h / 2 - 11):
+        ctx.move_to(x0 + 10, yy)
+        ctx.curve_to(-140, yy - 14, 140, yy - 14, x1 - 10, yy)
+    src(ctx, C('#f2c14e'))
+    ctx.set_line_width(4)
+    ctx.stroke()
+    ctx.select_font_face('Inter', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    _ribbon_line(ctx, HOOK_L1, -38, 64, 760)
+    _ribbon_line(ctx, HOOK_L2, 34, 66, 770)
+    ty = -h / 2 - 22
+    for sx in (-1, 1):
+        ctx.save()
+        ctx.translate(0, ty + 4)
+        ctx.rotate(sx * 0.3)
+        ell(ctx, sx * 92, -4, 44, 24)
+        fs(ctx, C('#e5484d'), 5)
+        ctx.restore()
+    ctx.set_font_size(44)
+    pe = ctx.text_extents(HOOK_SMALL)
+    tw, th = pe.x_advance + 44, 60
+    rrect(ctx, -tw / 2, ty - th / 2, tw, th, 18)
+    tg = cairo.LinearGradient(0, ty - th / 2, 0, ty + th / 2)
+    tg.add_color_stop_rgb(0, 1.0, 0.9, 0.55)
+    tg.add_color_stop_rgb(1, 0.9, 0.66, 0.2)
+    ctx.set_source(tg)
+    ctx.fill_preserve()
+    src(ctx, OUT)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    ctx.move_to(-pe.x_advance / 2 - pe.x_bearing / 2, ty - (pe.y_bearing + pe.height / 2))
+    ctx.text_path(HOOK_SMALL)
+    src(ctx, C('#c8102e'))
+    ctx.fill()
+    ctx.restore()
+
+
 def round_card(ctx, t):
     lt = t - BELL
     if not 0 <= lt < 1.05:
@@ -547,7 +687,7 @@ def women_kw(t):
              expr='shout' if talking('tante', t) else idle, head_extra=anger_mark(w),
              brow_extra=14 if talking('tante', t) else 0)
     if t < SLAM + 0.1:  # putting the bowls down
-        a = lerp(90, 45, clamp(t / SLAM))
+        a = lerp(90, 45, clamp(t / max(SLAM, 0.1)))
         o.update(arm_f=(a, 20), arm_b=(a, 20), expr='smug')
         r.update(arm_f=(a, 20), arm_b=(a, 20), expr='smug')
     if SH_DUO <= t < K2:  # both point at Kevin
@@ -678,53 +818,378 @@ def snowfall(ctx, t, x0):
 
 
 WIN = (-20, -860, 480, 500)   # x0, y0, w, h of the window outside
+KX = -230.0                   # Kevin's spot in the snow
+BOTTLE_SNOW = (KX + 190, 6)   # where the bottle stands while the puppets play
+
+
+def eierlikoer(ctx, s=1.0, tilt=0.0):
+    """Bottle 'OMAS EIERLIKÖR', origin = grip point (middle of the body), neck up."""
+    ctx.save()
+    ctx.rotate(math.radians(tilt))
+    ctx.scale(s, s)
+    ctx.new_path()
+    ctx.move_to(-44, 92)
+    ctx.line_to(44, 92)
+    ctx.line_to(44, -40)
+    ctx.curve_to(44, -72, 18, -82, 17, -104)
+    ctx.line_to(17, -150)
+    ctx.line_to(-17, -150)
+    ctx.line_to(-17, -104)
+    ctx.curve_to(-18, -82, -44, -72, -44, -40)
+    ctx.close_path()
+    fs(ctx, C('#f7d25a'), 6)
+    rrect(ctx, -34, -44, 10, 120, 5)
+    src(ctx, (1, 1, 1, 0.5))
+    ctx.fill()
+    rrect(ctx, -20, -172, 40, 28, 6)
+    fs(ctx, C('#c8102e'), 5)
+    rrect(ctx, -42, -24, 84, 86, 9)
+    fs(ctx, C('#fbf6e9'), 4)
+    text(ctx, 'OMAS', 0, 4, 24, C('#c8102e'))
+    text(ctx, 'EIER-', 0, 30, 20, C('#2a2a2a'))
+    text(ctx, 'LIKÖR', 0, 53, 20, C('#2a2a2a'))
+    ctx.restore()
+
+
+CURLS = [(math.cos(a) * 64, math.sin(a) * 62, 22) for a in [math.pi * (1.0 + k / 9) for k in range(10)]]
+
+
+def puppet(ctx, who, m, rot=0.0, s=1.0, stars=0.0, t=0.0):
+    """Glove puppet on Kevin's hand; origin = wrist, upright, m = mouth 0..1."""
+    st = OMA if who == 'oma' else TANTE
+    ctx.save()
+    ctx.scale(s, s)
+    ctx.rotate(math.radians(rot))
+    ctx.new_path()                                   # sleeve over the hand
+    ctx.move_to(-50, 80)
+    ctx.curve_to(-58, 10, -54, -40, -40, -62)
+    ctx.line_to(40, -62)
+    ctx.curve_to(54, -40, 58, 10, 50, 80)
+    ctx.close_path()
+    fs(ctx, st['top'], 5)
+    ctx.move_to(-46, 66)
+    ctx.line_to(46, 66)
+    src(ctx, mix(st['top'], (0, 0, 0, 1), 0.3))
+    ctx.set_line_width(6)
+    ctx.stroke()
+    hy = -122
+    if who == 'oma':
+        ell(ctx, 0, hy - 66, 30, 24)
+        fs(ctx, st['hair'], 5)
+        ell(ctx, 0, hy, 64, 60)
+        fs(ctx, st['skin'], 5)
+        ctx.new_path()
+        ctx.arc(0, hy, 64, math.pi * 1.02, math.pi * 1.98)
+        ctx.curve_to(40, hy - 30, -40, hy - 30, -64, hy - 4)
+        ctx.close_path()
+        fs(ctx, st['hair'], 5)
+    else:
+        for dx, dy, r in CURLS:
+            ell(ctx, dx, hy + dy, r, r)
+            fs(ctx, st['hair'], 4)
+        ell(ctx, 0, hy, 62, 60)
+        fs(ctx, st['skin'], 5)
+        for dx, dy, r in CURLS[2:8]:
+            ell(ctx, dx * 0.8, hy + dy * 0.85, r * 0.8, r * 0.8)
+            fs(ctx, st['hair'], 4)
+    for ex in (-22, 22):                             # button eyes
+        ell(ctx, ex, hy - 6, 10, 12)
+        src(ctx, C('#1b1b1b'))
+        ctx.fill()
+        ell(ctx, ex + 3, hy - 10, 3, 3)
+        src(ctx, (1, 1, 1, 1))
+        ctx.fill()
+    if who == 'oma':
+        for ex in (-22, 22):
+            ell(ctx, ex, hy - 6, 19, 18)
+            src(ctx, OUT)
+            ctx.set_line_width(4)
+            ctx.stroke()
+        ctx.move_to(-4, hy - 6)
+        ctx.line_to(4, hy - 6)
+        ctx.stroke()
+    ell(ctx, -38, hy + 18, 12, 8)
+    ell(ctx, 38, hy + 18, 12, 8)
+    src(ctx, (1, 0.45, 0.45, 0.6))
+    ctx.fill()
+    mo = 5 + 24 * m
+    ell(ctx, 0, hy + 30 + mo * 0.3, 26, mo)
+    fs(ctx, C('#7a1f2b') if who == 'oma' else C('#c8102e'), 4)
+    if stars > 0:
+        for k in range(3):
+            a = t * 7 + k * TAU / 3
+            sx, sy = math.cos(a) * 70, hy - 80 + math.sin(a) * 18
+            poly(ctx, [(sx + 14 * math.cos(b) * (1 if j % 2 == 0 else 0.45),
+                        sy + 14 * math.sin(b) * (1 if j % 2 == 0 else 0.45))
+                       for j, b in enumerate([-math.pi / 2 + i * math.pi / 5 for i in range(10)])])
+            fs(ctx, C('#ffd23f', stars), 3, out=(0, 0, 0, stars))
+    ctx.restore()
+
+
+def snow_puff(ctx, x, y, t, t0, n=9, size=1.0):
+    lt = t - t0
+    if not 0 <= lt < 0.7:
+        return
+    a = 1 - lt / 0.7
+    rnd = random.Random(int(t0 * 100))
+    for k in range(n):
+        ang = math.pi + k * math.pi / (n - 1)
+        r = (60 + 260 * eo(clamp(lt / 0.5))) * size * rnd.uniform(0.7, 1.1)
+        ell(ctx, x + math.cos(ang) * r, y + math.sin(ang) * r * 0.45, 34 * size * a + 6, 30 * size * a + 6)
+        src(ctx, (1, 1, 1, 0.9 * a))
+        ctx.fill()
+
+
+def women_at_window(c, t):
+    x0, y0, ww, hh = WIN
+    nudel = ss(K5 + 5.84, K5 + 6.0, t)
+    lieb = ss(K5 + 3.6, K5 + 4.0, t) * (1 - nudel)
+    sq = O5 <= t < O5 + 4.2
+    ex_o = 'shout' if nudel > 0.5 else ('smirk' if lieb > 0.5 else ('bored' if t < K5 else 'surprised'))
+    ex_r = 'shout' if nudel > 0.5 else ('smirk' if lieb > 0.5 else ('bored' if t < K5 else 'surprised'))
+    s = 0.85
+    fy = -224
+    figure(c, OMA, x0 + 130, fy, s, face=-1, expr=ex_o, mouth=mouth('oma', t), blink=0.45 if sq else blink(t, 1.7),
+           look=(0.9, 0.1), arm_f=(140 if nudel > 0.5 else 30, 60), arm_b=(20, 60), brow_extra=12 if sq else 0,
+           head_extra=anger_mark(nudel), lean=6 if sq else 0)
+    figure(c, TANTE, x0 + ww - 120, fy, s, face=-1, expr=ex_r, mouth=0.0, blink=blink(t, 2.4),
+           look=(0.9, 0.1), arm_f=(140 if nudel > 0.5 else 30, 60), arm_b=(20, 60),
+           head_extra=anger_mark(nudel))
+
+
+def window_open(c, t, op, interior):
+    """Outside window with two sashes swinging outwards (op 0..1)."""
+    x0, y0, ww, hh = WIN
+    if op <= 0.01:
+        window(c, x0, y0, ww, hh, t, inside=interior)
+        return
+    rrect(c, x0 - 22, y0 - 22, ww + 44, hh + 44, 10)
+    fs(c, C('#f4efe6'), 6)
+    c.save()
+    rrect(c, x0, y0, ww, hh, 4)
+    c.clip()
+    c.rectangle(x0, y0, ww, hh)
+    src(c, C('#f2c97e'))
+    c.fill()
+    string_lights(c, x0 - 40, x0 + ww + 40, y0 + 40, t, sag=30)
+    women_at_window(c, t)
+    c.restore()
+    ang = op * math.radians(105)
+    for hx, d in ((x0, 1), (x0 + ww, -1)):
+        wdt = (ww / 2) * math.cos(ang) * d
+        sk = 28 * math.sin(ang)
+        poly(c, [(hx, y0), (hx + wdt, y0 - sk), (hx + wdt, y0 + hh + sk), (hx, y0 + hh)])
+        fs(c, C('#f4efe6'), 5)
+        if abs(wdt) > 30:
+            m = 14 * (1 if wdt > 0 else -1)
+            poly(c, [(hx + m, y0 + 14), (hx + wdt - m, y0 + 14 - sk * 0.8),
+                     (hx + wdt - m, y0 + hh - 14 + sk * 0.8), (hx + m, y0 + hh - 14)])
+            fs(c, (0.55, 0.7, 0.9, 0.55), 3)
+
+
+def mini_fight(c, t):
+    x0, y0, ww, hh = WIN
+    c.save()
+    c.translate(x0 + ww / 2, y0 + hh + 40)
+    c.scale(0.5, 0.5)
+    shake = math.sin(t * 16)
+    figure(c, OMA, -330, 0, 1.0, face=1, expr='shout', mouth=0.5 + 0.4 * math.sin(t * 9), look=(0.8, 0),
+           arm_f=(130 + 12 * shake, 70), arm_b=(20, 60), lean=10, blink=0.0)
+    figure(c, TANTE, 330, 0, 1.0, face=-1, expr='shout', mouth=0.5 + 0.4 * math.sin(t * 11),
+           look=(0.8, 0), arm_f=(130 - 12 * shake, 70), arm_b=(20, 60), lean=10, blink=0.0)
+    bolt(c, -260, HEAD_Y, 260, HEAD_Y, t, 1.0, seed=5)
+    rrect(c, -700, TABLE_Y - 30, 1400, 400, 10)
+    fs(c, C('#fbfbfb'), 8)
+    for x, kind in ((-120, 'mayo'), (120, 'oel')):
+        c.save()
+        c.translate(x, TABLE_Y + 10)
+        bowl(c, kind, 0.7)
+        c.restore()
+    c.restore()
+
+
+def kevin_out_kw(t):
+    """Kevin outside: returns (x, y, kw, bottle_in_snow, show_tag)."""
+    x, y = KX, 0.0
+    kw = dict(face=1, expr='bored', look=(0.6, -0.1), arm_f=(25, 40), arm_b=(-20, 40), blink=blink(t, 0.3))
+    snow_bottle = False
+    if t < LAND:
+        u = clamp((t - SH_OUT) / (LAND - SH_OUT))
+        x = lerp(760, KX, u)
+        y = -380 * math.sin(u * math.pi) * (1 - u * 0.3)
+        kw.update(expr='panic', arm_f=(160, 20), arm_b=(-160, -20), lean=-20 * (1 - u))
+        return x, y, kw, False
+    if t < LAND + 0.18:
+        kw['squash'] = 1 - 0.12 * math.sin(clamp((t - LAND) / 0.18) * math.pi)
+    def bottle(tilt=0.0, s=1.0):
+        return upright(lambda c: eierlikoer(c, s, tilt))
+    if BOTTLE <= t < SWIG:
+        u = back_out(clamp((t - BOTTLE) / 0.25))
+        kw.update(expr='smirk', look=(0.2, 0.3), arm_f=(lerp(20, 70, u), lerp(80, 60, u)), hold_f=bottle(s=1.1))
+    elif SWIG <= t < SWIG + 0.95:
+        u = ss(SWIG, SWIG + 0.2, t) * (1 - ss(SWIG + 0.75, SWIG + 0.95, t))
+        kw.update(expr='sip' if u > 0.5 else 'smirk', look=(0.3, -0.6), mouth=0.0,
+                  arm_f=(lerp(70, 128, u), lerp(60, 128, u)), hold_f=bottle(lerp(0, -118, u), 1.1),
+                  head_tilt=-14 * u)
+    elif SWIG + 0.95 <= t < PLANT + 0.2:
+        u = ss(PLANT, PLANT + 0.2, t)
+        kw.update(expr='grin', look=(0.0, 0.1), blink=0.45, cheeks=0.5,
+                  arm_f=(lerp(70, 40, u), lerp(60, 30, u)), hold_f=bottle(s=1.1) if u < 0.9 else None)
+        snow_bottle = u >= 0.9
+    elif t >= PLANT + 0.2:
+        snow_bottle = True
+        pup = back_out(clamp((t - SH_PUP) / 0.22))
+        kw.update(expr='smirk', cheeks=0.5, blink=0.3)
+        if t < SH_PUP:
+            kw.update(arm_f=(40, 30), arm_b=(-30, 30))
+        else:
+            wob = math.sin(t * 7)
+            k3 = K3 <= t < K4 - 0.1
+            k4 = K4 <= t < K4 + 3.3
+            mo = mouth('kevin', t)
+            rot_o = rot_r = 0.0
+            stars = 0.0
+            b = t - BONK
+            if 0 <= b < 0.3:
+                rot_r = -38 * math.sin(clamp(b / 0.3) * math.pi)
+            if b >= 0.1:
+                rot_o = 28 * math.exp(-(b - 0.1) * 3) * math.cos((b - 0.1) * 12)
+                stars = clamp(1 - (b - 1.2) / 0.3) if b < 1.5 else 0.0
+            frozen = WOPEN + 0.3 <= t < TURN
+            if frozen:
+                wob = 0.0
+            bob_o = 6 * math.sin(t * 18) * mo if k3 else 0.0
+            bob_r = 6 * math.sin(t * 18) * mo if k4 else 0.0
+            po = upright(lambda c: (c.translate(0, -bob_o), puppet(c, 'oma', mo if k3 else 0.0, rot_o - 6 * wob * (not k3),
+                                                                     pup, t=t)))
+            pr = upright(lambda c: (c.translate(0, -bob_r), puppet(c, 'tante', mo if k4 else 0.0, rot_r + 6 * wob * (not k4),
+                                                                     pup, stars=0.0, t=t)))
+            po_st = upright(lambda c: puppet(c, 'oma', 0.0, rot_o, pup, stars=stars, t=t))
+            kw.update(arm_f=(70, 100), arm_b=(-70, -100), hold_f=pr, hold_b=po_st if stars > 0 else po,
+                      hand_f='hidden', hand_b='hidden', mouth=mo * 0.35,
+                      look=(-0.7, -0.3) if k3 else ((0.7, -0.3) if k4 else (0.0, 0.0)))
+            if BONK + 0.15 <= t < HIC1 + 0.4:     # laughing
+                kw.update(expr='laugh', mouth=0.6 + 0.3 * math.sin(t * 20), lean=4 * math.sin(t * 9), cheeks=0.8,
+                          blink=0.6)
+            h = t - HIC1
+            if 0 <= h < 0.25:
+                y = -30 * math.sin(h / 0.25 * math.pi)
+                kw['expr'] = 'surprised'
+            if frozen:
+                kw.update(expr='nervous', mouth=0.0, look=(0.9, -0.3), sweat_amt=0.7, blink=0.0, lean=0)
+            if t >= TURN:   # drunk toast: bottle up, oma puppet waves
+                u = back_out(clamp((t - TURN) / 0.25))
+                snow_bottle = False
+                kw.update(arm_f=(lerp(70, 150, u), lerp(100, 15, u)), hold_f=bottle(-8 * math.sin(t * 3), 1.1),
+                          hand_f=None, arm_b=(-70 + 14 * math.sin(t * 8), -100), expr='grin', cheeks=0.9,
+                          blink=0.5, look=(0.8, -0.3), lean=7 * math.sin(t * 2.6), head_tilt=8 * math.sin(t * 2.1),
+                          mouth=mouth('kevin', t))
+                for hc in (K5 + 2.48, K5 + 4.96, HIC2):
+                    hh_ = t - hc
+                    if 0 <= hh_ < 0.25:
+                        y = -30 * math.sin(hh_ / 0.25 * math.pi)
+                if t >= SHUT:
+                    kw.update(expr='surprised', mouth=0.0, lean=0, head_tilt=0)
+    return x, y, kw, snow_bottle
+
+
+def snow_mound(c, t):
+    """After the roof avalanche: Kevin buried, hair tuft + hand with bottle stick out."""
+    h = t - HIC2
+    bump = math.sin(clamp(h / 0.25) * math.pi) if 0 <= h < 0.25 else 0.0
+    c.save()
+    c.translate(KX, 0)
+    c.scale(1 + 0.05 * bump, 1 - 0.07 * bump)
+    c.new_path()                                     # sleeve + hand + bottle sticking out
+    c.set_line_cap(cairo.LINE_CAP_ROUND)
+    c.move_to(80, -380)
+    c.line_to(130, -560)
+    src(c, OUT)
+    c.set_line_width(52)
+    c.stroke()
+    c.move_to(80, -380)
+    c.line_to(130, -560)
+    src(c, KEVIN['top'])
+    c.set_line_width(40)
+    c.stroke()
+    c.save()
+    c.translate(138, -650 - 30 * bump)
+    eierlikoer(c, 1.1, 8 * math.sin(t * 2))
+    c.restore()
+    ell(c, 132, -580, 30, 26)
+    fs(c, KEVIN['skin'], 5)
+    for k in range(5):                               # hair tuft
+        a = -math.pi / 2 + (k - 2) * 0.35
+        c.new_path()
+        c.move_to(-30 + k * 12, -470)
+        c.line_to(-30 + k * 12 + math.cos(a) * 70, -470 - 40 * bump + math.sin(a) * 70)
+        c.line_to(-18 + k * 12, -470)
+        c.close_path()
+        fs(c, KEVIN['hair'], 4)
+    c.new_path()                                     # the heap
+    c.move_to(-270, 10)
+    c.curve_to(-250, -260, -150, -470, 0, -480)
+    c.curve_to(150, -470, 250, -260, 270, 10)
+    c.close_path()
+    fs(c, C('#fbfdff'), 6)
+    for dx, dy, r in ((-150, -200, 60), (90, -300, 50), (170, -120, 70), (-60, -380, 40)):
+        ell(c, dx, dy, r, r * 0.6)
+        src(c, (0.8, 0.87, 0.95, 0.6))
+        c.fill()
+    c.restore()
 
 
 def shot_out(F, t):
-    cam = Cam(0, -600, 0.84)
+    medium = SH_PUP <= t < SH_WIN
+    cam = Cam(KX, -520, 1.08) if medium else Cam(0, -600, 0.84)
     F.draw(cam, lambda c: house_ext(c, t))
     F.blur(0.6)
-    x0, y0, ww, hh = WIN
-
-    def interior(c):
-        c.save()
-        c.translate(x0 + ww / 2, y0 + hh + 40)
-        c.scale(0.5, 0.5)
-        c.translate(0, 0)
-        # mini room: both still fighting
-        shake = math.sin(t * 16)
-        figure(c, OMA, -330, 0, 1.0, face=1, expr='shout', mouth=mouth('oma', t), look=(0.8, 0),
-               arm_f=(130 + 12 * shake, 70), arm_b=(20, 60), lean=10, blink=0.0)
-        figure(c, TANTE, 330, 0, 1.0, face=-1, expr='shout', mouth=0.5 + 0.4 * math.sin(t * 11),
-               look=(0.8, 0), arm_f=(130 - 12 * shake, 70), arm_b=(20, 60), lean=10, blink=0.0)
-        bolt(c, -260, HEAD_Y, 260, HEAD_Y, t, 1.0, seed=5)
-        rrect(c, -700, TABLE_Y - 30, 1400, 400, 10)
-        fs(c, C('#fbfbfb'), 8)
-        for x, kind in ((-120, 'mayo'), (120, 'oel')):
-            c.save()
-            c.translate(x, TABLE_Y + 10)
-            bowl(c, kind, 0.7)
-            c.restore()
-        c.restore()
+    op = ss(WOPEN, WOPEN + 0.3, t) * (1 - ss(SHUT, SHUT + 0.1, t))
+    kx, ky, kkw, snow_bottle = kevin_out_kw(t)
+    buried = t >= SNOWT + 0.3
     lt = t - SH_OUT
-    bite = ss(BITE - 0.25, BITE, t) * (1 - ss(BITE + 0.35, BITE + 0.6, t))
-    bite2 = ss(BITE + 1.0, BITE + 1.25, t) * (1 - ss(BITE + 1.6, BITE + 1.85, t))
-    b = max(bite, bite2)
-    happy = t >= BITE + 0.35
-    chewing = BITE + 0.3 < t < BITE + 2.6
-    land = clamp(lt / 0.25)
-    kx = -300.0
-    ky = -40 * math.sin(land * math.pi) if lt < 0.25 else 0.0
 
     def draw(c):
-        window(c, x0, y0, ww, hh, t, inside=interior)
-        shadow(c, kx, 4, 150)
-        kevin(c, t, kx, y=ky, face=1, expr=('chew' if chewing else 'grin') if happy else 'bored',
-              mouth=(0.25 + 0.25 * math.sin(t * 18)) if chewing else 0.0,
-              look=(0.0, 0.1) if happy else (0.6, -0.1),
-              arm_f=(lerp(55, 150, b), lerp(50, 120, b)), hand_f='point' if b > 0.1 else None,
-              arm_b=(40, 70), hold_b=upright(lambda cc: (cc.translate(0, 30), bowl(cc, 'nudel', 0.55))),
-              blink=0.0 if happy and not chewing else blink(t, 0.3))
+        window_open(c, t, op, lambda cc: mini_fight(cc, t))
+        if not buried:
+            shadow(c, kx, 4, 150)
+            if snow_bottle:
+                c.save()
+                c.translate(*BOTTLE_SNOW)
+                c.translate(0, -90)
+                eierlikoer(c, 1.0, 6)
+                c.restore()
+            kevin(c, t, kx, y=ky, **kkw)
+        else:
+            snow_mound(c, t)
+        snow_puff(c, kx, 0, t, LAND)
+        snow_puff(c, KX, -200, t, SNOWT + 0.3, n=11, size=1.6)
+        f = t - SNOWT
+        if 0 <= f < 0.3:                              # the falling roof snow
+            yy = lerp(-1650, -380, (f / 0.3) ** 2)
+            ell(c, KX, yy, 300, 170)
+            fs(c, C('#fbfdff'), 6)
+            ell(c, KX - 120, yy - 90, 140, 90)
+            fs(c, C('#fbfdff'), 6)
+        if BOTTLE + 0.1 <= t < SWIG + 0.6:            # label tag
+            k = back_out(clamp((t - BOTTLE - 0.1) / 0.25))
+            c.save()
+            c.translate(KX + 230, -870)
+            c.rotate(0.08)
+            c.scale(k, k)
+            rrect(c, -230, -52, 460, 86, 24)
+            fs(c, C('#ffd23f'), 6)
+            text(c, 'OMAS EIERLIKÖR', 0, 8, 40, C('#c8102e'))
+            c.restore()
+        b = t - BONK
+        if 0.05 <= b < 0.8:
+            k = back_out(clamp((b - 0.05) / 0.2))
+            c.save()
+            c.translate(KX, -800)
+            c.rotate(-0.15)
+            c.scale(k, k)
+            text(c, 'BONK!', 0, 0, 90, C('#ffd23f'), outline=OUT, ow=12)
+            c.restore()
         snowfall(c, t, 0)
     F.hero(cam, draw, ga=0.0)
     if lt < 0.12:
@@ -757,8 +1222,18 @@ SUB_LINES = [
     (K2, 'kevin', 3.28, [('Ich…', 0.16), ('hab', 1.04), ('Nudelsalat', 1.52), ('mitgebracht.', 2.24)],
      {'Nudelsalat'}),
     (RAUS, 'both', 1.0, [('RAUS.', 0.24)], {'RAUS.'}),
-    (REPLAY, 'oma', 2.2, [('Kartoffelsalat', 0.07), ('ohne', 1.04), ('Mayo', 1.36), ('ist', 1.76), ('kein–', 2.08)],
-     set()),
+    (K3, 'oma', 3.2, [('Ohne', 0.23), ('Mayo', 0.48), ('is', 1.04), ('des', 1.32), ('kein', 1.52),
+                      ('Kartoffelsalat!', 1.92)], {'Mayo'}),
+    (K4, 'tante', 3.12, [('Mayo', 0.24), ('is', 0.72), ('für', 0.96), ('Leude,', 1.12), ('die', 1.52),
+                         ('nich', 1.72), ('kochn', 2.0), ('könn!', 2.4)], {'kochn'}),
+    (O5, 'oma', 3.84, [('Kevin…', 0.16), ('is', 1.40), ('das', 1.60), ('MEIN', 2.08), ('Eierlikör?!', 2.64)],
+     {'MEIN'}),
+    (K5, 'kevin', 3.0, [('Frohe', 0.24), ('Weihnachten,', 0.80), ('ihr', 1.52), ('Hübschen!', 1.76),
+                        ('*hicks*', 2.48)], {'Hübschen!'}),
+    (K5, 'kevin', 5.47, [('Ich', 3.04), ('hab', 3.2), ('euch', 3.44), ('beide', 3.68), ('gleich', 4.12),
+                         ('lieb…', 4.48), ('*hicks*', 4.96)], {'lieb…'}),
+    (K5, 'kevin', 7.44, [('…aber', 5.49), ('Nudelsalat', 5.84), ('am', 6.56), ('meisten.', 6.72)],
+     {'Nudelsalat'}),
 ]
 SUB_COL = {'kevin': C('#ffb14a'), 'oma': C('#d9b0ff'), 'tante': C('#7fe08a'), 'both': C('#ff8f8f')}
 SUB_SIZE = 62
@@ -843,11 +1318,11 @@ def post(F, t):
     if FREEZE <= t < RAUS:  # freeze tint
         ctx.set_source_rgba(0.1, 0.15, 0.3, 0.18)
         ctx.paint()
-    for ft, a in ((SLAM, 0.35), (O2 + 0.35, 0.5), (DUO, 0.45), (RAUS + 0.2, 0.4)):
+    for ft, a in ((SLAM, 0.18), (O2 + 0.35, 0.5), (DUO, 0.45), (RAUS + 0.2, 0.4), (SHUT + 0.1, 0.35)):
         if ft <= t < ft + 0.1:
             ctx.set_source_rgba(1, 1, 1, a * (1 - (t - ft) / 0.1))
             ctx.paint()
-    hook_text(ctx, t)
+    hook_ribbon(ctx, t)
     round_card(ctx, t)
     question_card(ctx, t)
     subtitles(ctx, t)
@@ -975,6 +1450,42 @@ def wind(dur):
     return x * (0.6 + 0.4 * np.sin(t * 1.3)) * np.minimum(1, t / 0.3)
 
 
+def plop():
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    return ZT.onepole(ZT.noise(n, 21), 700) * np.exp(-t * 14) * 2.2 + np.sin(2 * np.pi * 90 * t) * np.exp(-t * 18) * 0.6
+
+
+def gulp(f0=150):
+    n = int(0.16 * SR)
+    t = np.arange(n) / SR
+    f = f0 + 260 * t / 0.16
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.16) ** 2 * 0.9
+
+
+def boing():
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    f = 220 + 90 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 4) + 160 * t
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5) * 0.7
+
+
+def creak():
+    n = int(0.5 * SR)
+    t = np.arange(n) / SR
+    f = 380 + 140 * np.sin(2 * np.pi * 2.2 * t) + 60 * np.sin(2 * np.pi * 17 * t)
+    saw = 2 * ((np.cumsum(f) / SR) % 1.0) - 1
+    pulses = (np.sin(2 * np.pi * 34 * t) > 0.3).astype(float)
+    return ZT.onepole(saw * pulses, 2500) * np.sin(np.pi * t / 0.5) * 0.6
+
+
+def crickets(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    chirp = np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 30 * t) > 0) * ((t % 0.9) < 0.22)
+    return chirp * np.minimum(1, t / 0.2) * np.minimum(1, (dur - t) / 0.2) * 0.25
+
+
 def build_audio(path):
     n = int((END + 0.2) * SR)
     mixb = np.zeros((n, 2))
@@ -997,8 +1508,6 @@ def build_audio(path):
         if cut:
             v = v[:int(cut * SR)]
             v = v * np.minimum(1, (len(v) - np.arange(len(v))) / (0.03 * SR))
-            v = ZT.onepole(v, 900) * 1.6   # muffled through the window
-            g = 0.55
         if vid in ('o3', 'r3', 'o4', 'r4'):
             g = 0.8
         put(v, start, g, pan=pans[who])
@@ -1009,8 +1518,11 @@ def build_audio(path):
         put(x, t0, g)
     calm(0.0, SH_WAR, 0.15)
     put(war_drums(FREEZE - SH_WAR), SH_WAR, 0.35)
-    x = jingle(END - SH_OUT + 0.2, seed=3)
-    put(ZT.onepole(x, 1200) * 1.3, SH_OUT, 0.13)
+    x = jingle(WOPEN - SH_OUT, seed=3)
+    x *= np.minimum(1, (len(x) - np.arange(len(x))) / (0.08 * SR))
+    put(ZT.onepole(x, 1600) * 1.3, SH_OUT, 0.13)
+    x = jingle(END - K5 + 0.2, seed=5)
+    put(ZT.onepole(x, 1600) * 1.3, K5, 0.1)
     put(wind(END - SH_OUT + 0.2), SH_OUT, 0.12)
     # sfx
     put(thud(), SLAM, 1.0)
@@ -1028,7 +1540,26 @@ def build_audio(path):
     put(ZT.scratch(), FREEZE, 0.6)
     put(ZT.whoosh(0.45), RAUS + 0.25, 0.6)
     put(thud(), SH_OUT, 0.8)          # door slams
-    put(ZT.ding(2093), BITE + 0.3, 0.25)
+    put(plop(), LAND, 0.9)
+    put(ZT.whoosh(0.25), BOTTLE, 0.3)
+    for k, g in enumerate((0.0, 0.2, 0.4)):
+        put(gulp(150 - k * 12), SWIG + 0.25 + g, 0.7)
+    put(ZT.whoosh(0.3), SH_PUP - 0.05, 0.3)
+    put(tock(), SH_PUP + 0.05, 0.4)
+    put(boing(), BONK + 0.05, 0.6)
+    put(tock(), BONK + 0.05, 0.8)
+    k5 = ZT.decode(os.path.join(ASSETS, 'voice', 'k5.mp3'))
+    hic = k5[int(2.46 * SR):int(3.02 * SR)]
+    hic = hic * (0.2 / (np.sqrt(np.mean(hic[np.abs(hic) > 0.02] ** 2)) + 1e-6))
+    put(hic, HIC1 - 0.05, 0.9)
+    put(hic, HIC2 - 0.05, 0.7)
+    put(creak(), WOPEN, 0.5)
+    put(crickets(O5 - WOPEN - 0.2), WOPEN + 0.3, 0.35)
+    put(thud(), SHUT + 0.08, 1.0)
+    put(tock(), SHUT + 0.08, 0.7)
+    put(ZT.whoosh(0.3), SNOWT, 0.5)
+    put(plop() * 1.3, SNOWT + 0.3, 1.0)
+    put(ZT.ding(1568), CARD + 0.1, 0.3)
     mixb = np.tanh(mixb * 1.1) * 0.9
     os.makedirs(os.path.dirname(path), exist_ok=True)
     pcm = (np.clip(mixb, -1, 1) * 32767).astype(np.int16)

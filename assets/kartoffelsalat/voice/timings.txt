@@ -9,3 +9,9 @@ r3  Tante   KEVIN! 0.08 | Entscheide 0.88 | dich! 1.52-2.08
 k2  Kevin   Ich… 0.16 | hab 1.04 | Nudelsalat 1.52 | mitgebracht. 2.24-3.28
 o4  Oma     RAUS. 0.24-1.12
 r4  Tante   RAUS. 0.24-1.04
+
+# v2 Ende (Flow 5vIvy0I3lwdeFMOOOgkr)
+k3 (Kevin als Oma, 3.20s): Ohne .23 | Mayo .48 | is 1.04 | des 1.32 | kein 1.52 | Kartoffelsalat! 1.92-3.20
+k4 (Kevin als Tante, 3.12s): Mayo .24 | is .72 | für .96 | Leude, 1.12 | die 1.52 | nich 1.72 | kochn 2.00 | könn! 2.40-3.12
+o5 (Oma, 3.84s): Kevin… .16-1.28 | is 1.40 | das 1.60 | MEIN 2.08 | Eierlikör?! 2.64-3.84
+k5 (Kevin betrunken, 7.36s): Frohe .24 | Weihnachten, .80 | ihr 1.52 | Hübschen! 1.76-2.36 | [hicks] 2.48-3.00 | Ich 3.04 | hab 3.20 | euch 3.44 | beide 3.68 | gleich 4.12 | lieb… 4.48-4.84 | [hicks] 4.96-5.47 | aber 5.49 | Nudelsalat 5.84 | am 6.56 | meisten. 6.72-7.44
