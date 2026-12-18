@@ -77,3 +77,25 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## silvester-video.mp4 (Erklär-Format)
+
+**Thema:** „Ein Böller – und plötzlich 50.000 € Bußgeld?“ – Silvester-Feuerwerk & Recht (Stand Dez. 2026)
+Länge ca. 84 s · Stimme `de-DE-ConradNeural` (+8 %) · gleicher Look wie das Führerschein-Erklärvideo
+
+| Kapitel | Inhalt |
+|---|---|
+| Hook | Ein Böller → 50.000 € Bußgeld oder Gefängnis? Nacht-Szene mit Feuerwerk |
+| 1 Wann? | Verkauf nur 29.–31.12., ab 18; Zünden nur 31.12./1.1.; zu früh = Bußgeld |
+| 2 Wo? | Verbot nahe Kirchen, Krankenhäusern, Kinder- und Altenheimen; städtische Verbotszonen; bis 50.000 € (§ 41 SprengG) |
+| 3 Illegale Böller | Ohne CE-Zeichen/Registriernummer illegal → Straftat, bis 3 Jahre (§ 40 SprengG) |
+| 4 Auf Menschen | Gefährliche Körperverletzung § 224 StGB (6 Mon.–10 J.), bei Polizei/Rettung §§ 113–115 StGB |
+| 5 Der Schaden | Rakete trifft Nachbars Auto → du zahlst; Privathaftpflicht meist ja, bei Absicht/illegalem Feuerwerk oft nicht |
+| 6 3 Tipps | CE-Zeichen, nie auf Menschen, Verbotszonen der Stadt checken |
+| Frage | „Böllert ihr noch – oder seid ihr für ein Verbot wie in den Niederlanden?“ |
+
+```bash
+cd src/silvester
+python3 tts.py && python3 render.py      # -> ../../silvester-video.mp4
+python3 render.py preview 5 30 60        # Standbilder -> build/silvester/stills/
+```
