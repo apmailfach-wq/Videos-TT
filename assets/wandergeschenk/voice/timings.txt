@@ -1,0 +1,12 @@
+# word timings (s), ElevenLabs eleven_v4
+t1  [outraged] DEN hab ICH dir letztes Jahr geschenkt!   (Tante)
+    DEN 0.08 | hab 0.32 | ICH 0.48 | dir 0.68 | letztes 0.88 | Jahr 1.32 | geschenkt! 1.56 (-> 2.40)
+k1  [cheeky grin] Weil er dir SO gut gefallen hat!   (Kevin)
+    Weil 1.04 | er 1.28 | dir 1.48 | SO 1.76 | gut 2.08 | gefallen 2.32 | hat! 2.88 (-> 3.36)
+o1  [suspicious] Moment… das ist MEIN Engel!   (Oma)
+    Moment… 0.24 | das 1.48 | ist 1.72 | MEIN 2.00 | Engel! 2.40 (-> 3.12)
+t2  [sheepish, small voice] …ich hab ihn auch nur weitergeschenkt.   (Tante)
+    …ich 0.24 | hab 0.56 | ihn 0.76 | auch 0.96 | nur 1.20 | weitergeschenkt. 1.40 (-> 2.56)
+o2  [conspiratorial, whispering] …Onkel Ralf hatte noch keinen.   (Oma)
+    …Onkel 0.08 | Ralf 0.52 | hatte 0.88 | noch 1.24 | keinen. 1.44 (-> 2.08)
+o_raus / r_raus = Kopie von assets/kartoffelsalat/voice/o4.mp3 / r4.mp3 ("RAUS.")

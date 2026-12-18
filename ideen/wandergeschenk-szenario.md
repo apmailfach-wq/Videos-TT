@@ -1,6 +1,6 @@
 # Familien-Serie Folge 4 – „Das Wandergeschenk“ (Szenario zur Freigabe)
 
-Status: **wartet auf Freigabe (Ja/Nein)**. Noch keine Stimmen erzeugt, nichts animiert.
+Status: **freigegeben und umgesetzt** → `wandergeschenk.mp4` + `wandergeschenk-ohne-musik.mp4`.
 
 Länge ca. 29 s · 9:16 · Wohnzimmer-Set aus `fam.py` · Hook-Pille: **„Bescherung in Deutschland:“**
 

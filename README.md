@@ -135,3 +135,8 @@ Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederver
 - **Folge 3 – `bescherung.mp4` (26,2 s):** Heiligabend 17:59, Bescherung vor oder nach dem Essen, die Gans friert ein
   (68 °C → 4 °C), Kevin verschwindet, Papier reißt, alles ausgepackt – Oma bekommt Essig & Öl. Draußen packt Kevin
   Nudelsalat aus. Quelle `src/bescherung/render.py`, Stimmen `assets/bescherung/voice/`, Cover/Post/Safe-Check `bescherung-*`.
+- **Folge 4 – `wandergeschenk.mp4` (29,7 s):** Bescherung, Kevin schenkt der Tante einen hässlichen Porzellan-Engel –
+  „DEN hab ICH dir letztes Jahr geschenkt!“ Oma dreht ihn um: Preisschild „KARSTADT 1987“. Sepia-Rückblende 1987 → 2024
+  mit Zähler „Weitergeschenkt: 23×“, alle packen ihn für Onkel Ralf ein, „RAUS.“, Ralf packt ihn sofort wieder ein:
+  „Für Oma ❤“. Zusätzlich `wandergeschenk-ohne-musik.mp4` (ohne Hintergrundmusik, für einen TikTok-Sound).
+  Quelle `src/wandergeschenk/render.py`, Stimmen `assets/wandergeschenk/voice/`, Cover/Post/Safe-Check `wandergeschenk-*`.
