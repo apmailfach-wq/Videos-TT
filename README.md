@@ -99,3 +99,12 @@ cd src/silvester
 python3 tts.py && python3 render.py      # -> ../../silvester-video.mp4
 python3 render.py preview 5 30 60        # Standbilder -> build/silvester/stills/
 ```
+
+### ElevenLabs-Version: `silvester-video-elevenlabs.mp4` (79 s)
+Stimme „Jan – Social Media Creator“ (eleven_v4), ein Take für das ganze Skript → `src/silvester/voice-elevenlabs-jan.mp3`.
+Wort-Timings offline per Vosk (`vosk-model-small-de-0.15` von alphacephei.com) + Abgleich mit dem Skript:
+```bash
+cd src/silvester
+python3 el_align.py /pfad/zu/vosk-model-small-de-0.15        # -> build/silvester-el/
+VOICE_DIR=silvester-el VIDEO_OUT=silvester-video-elevenlabs.mp4 python3 render.py
+```

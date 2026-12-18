@@ -1277,7 +1277,7 @@ def card_at(t):
 # ------------------------------------------------------------------ trend layer: emojis, captions, progress
 F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_CAP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-CARD_EMOJI = ["🧨", "💸", "🎆", "🛒", "📅", "🚨", "🚫", "🗺️", "💸", "💣", "❌", "⚖️", "😱", "⚖️", "🚑", "🚗", "🛡️", "😬", "✅", "💬"]
+CARD_EMOJI = ["🧨", "💸", "🎆", "🛒", "🎇", "🚨", "🚫", "🗺️", "💸", "💣", "❌", "⚖️", "😱", "⚖️", "🚑", "🚗", "🛡️", "😬", "✅", "💬"]
 YELLOW = (255, 226, 0)
 
 
