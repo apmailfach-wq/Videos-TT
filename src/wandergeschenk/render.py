@@ -1030,6 +1030,79 @@ def shot_out(F, t):
         F.ctx.paint()
 
 
+HOOK_SMALL = 'POV:'
+HOOK_BIG = 'Du schenkst es zurück'
+
+
+def hook_ribbon(ctx, t):
+    """Hook as a red Christmas ribbon with gold letters (screen space, inside the safe area)."""
+    k = back_out(clamp(t / 0.3))
+    cy = 335
+    ctx.save()
+    ctx.translate(W / 2, cy)
+    ctx.scale(k, k)
+    x0, x1, h = -400, 400, 128
+    # swallow-tail ends (behind, darker)
+    for sx in (-1, 1):
+        xe = sx * 432
+        poly(ctx, [(sx * 330, -h / 2 + 24), (xe, -h / 2 + 24), (sx * 400, 8 + 24), (xe, h / 2 + 24),
+                   (sx * 330, h / 2 + 24)])
+        fs(ctx, C('#8f1d1d'), 6)
+    # main band with a slight wave
+    ctx.new_path()
+    ctx.move_to(x0, -h / 2)
+    ctx.curve_to(-140, -h / 2 - 16, 140, -h / 2 - 16, x1, -h / 2)
+    ctx.line_to(x1, h / 2)
+    ctx.curve_to(140, h / 2 - 16, -140, h / 2 - 16, x0, h / 2)
+    ctx.close_path()
+    g = cairo.LinearGradient(0, -h / 2, 0, h / 2)
+    g.add_color_stop_rgb(0, 0.88, 0.2, 0.2)
+    g.add_color_stop_rgb(0.5, 0.78, 0.1, 0.12)
+    g.add_color_stop_rgb(1, 0.6, 0.06, 0.08)
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    src(ctx, OUT)
+    ctx.set_line_width(6)
+    ctx.stroke()
+    # gold edge lines
+    for yy in (-h / 2 + 12, h / 2 - 12):
+        ctx.move_to(x0 + 10, yy)
+        ctx.curve_to(-140, yy - 16, 140, yy - 16, x1 - 10, yy)
+    src(ctx, C('#f2c14e'))
+    ctx.set_line_width(4)
+    ctx.stroke()
+
+    def gold_text(txt, y, size):
+        ctx.select_font_face('DejaVu Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        ctx.set_font_size(size)
+        tw = ctx.text_extents(txt).x_advance
+        ctx.move_to(-tw / 2, y)
+        ctx.text_path(txt)
+        src(ctx, (0.25, 0.05, 0.03, 1))
+        ctx.set_line_width(10)
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        ctx.stroke_preserve()
+        gg = cairo.LinearGradient(0, y - size, 0, y)
+        gg.add_color_stop_rgb(0, 1.0, 0.93, 0.6)
+        gg.add_color_stop_rgb(0.55, 0.96, 0.76, 0.25)
+        gg.add_color_stop_rgb(1, 0.8, 0.55, 0.12)
+        ctx.set_source(gg)
+        ctx.fill()
+    gold_text(HOOK_SMALL, -12, 38)
+    gold_text(HOOK_BIG, 46, 64)
+    # little bow on top
+    for sx in (-1, 1):
+        ctx.save()
+        ctx.translate(0, -h / 2 - 6)
+        ctx.rotate(sx * 0.35)
+        ell(ctx, sx * 34, -14, 34, 20)
+        fs(ctx, C('#e5484d'), 5)
+        ctx.restore()
+    ell(ctx, 0, -h / 2 - 8, 16, 16)
+    fs(ctx, C('#f2c14e'), 5)
+    ctx.restore()
+
+
 def counter_pill(ctx, t):
     if NEWTAG + 0.2 <= t < SH_LOOP:
         lt, txt = t - NEWTAG - 0.2, 'Weitergeschenkt: 24×'
@@ -1074,7 +1147,7 @@ def post(F, t):
     if FLASH - 0.15 <= t < FLASH + 0.15 or NOW - 0.1 <= t < NOW + 0.1:   # rewind flash
         ctx.set_source_rgba(1, 0.95, 0.85, 0.6 * (1 - abs(t - (FLASH if t < NOW - 1 else NOW)) / 0.15))
         ctx.paint()
-    fam.hook_text(ctx, t, 'Bescherung in Deutschland:')
+    hook_ribbon(ctx, t)
     year_pill(ctx, t)
     euro_sticker(ctx, t)
     counter_pill(ctx, t)
