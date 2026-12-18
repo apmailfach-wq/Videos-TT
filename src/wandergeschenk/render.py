@@ -1031,7 +1031,7 @@ def shot_out(F, t):
 
 
 HOOK_SMALL = 'POV:'
-HOOK_BIG = 'Du schenkst es zurück'
+HOOK_BIG = 'Du schenkst es weiter'
 
 
 def hook_ribbon(ctx, t):
