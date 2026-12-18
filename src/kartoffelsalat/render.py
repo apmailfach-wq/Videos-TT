@@ -1,4 +1,4 @@
-"""KARTOFFELSALAT-KRIEG v2 – TikTok cartoon sketch (~43.5 s, 9:16), format "Weihnachtsmarkt".
+"""KARTOFFELSALAT-KRIEG v2 – TikTok cartoon sketch (~40 s, 9:16), format "Weihnachtsmarkt".
 
 v2: POV ribbon hook (as in Wandergeschenk), bowls slam in frame 1; new outside ending: Kevin swigs OMAS
 EIERLIKÖR, mimics Oma and Tante with glove puppets, the window opens ("Kevin… is das MEIN Eierlikör?!"),
@@ -50,52 +50,53 @@ OUT_MP4 = os.path.join(ROOT, 'kartoffelsalat.mp4')
 SR = ZT.SR
 
 # ------------------------------------------------------------------ timeline
+KF = 1.15                     # Kevin's lines play 1.15x faster (k*_f.mp3, ffmpeg atempo)
 SLAM = 0.0                    # both bowls hit the table in the very first frame
 K1 = 0.05                     # "[sigh] Oh nein… nicht schon wieder."  (Oh 0.77, -> 3.41)
-SH_OMA = 3.45
-O1 = 3.50                     # "Kartoffelsalat ohne Mayo ist kein Kartoffelsalat!"  (-> 7.18)
-SH_TANTE = 7.25
-R1 = 7.30                     # "Mayo ist was für Leute, die nicht kochen können!"  (-> 10.18)
-SH_WAR = 10.30                # wide, RUNDE 38
-BELL = 10.40
-O2 = 10.55                    # escalation step 1 (the Haus/Erbe exchange was cut in v2)
-R2 = 11.00                    # escalation step 2
-SH_DUO = 11.35
-DUO = 11.45                   # both: "KEVIN! Entscheide dich!"
-K2 = 13.85                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.47, -> 22.23)
-REVEAL = 15.30
-FREEZE = 17.22                # record scratch, deadpan stare
-RAUS = 17.95                  # both: "RAUS."
+SH_OMA = 3.01
+O1 = 3.06                     # "Kartoffelsalat ohne Mayo ist kein Kartoffelsalat!"  (-> 7.18)
+SH_TANTE = 6.81
+R1 = 6.86                     # "Mayo ist was für Leute, die nicht kochen können!"  (-> 10.18)
+SH_WAR = 9.86                # wide, RUNDE 38
+BELL = 9.96
+O2 = 10.11                    # escalation step 1 (the Haus/Erbe exchange was cut in v2)
+R2 = 10.56                    # escalation step 2
+SH_DUO = 10.91
+DUO = 11.01                   # both: "KEVIN! Entscheide dich!"
+K2 = 13.41                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.47, -> 22.23)
+REVEAL = 14.67
+FREEZE = 16.35                # record scratch, deadpan stare
+RAUS = 17.08                  # both: "RAUS."
 # --- outside (v2): Eierlikör, glove puppets, window, drunk congratulation, snow avalanche
-SH_OUT = 19.35
-LAND = 19.60                  # Kevin lands in the snow
-BOTTLE = 19.75                # pulls OMAS EIERLIKÖR out of the hoodie
-SWIG = 20.05                  # big swig
-AHH = 20.85                   # sigh from k1 as "Ahhh"
-PLANT = 21.05                 # bottle into the snow
-SH_PUP = 21.35                # medium shot, glove puppets pop on
-K3 = 21.60                    # Kevin as Oma: "Ohne Mayo is des kein Kartoffelsalat!"
-K4 = 24.95                    # Kevin as Tante: "Mayo is für Leude, die nich kochn könn!"
-BONK = K4 + 2.40              # Tante puppet bonks Oma puppet on "könn!"
-HIC1 = 28.20
-SH_WIN = 28.65                # wide again
-WOPEN = 28.85                 # window opens, both stare, crickets
-O5 = 29.40                    # Oma: "Kevin… is das MEIN Eierlikör?!"
-TURN = 33.05                  # bottle up as a toast
-K5 = 33.35                    # drunk: "Frohe Weihnachten, ihr Hübschen! *hicks* …"
-SHUT = 40.85                  # window slammed shut
-SNOWT = 41.00                 # roof snow falls (lands +0.3)
-HIC2 = 41.85
-CARD = 41.65
-END = 43.50
+SH_OUT = 18.48
+LAND = 18.70                  # Kevin lands in the snow
+BOTTLE = 18.83                # pulls OMAS EIERLIKÖR out of the hoodie
+SWIG = 19.08                  # big swig
+AHH = 19.93                   # sigh from k1 as "Ahhh"
+PLANT = 20.08                 # bottle into the snow
+SH_PUP = 20.33                # medium shot, glove puppets pop on
+K3 = 20.53                    # Kevin as Oma: "Ohne Mayo is des kein Kartoffelsalat!"
+K4 = 23.45                    # Kevin as Tante: "Mayo is für Leude, die nich kochn könn!"
+BONK = K4 + 2.40 / KF              # Tante puppet bonks Oma puppet on "könn!"
+HIC1 = 26.30
+SH_WIN = 26.70                # wide again
+WOPEN = 26.90                 # window opens, both stare, crickets
+O5 = 27.40                    # Oma: "Kevin… is das MEIN Eierlikör?!"
+TURN = 31.05                  # bottle up as a toast
+K5 = 31.35                    # drunk: "Frohe Weihnachten, ihr Hübschen! *hicks* …"
+SHUT = 37.85                  # window slammed shut
+SNOWT = 38.00                 # roof snow falls (lands +0.3)
+HIC2 = 38.85
+CARD = 38.65
+END = 40.00
 
-VOICES = [('k1', 'kevin', 'k1.mp3', K1, None), ('o1', 'oma', 'o1.mp3', O1, None),
+VOICES = [('k1', 'kevin', 'k1_f.mp3', K1, None), ('o1', 'oma', 'o1.mp3', O1, None),
           ('r1', 'tante', 'r1.mp3', R1, None), ('o3', 'oma', 'o3.mp3', DUO, None),
-          ('r3', 'tante', 'r3.mp3', DUO + 0.02, None), ('k2', 'kevin', 'k2.mp3', K2, None),
+          ('r3', 'tante', 'r3.mp3', DUO + 0.02, None), ('k2', 'kevin', 'k2_f.mp3', K2, None),
           ('o4', 'oma', 'o4.mp3', RAUS, None), ('r4', 'tante', 'r4.mp3', RAUS + 0.02, None),
-          ('k1a', 'kevin', 'k1.mp3', AHH, 0.55), ('k3', 'kevin', 'k3.mp3', K3, None),
-          ('k4', 'kevin', 'k4.mp3', K4, None), ('o5', 'oma', 'o5.mp3', O5, None),
-          ('k5', 'kevin', 'k5.mp3', K5, None)]
+          ('k1a', 'kevin', 'k1.mp3', AHH, 0.55), ('k3', 'kevin', 'k3_f.mp3', K3, None),
+          ('k4', 'kevin', 'k4_f.mp3', K4, None), ('o5', 'oma', 'o5.mp3', O5, None),
+          ('k5', 'kevin', 'k5_f.mp3', K5, None)]
 
 
 def load_env():
@@ -941,8 +942,8 @@ def snow_puff(ctx, x, y, t, t0, n=9, size=1.0):
 
 def women_at_window(c, t):
     x0, y0, ww, hh = WIN
-    nudel = ss(K5 + 5.84, K5 + 6.0, t)
-    lieb = ss(K5 + 3.6, K5 + 4.0, t) * (1 - nudel)
+    nudel = ss(K5 + 5.84 / KF, K5 + 6.0 / KF, t)
+    lieb = ss(K5 + 3.6 / KF, K5 + 4.0 / KF, t) * (1 - nudel)
     sq = O5 <= t < O5 + 4.2
     ex_o = 'shout' if nudel > 0.5 else ('smirk' if lieb > 0.5 else ('bored' if t < K5 else 'surprised'))
     ex_r = 'shout' if nudel > 0.5 else ('smirk' if lieb > 0.5 else ('bored' if t < K5 else 'surprised'))
@@ -1044,7 +1045,7 @@ def kevin_out_kw(t):
         else:
             wob = math.sin(t * 7)
             k3 = K3 <= t < K4 - 0.1
-            k4 = K4 <= t < K4 + 3.3
+            k4 = K4 <= t < K4 + 3.3 / KF
             mo = mouth('kevin', t)
             rot_o = rot_r = 0.0
             stars = 0.0
@@ -1083,7 +1084,7 @@ def kevin_out_kw(t):
                           hand_f=None, arm_b=(-70 + 14 * math.sin(t * 8), -100), expr='grin', cheeks=0.9,
                           blink=0.5, look=(0.8, -0.3), lean=7 * math.sin(t * 2.6), head_tilt=8 * math.sin(t * 2.1),
                           mouth=mouth('kevin', t))
-                for hc in (K5 + 2.48, K5 + 4.96, HIC2):
+                for hc in (K5 + 2.48 / KF, K5 + 4.96 / KF, HIC2):
                     hh_ = t - hc
                     if 0 <= hh_ < 0.25:
                         y = -30 * math.sin(hh_ / 0.25 * math.pi)
@@ -1230,6 +1231,8 @@ SUB_LINES = [
     (K5, 'kevin', 7.44, [('…aber', 5.49), ('Nudelsalat', 5.84), ('am', 6.56), ('meisten.', 6.72)],
      {'Nudelsalat'}),
 ]
+SUB_LINES = [(st, who, end / KF, [(w, x / KF) for w, x in ws], em) if st in (K1, K2, K3, K4, K5)
+             else (st, who, end, ws, em) for st, who, end, ws, em in SUB_LINES]
 SUB_COL = {'kevin': C('#ffb14a'), 'oma': C('#d9b0ff'), 'tante': C('#7fe08a'), 'both': C('#ff8f8f')}
 SUB_SIZE = 62
 SUB_Y = SAFE_Y1 - 150
