@@ -1,0 +1,45 @@
+# Familien-Serie – Übergabe für neue Sitzungen
+
+Kurz-Briefing, damit eine neue Claude-Sitzung sofort im gleichen Format weitermachen kann,
+ohne den alten Chat. Zuerst `CLAUDE.md` (Regeln, Freigabe-Pflicht, Safe Zone) lesen, dann diese Datei.
+
+## Format (bewährt)
+- Cartoon-Sketch 9:16, **25–30 s**, pycairo-Renderer, 15 fps gezeichnet / 30 fps Ausgabe.
+- Aufbau: Hook-Pille oben („Heiligabend in Deutschland:“) → Streit → Eskalation (Blitz zwischen den Frauen,
+  Kevin duckt sich) → überraschende Pointe → „RAUS.“ → Kevin draußen im Schnee → **Frage-Karte „Und bei dir? A oder B“**.
+- Untertitel wortweise, Sprecherfarben: Kevin orange, Oma lila, Tante grün, beide rot.
+- Jede Folge muss **ohne die anderen Folgen** verständlich sein (Lehre aus Folge 3: Insider-Gags zünden nicht).
+- Lehre aus den Analytics (Glühwein-Video): keine ruhigen Stellen, Frage am Ende für Kommentare.
+
+## Figuren
+| Figur | Aussehen | ElevenLabs-Stimme (voice_id) |
+|---|---|---|
+| Kevin (Mitte) | orange Hoodie, braune Stachelhaare | Synchro Sam – `JTpoNHy6INFLV7b5DDwt` |
+| Oma (links) | graue Haare mit Dutt, Brille, lila Strickjacke | Elinor – The Gruff Aunt – `gDQfVolj9RbmXgumLcOq` |
+| Tante (rechts, sächsisch) | rote Locken, grünes Hemd | DeMandy – `4FAKwoQRvqLfJJP6W6Qp` |
+
+Weitere Stimmen aus früheren Videos: Ken Guru (Berliner) `5EcxTZHtqo5UN5rtJQ98`, Reinhardt Ego `xTKpeAf5MDgnOmAFEywI`.
+ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen. „RAUS.“ von Oma/Tante liegt fertig in
+`assets/kartoffelsalat/voice/o4.mp3` / `r4.mp3` und wird wiederverwendet (kostenlos).
+
+## Code
+- `src/familie/fam.py` – Baukasten: Figuren (`oma`, `tante`, `kevin`), Wohnzimmer (`room_back`, `table_front`),
+  Blitz (`bolt`), Fenster/Hausfassade, Schnee, Feuerwerk, Hook-Pille, Runden-Karte, Frage-Karte, Untertitel,
+  Audio-Helfer (Jingle, Kriegstrommeln, Thud, Glocke, Zap, Wind, Papierreißen) und Render-Loop `run()`.
+- Neue Folge = Kopie von `src/raclette/render.py` oder `src/bescherung/render.py` als Vorlage:
+  Timeline-Konstanten, `VOICES`, `SUB_LINES`, `fam.setup(name, VOICES, SUB_LINES)`, eigene Shots, `post`, `build_audio`,
+  am Ende `fam.run(SHOTS, post, build_audio, END)`. Stimmen nach `assets/<name>/voice/`.
+- Vorschau: `SAFE=1 python3 render.py preview 1 5 9` → `build/<name>/stills/`. Rendern: `python3 render.py`
+  (~2 min) → `<name>.mp4`. Danach `python3 tools/safe_check.py <name>.mp4`, Cover + Post-Text, README, commit.
+
+## Folgen bisher
+1. `kartoffelsalat.mp4` – Mayo vs. Essig & Öl, Pointe Nudelsalat. (gut)
+2. `raclette.mp4` – Raclette vs. Fondue, Stromausfall, Kevin mit Döner. (Nutzer: nicht stark genug)
+3. `bescherung.mp4` – Bescherung vor/nach dem Essen. (Nutzer: Pointe „Essig und Öl“ ohne Folge 1 unverständlich)
+
+## Nächste Idee (vorgeschlagen, noch NICHT freigegeben)
+**„Das Wandergeschenk“**: Kevin schenkt der Tante einen hässlichen Porzellan-Engel – „DEN hab ICH dir letztes Jahr
+geschenkt!“ – „Weil er dir so gut gefallen hat!“ – Oma dreht ihn um: Preisschild „Karstadt 1987“, „Das ist MEIN Engel!“ –
+Tante: „…ich hab ihn auch nur weitergeschenkt.“ – Rückblende mit Jahres-Stempeln 1987→2025, Engel wird immer kaputter –
+alle drei nicken und packen ihn gemeinsam für „Onkel Ralf“ ein. Frage: „Weiterverschenken: OKAY oder NO-GO?“
+Alternativen: „Oma: Iss doch noch was!“ (Tupperdosen-Turm), „Familienfragen-Bingo“.

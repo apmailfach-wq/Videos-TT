@@ -2,6 +2,7 @@
 
 **Vollständige Format-Bibel: `GENERALDATEI.md` – vor jedem neuen Sketch lesen und befolgen.**
 Neuer Sketch starten: `bash tools/new_sketch.sh <name> <ausgabe.mp4>`.
+**Familien-Serie (Oma, Tante, Kevin): Stand, Figuren, Stimmen und Baukasten in `FAMILIEN-SERIE.md`.**
 
 Ziel: deutsche Cartoon-Sketche für TikTok, die viral gehen.
 Mit dem Nutzer auf Russisch (oder Deutsch, wenn er Deutsch schreibt) sprechen.
