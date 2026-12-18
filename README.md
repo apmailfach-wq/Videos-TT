@@ -97,7 +97,7 @@ schneller werdender Herzschlag, End-Slam + „SCHREIB'S IN DIE KOMMENTARE“.
 
 ```bash
 cd src/blinzeln
-python3 tts.py                      # ElevenLabs-Takes aus voices/ (Chef: Willy Lübke, Kevin: Ben), sonst edge-tts + Geräusche
+python3 tts.py                      # ElevenLabs-Takes aus voices/ (Chef: Brako – Hypnose, Kevin: Ben), sonst edge-tts + Geräusche
 python3 render.py                   # pycairo-Rendering -> ../../blinzeln-video.mp4
 python3 render.py preview 1 6.2 9.75  # Standbilder -> build/blinzeln/stills/
 ```

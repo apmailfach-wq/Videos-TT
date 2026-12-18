@@ -29,7 +29,7 @@ LINES = [
 
 VOICES = Path(__file__).resolve().parent / "voices"      # ElevenLabs-Takes: c1 c2 c3 c4 k1 c5 (.mp3)
 IDS = ["c1", "c2", "c3", "c4", "k1", "c5"]
-MAXLEN = {"c1": 2.15, "c2": 2.4, "c3": 2.0, "c4": 0.9, "k1": 2.0, "c5": 2.45}   # Platz im Timing
+MAXLEN = {"c1": 3.5, "c2": 2.9, "c3": 2.3, "c4": 0.95, "k1": 2.0, "c5": 2.55}   # Platz im Timing
 EL_FX = {
     "strict": "highpass=f=60,acompressor=threshold=-20dB:ratio=2.5:makeup=2",
     "low": "highpass=f=55,acompressor=threshold=-24dB:ratio=2:makeup=3",
@@ -169,11 +169,16 @@ async def main():
     for i, (st, voice, text, rate, pitch, vol, fx) in enumerate(LINES):
         el = VOICES / f"{IDS[i]}.mp3"
         if el.exists():
-            x = decode(el, EL_FX[fx])
+            x = decode(el, EL_FX[fx]); tempo = 1.0
             if len(x) / SR > MAXLEN[IDS[i]]:          # zu lang -> leicht schneller, Tonhöhe bleibt
                 tempo = min(1.35, len(x) / SR / MAXLEN[IDS[i]])
                 x = decode(el, EL_FX[fx] + f",atempo={tempo:.3f}")
-            words = guess_words(x, text)
+            wj = el.with_suffix(".json")
+            if wj.exists():                            # echte Wortzeiten von ElevenLabs
+                ws = json.loads(wj.read_text()); o = ws[0]["start"]
+                words = [{"text": w["text"], "start": (w["start"] - o) / tempo, "end": (w["end"] - o) / tempo} for w in ws]
+            else:
+                words = guess_words(x, text)
         else:
             mp3, words = await synth(i, voice, text, rate, pitch, vol)
             x = decode(mp3, FX[fx])
