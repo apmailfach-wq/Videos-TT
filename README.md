@@ -77,3 +77,24 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## blinzeln-video.mp4 (Cartoon-Mitmach-Video)
+
+**Idee:** „Wer blinzelt, arbeitet an Heiligabend.“ – der Chef starrt den Zuschauer an, Countdown 15 → 0,
+Kevin blinzelt im Hintergrund. 25 s · 1080×1920 · 30 fps · gezeichneter Cartoon-Look (pycairo) · keine Musik.
+
+| Zeit | Szene |
+|---|---|
+| 0–2 s | Riesige Augen, „Schaffst du es?“ |
+| 2–8 s | Countdown, Kamerafahrt, Braue hoch, „Ich sehe dich.“, ruhiger Herzschlag |
+| 8–13 s | Pusten, Wackeln, Schneeflocke auf den Zuschauer, „Trockene Augen, hm?“ |
+| 13–17 s | Kevin mit Kartonstapel, blinzelt bei 1 – „Klack“, dann Stille |
+| 17–21 s | Pupillen wandern zu Kevin, „KEVIN!“, Kartons fallen, „Ich hab doch gar nicht mitgespielt!“ |
+| 21–25 s | Extrem nah, Flüstern, Zwinkern, „Ehrlich: Bei welcher Sekunde?“ |
+
+```bash
+cd src/blinzeln
+python3 tts.py       # edge-tts-Stimmen (Chef: Conrad, Kevin: Killian) + synthetische Geräusche -> build/blinzeln/
+python3 render.py    # rendert ../../blinzeln-video.mp4 (Mundbewegung aus Lautstärke, Untertitel aus Wortzeiten)
+python3 render.py preview 1 6.2 9.75   # Standbilder
+```
