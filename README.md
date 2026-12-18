@@ -114,11 +114,11 @@ Stempel „LAPPEN WEG!“, Zeitraffer am Taxistand bis zum Schneemann an Silvest
 Stimmen: ElevenLabs eleven_v4 (Synchro Sam, DeMandy, Ken Guru, Reinhardt Ego), 1 Take je Satz → `assets/weihnachtsmarkt/voice/`.
 Quelle: `src/weihnachtsmarkt/render.py` (nutzt `src/zeit/cartoon.py`); Cover `weihnachtsmarkt-cover.png`, Post `weihnachtsmarkt-post.txt`.
 
-## kartoffelsalat.mp4 (Cartoon-Sketch v2, 49,2 s)
+## kartoffelsalat.mp4 (Cartoon-Sketch v2, 43,5 s)
 
 „Kartoffelsalat-Krieg“: Hook-Schleife „POV: Du sitzt zwischen Team Mayo und Team Essig“, die Schüsseln knallen
 schon im ersten Frame. Kevin in der Mitte („Oh nein… nicht schon wieder.“), RUNDE 38, Blitze,
-„KEVIN! Entscheide dich!“ – „Ich… hab Nudelsalat mitgebracht.“ – „RAUS.“ Draußen: Kevin zieht OMAS EIERLIKÖR
+„KEVIN! Entscheide dich!“ (Haus/Erbe-Streit in v2 gestrichen) – „Ich… hab Nudelsalat mitgebracht.“ – „RAUS.“ Draußen: Kevin zieht OMAS EIERLIKÖR
 aus dem Hoodie, spielt mit Handpuppen Oma und Tante nach (BONK!), das Fenster geht auf – „Kevin… is das MEIN
 Eierlikör?!“ – Kevin betrunken: „Frohe Weihnachten, ihr Hübschen! … aber Nudelsalat am meisten.“ Fenster knallt
 zu, Dachlawine begräbt ihn. Frage-Karte: TEAM MAYO oder TEAM ESSIG?

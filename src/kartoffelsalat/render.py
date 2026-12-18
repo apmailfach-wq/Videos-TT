@@ -1,4 +1,4 @@
-"""KARTOFFELSALAT-KRIEG v2 – TikTok cartoon sketch (~49 s, 9:16), format "Weihnachtsmarkt".
+"""KARTOFFELSALAT-KRIEG v2 – TikTok cartoon sketch (~43.5 s, 9:16), format "Weihnachtsmarkt".
 
 v2: POV ribbon hook (as in Wandergeschenk), bowls slam in frame 1; new outside ending: Kevin swigs OMAS
 EIERLIKÖR, mimics Oma and Tante with glove puppets, the window opens ("Kevin… is das MEIN Eierlikör?!"),
@@ -58,40 +58,39 @@ SH_TANTE = 7.25
 R1 = 7.30                     # "Mayo ist was für Leute, die nicht kochen können!"  (-> 10.18)
 SH_WAR = 10.30                # wide, RUNDE 38
 BELL = 10.40
-O2 = 11.15                    # "In MEINEM Haus wird Mayo gegessen!"  (-> 13.87)
-R2 = 13.95                    # "Das Haus ist auch MEIN Erbe!"  (-> 16.35)
-SH_DUO = 16.45
-DUO = 16.55                   # both: "KEVIN! Entscheide dich!"  (-> 18.63)
-K2 = 18.95                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.47, -> 22.23)
-REVEAL = 20.40
-FREEZE = 22.32                # record scratch, deadpan stare
-RAUS = 23.05                  # both: "RAUS."  (-> 24.17)
+O2 = 10.55                    # escalation step 1 (the Haus/Erbe exchange was cut in v2)
+R2 = 11.00                    # escalation step 2
+SH_DUO = 11.35
+DUO = 11.45                   # both: "KEVIN! Entscheide dich!"
+K2 = 13.85                    # "Ich… hab Nudelsalat mitgebracht."  (Nudelsalat 20.47, -> 22.23)
+REVEAL = 15.30
+FREEZE = 17.22                # record scratch, deadpan stare
+RAUS = 17.95                  # both: "RAUS."
 # --- outside (v2): Eierlikör, glove puppets, window, drunk congratulation, snow avalanche
-SH_OUT = 24.45
-LAND = 24.70                  # Kevin lands in the snow
-BOTTLE = 24.85                # pulls OMAS EIERLIKÖR out of the hoodie
-SWIG = 25.15                  # big swig (-> 26.05)
-AHH = 25.95                   # sigh from k1 as "Ahhh"
-PLANT = 26.15                 # bottle into the snow
-SH_PUP = 26.45                # medium shot, glove puppets pop on
-K3 = 26.70                    # Kevin as Oma: "Ohne Mayo is des kein Kartoffelsalat!"  (-> 29.94)
-K4 = 30.05                    # Kevin as Tante: "Mayo is für Leude, die nich kochn könn!"  (-> 33.21)
+SH_OUT = 19.35
+LAND = 19.60                  # Kevin lands in the snow
+BOTTLE = 19.75                # pulls OMAS EIERLIKÖR out of the hoodie
+SWIG = 20.05                  # big swig
+AHH = 20.85                   # sigh from k1 as "Ahhh"
+PLANT = 21.05                 # bottle into the snow
+SH_PUP = 21.35                # medium shot, glove puppets pop on
+K3 = 21.60                    # Kevin as Oma: "Ohne Mayo is des kein Kartoffelsalat!"
+K4 = 24.95                    # Kevin as Tante: "Mayo is für Leude, die nich kochn könn!"
 BONK = K4 + 2.40              # Tante puppet bonks Oma puppet on "könn!"
-HIC1 = 33.30
-SH_WIN = 33.75                # wide again
-WOPEN = 33.95                 # window opens, both stare, crickets
-O5 = 34.50                    # Oma: "Kevin… is das MEIN Eierlikör?!"  (-> 38.37)
-TURN = 38.15                  # bottle up as a toast
-K5 = 38.45                    # drunk: "Frohe Weihnachten, ihr Hübschen! *hicks* …"  (-> 45.84)
-SHUT = 45.95                  # window slammed shut
-SNOWT = 46.10                 # roof snow falls (lands +0.3)
-HIC2 = 46.95
-CARD = 46.75
-END = 49.20
+HIC1 = 28.20
+SH_WIN = 28.65                # wide again
+WOPEN = 28.85                 # window opens, both stare, crickets
+O5 = 29.40                    # Oma: "Kevin… is das MEIN Eierlikör?!"
+TURN = 33.05                  # bottle up as a toast
+K5 = 33.35                    # drunk: "Frohe Weihnachten, ihr Hübschen! *hicks* …"
+SHUT = 40.85                  # window slammed shut
+SNOWT = 41.00                 # roof snow falls (lands +0.3)
+HIC2 = 41.85
+CARD = 41.65
+END = 43.50
 
 VOICES = [('k1', 'kevin', 'k1.mp3', K1, None), ('o1', 'oma', 'o1.mp3', O1, None),
-          ('r1', 'tante', 'r1.mp3', R1, None), ('o2', 'oma', 'o2.mp3', O2, None),
-          ('r2', 'tante', 'r2.mp3', R2, None), ('o3', 'oma', 'o3.mp3', DUO, None),
+          ('r1', 'tante', 'r1.mp3', R1, None), ('o3', 'oma', 'o3.mp3', DUO, None),
           ('r3', 'tante', 'r3.mp3', DUO + 0.02, None), ('k2', 'kevin', 'k2.mp3', K2, None),
           ('o4', 'oma', 'o4.mp3', RAUS, None), ('r4', 'tante', 'r4.mp3', RAUS + 0.02, None),
           ('k1a', 'kevin', 'k1.mp3', AHH, 0.55), ('k3', 'kevin', 'k3.mp3', K3, None),
@@ -1214,10 +1213,6 @@ SUB_LINES = [
                        ('Kartoffelsalat!', 2.36)], {'Mayo'}),
     (R1, 'tante', 2.88, [('Mayo', 0.16), ('ist', 0.56), ('was', 0.72), ('für', 0.88), ('Leute,', 1.04), ('die', 1.33),
                          ('nicht', 1.44), ('kochen', 1.72), ('können!', 2.08)], {'kochen'}),
-    (O2, 'oma', 2.72, [('In', 0.08), ('MEINEM', 0.32), ('Haus', 0.72), ('wird', 1.08), ('Mayo', 1.44),
-                       ('gegessen!', 1.84)], {'MEINEM'}),
-    (R2, 'tante', 2.40, [('Das', 0.08), ('Haus', 0.40), ('ist', 0.72), ('auch', 0.92), ('MEIN', 1.28),
-                         ('Erbe!', 1.6)], {'Erbe!'}),
     (DUO, 'both', 2.08, [('KEVIN!', 0.08), ('Entscheide', 0.88), ('dich!', 1.52)], {'KEVIN!'}),
     (K2, 'kevin', 3.28, [('Ich…', 0.16), ('hab', 1.04), ('Nudelsalat', 1.52), ('mitgebracht.', 2.24)],
      {'Nudelsalat'}),
