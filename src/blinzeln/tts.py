@@ -112,6 +112,18 @@ def thud(amp=1.0, f0=90):
     crack = np.fft.irfft(F, n); crack /= np.abs(crack).max()
     return amp * (0.8 * tone + 0.45 * crack)
 
+def tick(loud=False):
+    n = tlen(0.09); tt = np.arange(n) / SR
+    f = 900 if loud else 2400
+    x = np.sin(2 * np.pi * f * tt) * np.exp(-tt * (60 if loud else 120)) + 0.4 * rng.standard_normal(n) * np.exp(-tt * 400)
+    return (0.6 if loud else 0.32) * x
+
+def boom():
+    n = tlen(1.2); tt = np.arange(n) / SR
+    x = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-tt * 2.5)) / SR) * np.exp(-tt * 3.2)
+    hit = rng.standard_normal(n) * np.exp(-tt * 30)
+    return 0.95 * x + 0.35 * hit
+
 def pling():
     n = tlen(0.6); t = np.arange(n) / SR
     return 0.22 * (np.sin(2 * np.pi * 2093 * t) + 0.5 * np.sin(2 * np.pi * 3136 * t)) * np.exp(-t * 7)
@@ -188,6 +200,11 @@ async def main():
         add(fx, thud(a, f0), BOX_FALL + dt, 0.75)
     add(fx, whoosh(0.3, up=False), 19.05, 0.4)               # pan to Kevin
     add(fx, pling(), WINK + 0.1, 1.0)
+    add(fx, boom(), 0.0, 1.0)                                  # hook
+    for k, ts in enumerate(range(2, 17)):                      # countdown ticks 15 ... 1
+        add(fx, tick(loud=ts >= 14), ts + 0.02, 1.0)
+    add(fx, boom(), 23.6, 0.55)                                # question slams in
+    add(fx, whoosh(0.25, up=False), 24.2, 0.4)
     # silence after the klack: duck all fx between blink+0.15 and yell except klack tail
     mix = voice_ch["chef"] + voice_ch["kevin"] + fx
     mix = np.tanh(mix * 1.1) * 0.92
