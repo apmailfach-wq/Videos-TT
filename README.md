@@ -143,3 +143,24 @@ Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederver
   schon immer!“ – der Engel zwinkert. Zusätzlich für einen TikTok-Sound: `wandergeschenk-ohne-musik.mp4`
   (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` (nur Stimmen).
   Quelle `src/wandergeschenk/render.py`, Stimmen `assets/wandergeschenk/voice/`, Cover/Post/Safe-Check `wandergeschenk-*`.
+
+## heiligabend-rennen.mp4 (Alltagsklar)
+
+**POV: Jede Frage = ein Schluck** · Cartoon-Sketch im Rennen-Format des Glühwein-Videos, ca. 42 s, 1080×1920
+Stimmen: ElevenLabs eleven_v4 – Kevin (Synchro Sam), Tante Doris (DeMandy), Onkel Ralf (Ken Guru), Oma (Elinor)
+
+| Zeit | Inhalt |
+|---|---|
+| 0–4 s | Rote Schleife „Jede Frage = ein Schluck“, Zähler Kevin 0,0 ‰ vs. Tante 0,5 ‰, Uhr 18:00, Tante: „Na Kevin… immer noch keine Freundin?“ |
+| 4–16 s | Ralf (Gehalt), Tante („dick geworden“), Schnellfeuer (Heiraten, Studium) – jede Frage ein Glas, Kevin überholt die Tante |
+| 16–21 s | „Hast du zugenommen?“ – „Das hast du SCHON gefragt!“, Flasche, 1,1-‰-Linie: „TAXI BESTELLEN!“ |
+| 22–31 s | Kevin stichelt zurück (Pünktlichkeit, Toupet rutscht), Stille, Tante kippt ihren Glühwein |
+| 31–38 s | Twist: Oma am Tischende, 2,3 ‰, „SIEGERIN“ – „Kevin, hast du eigentlich ’ne Freundin?“ → Kevin greift zur Flasche (Loop) |
+| 38–42 s | Frage-Karte „Welche Frage kam bei DIR an Heiligabend?“ |
+
+```bash
+cd src/heiligabend
+SAFE=1 python3 render.py preview 1 21 34   # Standbilder -> build/heiligabend/stills/
+python3 render.py                         # -> ../../heiligabend-rennen.mp4 (+ -ohne-musik, -nur-stimmen)
+python3 ../../tools/safe_check.py ../../heiligabend-rennen.mp4
+```

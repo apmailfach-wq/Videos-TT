@@ -1,0 +1,12 @@
+# word timings (s), ElevenLabs eleven_v4 (Timings per Vosk de-small ermittelt)
+t1 Tante [teasing] Na Kevin… immer noch keine Freundin?
+r1 Ralf  [smug] Und, was verdienste so? Mit deinem… Internet-Ding?
+t2 Tante [tipsy, giggling] Du bist aber dick geworden!   (Kichern bis ~1.1 s)
+t3 Tante [tipsy] Wann wird denn geheiratet?
+r2 Ralf  [tipsy] Was macht eigentlich das Studium?
+t4 Tante [drunk] Hast du zugenommen?
+k1 Kevin [drunk, annoyed] Das hast du schon gefragt! [hiccups]
+k2 Kevin [drunk, brave] Tante Doris… wann kommst DU eigentlich mal pünktlich? [hiccups] Und Onkel Ralf… dein Toupet rutscht.
+t5 Tante [shocked] …Ich hol mir noch'n Glühwein.
+o1 Oma   [very drunk] Ich hab bei jeder Frage mitgetrunken… [hiccups] Kevin, hast du eigentlich 'ne Freundin?
+Wortzeiten: siehe SUB_LINES in src/heiligabend/render.py

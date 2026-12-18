@@ -43,6 +43,10 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
    Peinlich-o-Meter + Gedankenblase, Rückblende, Onkel Ralf, Loop: Oma bekommt ihren Engel zurück). Dazu
    `wandergeschenk-ohne-musik.mp4` (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` für einen TikTok-Sound. Szenario: `ideen/wandergeschenk-szenario.md`.
 
+5. `heiligabend-rennen.mp4` – „POV: Jede Frage = ein Schluck“ (Alltagsklar), ~42 s. Neu: Rennen-Format aus dem
+   Glühwein-Video (Promille-Zähler Kevin vs. Tante, Uhr, Fragen-Zähler, „ÜBERHOLT!“, „TAXI BESTELLEN!“) mit Figuren.
+   Neue Figur Onkel Ralf (Glatze + Toupet, Stimme Ken Guru), Oma am Tischende als Twist. Code: `src/heiligabend/render.py`.
+
 ## Nächste Ideen (noch NICHT freigegeben)
 „Oma: Iss doch noch was!“ (Tupperdosen-Turm), „Familienfragen-Bingo“.
 
