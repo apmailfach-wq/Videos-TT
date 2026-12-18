@@ -37,3 +37,12 @@ Das Ende führt als Loop zurück zum Anfang: Der Engel ist wieder auf dem Weg zu
 ## Post-Text (Entwurf)
 - Caption: „Weiterverschenken – okay oder absolutes No-Go? 🎁😇 Bei uns wandert dieser Engel seit 1987…“
 - Angepinnter Kommentar: „Welches Geschenk wandert bei EUCH schon am längsten rum? 👇“
+
+## v2 (freigegeben, umgesetzt) – 40 s
+1. Kevins peinlicher Moment nach „DEN hab ICH dir…“: Grinsen friert ein, Plattenkratzer + Grillen, kurze Nahaufnahme:
+   knallrot, Dampf aus den Ohren, Schweiß, Augen huschen, Schlucken, Peinlich-o-Meter auf MAX. Oma guckt streng.
+2. Kevin stammelt: „Äh… weil… weil er dir SO gut gefallen hat?“ (neue Zeile), kratzt sich am Kopf.
+3. Gedankenblase „Gestern Abend…“: Schublade, Engel gefunden, in Zeitung gewickelt, Plopp.
+4. Rückblende mit Zeit-Gags: Röhren-TV (1987/1993), 12,95 DM → 6,62 € (2002), Handyfoto mit Blitz (2011).
+5. Loop-Ende: „Heiligabend 2026“ – Oma packt aus: „Ach, wie schön… so einen wollte ich schon immer!“ (neue Zeile),
+   Kevin und Tante gucken sich an, Nahaufnahme: der Engel zwinkert. Dann Frage-Karte.

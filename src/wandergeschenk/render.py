@@ -1,11 +1,12 @@
-"""DAS WANDERGESCHENK – Familien-Serie Folge 4 (~29.7 s, 9:16).
+"""DAS WANDERGESCHENK – Familien-Serie Folge 4 (v2, ~40 s, 9:16).
 
 Bescherung. Die Tante packt Kevins Geschenk aus: ein hässlicher Porzellan-Engel. "DEN hab ICH dir letztes Jahr
-geschenkt!" – "Weil er dir SO gut gefallen hat!" – Oma dreht ihn um: Preisschild "KARSTADT 1987" –
-"Moment… das ist MEIN Engel!" – "…ich hab ihn auch nur weitergeschenkt." Rückblende in Sepia: 1987 → 2024,
-der Engel wandert hin und her und geht dabei kaputt. Alle nicken. "…Onkel Ralf hatte noch keinen." Gemeinsam
-einpacken, "RAUS.", Kevin bringt ihn rüber – Onkel Ralf packt aus und sofort wieder ein: "Für Oma ❤️".
-Frage: Weiterverschenken – OKAY oder NO-GO?
+geschenkt!" – Kevin erstarrt, wird knallrot (Peinlich-o-Meter auf MAX), Gedankenblase: gestern Abend hat er ihn in der
+Schublade gefunden. "Äh… weil… weil er dir SO gut gefallen hat?" – Oma dreht ihn um: Preisschild "KARSTADT 1987" –
+"Moment… das ist MEIN Engel!" – "…ich hab ihn auch nur weitergeschenkt." Rückblende in Sepia: 1987 → 2024 (Röhren-TV,
+DM → Euro, Handyfoto), der Engel geht dabei kaputt. Alle nicken. "…Onkel Ralf hatte noch keinen." Gemeinsam einpacken,
+"RAUS.", Kevin bringt ihn rüber – Ralf packt aus und sofort wieder ein: "Für Oma ❤". Heiligabend 2026: Oma packt aus:
+"Ach, wie schön… so einen wollte ich schon immer!" Der Engel zwinkert. Frage: Weiterverschenken – OKAY oder NO-GO?
 
 python3 render.py                       # -> ../../wandergeschenk.mp4 + -ohne-musik.mp4 + -nur-stimmen.mp4
 python3 render.py extras                # nur die Zusatzfassungen neu muxen (ohne neu zu rendern)
@@ -28,41 +29,54 @@ from fam import (C, OUT, upright, fs, src, ell, rrect, poly, text, shadow, figur
 RIP = 0.12           # paper rips, angel pops up
 REVEAL = 0.30
 T1 = 0.50            # Tante: "DEN hab ICH dir letztes Jahr geschenkt!"   (-> 2.90)
-K1 = 2.00            # Kevin: "Weil er dir SO gut gefallen hat!"           (words 3.04 -> 5.36)
-SH_OMA = 5.45
-O1 = 5.50            # Oma: "Moment… das ist MEIN Engel!"                  (-> 8.62)
-TURN = 5.55          # Oma turns the angel upside down
-SH_DETAIL = 6.00     # controlled close-up: price sticker
-SH_BACK = 7.55
-SH_WAR = 8.75
-T2 = 9.00            # Tante: "…ich hab ihn auch nur weitergeschenkt."     (-> 11.56)
-FLASH = 11.75        # sepia flashback, 6 steps
+FREEZE = 2.95        # Kevin's grin freezes (record scratch, crickets)
+SH_KEV = 3.05        # controlled close-up on Kevin: blush, steam, darting eyes, Peinlich-o-Meter
+METER0 = 3.15
+SH_W2 = 4.55         # back to wide: Oma turns her head, strict look over the glasses
+BUB0 = 4.65          # thought bubble: Kevin found the angel in his drawer
+BUB_POP = 6.75
+K2 = 6.30            # Kevin: "Äh… weil… weil er dir SO gut gefallen hat?"  (words 7.10 -> 10.38)
+SH_OMA = 10.60
+O1 = 10.65           # Oma: "Moment… das ist MEIN Engel!"                  (-> 13.77)
+TURN = 10.70         # Oma turns the angel upside down
+SH_DETAIL = 11.15    # controlled close-up: price sticker
+SH_BACK = 12.70
+SH_WAR = 13.90
+T2 = 14.15           # Tante: "…ich hab ihn auch nur weitergeschenkt."     (-> 16.71)
+FLASH = 16.90        # sepia flashback, 6 steps
 STEP = 0.90
-NOW = FLASH + 6 * STEP   # 17.15
-NODS = (17.50, 17.75, 18.00)
-SH_WHISPER = 18.20
-O2 = 18.30           # Oma: "…Onkel Ralf hatte noch keinen."               (-> 20.38)
-WRAP = 20.50
-TAG = 21.55
-RAUS = 22.10         # both: "RAUS."                                       (-> 23.27)
-SH_OUT = 23.45
-TOSS = 24.45
-UNBOX = 24.95
-REWRAP = 25.55
-NEWTAG = 26.05
-CARD = 26.75
-END = 29.70
+NOW = FLASH + 6 * STEP   # 22.30
+NODS = (22.65, 22.90, 23.15)
+SH_WHISPER = 23.35
+O2 = 23.45           # Oma: "…Onkel Ralf hatte noch keinen."               (-> 25.53)
+WRAP = 25.65
+TAG = 26.70
+RAUS = 27.25         # both: "RAUS."                                       (-> 28.42)
+SH_OUT = 28.60
+TOSS = 29.60
+UNBOX = 30.10
+REWRAP = 30.70
+NEWTAG = 31.20
+SH_LOOP = 32.15      # Heiligabend 2026: Oma unwraps Ralf's present
+LOOP_RIP = 32.35
+LOOP_REV = 32.50
+O3 = 32.60           # Oma: "Ach, wie schön… so einen wollte ich schon immer!"  (-> 36.60)
+LOOK = 34.00         # Kevin and Tante look at each other
+WINK = 36.65         # the angel winks into the camera
+CARD = 37.40
+END = 40.00
 
-VOICES = [('t1', 'tante', 't1.mp3', T1, None), ('k1', 'kevin', 'k1.mp3', K1, None),
+VOICES = [('t1', 'tante', 't1.mp3', T1, None), ('k2', 'kevin', 'k2.mp3', K2, None),
           ('o1', 'oma', 'o1.mp3', O1, None), ('t2', 'tante', 't2.mp3', T2, None),
           ('o2', 'oma', 'o2.mp3', O2, None),
-          ('o_raus', 'oma', 'o_raus.mp3', RAUS, None), ('r_raus', 'tante', 'r_raus.mp3', RAUS + 0.02, None)]
+          ('o_raus', 'oma', 'o_raus.mp3', RAUS, None), ('r_raus', 'tante', 'r_raus.mp3', RAUS + 0.02, None),
+          ('o3', 'oma', 'o3.mp3', O3, None)]
 
 SUB_LINES = [
     (T1, 'tante', 2.4, [('DEN', 0.08), ('hab', 0.32), ('ICH', 0.48), ('dir', 0.68), ('letztes', 0.88),
                         ('Jahr', 1.32), ('geschenkt!', 1.56)], {'DEN', 'ICH'}),
-    (K1, 'kevin', 3.36, [('Weil', 1.04), ('er', 1.28), ('dir', 1.48), ('SO', 1.76), ('gut', 2.08),
-                         ('gefallen', 2.32), ('hat!', 2.88)], {'SO'}),
+    (K2, 'kevin', 4.08, [('Äh…', 0.80), ('weil…', 1.10), ('weil', 1.92), ('er', 2.12), ('dir', 2.24),
+                         ('SO', 2.56), ('gut', 2.80), ('gefallen', 3.04), ('hat?', 3.52)], {'SO'}),
     (O1, 'oma', 3.12, [('Moment…', 0.24), ('das', 1.48), ('ist', 1.72), ('MEIN', 2.0), ('Engel!', 2.4)],
      {'MEIN', 'Engel!'}),
     (T2, 'tante', 2.56, [('…ich', 0.24), ('hab', 0.56), ('ihn', 0.76), ('auch', 0.96), ('nur', 1.2),
@@ -70,6 +84,8 @@ SUB_LINES = [
     (O2, 'oma', 2.08, [('…Onkel', 0.08), ('Ralf', 0.52), ('hatte', 0.88), ('noch', 1.24), ('keinen.', 1.44)],
      {'Ralf'}),
     (RAUS, 'both', 1.0, [('RAUS.', 0.24)], {'RAUS.'}),
+    (O3, 'oma', 4.0, [('Ach,', 0.08), ('wie', 0.48), ('schön…', 0.88), ('so', 1.92), ('einen', 2.16),
+                      ('wollte', 2.44), ('ich', 2.72), ('schon', 2.84), ('immer!', 3.28)], {'immer!'}),
 ]
 
 fam.setup('wandergeschenk', VOICES, SUB_LINES)
@@ -89,7 +105,7 @@ def war(t):
 
 
 # ------------------------------------------------------------------ the angel
-def angel(c, stage=5, s=1.0):
+def angel(c, stage=5, s=1.0, wink=False):
     """Kitschy porcelain angel, origin = bottom centre of the base. stage 0 (new) .. 5 (wrecked)."""
     c.save()
     c.scale(s, s)
@@ -166,12 +182,19 @@ def angel(c, stage=5, s=1.0):
     ell(c, -9, -22, 5, 5)
     src(c, OUT)
     c.fill()
-    ell(c, 9, -23, 7.5, 7.5)
-    src(c, OUT)
-    c.fill()
-    ell(c, 10.5, -25, 2.2, 2.2)
-    src(c, (1, 1, 1, 1))
-    c.fill()
+    if wink:
+        c.move_to(2, -22)
+        c.curve_to(5, -28, 13, -28, 16, -22)
+        src(c, OUT)
+        c.set_line_width(3)
+        c.stroke()
+    else:
+        ell(c, 9, -23, 7.5, 7.5)
+        src(c, OUT)
+        c.fill()
+        ell(c, 10.5, -25, 2.2, 2.2)
+        src(c, (1, 1, 1, 1))
+        c.fill()
     for sx in (-1, 1):
         ell(c, sx * 15, -13, 5, 3.5)
         src(c, (1, 0.45, 0.55, 0.8))
@@ -217,11 +240,11 @@ def angel(c, stage=5, s=1.0):
     c.restore()
 
 
-def held_angel(stage=5, rot=0.0, s=1.0):
+def held_angel(stage=5, rot=0.0, s=1.0, wink=False):
     def f(c):
         c.rotate(rot)
         c.translate(0, lerp(40, 190, rot / math.pi) * s)   # upside down: held by the head, base on top
-        angel(c, stage, s)
+        angel(c, stage, s, wink)
     return upright(f)
 
 
@@ -263,6 +286,22 @@ def women_kw(t):
     shake = math.sin(t * 16)
     o = dict(expr='smug', look=(0.8, 0.0))
     r = dict(expr='smug', look=(-0.8, 0.0))
+    if t >= SH_LOOP:   # Heiligabend 2026: Oma unwraps her own angel
+        if t < LOOP_REV:
+            o.update(expr='grin', look=(0.5, 0.5), arm_f=(95, 25), hold_f=held_package(150, 130, '#2fae7a', '#e5484d'))
+        else:
+            wink = WINK <= t < WINK + 0.55
+            o.update(expr='amazed', look=(0.3, -0.8), arm_f=(168, 8), hold_f=held_angel(5, 0.0, 1.35, wink))
+        r.update(expr='bored', look=(-0.9, 0.0), arm_f=(30, 60))
+        if t >= LOOK:
+            r.update(expr='surprised', look=(-0.9, -0.1))
+        return o, r
+    if FREEZE <= t < SH_OMA:   # Kevin is exposed
+        r.update(expr='smug', look=(-0.9, 0.1), arm_f=(30, 60))
+        o.update(expr='surprised', look=(0.9, 0.0))
+        if t >= SH_W2:   # Oma turns her head: strict look over the glasses
+            o.update(expr='bored', brow_extra=12, look=(0.95, 0.15), lean=3 * ss(SH_W2, SH_W2 + 0.3, t))
+        return o, r
     if t < SH_OMA:   # the angel stands on the table, Tante points at it
         if t < REVEAL:
             r.update(arm_f=(60, 30), hand_f='open', expr='grin', look=(-0.6, 0.4))
@@ -271,7 +310,7 @@ def women_kw(t):
                      look=(-0.6, 0.4), brow_extra=14 if talking('tante', t) else 0,
                      head_extra=fam.anger_mark(0.8))
         o.update(expr='surprised' if t > T1 + 0.5 else 'smug', look=(0.9, -0.1))
-        if t > K1 + 1.0:
+        if t > T1 + 2.2:
             r.update(look=(-0.7, 0.1))
     elif t < SH_WAR:  # Oma has it, turned upside down
         rot = math.pi * eo(clamp((t - TURN) / 0.35))
@@ -307,10 +346,27 @@ def women_kw(t):
 def kevin_kw(t):
     kw = dict(arm_b=(20, 60), sweat_amt=0.0)
     y = 0.0
-    if t < SH_OMA:
-        hop = abs(math.sin(t * 7)) * 14 if talking('kevin', t) else 0
-        kw.update(expr='grin', look=(0.9, 0.2) if t < K1 + 1.0 else (0.9, -0.1), arm_f=(70, 15), hand_f='open')
+    kw.update(blush=blush(t), steam=steam(t))
+    if t >= SH_LOOP:
+        kw.update(expr='nervous' if t >= LOOK else 'smirk', look=(0.9, 0.0) if t >= LOOK else (-0.3, -0.6),
+                  arm_f=(30, 60))
+        return y, kw
+    if t < T1 + 0.45:   # proud of his present
+        hop = abs(math.sin(t * 7)) * 12
+        kw.update(expr='grin', look=(0.9, 0.2), arm_f=(70, 15), hand_f='open')
         y -= hop
+    elif t < FREEZE:   # the grin dies
+        kw.update(expr='grin', mouth=0.0, look=(0.9, 0.0), arm_f=(lerp(70, 40, ss(T1 + 0.45, FREEZE, t)), 30))
+    elif t < SH_W2:    # frozen, turning red, eyes darting, gulp
+        dart = 0.85 if int(t * 6) % 2 else -0.85
+        gulp = math.sin(math.pi * clamp((t - FREEZE - 0.7) / 0.25))
+        kw.update(expr='grin' if t < FREEZE + 0.7 else 'nervous', mouth=0.0, look=(dart, 0.0),
+                  arm_f=(25, 70), sweat_amt=0.7, squash=1 - 0.05 * gulp)
+    elif t < K2 + 0.7:  # looks up into his thought bubble
+        kw.update(expr='nervous', mouth=0.0, look=(0.0, -0.9), arm_f=(25, 70), sweat_amt=0.8)
+    elif t < SH_OMA:   # stammering, scratching his head
+        kw.update(expr='nervous', look=(0.8, 0.15), arm_f=SCRATCH, arm_b=(20, 60), sweat_amt=0.8,
+                  squash=1 + 0.012 * math.sin(t * 9))
     elif t < FLASH:
         kw.update(expr='nervous', look=(-0.6, -0.3), arm_f=(25, 70), sweat_amt=0.9, squash=0.94)
     elif t < WRAP:
@@ -329,6 +385,56 @@ def kevin_kw(t):
     return y, kw
 
 
+SCRATCH = (165, 40)
+
+
+def blush(t):
+    b = 0.75 * ss(FREEZE + 0.15, FREEZE + 1.0, t) + 0.25 * ss(BUB_POP - 0.1, BUB_POP + 0.2, t)
+    return b * (1 - 0.65 * ss(K2 + 2.5, SH_OMA + 1.0, t)) * (1 - ss(SH_WAR, FLASH, t))
+
+
+def steam(t):
+    return ss(FREEZE + 0.6, FREEZE + 0.9, t) * (1 - ss(SH_W2 - 0.2, SH_W2, t)) + \
+        ss(BUB_POP, BUB_POP + 0.15, t) * (1 - ss(BUB_POP + 0.9, BUB_POP + 1.2, t))
+
+
+def kevin_fig(c, t, x=KEV_X, y=0.0, s=1.0, **kw):
+    sw = kw.pop('sweat_amt', 0.0)
+    bl = kw.pop('blush', 0.0)
+    st = kw.pop('steam', 0.0)
+    kw.setdefault('blink', blink(t, 0.3))
+    if 'mouth' not in kw:
+        kw['mouth'] = mouth('kevin', t)
+    kw.setdefault('squash', 1 + 0.012 * math.sin(t * 2.6))
+    sweat = fam.ks.sweat_drops(sw, t)
+    extra = kw.pop('head_extra', None)
+
+    def he(ctx, cx, cy, rx, ry, lw):
+        if bl > 0.01:   # blush spreading over the whole face
+            ctx.save()
+            ell(ctx, cx, cy, rx, ry)
+            ctx.clip()
+            g = cairo.RadialGradient(cx, cy + ry * 0.25, rx * 0.1, cx, cy + ry * 0.2, rx * 1.15)
+            g.add_color_stop_rgba(0, 1, 0.15, 0.15, 0.7 * bl)
+            g.add_color_stop_rgba(min(1.0, 0.35 + 0.6 * bl), 1, 0.2, 0.2, 0.45 * bl)
+            g.add_color_stop_rgba(1, 1, 0.2, 0.2, 0.0)
+            ctx.set_source(g)
+            ctx.paint()
+            ctx.restore()
+        if st > 0.01:   # steam out of the ears
+            for side in (-1, 1):
+                for k in range(3):
+                    ph = (t * 1.8 + k / 3 + (0.15 if side > 0 else 0)) % 1.0
+                    px = cx + side * (rx * 1.05 + 25 * ph)
+                    py = cy - 10 - ph * 140
+                    ell(ctx, px, py, 12 + 20 * ph, 12 + 20 * ph)
+                    fs(ctx, (1, 1, 1, st * (1 - ph) * 0.85), 3, out=(0.3, 0.3, 0.35, st * (1 - ph) * 0.6))
+        sweat(ctx, cx, cy, rx, ry, lw)
+        if extra:
+            extra(ctx, cx, cy, rx, ry, lw)
+    figure(c, KEVIN, x, y, s, head_extra=he, **kw)
+
+
 def table_items(c, t):
     """The angel / the package on the table in the present (after the flashback)."""
     if t < SH_OMA:   # opening: gift box -> angel on the table
@@ -341,6 +447,16 @@ def table_items(c, t):
         c.restore()
         return
     if not NOW <= t < RAUS:
+        if SH_LOOP <= t < LOOP_REV + 0.6 and t >= LOOP_RIP:   # torn paper flying off Oma's present
+            lt = t - LOOP_RIP
+            for i in range(8):
+                rnd = random.Random(i * 13 + 7)
+                c.save()
+                c.translate(OMA_X + 60 + rnd.uniform(-300, 300) * lt, -900 + rnd.uniform(-800, -400) * lt + 1600 * lt * lt)
+                c.rotate(lt * rnd.uniform(-8, 8))
+                poly(c, [(-22, -14), (18, -18), (22, 10), (-6, 18)])
+                fs(c, C('#2fae7a' if i % 2 else '#e5484d'), 3)
+                c.restore()
         return
     c.save()
     c.translate(0, TABLE_Y + 8)
@@ -376,7 +492,7 @@ def table_scene(F, cam, t, bg_blur=0.9):
     def draw(c):
         fam.oma(c, t, **okw)
         fam.tante(c, t, **rkw)
-        fam.kevin(c, t, KEV_X, y=ky, **kkw)
+        kevin_fig(c, t, KEV_X, y=ky, **kkw)
         fam.table_front(c, t)
         table_items(c, t)
         fam.bolt(c, OMA_X + 70, HEAD_Y, TANTE_X - 70, HEAD_Y, t, w)
@@ -408,6 +524,168 @@ def table_scene(F, cam, t, bg_blur=0.9):
 
 def shot_wide(F, t):
     table_scene(F, Cam(0, -430, 0.95), t)
+    if LOOP_REV <= t < LOOP_REV + 0.45:
+        sx, sy = Cam(0, -430, 0.95).to_screen(OMA_X + 120, -1050)
+        fam.radial_lines(F.ctx, sx, sy, 1 - (t - LOOP_REV) / 0.45, t, col=(1, 0.9, 0.4))
+
+
+
+def shot_wink(F, t):   # short, controlled close-up: the angel winks into the camera
+    cam = Cam(-237, -690, 2.3)
+    table_scene(F, cam, t, bg_blur=2.0)
+    if WINK <= t < WINK + 0.6:   # sparkle at the wink
+        sx, sy = cam.to_screen(-205, -760)
+        a = math.sin(math.pi * (t - WINK) / 0.6)
+        F.ctx.save()
+        F.ctx.translate(sx + 40, sy - 30)
+        F.ctx.rotate(t * 3)
+        for k in range(4):
+            F.ctx.rotate(math.pi / 4)
+            poly(F.ctx, [(0, -60 * a), (12, 0), (0, 60 * a), (-12, 0)])
+            fs(F.ctx, (1, 0.95, 0.5, a), 4)
+        F.ctx.restore()
+
+
+def shot_kev(F, t):   # controlled close-up on Kevin's face, ~1.5 s
+    table_scene(F, Cam(0, -600, 2.0), t, bg_blur=2.0)
+    lt = t - SH_KEV
+    if lt < 0.1:
+        F.ctx.set_source_rgba(1, 1, 1, 0.4 * (1 - lt / 0.1))
+        F.ctx.paint()
+
+
+BUB_CAM = (0, -560, 0.95)
+
+
+def shot_bubble(F, t):
+    table_scene(F, Cam(*BUB_CAM), t)
+    thought_bubble(F.ctx, t)
+
+
+def thought_bubble(ctx, t):
+    lt = t - BUB0
+    if not 0 <= lt < BUB_POP - BUB0 + 0.3:
+        return
+    popped = t >= BUB_POP
+    if popped:   # pop: little puffs
+        pl = (t - BUB_POP) / 0.3
+        for k in range(10):
+            a = k / 10 * TAU
+            r = 300 * pl
+            ell(ctx, 540 + math.cos(a) * r * 1.3, 520 + math.sin(a) * r * 0.6, 26 * (1 - pl), 26 * (1 - pl))
+            fs(ctx, (1, 1, 1, 1 - pl), 4)
+        return
+    k = back_out(clamp(lt / 0.3))
+    sx, sy = Cam(*BUB_CAM).to_screen(KEV_X, -880)
+    for i, (dx, dy, r) in enumerate(((10, 0, 16), (40, -45, 24), (80, -100, 32))):   # trail of little circles
+        if lt > 0.05 * i:
+            ell(ctx, sx + dx, sy + dy, r, r)
+            fs(ctx, (1, 1, 1, 1), 5)
+    ctx.save()
+    ctx.translate(540, 520)
+    ctx.scale(k, k)
+    ctx.new_path()
+    for i in range(14):
+        a = i / 14 * TAU
+        ell(ctx, math.cos(a) * 350, math.sin(a) * 135, 75, 75)
+    ctx.new_sub_path()
+    ell(ctx, 0, 0, 380, 160)
+    src(ctx, OUT)
+    ctx.set_line_width(14)
+    ctx.stroke_preserve()
+    src(ctx, (1, 1, 1, 1))
+    ctx.fill()
+    ctx.save()
+    rrect(ctx, -380, -165, 760, 330, 120)
+    ctx.clip()
+    ctx.rectangle(-420, -200, 840, 400)
+    src(ctx, C('#dce6f4'))
+    ctx.fill()
+    ctx.rectangle(-420, 110, 840, 100)
+    src(ctx, C('#b9a07e'))
+    ctx.fill()
+    dx = -200
+    rrect(ctx, dx - 110, -20, 220, 135, 8)
+    fs(ctx, C('#8a5a34'), 5)
+    op = 70 * ss(BUB0 + 0.3, BUB0 + 0.6, t)
+    rrect(ctx, dx - 95 + op, 10, 190, 45, 6)
+    fs(ctx, C('#a8703f'), 4)
+    ell(ctx, dx + op, 32, 9, 9)
+    fs(ctx, C('#d9b36a'), 3)
+    rrect(ctx, dx - 95, 62, 190, 45, 6)
+    fs(ctx, C('#a8703f'), 4)
+    found = t >= BUB0 + 0.85
+    wrap_p = ss(BUB0 + 1.35, BUB0 + 1.9, t)
+    hold = None
+    if found:
+        def hold_fn(c):
+            c.translate(0, 40)
+            angel(c, 5, 1.6)
+            if wrap_p > 0:   # newspaper around the angel
+                hh = 300 * wrap_p
+                rrect(c, -95, -hh, 190, hh, 6)
+                fs(c, C('#e9e6dc'), 4)
+                text(c, 'ZEITUNG', 0, -hh + 34, 26, C('#555555'))
+                for j in range(int(hh // 34) - 1):
+                    c.rectangle(-60, -hh + 50 + j * 34, 120, 6)
+                    src(c, (0.5, 0.5, 0.5, 0.6))
+                    c.fill()
+        hold = upright(hold_fn)
+    rummage = 10 * math.sin(t * 30) if BUB0 + 0.4 <= t < BUB0 + 0.85 else 0
+    figure(ctx, KEVIN, 60, 160, 0.36, face=-1, expr='grin' if found else 'smirk', mouth=0.3 if found else 0.0,
+           look=(0.8, 0.3) if not found else (0.2, -0.4), blink=blink(t, 0.3),
+           arm_f=(110, 20) if found else (80 + rummage, 20), arm_b=(20, 60), hold_f=hold)
+    if found and t < BUB0 + 1.3:   # sparkle "found it!"
+        a = math.sin(math.pi * clamp((t - BUB0 - 0.85) / 0.45))
+        for j, (px, py) in enumerate(((-30, -150), (40, -190), (-60, -90))):
+            ctx.save()
+            ctx.translate(px, py)
+            ctx.rotate(t * 4 + j)
+            poly(ctx, [(0, -20 * a), (5, 0), (0, 20 * a), (-5, 0)])
+            fs(ctx, (1, 0.9, 0.3, a), 2)
+            ctx.restore()
+    ctx.restore()
+    text(ctx, 'Gestern Abend…', -200, -95, 34, C('#3a3a3a'))
+    ctx.restore()
+
+
+def meter(ctx, t):
+    """Peinlich-o-Meter (screen space, right side of the close-up)."""
+    if not SH_KEV <= t < SH_W2:
+        return
+    lv = ss(METER0, METER0 + 1.0, t) + 0.02 * math.sin(t * 40) * (t > METER0 + 1.0)
+    x, y0, y1 = 225, 600, 1080
+    k = back_out(clamp((t - SH_KEV) / 0.25))
+    ctx.save()
+    ctx.translate(x, (y0 + y1) / 2)
+    ctx.scale(k, k)
+    ctx.translate(-x, -(y0 + y1) / 2)
+    text(ctx, 'PEINLICH-', x, y0 - 70, 30, (1, 1, 1, 1), outline=OUT, ow=8)
+    text(ctx, 'O-METER', x, y0 - 34, 30, (1, 1, 1, 1), outline=OUT, ow=8)
+    rrect(ctx, x - 34, y0, 68, y1 - y0, 34)
+    fs(ctx, C('#fbfbfb'), 7)
+    h = (y1 - y0 - 40) * clamp(lv)
+    g = cairo.LinearGradient(0, y1, 0, y0)
+    g.add_color_stop_rgb(0, 1, 0.85, 0.2)
+    g.add_color_stop_rgb(0.5, 1, 0.55, 0.1)
+    g.add_color_stop_rgb(1, 0.9, 0.1, 0.1)
+    rrect(ctx, x - 20, y1 - 20 - h, 40, h + 10, 20)
+    ctx.set_source(g)
+    ctx.fill()
+    ell(ctx, x, y1 + 20, 52, 52)
+    fs(ctx, C('#e5484d') if lv > 0.95 else C('#ffb347'), 7)
+    for j in range(1, 5):
+        yy = y1 - (y1 - y0) * j / 5
+        ctx.move_to(x - 34, yy)
+        ctx.line_to(x - 14, yy)
+    src(ctx, OUT)
+    ctx.set_line_width(5)
+    ctx.stroke()
+    if lv > 0.97 and int(t * 8) % 2 == 0:
+        rrect(ctx, x - 70, y0 - 150, 140, 60, 18)
+        fs(ctx, C('#e5484d'), 6)
+        text(ctx, 'MAX', x, y0 - 104, 40, (1, 1, 1, 1))
+    ctx.restore()
 
 
 def shot_oma(F, t):
@@ -510,7 +788,27 @@ def shot_flash(F, t):
     cam = Cam(0, -430, 0.95)
     k, lt = flash_state(t)
     year, giver, getter, stage, _ = STEPS[k]
-    F.draw(cam, lambda c: fam.room_back(c, t))
+    def room(c):
+        fam.room_back(c, t)
+        if year <= 1993:   # old CRT TV
+            c.save()
+            c.translate(-500, -430)
+            rrect(c, -120, -170, 240, 170, 16)
+            fs(c, C('#6b4a2e'), 6)
+            rrect(c, -95, -150, 150, 120, 22)
+            fs(c, C('#5f7480'), 5)
+            for j in range(2):
+                ell(c, 85, -125 + j * 45, 12, 12)
+                fs(c, C('#d9b36a'), 3)
+            c.move_to(-20, -170)
+            c.line_to(-70, -270)
+            c.move_to(20, -170)
+            c.line_to(70, -270)
+            src(c, OUT)
+            c.set_line_width(5)
+            c.stroke()
+            c.restore()
+    F.draw(cam, room)
     F.blur(0.9)
     xs = {'oma': OMA_X, 'tante': TANTE_X, 'kevin': KEV_X}
     popped = lt >= 0.34
@@ -520,6 +818,8 @@ def shot_flash(F, t):
         d = dict(arm_f=(30, 60), arm_b=(20, 60))
         if who == giver:
             d.update(expr='smug', arm_f=(80, 10) if lt < 0.4 else (30, 60), hand_f='open' if lt < 0.4 else None)
+            if year == 2011 and lt >= 0.4:   # Tante takes a photo with her phone
+                d.update(arm_f=(125, 30), hand_f=None, hold_f=upright(phone), expr='grin')
         elif who == getter:
             if popped:
                 d.update(expr='grin' if lt < 0.6 else 'bored', arm_f=(115, 35), hold_f=held)
@@ -566,6 +866,9 @@ def shot_flash(F, t):
                 fs(c, C(PAPERS[k][0]), 3)
                 c.restore()
     F.hero(cam, draw, ga=0.0)
+    if year == 2011 and 0.6 <= lt < 0.72:   # camera flash
+        F.ctx.set_source_rgba(1, 1, 1, 0.55 * (1 - (lt - 0.6) / 0.12))
+        F.ctx.paint()
     sepia(F)
     # film flicker + scratches
     rnd = random.Random(int(t * 15))
@@ -578,6 +881,38 @@ def shot_flash(F, t):
         F.ctx.set_source_rgba(0.2, 0.15, 0.1, 0.25)
         F.ctx.set_line_width(2)
         F.ctx.stroke()
+
+
+def phone(c):
+    c.translate(0, -30)
+    rrect(c, -26, -50, 52, 92, 9)
+    fs(c, C('#2b2b2b'), 4)
+    rrect(c, -20, -42, 40, 70, 4)
+    src(c, C('#9fd3ff'))
+    c.fill()
+
+
+def euro_sticker(ctx, t):
+    if not FLASH <= t < NOW:
+        return
+    k, lt = flash_state(t)
+    if STEPS[k][0] != 2002 or lt < 0.34:
+        return
+    pop = back_out(clamp((lt - 0.34) / 0.2))
+    ctx.save()
+    ctx.translate(W / 2, 770)
+    ctx.rotate(-0.04)
+    ctx.scale(pop, pop)
+    rrect(ctx, -230, -48, 460, 84, 16)
+    fs(ctx, C('#ffffff'), 6, out=C('#e07b1a'))
+    text(ctx, '12,95 DM', -100, 10, 40, C('#1b1b1b'))
+    ctx.move_to(-195, -2)
+    ctx.line_to(-5, -2)
+    src(ctx, C('#e5484d'))
+    ctx.set_line_width(7)
+    ctx.stroke()
+    text(ctx, '6,62 €', 120, 12, 46, C('#c9302c'))
+    ctx.restore()
 
 
 def year_pill(ctx, t):
@@ -695,24 +1030,38 @@ def shot_out(F, t):
         F.ctx.paint()
 
 
-def stamp_2026(ctx, t):
-    if not NEWTAG + 0.2 <= t < CARD:
-        return
-    lt = t - NEWTAG - 0.2
-    k = back_out(clamp(lt / 0.2))
-    ctx.save()
-    ctx.translate(W / 2, 520)
-    ctx.rotate(-0.08)
-    ctx.scale(k, k)
-    rrect(ctx, -250, -70, 500, 120, 28)
-    fs(ctx, C('#1b1b1b', 0.85), 8, out=C('#ffd23f'))
-    text(ctx, '2026 · 24×', 0, 14, 70, C('#ffd23f'), outline=(0, 0, 0, 1), ow=10)
-    ctx.restore()
+def counter_pill(ctx, t):
+    if NEWTAG + 0.2 <= t < SH_LOOP:
+        lt, txt = t - NEWTAG - 0.2, 'Weitergeschenkt: 24×'
+    else:
+        lt = None
+    if lt is not None:
+        k = back_out(clamp(lt / 0.2))
+        ctx.save()
+        ctx.translate(W / 2, 650)
+        ctx.scale(k, k)
+        rrect(ctx, -280, -46, 560, 72, 24)
+        src(ctx, (0, 0, 0, 0.65))
+        ctx.fill()
+        text(ctx, txt, 0, 4, 44, (1, 1, 1, 1), outline=OUT, ow=8)
+        ctx.restore()
+    if SH_LOOP <= t < LOOP_REV + 1.0:
+        lt = t - SH_LOOP
+        k = back_out(clamp(lt / 0.25)) * (1 - ss(LOOP_REV + 0.75, LOOP_REV + 1.0, t))
+        ctx.save()
+        ctx.translate(W / 2, 520)
+        ctx.rotate(-0.04)
+        ctx.scale(k, k)
+        rrect(ctx, -330, -70, 660, 120, 28)
+        fs(ctx, C('#1b1b1b', 0.85), 8, out=C('#ffd23f'))
+        text(ctx, 'Heiligabend 2026', 0, 14, 66, C('#ffd23f'), outline=(0, 0, 0, 1), ow=10)
+        ctx.restore()
 
 
-SHOTS = [(0.0, shot_wide), (SH_OMA, shot_oma), (SH_DETAIL, shot_detail), (SH_BACK, shot_oma),
+SHOTS = [(0.0, shot_wide), (SH_KEV, shot_kev), (SH_W2, shot_bubble), (BUB_POP + 0.3, shot_wide), (SH_OMA, shot_oma), (SH_DETAIL, shot_detail), (SH_BACK, shot_oma),
          (SH_WAR, shot_wide), (FLASH, shot_flash), (NOW, shot_wide), (SH_WHISPER, shot_oma), (WRAP, shot_wide),
-         (SH_OUT, shot_out)]
+         (SH_OUT, shot_out), (SH_LOOP, shot_wide), (WINK - 0.25, shot_wink),
+         (WINK + 0.75, shot_wide)]
 
 
 def post(F, t):
@@ -720,14 +1069,16 @@ def post(F, t):
     ctx.save()
     ctx.identity_matrix()
     fam.vignette(ctx)
-    for ft, a in ((REVEAL, 0.35), (SH_WAR + 0.1, 0.4), (RAUS + 0.2, 0.4)):
+    for ft, a in ((REVEAL, 0.35), (SH_WAR + 0.1, 0.4), (RAUS + 0.2, 0.4), (SH_LOOP, 0.4)):
         fam.flash(ctx, t, ft, a)
     if FLASH - 0.15 <= t < FLASH + 0.15 or NOW - 0.1 <= t < NOW + 0.1:   # rewind flash
         ctx.set_source_rgba(1, 0.95, 0.85, 0.6 * (1 - abs(t - (FLASH if t < NOW - 1 else NOW)) / 0.15))
         ctx.paint()
     fam.hook_text(ctx, t, 'Bescherung in Deutschland:')
     year_pill(ctx, t)
-    stamp_2026(ctx, t)
+    euro_sticker(ctx, t)
+    counter_pill(ctx, t)
+    meter(ctx, t)
     fam.question_card(ctx, t, CARD, 'OKAY', C('#7fe08a'), C('#0f3a17'),
                       'NO-GO', C('#ff8f8f'), C('#4d0f0f'), size=46, head='Weiterverschenken:')
     fam.subtitles(ctx, t)
@@ -737,6 +1088,33 @@ def post(F, t):
 
 
 # ------------------------------------------------------------------ audio
+def crickets(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    chirp = (np.sin(2 * np.pi * 26 * t) > 0.3) * (np.sin(2 * np.pi * 0.9 * t) > -0.2)
+    return np.sin(2 * np.pi * 4300 * t) * chirp * 0.25 * np.minimum(1, t / 0.1)
+
+
+def rise(dur):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 300 + 900 * (t / dur) ** 1.5
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.5 * np.minimum(1, (dur - t) / 0.05)
+
+
+def hiss(dur):
+    n = int(max(0.1, dur) * SR)
+    t = np.arange(n) / SR
+    x = ZT.onepole(ZT.noise(n, 21), 6000) - ZT.onepole(ZT.noise(n, 21), 2500)
+    return x * 2.0 * np.minimum(1, t / 0.1) * np.minimum(1, (t[-1] - t) / 0.2)
+
+
+def slide():
+    n = int(0.35 * SR)
+    t = np.arange(n) / SR
+    return ZT.onepole(ZT.noise(n, 31), 900) * 2.0 * np.sin(np.pi * t / 0.35)
+
+
 def build_audio(path, music=True, sfx=True):
     n = int((END + 0.2) * SR)
     mixb = np.zeros((n, 2))
@@ -745,15 +1123,48 @@ def build_audio(path, music=True, sfx=True):
     if not sfx:   # voices only
         return fam.write_wav(mixb, path)
     if music:
-        fam.calm(put, 0.0, SH_WAR, 0.14)
+        fam.calm(put, 0.0, FREEZE, 0.14)
+        fam.calm(put, BUB0, BUB_POP, 0.07, seed=5)
+        fam.calm(put, K2, SH_WAR, 0.11, seed=6)
         put(fam.war_drums(FLASH - SH_WAR, bpm=140), SH_WAR, 0.22)
         x = fam.jingle(NOW - FLASH, bpm=168, seed=4)
         put(ZT.onepole(x, 2500), FLASH, 0.16)
         fam.calm(put, SH_WHISPER, WRAP, 0.06, seed=1)
         put(fam.jingle(RAUS - WRAP, bpm=150, seed=2), WRAP, 0.14)
-        x = fam.jingle(END - SH_OUT + 0.2, seed=3)
+        x = fam.jingle(SH_LOOP - SH_OUT + 0.05, seed=3)
         put(ZT.onepole(x, 1200) * 1.3, SH_OUT, 0.12)
-    put(fam.wind(END - SH_OUT + 0.2), SH_OUT, 0.10)
+        fam.calm(put, SH_LOOP, END, 0.13, seed=7)
+    put(fam.wind(SH_LOOP - SH_OUT), SH_OUT, 0.10)
+    # v2: Kevin's embarrassment
+    put(ZT.scratch(), FREEZE, 0.45)
+    put(crickets(SH_W2 - FREEZE + 0.3), FREEZE + 0.15, 0.22)
+    put(ZT.whoosh(0.25), SH_KEV - 0.06, 0.3)
+    put(ZT.gulp(), FREEZE + 0.7, 0.6)
+    put(rise(1.0), METER0, 0.18)
+    put(ZT.ding(2637), METER0 + 1.0, 0.35)
+    put(ZT.ding(2637), METER0 + 1.25, 0.3)
+    put(hiss(SH_W2 - FREEZE - 0.6), FREEZE + 0.6, 0.12)
+    put(ZT.whoosh(0.25), SH_W2 - 0.06, 0.3)
+    put(ZT.pop(700), BUB0, 0.45)
+    put(slide(), BUB0 + 0.3, 0.35)
+    put(fam.tick(), BUB0 + 0.45, 0.3)
+    put(fam.tick(), BUB0 + 0.62, 0.3)
+    put(ZT.ding(2093), BUB0 + 0.85, 0.35)
+    put(fam.rip(60), BUB0 + 1.35, 0.3)
+    put(fam.rip(61), BUB0 + 1.6, 0.3)
+    put(ZT.pop(420), BUB_POP, 0.6)
+    put(hiss(0.9), BUB_POP, 0.12)
+    # v2: flashback details
+    put(fam.tick(), FLASH + 3 * STEP + 0.6, 0.5)   # phone camera click (2011)
+    put(ZT.ding(1760), FLASH + 2 * STEP + 0.36, 0.25)   # DM -> Euro
+    # v2: loop ending
+    put(ZT.whoosh(0.4), SH_LOOP - 0.15, 0.4)
+    put(fam.rip(70), LOOP_RIP, 0.5)
+    put(ZT.ding(1568), LOOP_REV, 0.4)
+    put(ZT.pop(800), LOOP_REV + 0.05, 0.35)
+    put(ZT.scratch(), LOOK, 0.3)
+    put(ZT.ding(3136), WINK, 0.35)
+    put(ZT.ding(3951), WINK + 0.12, 0.25)
     put(fam.rip(1), RIP, 0.5, pan=0.4)
     put(ZT.ding(1568), REVEAL, 0.4)
     put(ZT.whoosh(0.3), SH_OMA - 0.08, 0.3)

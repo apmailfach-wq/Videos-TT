@@ -135,9 +135,11 @@ Das „RAUS.“ von Oma/Tante ist der Running Gag und wird aus Folge 1 wiederver
 - **Folge 3 – `bescherung.mp4` (26,2 s):** Heiligabend 17:59, Bescherung vor oder nach dem Essen, die Gans friert ein
   (68 °C → 4 °C), Kevin verschwindet, Papier reißt, alles ausgepackt – Oma bekommt Essig & Öl. Draußen packt Kevin
   Nudelsalat aus. Quelle `src/bescherung/render.py`, Stimmen `assets/bescherung/voice/`, Cover/Post/Safe-Check `bescherung-*`.
-- **Folge 4 – `wandergeschenk.mp4` (29,7 s):** Bescherung, Kevin schenkt der Tante einen hässlichen Porzellan-Engel –
-  „DEN hab ICH dir letztes Jahr geschenkt!“ Oma dreht ihn um: Preisschild „KARSTADT 1987“. Sepia-Rückblende 1987 → 2024
-  mit Zähler „Weitergeschenkt: 23×“, alle packen ihn für Onkel Ralf ein, „RAUS.“, Ralf packt ihn sofort wieder ein:
-  „Für Oma ❤“. Zusätzlich für einen TikTok-Sound: `wandergeschenk-ohne-musik.mp4` (Stimmen + Geräusche) und
-  `wandergeschenk-nur-stimmen.mp4` (nur Stimmen).
+- **Folge 4 – `wandergeschenk.mp4` (v2, 40,0 s):** Bescherung, Kevin schenkt der Tante einen hässlichen Porzellan-Engel –
+  „DEN hab ICH dir letztes Jahr geschenkt!“ Kevin erstarrt, wird knallrot (Dampf aus den Ohren, Peinlich-o-Meter auf MAX),
+  Gedankenblase „Gestern Abend…“: Engel aus der Schublade, in Zeitung gewickelt – „Äh… weil… weil er dir SO gut gefallen
+  hat?“ Oma dreht ihn um: „KARSTADT 1987“. Sepia-Rückblende 1987 → 2024 (Röhren-TV, 12,95 DM → 6,62 €, Handyfoto),
+  Onkel Ralf, „RAUS.“, Ralf packt sofort wieder ein: „Für Oma ❤“. Heiligabend 2026: „Ach, wie schön… so einen wollte ich
+  schon immer!“ – der Engel zwinkert. Zusätzlich für einen TikTok-Sound: `wandergeschenk-ohne-musik.mp4`
+  (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` (nur Stimmen).
   Quelle `src/wandergeschenk/render.py`, Stimmen `assets/wandergeschenk/voice/`, Cover/Post/Safe-Check `wandergeschenk-*`.

@@ -10,6 +10,8 @@ ohne den alten Chat. Zuerst `CLAUDE.md` (Regeln, Freigabe-Pflicht, Safe Zone) le
 - Untertitel wortweise, Sprecherfarben: Kevin orange, Oma lila, Tante grün, beide rot.
 - Jede Folge muss **ohne die anderen Folgen** verständlich sein (Lehre aus Folge 3: Insider-Gags zünden nicht).
 - Lehre aus den Analytics (Glühwein-Video): keine ruhigen Stellen, Frage am Ende für Kommentare.
+- Nutzerwunsch (Folge 4): Kevins Mimik/Peinlichkeit ausspielen (Erstarren, Rotwerden, Peinlich-o-Meter), bis 40 s erlaubt.
+  Helfer dafür in `src/wandergeschenk/render.py`: `kevin_fig` (blush/steam/sweat), `meter`, `thought_bubble`.
 
 ## Figuren
 | Figur | Aussehen | ElevenLabs-Stimme (voice_id) |
@@ -37,7 +39,8 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
 2. `raclette.mp4` – Raclette vs. Fondue, Stromausfall, Kevin mit Döner. (Nutzer: nicht stark genug)
 3. `bescherung.mp4` – Bescherung vor/nach dem Essen. (Nutzer: Pointe „Essig und Öl“ ohne Folge 1 unverständlich)
 
-4. `wandergeschenk.mp4` – Das Wandergeschenk (Porzellan-Engel seit 1987, Rückblende, Onkel Ralf). Dazu
+4. `wandergeschenk.mp4` – Das Wandergeschenk, v2 40 s (Porzellan-Engel seit 1987, Kevin peinlich berührt mit
+   Peinlich-o-Meter + Gedankenblase, Rückblende, Onkel Ralf, Loop: Oma bekommt ihren Engel zurück). Dazu
    `wandergeschenk-ohne-musik.mp4` (Stimmen + Geräusche) und `wandergeschenk-nur-stimmen.mp4` für einen TikTok-Sound. Szenario: `ideen/wandergeschenk-szenario.md`.
 
 ## Nächste Ideen (noch NICHT freigegeben)
