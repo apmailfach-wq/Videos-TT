@@ -288,7 +288,7 @@ def women_kw(t):
     r = dict(expr='smug', look=(-0.8, 0.0))
     if t >= SH_LOOP:   # Heiligabend 2026: Oma unwraps her own angel
         if t < LOOP_REV:
-            o.update(expr='grin', look=(0.5, 0.5), arm_f=(95, 25), hold_f=held_package(150, 130, '#2fae7a', '#e5484d'))
+            o.update(expr='grin', look=(0.5, 0.5), arm_f=(95, 25), hold_f=held_package(150, 130, '#d94f4f', '#ffd23f'))
         else:
             wink = WINK <= t < WINK + 0.55
             o.update(expr='amazed', look=(0.3, -0.8), arm_f=(168, 8), hold_f=held_angel(5, 0.0, 1.35, wink))
@@ -455,7 +455,7 @@ def table_items(c, t):
                 c.translate(OMA_X + 60 + rnd.uniform(-300, 300) * lt, -900 + rnd.uniform(-800, -400) * lt + 1600 * lt * lt)
                 c.rotate(lt * rnd.uniform(-8, 8))
                 poly(c, [(-22, -14), (18, -18), (22, 10), (-6, 18)])
-                fs(c, C('#2fae7a' if i % 2 else '#e5484d'), 3)
+                fs(c, C('#d94f4f' if i % 2 else '#ffd23f'), 3)
                 c.restore()
         return
     c.save()
