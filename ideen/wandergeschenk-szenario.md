@@ -46,3 +46,5 @@ Das Ende führt als Loop zurück zum Anfang: Der Engel ist wieder auf dem Weg zu
 4. Rückblende mit Zeit-Gags: Röhren-TV (1987/1993), 12,95 DM → 6,62 € (2002), Handyfoto mit Blitz (2011).
 5. Loop-Ende: „Heiligabend 2026“ – Oma packt aus: „Ach, wie schön… so einen wollte ich schon immer!“ (neue Zeile),
    Kevin und Tante gucken sich an, Nahaufnahme: der Engel zwinkert. Dann Frage-Karte.
+
+- Nachbesserung: Ralf-Szene mit offenem Fenster und mehr Emotionen (?! / BÄH. / fieses Grinsen); Ralf packt den Engel sichtbar in **grünes** Papier um, Oma hält an Heiligabend 2026 genau dieses grüne Paket hoch (rot = Kevin→Ralf, grün = Ralf→Oma).
