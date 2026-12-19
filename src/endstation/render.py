@@ -415,7 +415,7 @@ def build_audio(path):
             e[int(0.12 * SR):] += a * 0.35
             a = e
         if l["speaker"] == "navi":
-            a = a * 0.95
+            a = a * 1.25
         i = int(l["start"] * SR)
         seg = a[: n - i]
         voice[i:i + len(seg)] += seg
@@ -429,9 +429,9 @@ def build_audio(path):
     sch = {s["name"]: s for s in SCH}
     for s in SCH:
         if s["whoosh"]:
-            put(fx_whoosh(rng), s["a"] - 0.15, 0.4)
+            put(fx_whoosh(rng), s["a"] - 0.15, 0.25)
     put(fx_hit(), 0.0, 0.9)
-    put(fx_rumble(sch["street"]["a"], rng), 0.0, 0.7)
+    put(fx_rumble(sch["street"]["a"], rng), 0.0, 0.5)
     for k in range(3):
         put(fx_beep(1300), 0.55 + k * 0.18 - 0.4, 0.8)
     st2 = sch["street"]["a"]
@@ -439,7 +439,7 @@ def build_audio(path):
     put(fx_bump(rng), st2 + 1.6, 1.0)
     put(fx_bump(rng), st2 + 1.85, 0.8)
     a3 = sch["stops"]["a"]
-    put(fx_rumble(sch["stops"]["b"] - a3, rng, 44), a3, 0.9)
+    put(fx_rumble(sch["stops"]["b"] - a3, rng, 44), a3, 0.45)
     put(fx_pop_tyre(rng), wd("e2", "platt"), 1.0)
     put(fx_hit(), wd("e2", "Polizei") + 0.15, 0.6)
     put(fx_scratch(rng), sch["freeze"]["a"], 1.0)
@@ -468,7 +468,7 @@ def build_audio(path):
     tb = sch["black_navi"]["a"] + 0.2
     for k in range(18):
         put(fx_beep(2000, 0.02), tb + k * 0.09, 0.25)
-    put(fx_hit(), sch["loop"]["a"], 0.9)
+    put(fx_hit(), sch["loop"]["a"], 0.5)
     gates = dict(part2=sch["freeze"]["b"],
                  mute=[(sch["freeze"]["a"], sch["freeze"]["b"]), (en("kon2") + 0.05, st("pol") - 0.2),
                        (sch["black_navi"]["a"], TOTAL + 1)])
@@ -485,6 +485,71 @@ def build_audio(path):
         w.writeframes((mix * 32000).astype(np.int16).tobytes())
 
 
+SCENES = [  # (shot names, label) -> cut list for the AI clips
+    (("shot_tunnel_rush",), "1  Tunnel (KI-Clip 1)"),
+    (("street",), "2  Auto auf die Gleise (KI-Clip 2)"),
+    (("stops",), "3  Haltestellen + Reifen (KI-Clip 3)"),
+    (("freeze",), "4a Standbild + 'FREI ERFUNDEN' (mache ich)"),
+    (("platform_wait",), "4b Bahnsteig, Oma wartet (KI-Clip 4)"),
+    (("car_arrive",), "5a Auto hält, Oma reißt Tür auf (KI-Clip 5a)"),
+    (("close_fahrer",), "5b Fahrer: 'Ich … äh …' (KI-Clip 5b)"),
+    (("close_oma",), "5c Oma: 'Rutsch rüber!' (KI-Clip 5c)"),
+    (("slide_over",), "5d Fahrer rutscht rüber (KI-Clip 5d)"),
+    (("squeeze",), "6  Alle quetschen sich rein (KI-Clip 6)"),
+    (("interior",), "7  Kontrolleur (KI-Clip 7a + 7b)"),
+    (("cop",), "8a Polizist nimmt den Führerschein (KI-Clip 8a)"),
+    (("oma_watch",), "8b Oma schaut auf die Uhr (KI-Clip 8b)"),
+    (("tow",), "9  Abschleppen (KI-Clip 9)"),
+    (("black_navi",), "10 Schwarzbild + Navi (mache ich)"),
+    (("loop",), "Loop: zurück auf Clip 1"),
+]
+
+
+def cut_list():
+    by = {s["name"]: s for s in SCH}
+    return [(by[n[0]]["a"], by[n[0]]["b"], label) for n, label in SCENES]
+
+
+def export_audio():
+    raw = BUILD / "mix_raw.wav"
+    build_audio(raw)
+    wav = ROOT / "endstation-tonspur.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af",
+                    "loudnorm=I=-14:TP=-1.5:LRA=11,volume=2.6dB,alimiter=limit=0.84:level=false", "-ar", "48000", "-t", f"{TOTAL:.3f}", str(wav)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-c:a", "aac", "-b:a", "192k",
+                    str(ROOT / "endstation-tonspur.m4a")], check=True)
+    for a, b, label in cut_list():
+        print(f"{a:6.2f}-{b:6.2f}  ({b - a:4.2f}s)  {label}")
+
+
+def render_guide():
+    """Low-cost preview: scene label + timecode + captions on dark frames, with the final audio."""
+    from core import F_BLACK, text_img
+    out = ROOT / "endstation-schnittvorlage.mp4"
+    cuts = cut_list()
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
+           str(FPS), "-i", "-", "-i", str(ROOT / "endstation-tonspur.wav"), "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    cache = {}
+    for fi in range(NFRAMES):
+        T = fi / FPS
+        a, b, label = [c for c in cuts if c[0] <= T][-1]
+        if label not in cache:
+            bg = Image.new("RGBA", (W, H), (22, 22, 30, 255))
+            paste_c(bg, text_img(label, 64, WHITE, F_INTER, max_w=950), W / 2, 700)
+            cache[label] = bg
+        f = cache[label].copy()
+        d = ImageDraw.Draw(f)
+        d.text((W / 2, 420), f"{T:05.2f} s", font=font(F_BLACK, 90), fill=YELLOW, anchor="mm")
+        d.rectangle([90, 1000, 90 + 900 * (T - a) / max(0.01, b - a), 1020], fill=YELLOW)
+        draw_caps(f, T)
+        ff.stdin.write(f.convert("RGB").tobytes())
+    ff.stdin.close()
+    ff.wait()
+    print("done", out)
+
+
 def main():
     init()
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
@@ -495,6 +560,11 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "shots":
         for s in SCH:
             print(f'{s["a"]:6.2f}-{s["b"]:6.2f} {s["name"]}')
+        return
+    if len(sys.argv) > 1 and sys.argv[1] in ("audio", "guide"):
+        export_audio()
+        if sys.argv[1] == "guide":
+            render_guide()
         return
     raw = BUILD / "mix_raw.wav"
     build_audio(raw)
