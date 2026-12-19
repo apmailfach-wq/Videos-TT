@@ -21,7 +21,7 @@ BUILD = ROOT / "build" / "endstation"
 OUT = ROOT / os.environ.get("VIDEO_OUT", "endstation-fuehrerschein.mp4")
 TL = json.loads((BUILD / "timeline.json").read_text())
 LINES = {l["id"]: l for l in TL["lines"]}
-TOTAL = TL["total"] + 0.4
+TOTAL = TL["total"]
 NFRAMES = int(math.ceil(TOTAL * FPS))
 SR = 48000
 
@@ -37,7 +37,7 @@ def en(i):
 def wd(i, word, occ=0):
     n = 0
     for w in LINES[i]["words"]:
-        if w["text"].strip(".,:!?…").startswith(word):
+        if w["text"].strip(".,:!?…—").lower().startswith(word.lower()):
             if n == occ:
                 return st(i) + w["start"]
             n += 1
@@ -56,11 +56,11 @@ def build_schedule():
     a3 = st("e2") - 0.1
     t_dir = wd("e1", "Direkt") - a2
     add(lambda lt, d, T: S.shot_street(lt, d, T, t_direkt=t_dir), a2, a3, name="street")
-    a4 = en("e2") + 0.15
+    a4 = en("e2") + 0.05
     t_bis, t_platt, t_pol = wd("e2", "Bis") - a3, wd("e2", "platt") - a3, wd("e2", "Polizei") - a3
     stops = lambda lt, d, T: S.shot_stops(lt, d, T, t_bis, t_platt, t_pol)  # noqa: E731
     add(stops, a3, a4, name="stops")
-    a5 = wd("e3", "jemand") - 0.1
+    a5 = wd("e3", "gewartet") - 0.05
     add(lambda lt, d, T: S.shot_freeze(lt, d, T, src=lambda: stops(a4 - a3 - 0.01, a4 - a3, a4)), a4, a5,
         punch=False, whoosh=False, name="freeze")
     a6 = st("oma1") - 0.35
@@ -69,13 +69,14 @@ def build_schedule():
     add(lambda lt, d, T: S.shot_car_arrive(lt, d, T, t_door=0.3), a6, a7, name="car_arrive")
     a8 = st("oma2") - 0.08
     add(S.shot_close("fahrer", bg="interior", worried=True, sweat=True), a7, a8, name="close_fahrer")
-    a9 = en("oma2") + 0.25
+    a9 = en("oma2") - 0.05
     add(S.shot_close("oma", arm_r=-100, zoom=0.08), a8, a9, name="close_oma")
-    a10 = st("durch") - 0.3
+    a10 = st("durch") + 0.45
     add(S.shot_slide_over, a9, a10, name="slide_over")
     a11 = st("kon1") - 0.25
     t_slam = wd("durch", "Kofferraum") + 0.5 - a10
-    add(lambda lt, d, T: S.shot_squeeze(lt, d, T, t_slam=t_slam), a10, a11, name="squeeze")
+    hop_dt = max(0.12, min(0.32, (t_slam - 0.1) / len(S.CROWD)))
+    add(lambda lt, d, T: S.shot_squeeze(lt, d, T, t_slam=t_slam, hop_dt=hop_dt), a10, a11, name="squeeze")
     a12 = st("pol") - 0.2
     add(lambda lt, d, T: S.shot_interior(lt, d, T, t_kon1=st("kon1") - a11, t_fah2=st("fah2") - a11,
                                          t_kon2=st("kon2") - a11, t_quiet=en("kon2") + 0.1 - a11),
@@ -86,7 +87,7 @@ def build_schedule():
     add(S.shot_close("oma", arm_r=-95, extra=S._watch, zoom=0.04, x=440), a13, a14, name="oma_watch")
     a15 = st("navi2") - 0.4
     add(S.shot_tow, a14, a15, name="tow")
-    a16 = TL["total"] - 0.15
+    a16 = TL["total"] - 0.3
     add(S.shot_black_navi, a15, a16, punch=False, whoosh=False, name="black_navi")
     add(lambda lt, d, T: S.shot_tunnel_rush(lt + 0.6, d, T, title=False, navi=False), a16, TOTAL, punch=False,
         name="loop")
@@ -449,13 +450,14 @@ def build_audio(path):
     put(fx_screech(rng), sch["car_arrive"]["a"] + 0.05, 0.8)
     put(fx_door(rng), sch["car_arrive"]["a"] + 0.32, 0.9)
     put(fx_door(rng), sch["slide_over"]["a"] + 0.6, 0.8)
-    put(fx_gong(), st("durch") - 0.9, 0.9)
+    put(fx_gong(), st("durch") - 0.45, 0.6)
     sq = sch["squeeze"]
     tt = sq["a"]
     k = 0
-    while tt < sq["a"] + 0.32 * len(S.CROWD) and k < len(S.CROWD):
-        put(fx_pop(), tt + 0.32, 0.9)
-        tt += 0.32
+    hop_dt = max(0.12, min(0.32, (wd("durch", "Kofferraum") + 0.4 - sq["a"]) / len(S.CROWD)))
+    while k < len(S.CROWD):
+        put(fx_pop(), tt + hop_dt, 0.9)
+        tt += hop_dt
         k += 1
     put(fx_slam(rng), wd("durch", "Kofferraum") + 0.5, 1.2)
     put(fx_pop(), st("kon1") - 0.25, 0.8)
@@ -566,11 +568,8 @@ def main():
         if sys.argv[1] == "guide":
             render_guide()
         return
-    raw = BUILD / "mix_raw.wav"
-    build_audio(raw)
-    audio = BUILD / "mix.wav"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-                    "-ar", "48000", str(audio)], check=True)
+    export_audio()
+    audio = ROOT / "endstation-tonspur.wav"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
            str(FPS), "-i", "-", "-i", str(audio), "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt",
            "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t",

@@ -77,3 +77,21 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## endstation-fuehrerschein.mp4 („Endstation Führerschein“)
+
+**Thema:** Echter Fall aus Stuttgart (19.12.2026): betrunkener Autofahrer fährt am Olgaeck in den Bahntunnel,
+bis die Reifen platt sind. Erst der echte Fall, dann eine frei erfundene Comedy-Version (Oma steigt ein,
+Kontrolleur, Polizist). 40 s · 1080×1920 · 30 fps · 3D-Comic-Look (dunkler Tunnel, warmes Scheinwerferlicht).
+Alle Figuren sind erfunden, das Auto hat kein Logo und kein lesbares Kennzeichen.
+
+Stimmen: ElevenLabs `eleven_v4` (Sprecher „Daniel Dark“, Oma „Elinor“, Fahrer „Kalle“, Kontrolleur „Christoph“,
+Polizist „Ingo“, Navi „Elke Collins“, Durchsage „Bettina“). Die Takes liegen als `src/endstation/el_takes/<id>.mp3`.
+
+```bash
+cd src/endstation
+python3 el_import.py      # ElevenLabs-Takes -> Tempo, Stille schneiden, timeline.json (oder: python3 tts.py für edge-tts)
+python3 render.py         # rendert ../../endstation-fuehrerschein.mp4
+python3 render.py audio   # nur Tonspur: endstation-tonspur.wav/.m4a + Schnittliste
+python3 render.py guide   # Schnittvorlage (Szenen + Timecode + Untertitel) für eigene KI-Clips
+```

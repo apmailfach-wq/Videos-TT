@@ -786,22 +786,22 @@ CROWD = [("p1", 230, 250, 0.32, 2), ("p3", 330, 245, 0.33, 3), ("p4", 440, 250, 
          ("p1", 650, 260, 0.3, 6), ("p3", 370, 280, 0.3, 7), ("p4", 690, 280, 0.3, 8), ("p2", 470, 285, 0.3, 9)]
 
 
-def shot_squeeze(lt, dur, T, t_slam=3.0):
+def shot_squeeze(lt, dur, T, t_slam=3.0, hop_dt=0.32):
     f = platform_bg().copy()
-    n = min(len(CROWD), int(lt / 0.32))
+    n = min(len(CROWD), int(lt / hop_dt))
     left = [w for w in WAITERS if w[0] not in ("p2",)]
     for i, (who, x, s, seed) in enumerate(left):  # waiters vanish as they hop in
         if i * 3 >= n:
             person(f, who, x, 1010, s, T, seed=seed, legs=True)
     occ = [("fahrer", 300, 252, 0.36, 1), ("oma", 560, 252, 0.36, 0)] + list(CROWD[:n])
     # someone hopping in right now
-    hop = (lt % 0.32) / 0.32
+    hop = (lt % hop_dt) / hop_dt
     sag = clamp01(n / len(CROWD)) * 0.8
     slam = clamp01((lt - t_slam) / 0.15) if lt > t_slam else 0
     bounce = math.sin(hop * math.pi) * 10 if n < len(CROWD) else (math.sin((lt - t_slam) * 30) * 18 *
                                                                      math.exp(-(lt - t_slam) * 4) if slam else 0)
     tail = 0.0 if lt > t_slam else clamp01(lt / 0.4)
-    draw_car(f, 500, 1540, 0.98, T, occ, sag=sag, bounce=bounce, tree=clamp01((lt - 1.6) / 0.6),
+    draw_car(f, 500, 1540, 0.98, T, occ, sag=sag, bounce=bounce, tree=clamp01((lt - t_slam * 0.45) / 0.4),
              tail_open=tail)
     if n < len(CROWD):
         who = CROWD[n][0]
