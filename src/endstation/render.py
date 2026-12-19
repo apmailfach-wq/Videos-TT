@@ -94,7 +94,7 @@ def build_schedule():
     add(S.shot_tow, a14, a15, name="tow")
     a16 = TL["total"] - 0.3
     add(S.shot_black_navi, a15, a16, punch=False, whoosh=False, name="black_navi")
-    add(lambda lt, d, T: S.shot_tunnel_rush(lt + 0.6, d, T, title=False, navi=False), a16, TOTAL, punch=False,
+    add(lambda lt, d, T: S.shot_tunnel_rush(lt, d, T, title=False, navi=False), a16, TOTAL, punch=False,
         name="loop")
     return sch
 

@@ -450,6 +450,45 @@ def navi_panel(cv, x, y, text, typed=1.0, alert=0.0, wdt=600, p=1.0):
 
 # ------------------------------------------------------------------ S1: tunnel rush (front view)
 def shot_tunnel_rush(lt, dur, T, title=True, navi=True):
+    """hook: from frame 1 the car is already racing through the rail tunnel, driver in panic"""
+    k = ease_out(clamp01(lt / 0.9))
+    z = lerp(2.1, 1.25, k)
+    cam = (CAR_X + lerp(110, 0, k), GROUND - lerp(300, 360, k), z)
+    cv = Cv(fill=(0, 0, 0, 255), cam=cam)
+    off = lt * 2600 + 300
+    bg_tunnel(cv, off)
+    rnd = random.Random(int(lt * 30))
+    for _ in range(10):  # speed streaks
+        y = rnd.uniform(GROUND - 900, GROUND - 40)
+        x = rnd.uniform(-200, 1300)
+        cv.line([(x, y), (x + rnd.uniform(160, 420), y)], (255, 255, 255, rnd.randint(40, 110)), rnd.uniform(3, 7))
+    bump = abs(math.sin(lt * 23)) * 7
+    occ = [occ_front(worry=1.0, sweat=1.0, red=0.6, gaze=(1.0, -0.1), smile=-0.5, raise_=1.0)]
+    draw_car(cv, CAR_X, GROUND, 0.92, T, occ, spin=lt * 36, bounce=bump, tilt=math.sin(lt * 17) * 1.2)
+    for wx in (CAR_X - 300 * 0.92, CAR_X + 250 * 0.92):  # sparks from rims on the rails
+        for _ in range(9):
+            ang = math.radians(rnd.uniform(160, 205))
+            ln = rnd.uniform(40, 150)
+            x0, y0 = wx + rnd.uniform(-20, 20), GROUND - 4
+            cv.line([(x0, y0), (x0 + math.cos(ang) * ln, y0 + math.sin(ang) * ln * 0.5 - rnd.uniform(0, 40))],
+                    rnd.choice([(255, 214, 90), (255, 160, 50), (255, 250, 200)]), rnd.uniform(3, 6))
+        cv.paste(glow(140, (255, 180, 70), 2.0, 0.6), wx, GROUND - 10)
+    im = cv.finish()
+    c2 = Cv()
+    if navi:
+        p = clamp01((lt - 0.2) / 0.2)
+        navi_panel(c2, 540, 1525, "Bitte wenden.", clamp01((lt - 0.3) / 0.45), 0.5 + 0.5 * math.sin(lt * 9),
+                   wdt=600, p=p)
+    if title:
+        p = clamp01(lt / 0.15)
+        badge_box(c2, 540, 470, "DAS IST", 84, p)
+        badge_box(c2, 540, 610, "WIRKLICH PASSIERT", 84, p - 0.08)
+    im.alpha_composite(c2.finish())
+    sh = math.sin(lt * 50) * 5
+    return im.transform(im.size, Image.AFFINE, (1, 0, sh, 0, 1, sh * 0.5), resample=Image.BILINEAR)
+
+
+def _tunnel_pov(lt, dur, T, title=True, navi=True):
     cv = Cv(fill=(10, 10, 14, 255))
     vx, vy = 540, 900
     for sd in (-1, 1):
