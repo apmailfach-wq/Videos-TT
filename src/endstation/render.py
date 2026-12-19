@@ -13,7 +13,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import shots as S  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "fuehrerschein"))
+STYLE = os.environ.get("STYLE", "2d")
+if STYLE == "2d":
+    import scenes2d as S  # noqa: E402
+else:
+    import shots as S  # noqa: E402
 from core import (F_INTER, FPS, H, ROOT, W, WHITE, YELLOW, bloom, clamp01, ease_out, font, paste_c,
                   vignette_img, zoom_frame)  # noqa: E402
 
@@ -213,6 +218,8 @@ def init():
     load_envs()
     S.CTX["mouth"] = mouth
     VIG = vignette_img()
+    if STYLE == "2d":
+        S.init_caps(TL, TOTAL)
 
 
 def render_frame(fi):
@@ -224,6 +231,11 @@ def render_frame(fi):
         f = f.resize((W, H))
     if s["punch"] and lt < 0.18:
         f = zoom_frame(f, 1 + 0.06 * (1 - ease_out(lt / 0.18)))
+    if STYLE == "2d":
+        out = f.convert("RGBA")
+        S.overlay(out, T, s["name"])
+        S.draw_caps(out, T)
+        return out.convert("RGB").tobytes()
     out = bloom(f, 0.7, 170).convert("RGBA")
     out.alpha_composite(VIG)
     draw_caps(out, T)
