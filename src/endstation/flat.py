@@ -132,10 +132,19 @@ def capsule_pts(a, b, ra, rb, n=10):
     return out
 
 
+# (zoom, screen x of the camera centre, screen y of the camera centre) for scene canvases
+VIEW = (0.85, W / 2 - 60, H / 2 - 150)
+
+
 class Cv:
     """Vector canvas. World coords are 1080x1920 'stage' units; cam = (cx, cy, zoom)."""
 
-    def __init__(self, fill=(0, 0, 0, 0), cam=(540, 960, 1.0), size=(W, H), off=(0, 0), blend=True):
+    def __init__(self, fill=(0, 0, 0, 0), cam=(540, 960, 1.0), size=(W, H), off=(0, 0), blend=True, view=None):
+        # scene canvases (opaque fill) are framed into the TikTok safe zone: away from the right-hand
+        # buttons and the caption/user-name area at the bottom; overlay canvases stay in screen space
+        if view is None:
+            view = VIEW if (len(fill) == 4 and fill[3] == 255) else (1.0, W / 2, H / 2)
+        self.view = view
         self.cam = cam
         self.size = size
         self.off = off
@@ -146,20 +155,22 @@ class Cv:
     # transforms
     def P(self, x, y):
         cx, cy, z = self.cam
-        return (((x - cx) * z + W / 2 - self.off[0]) * SS, ((y - cy) * z + H / 2 - self.off[1]) * SS)
+        vz, vx, vy = self.view
+        return (((x - cx) * z * vz + vx - self.off[0]) * SS, ((y - cy) * z * vz + vy - self.off[1]) * SS)
 
     def PP(self, pts):
         return [self.P(x, y) for x, y in pts]
 
     def L(self, v):
-        return v * self.cam[2] * SS
+        return v * self.cam[2] * self.view[0] * SS
 
     def sub(self, x0, y0, x1, y1):
         """A child canvas covering the world rectangle (for clipping)."""
         a, b = self.P(x0, y0), self.P(x1, y1)
         sx0, sy0 = a[0] / SS + self.off[0], a[1] / SS + self.off[1]
         sx1, sy1 = b[0] / SS + self.off[0], b[1] / SS + self.off[1]
-        c = Cv(cam=self.cam, size=(max(1, int(sx1 - sx0) + 2), max(1, int(sy1 - sy0) + 2)), off=(int(sx0), int(sy0)))
+        c = Cv(cam=self.cam, size=(max(1, int(sx1 - sx0) + 2), max(1, int(sy1 - sy0) + 2)), off=(int(sx0), int(sy0)),
+               view=self.view)
         return c
 
     def composite(self, child, mask_pts=None, alpha=1.0):
@@ -273,7 +284,7 @@ class Cv:
         """img is drawn at SS resolution in world units * SS (i.e. sprite px = world px * SS)."""
         if alpha <= 0.01:
             return
-        s = scale * self.cam[2]
+        s = scale * self.cam[2] * self.view[0]
         if rot:
             img = img.rotate(rot, resample=Image.BICUBIC, expand=True)
         if abs(s - 1) > 0.01:

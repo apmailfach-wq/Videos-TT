@@ -608,7 +608,7 @@ def main():
     export_audio()
     audio = ROOT / "endstation-tonspur.wav"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r",
-           str(FPS), "-i", "-", "-i", str(audio), "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt",
+           str(FPS), "-i", "-", "-i", str(audio), "-vf", "setsar=1", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt",
            "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t",
            f"{NFRAMES / FPS:.3f}", "-shortest", str(OUT)]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)

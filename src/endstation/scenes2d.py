@@ -586,7 +586,7 @@ def shot_stops(lt, dur, T, t_bis=3.0, t_platt=4.6, t_pol=5.3):
     shake = math.sin(lt * 50) * 5 if flat else math.sin(lt * 31) * 2
     occ = [("fahrer", 60, -238, 0.46, 1, dict(gaze=(0.9, 0), worry=1.0 if flat else 0.0,
                                                mouth=0.8 if t_platt < lt < t_platt + 0.4 else None))]
-    draw_car(cv, 470 + shake, GROUND, 0.98, T, occ, spin=off / 70, flat=flat, bounce=abs(shake) * 0.4,
+    draw_car(cv, 440 + shake, GROUND, 0.86, T, occ, spin=off / 70, flat=flat, bounce=abs(shake) * 0.4,
              tilt=-1.2 if flat else 0)
     burst(cv, 790, 1230, "PENG!", (lt - t_platt) / 0.55)
     if lt > t_pol:
@@ -611,7 +611,7 @@ def shot_freeze(lt, dur, T, src=None):
     for _ in range(5):
         xx = rnd.uniform(0, W)
         cv.line([(xx, 0), (xx + rnd.uniform(-20, 20), H)], (255, 255, 255, rnd.randint(40, 110)), 2)
-    stamp(cv, 540, 820, ["AB HIER", "FREI ERFUNDEN"], lt - 0.12, rot=-7, size=96)
+    stamp(cv, 480, 820, ["AB HIER", "FREI ERFUNDEN"], lt - 0.12, rot=-7, size=86)
     o = cv.finish()
     im.alpha_composite(o)
     return im
@@ -833,7 +833,7 @@ def shot_cop(lt, dur, T):
 
 
 def _close_oma_watch(lt, dur, T, **kw):
-    z = 3.3 + 0.12 * lt
+    z = 1.85 + 0.08 * lt
     car_x = 430
     ox, oy = car_x + 70 * 0.9, GROUND - 232 * 0.9 + 20
     cv = Cv(fill=(0, 0, 0, 255), cam=(ox, oy, z))
@@ -942,7 +942,7 @@ CAP_COL = {"erz": (255, 222, 80), "oma": (206, 168, 255), "fahrer": (150, 232, 1
 EMPH = {"alkohol.", "hauptbahnhof?", "rüber!", "kofferraum", "fahrschein?", "führerschein?", "pünktlich.",
         "endstation.", "führerschein", "bahntunnel."}
 CAP_SIZE = 58
-BOX = (90, 1440, 990, 1610)
+BOX = (60, 1250, 920, 1420)
 PAGES = []
 
 
@@ -1144,13 +1144,13 @@ def sparks(cv, rnd, wx, y=GROUND - 4, n=9, scale=1.0):
 
 
 # ------------------------------------------------------------------ S1 (v3): hook = face close-up -> reveal "under the city"
-HOOK_CAR_S = 0.8
+HOOK_CAR_S = 0.74
 
 
 def shot_tunnel_rush(lt, dur, T, title=True, navi=True):
     off = lt * 2800 + 300
     k = ease_io(clamp01((lt - 0.3) / 0.6))
-    car_x = 520
+    car_x = 470
     fx, fy = car_x + 70 * HOOK_CAR_S, GROUND - 232 * HOOK_CAR_S - 10
     z = lerp(3.2, 1.5, k)
     cam = (lerp(fx, 540, k), lerp(fy, 965, k), z)
@@ -1175,11 +1175,11 @@ def shot_tunnel_rush(lt, dur, T, title=True, navi=True):
     c2 = Cv()
     if title:
         p1 = clamp01(lt / 0.12)
-        y1 = lerp(560, 880, k)
+        y1 = lerp(520, 700, k)
         badge_box(c2, 540, y1, "MIT DEM AUTO", 100, p1)
         badge_box(c2, 540, y1 + 150, "IN DEN U-BAHN-TUNNEL", 74, (lt - 0.45) / 0.6)
     if navi:
-        navi_panel(c2, 540, 1730, "Bitte wenden.", clamp01((lt - 0.3) / 0.45), 0.5 + 0.5 * math.sin(lt * 9),
+        navi_panel(c2, 490, 1490, "Bitte wenden.", clamp01((lt - 0.3) / 0.45), 0.5 + 0.5 * math.sin(lt * 9),
                    wdt=600, p=clamp01((lt - 0.2) / 0.2))
     im.alpha_composite(c2.finish())
     sh = math.sin(lt * 50) * 5
@@ -1208,21 +1208,21 @@ def car_on_ramp(x, s):
 
 
 def bg_portal(cv, off_in=0.0):
-    city_strip(cv, -1000, 2400, P_STREET, 0, moon=(980, 300))
-    earth(cv, -1000, 2400, P_STREET, 2600, 0, seed=5)
-    cv.rect(-1000, GROUND + 160, 2400, GROUND + 190, (64, 112, 168), INK, 3)
-    cv.rect(-1000, GROUND + 260, 2400, GROUND + 276, (40, 40, 44), INK, 2)
-    cv.rect(-1000, GROUND + 290, 2400, GROUND + 306, (190, 90, 40), INK, 2)
+    city_strip(cv, -1000, 4400, P_STREET, 0, moon=(980, 300))
+    earth(cv, -1000, 4400, P_STREET, 2600, 0, seed=5)
+    cv.rect(-1000, GROUND + 160, 4400, GROUND + 190, (64, 112, 168), INK, 3)
+    cv.rect(-1000, GROUND + 260, 4400, GROUND + 276, (40, 40, 44), INK, 2)
+    cv.rect(-1000, GROUND + 290, 4400, GROUND + 306, (190, 90, 40), INK, 2)
     # far retaining wall of the ramp trough
     cv.poly([(RA, P_STREET), (PX, P_STREET), (PX, GROUND + 34), (RB, GROUND + 34)], (120, 116, 124), INK, 4)
     for k in range(1, 6):
         xx = RA + k * (PX - RA) / 6
         cv.line([(xx, P_STREET + 4), (xx, _ramp_y(xx) - 4)], (100, 96, 104), 3)
     # tube behind the portal
-    cv.rect(PX, P_TOP - 26, 2400, P_TOP, (138, 136, 144), INK, 4)
-    tunnel_interior(cv, PX, 2400, P_TOP, off_in)
-    rails(cv, PX - 40, 2400, off_in)
-    cv.rect(PX - 40, GROUND + 34, 2400, GROUND + 62, (138, 136, 144), INK, 4)
+    cv.rect(PX, P_TOP - 26, 4400, P_TOP, (138, 136, 144), INK, 4)
+    tunnel_interior(cv, PX, 4400, P_TOP, off_in)
+    rails(cv, PX - 40, 4400, off_in)
+    cv.rect(PX - 40, GROUND + 34, 4400, GROUND + 62, (138, 136, 144), INK, 4)
     # ramp surface with rails
     pts = [(x, _ramp_y(x)) for x in range(RA, RB + 1, 20)]
     cv.poly(pts + [(RB, GROUND + 34), (RA, P_STREET + 34)], (40, 34, 34), None)
@@ -1233,7 +1233,7 @@ def bg_portal(cv, off_in=0.0):
     cv.line([(x, y - 7) for x, y in pts], INK, 3)
     # streets left of the ramp and on top of the tunnel
     street_surface(cv, -1000, RA, P_STREET)
-    street_surface(cv, PX - 10, 2400, P_STREET)
+    street_surface(cv, PX - 10, 4400, P_STREET)
     # portal head wall with railing + U sign
     cv.rect(PX - 14, P_STREET - 90, PX + 54, P_TOP, (156, 152, 162), INK, 5)
     cv.rect(PX - 24, P_STREET - 104, PX + 64, P_STREET - 86, (176, 172, 182), INK, 4)
@@ -1262,7 +1262,7 @@ def shot_street(lt, dur, T, t_direkt=4.0, t_turn=None):
     y, tilt = car_on_ramp(x, s)
     e = ease_io(clamp01((lt - t_turn + 0.4) / 1.3))
     zw = lerp(1.02, 1.08, clamp01(lt / max(0.5, t_turn)))
-    cam = (lerp(520, x + 140, e), lerp(1180, y - 140, e), lerp(zw, 1.6, e))
+    cam = (lerp(520, x + 40, e), lerp(1180, y - 140, e), lerp(zw, 1.6, e))
     cv = Cv(fill=(0, 0, 0, 255), cam=cam)
     bg_portal(cv, max(0, x - RB) * 0.0)
     rnd = random.Random(int(lt * 30))
