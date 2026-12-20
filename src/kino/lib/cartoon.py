@@ -1032,7 +1032,7 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
         ix, ox = ex_ + sgn * L * 0.9, ex_ - sgn * L
         iy = by + ang * 0.7
         oy = by - ang * 0.25
-        if st.get('mustache'):  # bushy old-man brows
+        if st.get('mustache') and not st.get('normal_brows'):  # bushy old-man brows
             # big fluffy brows sticking out sideways
             for k in range(4):
                 t = k / 3
@@ -1122,7 +1122,7 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
         ctx.curve_to(mx0 + 40, my0 + 20, mx0 + 70, my0 + 10, mx0 + 96, my0 + 26)
         ctx.curve_to(mx0 + 90, my0 - 10, mx0 + 40, my0 - 34, mx0, my0 - 14)
         ctx.close_path()
-        fs(ctx, C('#f8f6f1'), lw)
+        fs(ctx, st.get('mustache_col', C('#f8f6f1')), lw)
         for k in (-50, -25, 25, 50):
             ctx.move_to(mx0 + k, my0 - 8)
             ctx.line_to(mx0 + k * 1.15, my0 + 8)

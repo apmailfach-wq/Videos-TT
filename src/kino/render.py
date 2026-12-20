@@ -30,9 +30,10 @@ TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a')
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)
 
-RALF = person_style(21, hair_style='opa', hair=C('#7a6a5a'), top=C('#3d6fb5'), top_kind='shirt',
+RALF = person_style(21, hair_style='gent', hair=C('#c4c4c9'), top=C('#3d6fb5'), top_kind='shirt',
                     bottom=C('#3a3a3a'), skin=C('#efbd98'), detail=2, head_rx=98, head_ry=102,
-                    eye_scale=0.9, torso=200, shoulder_w=84, mustache=True, belly=True)
+                    eye_scale=0.9, torso=200, shoulder_w=84, mustache=True, belly=True,
+                    normal_brows=True, mustache_col=C('#b9b9be'))
 
 # ------------------------------------------------------------------ Ablauf
 # (start, typ, daten)
@@ -512,7 +513,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
             up = p.pop('up')
             figure(ctx, cr['st'], cr['x'], cr['y'] + 260 * cr['s'] - up, cr['s'], blink=blink(t, cr['ph']), **p)
         ctx.rectangle(-900, -1500, 1800, 2000)
-        ctx.set_source_rgba(0.08, 0.04, 0.12, 0.38)
+        ctx.set_source_rgba(0.08, 0.04, 0.12, 0.28)
         ctx.fill()
     seat_row(ctx, -300, 0.95, n=5, x0=-620, x1=620)
     # Hauptfiguren (sitzen: tief, stehen: hoch)
@@ -551,7 +552,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
         bolt(ctx, -265, -470, 70, -470, t)
     ctx.restore()
     # Leinwandlicht auf den Gesichtern
-    flick = 0.06 + 0.04 * math.sin(t * 23) * math.sin(t * 7)
+    flick = 0.025 + 0.02 * math.sin(t * 23) * math.sin(t * 7)
     col = (0.4, 0.9, 0.5) if CARDS[ci]['good'] is True else (1.0, 0.35, 0.35) if CARDS[ci]['good'] is False else (0.75, 0.45, 1.0)
     ctx.rectangle(0, 0, W, H)
     ctx.set_source_rgba(*col, flick + 0.05 * (kind in ('cheer', 'cheer2')) * abs(math.sin(t * 10)))
@@ -606,11 +607,11 @@ def draw(t):
     # Vignette
     vg = cairo.RadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250)
     vg.add_color_stop_rgba(0, 0, 0, 0, 0)
-    vg.add_color_stop_rgba(1, 0, 0, 0, 0.45)
+    vg.add_color_stop_rgba(1, 0, 0, 0, 0.22)
     ctx.set_source(vg)
     ctx.paint()
     arr = np_view(surf)
-    rgb = arr[:, :, [2, 1, 0]].astype(np.int16) + GRAIN[int(t * FPS) % len(GRAIN)]
+    rgb = arr[:, :, [2, 1, 0]].astype(np.int16) + GRAIN[int(t * FPS) % len(GRAIN)] // 2
     return np.clip(rgb, 0, 255).astype(np.uint8)
 
 
