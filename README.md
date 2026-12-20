@@ -118,3 +118,14 @@ ElevenLabs-Stimme „Jan“, gleicher Look.
 cd src/silvester-mirko
 python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
 ```
+
+## silvester-teil2-sachbeschaedigung.mp4 (Teil 2, 35 s)
+
+Sachbeschädigung an Silvester: Böller in den Briefkasten / Rakete aufs Nachbarauto · § 303 StGB (bis 2 Jahre oder
+Geldstrafe) + Schadensersatz · aus Versehen keine Straftat, aber zahlen (Haftpflicht, nicht bei Vorsatz) ·
+Haus in Brand → fahrlässige Brandstiftung § 306d StGB (bis 5 Jahre) · Eltern haften bei verletzter Aufsichtspflicht
+(§ 832 BGB). ElevenLabs „Jan“ ×1,15, TikTok-Safe-Zones (Untertitel y=1450).
+```bash
+cd src/silvester-teil2
+python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
+```
