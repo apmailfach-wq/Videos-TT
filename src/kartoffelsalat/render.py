@@ -1244,7 +1244,7 @@ def subtitles(ctx, t):
         stop = st + end + 0.45
         if i + 1 < len(SUB_LINES):
             stop = min(stop, SUB_LINES[i + 1][0] + SUB_LINES[i + 1][3][0][1] - 0.05)
-        if st + words[0][1] - 0.05 <= t < stop:
+        if st + words[0][1] <= t < stop:              # box only together with its first word
             cur = (st, who, words, emph)
     if cur is None:
         return
@@ -1272,7 +1272,7 @@ def subtitles(ctx, t):
     y0 = SUB_Y - (len(lines) - 1) * lh
     bw = max(w for _, w in lines) + 60
     rrect(ctx, W / 2 - bw / 2, y0 - SUB_SIZE - 14, bw, lh * (len(lines) - 1) + SUB_SIZE + 46, 26)
-    src(ctx, (0, 0, 0, 0.45))
+    src(ctx, (0, 0, 0, 0.45 * clamp((t - items[0][1]) / 0.12)))   # box fades in with the first word
     ctx.fill()
     active = None
     for w, ws, size, adv in items:
@@ -1283,7 +1283,7 @@ def subtitles(ctx, t):
         y = y0 + li * lh
         for w, ws, size, adv in line:
             k = clamp((t - ws) / 0.12)
-            if k > 0:
+            if k > 0 or t >= ws:
                 pop = 1 + 0.25 * (1 - k) if k < 1 else 1.0
                 col = C('#ffe14d') if (w == active or w in emph) else SUB_COL[who]
                 ctx.save()
