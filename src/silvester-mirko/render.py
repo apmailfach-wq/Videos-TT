@@ -1000,21 +1000,21 @@ def build_cards():
     c.prop(pyro_label("F1"), 300, 1150, tG + 0.05, rot=-6, enter="left")
     c.prop(pyro_label("F2"), 780, 1150, tG + 0.2, rot=6, enter="right")
 
-    B = (1, "KATEGORIE F1")
+    B = None
     a0, aD = s0("f1"), at("f1", "Das")
     c = card(a0, aD, B)
     c.text(a0, "WAS DU JETZT SCHON KAUFEN KANNST:", "*KATEGORIE F1*")
-    c.prop(pyro_label("F1"), 540, 935, at("f1", "Kategorie"), rot=-3, enter="drop")
+    c.prop(pyro_label("F1"), 540, 945, at("f1", "Kategorie"), rot=-3, enter="drop")
     for k, (em, lab, word) in enumerate([("✨", "Wunder-\nkerzen", "Wunderkerzen"), ("💥", "Knall-\nerbsen", "Knallerbsen"),
                                          ("🎉", "Tisch-\nfeuerwerk", "Tischfeuerwerk")]):
-        c.prop(emoji_card(em, lab, h=370), 200 + k * 340, 1375, at("f1", word), rot=(-6, 0, 6)[k], enter="pop")
+        c.prop(emoji_card(em, lab, h=330), 200 + k * 340, 1225, at("f1", word), rot=(-6, 0, 6)[k], enter="pop")
     c = card(aD, s1("f1"), B)
     c.text(aD, "DARF VERKAUFT WERDEN", "DAS *GANZE JAHR*").text(at("f1", "ab"), "DAS GANZE JAHR", "AB *12*")
     c.prop(calendar_card(365, "TAGE", w=330), 540, 1050, aD + 0.1, enter="pop")
     c.prop(check_badge(70), 700, 900, at("f1", "Jahr"), enter="pop")
     c.prop(emoji_card("🧒", "ab 12"), 540, 1440, at("f1", "ab"), enter="pop")
 
-    B = (2, "KATEGORIE F2")
+    B = None
     b0, bD, bN = s0("f2"), at("f2", "Die"), at("f2", "nur")
     c = card(b0, bD, B)
     c.text(b0, "RAKETEN, BÖLLER & BATTERIEN =", "*KATEGORIE F2*")
@@ -1027,7 +1027,7 @@ def build_cards():
         c.prop(calendar_card(dd), 230 + k * 310, 1000, bD + 0.2 + k * 0.2, rot=(-5, 0, 5)[k], enter="pop")
     c.prop(emoji_card("🔞", "ab 18"), 540, 1420, bN, enter="pop")
 
-    B = (3, "DER TRICK")
+    B = None
     k0, kS = s0("check"), at("check", "Steht")
     c = card(k0, kS, B)
     c.text(k0, "DER TRICK:", "SCHAU AUFS *ETIKETT*")
@@ -1143,7 +1143,7 @@ def draw_header(frame, card, t):
     CPS = 42.0
     kcol = (150, 160, 168) if dark else GREY
     hcol = PAPER if dark else INK
-    y = 255
+    y = 295
     if kicker:
         fk = font(F_HEAD_B, 36)
         lines = wrap_lines(kicker, fk, 960)
@@ -1161,7 +1161,7 @@ def draw_header(frame, card, t):
         y += 8
         h_start = t_state + (0.15 if k_start == t_state else 0)
     else:
-        y = 300
+        y = 340
         h_start = t_state
     size, lines = head_layout(head)
     red_groups = {g for ln in lines for w, g in ln if g and any(k in w for k in RED_KEYS)}
@@ -1329,7 +1329,7 @@ def draw_caption(frame, t):
             sc = (0.85 + 0.15 * ease_back(p, 2.0)) * min(1.0, 1000 / img.width)
             if abs(sc - 1) > 0.01:
                 img = img.resize((int(img.width * sc), int(img.height * sc)), Image.BICUBIC)
-            frame.alpha_composite(img, (int(W / 2 - img.width / 2), int(1610 - img.height / 2)))
+            frame.alpha_composite(img, (int(W / 2 - img.width / 2), int(1450 - img.height / 2)))
             return
 
 
