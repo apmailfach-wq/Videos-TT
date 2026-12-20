@@ -215,9 +215,10 @@ def bg_platform(cv):
         cv.paste(glow(300, (255, 230, 170), 2.0, 0.35), xx + 130, 420)
     # station sign
     # departure board
-    cv.rect(560, 600, 1010, 760, (26, 24, 28), INK, 5, r=12)
-    cv.text(590, 645, "U  Hauptbahnhof", 38, (255, 178, 40), anchor="lm")
-    cv.text(590, 715, "Nächste Bahn: ???", 34, (255, 178, 40), anchor="lm")
+    if _PLATFORM_BOARD[0]:
+        cv.rect(560, 600, 1010, 760, (26, 24, 28), INK, 5, r=12)
+        cv.text(590, 645, "U  Hauptbahnhof", 38, (255, 178, 40), anchor="lm")
+        cv.text(590, 715, "Nächste Bahn: ???", 34, (255, 178, 40), anchor="lm")
     # floor
     cv.rect(-400, 1005, 1500, 1100, (150, 144, 138), INK, 4)
     for xx in range(-400, 1500, 120):
@@ -425,11 +426,11 @@ def uturn(cv, x, y, s, col):
     cv.poly([(x + 14 * s, y + 6 * s), (x + 66 * s, y + 6 * s), (x + 40 * s, y + 46 * s)], col, None)
 
 
-def navi_panel(cv, x, y, text, typed=1.0, alert=0.0, wdt=600, p=1.0):
+def navi_panel(cv, x, y, text, typed=1.0, alert=0.0, wdt=600, p=1.0, size=50):
     if p <= 0:
         return
     col = mixc((40, 220, 200), (240, 70, 70), alert)
-    h = 230
+    h = 230 * size / 50
     cv.rect(x - wdt / 2, y - h / 2, x + wdt / 2, y + h / 2, (16, 20, 28), col, 8, r=36)
     uturn(cv, x - wdt / 2 + 110, y + 5, 1.3, col)
     n = int(len(text) * typed)
@@ -437,7 +438,7 @@ def navi_panel(cv, x, y, text, typed=1.0, alert=0.0, wdt=600, p=1.0):
     lines, cur = [], ""
     for wd in words.split(" "):
         t = (cur + " " + wd).strip()
-        if cur and text_w(t, 50) > wdt - 240:
+        if cur and text_w(t, size) > wdt - 240:
             lines.append(cur)
             cur = wd
         else:
@@ -445,7 +446,8 @@ def navi_panel(cv, x, y, text, typed=1.0, alert=0.0, wdt=600, p=1.0):
     if cur:
         lines.append(cur)
     for i, l in enumerate(lines):
-        cv.text(x - wdt / 2 + 205, y - (len(lines) - 1) * 32 + i * 64, l, 50, (255, 255, 255), anchor="lm")
+        cv.text(x - wdt / 2 + 205, y - (len(lines) - 1) * size * 0.64 + i * size * 1.28, l, size, (255, 255, 255),
+                anchor="lm")
 
 
 # ------------------------------------------------------------------ S1: tunnel rush (front view)
@@ -703,7 +705,9 @@ def _close_oma(lt, dur, T, **kw):
     ox, oy = 770, 1082 - 6.05 * 52
     oma = (ox, oy, dict(arms=(10, 4, 95, 60), hands=("relax", "thumb"), angry=0.7, gaze=(-0.4, 0.3), smile=-0.3,
                         tilt=-4))
+    _PLATFORM_BOARD[0] = False
     cv = stage((ox - 20, oy + 40, z), T, lt, occ=[occ_front(worry=0.8)], door=1.0, oma=oma)
+    _PLATFORM_BOARD[0] = True
     return cv.finish()
 
 
@@ -903,8 +907,8 @@ def shot_tow(lt, dur, T):
         sub = Cv()
         stop_sign(sub, 540, 960, "Endstation")
         im = sub.im.crop((int(240 * SS), int(890 * SS), int(840 * SS), int(1030 * SS)))
-        cv.paste(im, 540, 620, lerp(0.5, 1.25, ease_back(p)), p, rot=sw)
-    info_pill(cv, 540, 780, "Echt: Führerschein weg · Bergung bis ca. 8:15 Uhr", lt - 1.2, 30)
+        cv.paste(im, 540, 700, lerp(0.5, 1.25, ease_back(p)), p, rot=sw)
+    info_pill(cv, 540, 860, "Echt: Führerschein weg · Bergung bis ca. 8:15 Uhr", lt - 1.2, 30)
     return cv.finish()
 
 
@@ -928,7 +932,7 @@ def overlay(frame, T, shot_name):
     if shot_name in PART1:
         im = banner_img("ECHTER FALL", "Endstation Führerschein", (250, 250, 246), RED)
     else:
-        im = banner_img("POV", "Du wartest auf die letzte Bahn")
+        im = banner_img("FREI ERFUNDEN", "Du wartest auf die letzte Bahn")
     frame.alpha_composite(im)
 
 
@@ -988,3 +992,359 @@ def draw_caps(frame, T):
                         stroke=3, stroke_fill=(30, 20, 16))
             frame.alpha_composite(cv.finish())
             return
+
+
+# ================================================================== v3: underground cut-away, portal, hook, finale
+def tunnel_interior(cv, x0, x1, top, off=0.0, bottom=GROUND - 10):
+    """inside of a U-Bahn tunnel seen from the side: ring segments, lamps, catenary, cables, exit signs, signals"""
+    h = bottom - top
+    gradient_rect(cv, x0, top, x1, bottom, (66, 70, 86), (38, 40, 52))
+    cb = top + 0.07 * h
+    cv.rect(x0, top, x1, cb, (28, 28, 36), None)
+    cv.line([(x0, cb), (x1, cb)], INK, 4)
+    o = off % 300
+    for xx in range(int(x0) - 300, int(x1) + 300, 300):  # ring segments + bolts
+        sx = xx - o
+        cv.line([(sx, cb), (sx, bottom - 0.08 * h)], (30, 32, 42), 7)
+        cv.line([(sx + 7, cb), (sx + 7, bottom - 0.08 * h)], (84, 88, 104), 2)
+        for k in range(4):
+            cv.dot(sx + 20, top + 0.16 * h + k * 0.19 * h, 4, (96, 100, 116))
+    ly = top + 0.14 * h
+    for xx in range(int(x0) - 540, int(x1) + 540, 540):  # lamps
+        lx = xx - (off % 540)
+        cv.paste(glow(int(min(240, 0.35 * h + 70)), (255, 214, 140), 2.0, 0.55), lx, ly + 24)
+        cv.rect(lx - 46, ly - 10, lx + 46, ly + 12, (255, 236, 190), INK, 3, r=6)
+    cy = top + 0.25 * h  # catenary
+    cv.line([(x0, cy - 0.05 * h), (x1, cy - 0.05 * h)], (16, 16, 20), 3)
+    cv.line([(x0, cy), (x1, cy)], (16, 16, 20), 4)
+    for xx in range(int(x0) - 180, int(x1) + 180, 180):
+        dx = xx - (off % 180)
+        cv.line([(dx, cy - 0.05 * h), (dx, cy)], (16, 16, 20), 2)
+    ty = top + 0.42 * h  # cable tray
+    for xx in range(int(x0) - 240, int(x1) + 240, 240):
+        dx = xx - (off % 240)
+        cv.line([(dx, ty - 16), (dx, ty + 6)], (20, 20, 26), 5)
+        for k, col in enumerate(((22, 22, 28), (130, 44, 34), (34, 64, 120))):
+            cv.line(smooth_open([(dx, ty + k * 9), (dx + 120, ty + k * 9 + 16), (dx + 240, ty + k * 9)], 6), col, 5)
+    sy = top + 0.62 * h
+    for xx in range(int(x0) - 1080, int(x1) + 1080, 1080):  # green emergency exit signs
+        dx = xx - (off % 1080) + 420
+        cv.rect(dx - 72, sy - 34, dx + 72, sy + 34, (28, 168, 88), INK, 4, r=6)
+        wc = (255, 255, 255)
+        cv.dot(dx - 40, sy - 17, 7, wc)
+        cv.line([(dx - 40, sy - 9), (dx - 44, sy + 8)], wc, 5)
+        cv.line([(dx - 44, sy + 8), (dx - 32, sy + 22)], wc, 4)
+        cv.line([(dx - 44, sy + 8), (dx - 56, sy + 20)], wc, 4)
+        cv.line([(dx - 42, sy - 3), (dx - 28, sy + 2)], wc, 4)
+        cv.poly([(dx + 4, sy - 10), (dx + 34, sy - 10), (dx + 34, sy - 22), (dx + 58, sy), (dx + 34, sy + 22),
+                 (dx + 34, sy + 10), (dx + 4, sy + 10)], wc, None)
+    gy = top + 0.5 * h
+    for xx in range(int(x0) - 1620, int(x1) + 1620, 1620):  # signals
+        dx = xx - (off % 1620) + 950
+        cv.rect(dx - 6, gy + 40, dx + 6, bottom, (40, 40, 48), INK, 3)
+        cv.rect(dx - 28, gy - 64, dx + 28, gy + 44, (22, 22, 26), INK, 4, r=12)
+        cv.paste(glow(70, (255, 60, 50), 2.0, 0.7), dx, gy - 34)
+        cv.dot(dx, gy - 34, 14, (255, 70, 56))
+        cv.dot(dx, gy + 12, 14, (50, 30, 30))
+    cv.rect(x0, bottom - 0.08 * h, x1, bottom, (94, 92, 98), INK, 4)  # escape walkway
+    cv.rect(x0, bottom - 0.08 * h, x1, bottom - 0.08 * h + 8, (246, 204, 40), None)
+
+
+def rails(cv, x0, x1, off=0.0):
+    cv.rect(x0, GROUND - 10, x1, GROUND + 34, (40, 34, 34), None)
+    cv.rect(x0, GROUND, x1, GROUND + 16, (176, 176, 184), INK, 3)
+    for xx in range(int(x0), int(x1) + 70, 70):
+        sx = xx - (off % 70)
+        cv.rect(sx, GROUND + 16, sx + 40, GROUND + 34, (80, 64, 52), INK, 2)
+
+
+def bg_tunnel(cv, off=0.0):
+    cv.rect(-600, -400, 1700, 480, (20, 20, 26), None)
+    tunnel_interior(cv, -600, 1700, 480, off)
+    rails(cv, -600, 1700, off)
+    track_bed(cv, -600, 1700, off)
+
+
+_HOUSES = []
+
+
+def _houses():
+    if not _HOUSES:
+        rnd = random.Random(4)
+        x = 0
+        while x < 1800:
+            bw, bh = rnd.randint(170, 260), rnd.randint(330, 560)
+            col = rnd.choice([(78, 64, 96), (96, 70, 80), (70, 70, 104), (104, 84, 70)])
+            _HOUSES.append((x, bw, bh, col, [rnd.random() < 0.45 for _ in range(60)]))
+            x += bw + rnd.randint(0, 12)
+    return _HOUSES
+
+
+def city_strip(cv, x0, x1, street_y, off=0.0, moon=(860, None)):
+    gradient_rect(cv, x0, -600, x1, street_y, (16, 22, 58), (70, 46, 88))
+    rnd = random.Random(7)
+    for _ in range(90):
+        cv.dot(rnd.uniform(x0, x1), rnd.uniform(-500, street_y - 560), rnd.uniform(1.5, 3.2), (255, 255, 240))
+    cv.ellipse(moon[0], moon[1] if moon[1] is not None else street_y - 760, 56, 56, (250, 240, 200), INK, 4)
+    P = 1800
+    for k in range(-2, 3):
+        base = k * P - (off % P)
+        for hx, bw, bh, col, lits in _houses():
+            x = base + hx
+            if x > x1 or x + bw < x0:
+                continue
+            top = street_y - bh
+            cv.poly([(x, street_y), (x, top), (x + bw / 2, top - 100), (x + bw, top), (x + bw, street_y)], col, INK, 4)
+            i = 0
+            for wy in range(int(top + 46), int(street_y - 60), 92):
+                for wx in range(int(x + 28), int(x + bw - 50), 66):
+                    cv.rect(wx, wy, wx + 34, wy + 46, (255, 206, 120) if lits[i % 60] else (40, 38, 58), INK, 3)
+                    i += 1
+    for xx in range(-600, 2400, 600):  # street lamps
+        lx = xx - (off % 600)
+        cv.rect(lx - 6, street_y - 330, lx + 6, street_y, (40, 40, 48), INK, 3)
+        cv.line([(lx, street_y - 324), (lx + 46, street_y - 330)], (40, 40, 48), 8)
+        cv.paste(glow(190, (255, 214, 140), 2.0, 0.6), lx + 52, street_y - 310)
+        cv.ellipse(lx + 52, street_y - 318, 20, 11, (255, 240, 200), INK, 3)
+
+
+def earth(cv, x0, x1, y0, y1, off=0.0, seed=3):
+    gradient_rect(cv, x0, y0, x1, y1, (108, 78, 54), (66, 46, 36), steps=12)
+    rnd = random.Random(seed)
+    span = x1 - x0
+    for _ in range(int(span * (y1 - y0) / 7000)):
+        sx = x0 + (rnd.uniform(0, span) - off) % span
+        sy = rnd.uniform(y0 + 10, y1 - 10)
+        r = rnd.uniform(4, 11)
+        c = rnd.randint(124, 156)
+        cv.ellipse(sx, sy, r * 1.4, r, (c, c - 34, c - 60), None)
+
+
+def street_surface(cv, x0, x1, y):
+    cv.rect(x0, y, x1, y + 30, (92, 90, 96), INK, 3)
+    cv.rect(x0, y + 30, x1, y + 40, (60, 58, 64), None)
+
+
+def tube(cv, x0, x1, top, off=0.0):
+    """cut-away tunnel tube with concrete shell; below it earth again"""
+    cv.rect(x0, top - 26, x1, top, (138, 136, 144), INK, 4)
+    tunnel_interior(cv, x0, x1, top, off)
+    rails(cv, x0, x1, off)
+    cv.rect(x0, GROUND + 34, x1, GROUND + 62, (138, 136, 144), INK, 4)
+    earth(cv, x0, x1, GROUND + 62, 2600, off, seed=9)
+
+
+def sparks(cv, rnd, wx, y=GROUND - 4, n=9, scale=1.0):
+    for _ in range(n):
+        ang = math.radians(rnd.uniform(160, 205))
+        ln = rnd.uniform(40, 150) * scale
+        cv.line([(wx, y), (wx + math.cos(ang) * ln, y + math.sin(ang) * ln * 0.5 - rnd.uniform(0, 40) * scale)],
+                rnd.choice([(255, 214, 90), (255, 160, 50), (255, 250, 200)]), rnd.uniform(3, 6))
+    cv.paste(glow(int(140 * scale), (255, 180, 70), 2.0, 0.6), wx, y - 6)
+
+
+# ------------------------------------------------------------------ S1 (v3): hook = face close-up -> reveal "under the city"
+HOOK_CAR_S = 0.8
+
+
+def shot_tunnel_rush(lt, dur, T, title=True, navi=True):
+    off = lt * 2800 + 300
+    k = ease_io(clamp01((lt - 0.3) / 0.6))
+    car_x = 520
+    fx, fy = car_x + 70 * HOOK_CAR_S, GROUND - 232 * HOOK_CAR_S - 10
+    z = lerp(3.2, 1.5, k)
+    cam = (lerp(fx, 540, k), lerp(fy, 965, k), z)
+    cv = Cv(fill=(0, 0, 0, 255), cam=cam)
+    city_strip(cv, -700, 1800, 820, off * 0.1)
+    street_surface(cv, -700, 1800, 820)
+    earth(cv, -700, 1800, 860, 1060, off * 0.5)
+    for xx in range(-700, 1800, 900):  # pipes in the ground
+        cv.rect(-700, 905, 1800, 930, (64, 112, 168), INK, 3)
+    tube(cv, -700, 1800, 1060, off)
+    rnd = random.Random(int(lt * 30))
+    for _ in range(10):
+        y = rnd.uniform(1080, GROUND - 30)
+        x = rnd.uniform(-300, 1400)
+        cv.line([(x, y), (x + rnd.uniform(160, 420), y)], (255, 255, 255, rnd.randint(40, 110)), rnd.uniform(3, 7))
+    bump = abs(math.sin(lt * 23)) * 6
+    occ = [occ_front(worry=1.0, sweat=1.0, red=0.6, gaze=(1.0, -0.1), smile=-0.5, raise_=1.0)]
+    draw_car(cv, car_x, GROUND, HOOK_CAR_S, T, occ, spin=lt * 36, bounce=bump, tilt=math.sin(lt * 17) * 1.2)
+    for wx in (car_x - 300 * HOOK_CAR_S, car_x + 250 * HOOK_CAR_S):
+        sparks(cv, rnd, wx + rnd.uniform(-15, 15))
+    im = cv.finish()
+    c2 = Cv()
+    if title:
+        p1 = clamp01(lt / 0.12)
+        y1 = lerp(560, 880, k)
+        badge_box(c2, 540, y1, "MIT DEM AUTO", 100, p1)
+        badge_box(c2, 540, y1 + 150, "IN DEN U-BAHN-TUNNEL", 74, (lt - 0.45) / 0.6)
+    if navi:
+        navi_panel(c2, 540, 1730, "Bitte wenden.", clamp01((lt - 0.3) / 0.45), 0.5 + 0.5 * math.sin(lt * 9),
+                   wdt=600, p=clamp01((lt - 0.2) / 0.2))
+    im.alpha_composite(c2.finish())
+    sh = math.sin(lt * 50) * 5
+    return im.transform(im.size, Image.AFFINE, (1, 0, sh, 0, 1, sh * 0.5), resample=Image.BILINEAR)
+
+
+# ------------------------------------------------------------------ S2 (v3): the complete U-Bahn entrance (ramp + portal)
+P_STREET = 1060
+RA, RB, PX = 40, 600, 640
+P_TOP = GROUND - 240  # tube ceiling behind the portal
+STREET_CAR_S = 0.66
+
+
+def _ramp_y(x):
+    if x <= RA:
+        return P_STREET
+    if x >= RB:
+        return GROUND
+    return lerp(P_STREET, GROUND, ease_io((x - RA) / (RB - RA)) * 0.25 + (x - RA) / (RB - RA) * 0.75)
+
+
+def car_on_ramp(x, s):
+    half = 235 * s
+    yr, yf = _ramp_y(x - half), _ramp_y(x + half)
+    return (yr + yf) / 2, math.degrees(math.atan2(yf - yr, 2 * half))
+
+
+def bg_portal(cv, off_in=0.0):
+    city_strip(cv, -1000, 2400, P_STREET, 0, moon=(980, 300))
+    earth(cv, -1000, 2400, P_STREET, 2600, 0, seed=5)
+    cv.rect(-1000, GROUND + 160, 2400, GROUND + 190, (64, 112, 168), INK, 3)
+    cv.rect(-1000, GROUND + 260, 2400, GROUND + 276, (40, 40, 44), INK, 2)
+    cv.rect(-1000, GROUND + 290, 2400, GROUND + 306, (190, 90, 40), INK, 2)
+    # far retaining wall of the ramp trough
+    cv.poly([(RA, P_STREET), (PX, P_STREET), (PX, GROUND + 34), (RB, GROUND + 34)], (120, 116, 124), INK, 4)
+    for k in range(1, 6):
+        xx = RA + k * (PX - RA) / 6
+        cv.line([(xx, P_STREET + 4), (xx, _ramp_y(xx) - 4)], (100, 96, 104), 3)
+    # tube behind the portal
+    cv.rect(PX, P_TOP - 26, 2400, P_TOP, (138, 136, 144), INK, 4)
+    tunnel_interior(cv, PX, 2400, P_TOP, off_in)
+    rails(cv, PX - 40, 2400, off_in)
+    cv.rect(PX - 40, GROUND + 34, 2400, GROUND + 62, (138, 136, 144), INK, 4)
+    # ramp surface with rails
+    pts = [(x, _ramp_y(x)) for x in range(RA, RB + 1, 20)]
+    cv.poly(pts + [(RB, GROUND + 34), (RA, P_STREET + 34)], (40, 34, 34), None)
+    for x in range(RA + 10, RB, 46):
+        y = _ramp_y(x)
+        cv.rect(x, y + 14, x + 26, y + 30, (80, 64, 52), INK, 2)
+    cv.line(pts, (176, 176, 184), 14)
+    cv.line([(x, y - 7) for x, y in pts], INK, 3)
+    # streets left of the ramp and on top of the tunnel
+    street_surface(cv, -1000, RA, P_STREET)
+    street_surface(cv, PX - 10, 2400, P_STREET)
+    # portal head wall with railing + U sign
+    cv.rect(PX - 14, P_STREET - 90, PX + 54, P_TOP, (156, 152, 162), INK, 5)
+    cv.rect(PX - 24, P_STREET - 104, PX + 64, P_STREET - 86, (176, 172, 182), INK, 4)
+    for k in range(8):
+        xx = PX + 70 + k * 40
+        cv.line([(xx, P_STREET), (xx, P_STREET - 70)], (60, 60, 68), 5)
+    cv.line([(PX + 60, P_STREET - 70), (PX + 380, P_STREET - 70)], (60, 60, 68), 6)
+    cv.rect(PX + 150, P_STREET - 330, PX + 164, P_STREET, (50, 50, 58), INK, 3)
+    cv.rect(PX + 100, P_STREET - 430, PX + 214, P_STREET - 316, (255, 206, 0), INK, 5, r=14)
+    cv.text(PX + 157, P_STREET - 373, "U", 84, (30, 26, 24))
+    # hazard stripes on the portal edge
+    for k in range(5):
+        y0 = P_TOP + 6 + k * 46
+        cv.poly([(PX - 14, y0), (PX + 4, y0), (PX + 4, y0 + 22), (PX - 14, y0 + 22)], (246, 204, 40), None)
+
+
+def shot_street(lt, dur, T, t_direkt=4.0, t_turn=None):
+    t_turn = t_direkt - 0.5 if t_turn is None else t_turn
+    s = STREET_CAR_S
+    if lt < t_turn:
+        x = lerp(-120, RA - 60, ease_out(clamp01(lt / t_turn)) * 0.5 + clamp01(lt / t_turn) * 0.5)
+    elif lt < t_turn + 0.8:
+        x = lerp(RA - 60, RB + 160, ease_in(clamp01((lt - t_turn) / 0.8)))
+    else:
+        x = RB + 160 + (lt - t_turn - 0.8) * 900
+    y, tilt = car_on_ramp(x, s)
+    e = ease_io(clamp01((lt - t_turn + 0.4) / 1.3))
+    zw = lerp(1.02, 1.08, clamp01(lt / max(0.5, t_turn)))
+    cam = (lerp(520, x + 140, e), lerp(1180, y - 140, e), lerp(zw, 1.6, e))
+    cv = Cv(fill=(0, 0, 0, 255), cam=cam)
+    bg_portal(cv, max(0, x - RB) * 0.0)
+    rnd = random.Random(int(lt * 30))
+    bump = 0
+    if t_turn - 0.05 < lt < t_turn + 0.25:
+        bump = math.sin(clamp01((lt - t_turn + 0.05) / 0.3) * math.pi) * 18
+    occ = [("fahrer", 60, -238, 0.46, 1, dict(gaze=(0.9, 0.3 if lt > t_turn else 0), worry=1.0 if lt > t_turn else 0,
+                                              smile=0.3 if lt < t_turn else -0.3))]
+    draw_car(cv, x, y, s, T, occ, spin=lt * 10, bounce=bump, tilt=tilt)
+    if lt > t_turn + 0.75:
+        sparks(cv, rnd, x - 300 * s, y - 2, 7, 0.8)
+        sparks(cv, rnd, x + 250 * s, y - 2, 7, 0.8)
+    # label pointing at the entrance during the wide shot
+    pl = clamp01((lt - 0.6) / 0.25) * (1 - e)
+    if pl > 0.02:
+        info_pill(cv, PX + 150, P_STREET + 80, "← U-Bahn-Einfahrt", pl, 34)
+    im = cv.finish()
+    c2 = Cv()
+    pd = 1 - e
+    if pd > 0.02:
+        badge_box(c2, 300, 470, "19.12.2026", 84, (lt - 0.05) * pd)
+        outline_text(c2, 540, 600, "Stuttgart · Olgaeck · kurz vor 2 Uhr", 40, p=(lt - 0.25) * pd, stroke=5)
+    im.alpha_composite(c2.finish())
+    return im
+
+
+# ------------------------------------------------------------------ S5b (v3): driver close-up from Oma's POV through the open door
+def _close_fahrer(lt, dur, T, **kw):
+    z = 1.0 + 0.05 * lt
+    wob = math.sin(T * 1.7) * 6
+    cv = Cv(fill=CAR_C + (255,), cam=(540 + wob, 1000, z))
+    cv.rect(70, 300, 1010, 1760, (38, 34, 38), INK, 8, r=90)  # door opening
+    cv.rect(150, 420, 930, 900, (58, 62, 78), INK, 6, r=50)  # far window: tunnel wall
+    lx = 930 - ((T * 60) % 900)
+    cv.paste(glow(160, (255, 214, 140), 2.0, 0.6), lx, 520)
+    cv.line([(150, 640), (930, 640)], (24, 24, 30), 5)
+    cv.rect(250, 820, 650, 1760, (62, 58, 64), INK, 6, r=70)  # seat back
+    cv.rect(330, 690, 570, 830, (70, 66, 72), INK, 6, r=40)  # headrest
+    look_oma = (lt % 1.6) < 0.7
+    draw_person(cv, "fahrer", 450, 1110, 1.35, T, seed=1, worry=1.0, sweat=1.0, red=0.55 + 0.2 * clamp01(lt),
+                gaze=(0.9, 0.0) if look_oma else (-0.2, -0.5), smile=-0.4, raise_=0.8,
+                arms=(30, -100, 30, -100), hands=("open", "open"))
+    cv.rect(70, 1560, 1010, 1760, (48, 44, 50), INK, 6)  # door sill
+    cv.rect(-200, 1760, 1300, 2400, CAR_C, INK, 6)
+    return cv.finish()
+
+
+_PLATFORM_BOARD = [True]
+
+
+# ------------------------------------------------------------------ S10 (v3): navi finale on the dashboard of the towed car
+def shot_black_navi(lt, dur, T):
+    sw = math.sin(lt * 2.4) * 3.5
+    z = 1.0 + 0.06 * lt
+    cv = Cv(fill=(0, 0, 0, 255), cam=(540, 960, z))
+    gradient_rect(cv, -300, -400, 1400, 2400, (26, 24, 30), (12, 12, 16))
+    on = (lt * 2.5) % 1 < 0.5
+    cv.paste(glow(900, (255, 150, 40), 1.6, 0.55 if on else 0.2), 140, 380)
+    cv.paste(glow(700, (255, 150, 40), 1.6, 0.2 if on else 0.5), 960, 1500)
+    for k in range(3):  # tunnel lamps sliding by in the windscreen
+        lx = 1300 - ((lt * 500 + k * 520) % 1600)
+        cv.paste(glow(150, (255, 214, 140), 2.0, 0.5), lx, 300)
+    dashboard(cv)
+    # the device, swinging in its holder
+    dev = Cv()
+    dev.rect(80, 360, 1000, 1500, (22, 22, 26), INK, 8, r=60)
+    dev.rect(120, 400, 960, 1460, (30, 38, 56), None, r=40)
+    for k in range(7):
+        dev.line([(120, 520 + k * 140), (960, 470 + k * 150)], (48, 60, 84), 16)
+    for k in range(5):
+        dev.line([(200 + k * 190, 400), (160 + k * 200, 1460)], (48, 60, 84), 14)
+    route = smooth_open([(540, 1460), (540, 1180), (560, 1020), (620, 960), (700, 1000), (720, 1120), (720, 1460)], 8)
+    dev.line(route, (70, 160, 255), 26)
+    dev.poly([(540, 1240), (510, 1300), (570, 1300)], (255, 255, 255), INK, 3)
+    alert = 0.6 + 0.4 * math.sin(lt * 9) if lt > 1.7 else 0.0
+    navi_panel(dev, 540, 660, "Ich hab doch gesagt: Bitte wenden.", clamp01((lt - 0.15) / 1.4), alert, wdt=840,
+               size=66)
+    if lt > 1.9:
+        dev.rect(260, 1290, 820, 1390, (16, 20, 28), (120, 240, 220), 4, r=30)
+        a0 = (lt * 400) % 360
+        dev.line(ell_pts(330, 1340, 26, 26, n=14, a0=a0, a1=a0 + 270), (120, 240, 220), 7)
+        dev.text(380, 1340, "Route wird neu berechnet …", 34, (255, 255, 255), anchor="lm")
+    im = dev.im.crop((int(60 * SS), int(340 * SS), int(1020 * SS), int(1520 * SS)))
+    cv.paste(im, 540, 900, 1.0, clamp01(lt / 0.12), rot=sw)
+    return cv.finish()

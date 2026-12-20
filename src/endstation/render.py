@@ -19,6 +19,7 @@ if STYLE == "2d":
     import scenes2d as S  # noqa: E402
 else:
     import shots as S  # noqa: E402
+from flat import ease_io  # noqa: E402
 from core import (F_INTER, FPS, H, ROOT, W, WHITE, YELLOW, bloom, clamp01, ease_out, font, paste_c,
                   vignette_img, zoom_frame)  # noqa: E402
 
@@ -50,6 +51,7 @@ def wd(i, word, occ=0):
 
 
 # ------------------------------------------------------------------ schedule
+GATES = {}
 def build_schedule():
     sch = []
 
@@ -60,7 +62,9 @@ def build_schedule():
     add(S.shot_tunnel_rush, 0.0, a2, punch=False, whoosh=False)
     a3 = st("e2") - 0.1
     t_dir = wd("e1", "Direkt") - a2
-    add(lambda lt, d, T: S.shot_street(lt, d, T, t_direkt=t_dir), a2, a3, name="street")
+    t_turn = wd("e1", "biegt") - a2
+    GATES["turn"] = a2 + t_turn
+    add(lambda lt, d, T: S.shot_street(lt, d, T, t_direkt=t_dir, t_turn=t_turn), a2, a3, name="street")
     a4 = en("e2") + 0.05
     t_bis, t_platt, t_pol = wd("e2", "Bis") - a3, wd("e2", "platt") - a3, wd("e2", "Polizei") - a3
     stops = lambda lt, d, T: S.shot_stops(lt, d, T, t_bis, t_platt, t_pol)  # noqa: E731
@@ -222,6 +226,10 @@ def init():
         S.init_caps(TL, TOTAL)
 
 
+OWN_CAMERA = {"shot_tunnel_rush", "street", "loop", "black_navi"}
+LINE_STARTS = [l["start"] for l in TL["lines"]]
+
+
 def render_frame(fi):
     T = fi / FPS
     s = shot_at(T)
@@ -231,6 +239,14 @@ def render_frame(fi):
         f = f.resize((W, H))
     if s["punch"] and lt < 0.18:
         f = zoom_frame(f, 1 + 0.06 * (1 - ease_out(lt / 0.18)))
+    if STYLE == "2d" and s["name"] not in OWN_CAMERA:
+        # never a still frame: slow push-in over every shot + a small punch on every new spoken line
+        z = 1 + 0.05 * ease_io(clamp01(lt / max(0.5, s["b"] - s["a"])))
+        for ls in LINE_STARTS:
+            d = T - ls
+            if 0 <= d < 0.22 and ls - s["a"] > 0.3:
+                z *= 1 + 0.035 * (1 - ease_out(d / 0.22))
+        f = zoom_frame(f, z)
     if STYLE == "2d":
         out = f.convert("RGBA")
         S.overlay(out, T, s["name"])
@@ -444,13 +460,19 @@ def build_audio(path):
         if s["whoosh"]:
             put(fx_whoosh(rng), s["a"] - 0.15, 0.25)
     put(fx_hit(), 0.0, 0.9)
+    put(fx_screech(rng), 0.0, 0.55)
+    put(fx_whoosh(rng), 0.3, 0.9)
+    for k in range(10):  # sparks crackle
+        put(fx_pop(), 0.05 + k * 0.13 + rng.uniform(0, 0.05), 0.35)
     put(fx_rumble(sch["street"]["a"], rng), 0.0, 0.5)
     for k in range(3):
         put(fx_beep(1300), 0.55 + k * 0.18 - 0.4, 0.8)
     st2 = sch["street"]["a"]
     put(fx_engine(sch["stops"]["a"] - st2), st2, 1.0)
-    put(fx_bump(rng), st2 + 1.6, 1.0)
-    put(fx_bump(rng), st2 + 1.85, 0.8)
+    put(fx_bump(rng), GATES["turn"], 1.0)
+    put(fx_bump(rng), GATES["turn"] + 0.8, 1.0)
+    put(fx_screech(rng), GATES["turn"] + 0.75, 0.5)
+    put(fx_whoosh(rng), GATES["turn"] + 0.9, 0.8)
     a3 = sch["stops"]["a"]
     put(fx_rumble(sch["stops"]["b"] - a3, rng, 44), a3, 0.45)
     put(fx_pop_tyre(rng), wd("e2", "platt"), 1.0)
@@ -479,13 +501,16 @@ def build_audio(path):
     put(fx_winch(2.0), sch["tow"]["a"] + 0.3, 1.0)
     put(fx_hit(), sch["tow"]["a"] + 0.15, 0.7)
     put(fx_hit(), sch["black_navi"]["a"], 0.6)
-    tb = sch["black_navi"]["a"] + 0.2
-    for k in range(18):
+    tb = sch["black_navi"]["a"] + 0.15
+    for k in range(16):
         put(fx_beep(2000, 0.02), tb + k * 0.09, 0.25)
+    for k in range(3):  # error pings while the navi flashes red
+        put(fx_beep(880, 0.12), sch["black_navi"]["a"] + 1.75 + k * 0.25, 0.6)
+    put(fx_winch(sch["loop"]["a"] - sch["black_navi"]["a"]), sch["black_navi"]["a"], 0.6)
     put(fx_hit(), sch["loop"]["a"], 0.5)
     gates = dict(part2=sch["freeze"]["b"],
                  mute=[(sch["freeze"]["a"], sch["freeze"]["b"]), (en("kon2") + 0.05, st("pol") - 0.2),
-                       (sch["black_navi"]["a"], TOTAL + 1)])
+                       (sch["loop"]["a"], TOTAL + 1)])
     mus = music(TOTAL, gates)
     venv = np.convolve(np.abs(voice), np.ones(int(0.15 * SR)) / int(0.15 * SR), mode="same")
     duck = 1 - np.clip(venv * 12, 0, 0.7)
