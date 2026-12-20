@@ -1,0 +1,71 @@
+"""Ton: ElevenLabs-SFX (Jubel, Buhrufe, Raunen) + synthetische Pops, Projektor-Surren."""
+import os
+import subprocess
+import wave
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, '..', '..', 'assets', 'kino')
+SR = 44100
+
+
+def load(name):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(ASSETS, name), '-ac', '1', '-ar', str(SR),
+                          '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+def tone(f, dur, vol, decay=20):
+    t = np.arange(int(SR * dur)) / SR
+    return vol * np.sin(2 * np.pi * f * t) * np.exp(-decay * t) * np.minimum(1, t * 300)
+
+
+def build(path, cards, screen_dur, end_card, end):
+    a = np.zeros(int(SR * (end + 0.5)))
+
+    def add(x, t0, g=1.0, fade=None):
+        x = x * g
+        if fade:
+            n = int(fade * SR)
+            if len(x) > n:
+                x = x[:n].copy()
+            x[-int(0.25 * SR):] *= np.linspace(1, 0, int(0.25 * SR))
+        i = int(t0 * SR)
+        e = min(len(a), i + len(x))
+        a[i:e] += x[:e - i]
+
+    cheer, boo, gasp = load('cheer.mp3'), load('boo.mp3'), load('gasp.mp3')
+    rng = np.random.default_rng(3)
+    # Projektor-Surren
+    t = np.arange(len(a)) / SR
+    a += 0.025 * np.sign(np.sin(2 * np.pi * 24 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t))
+    a += 0.015 * np.convolve(rng.standard_normal(len(a)), np.ones(60) / 60, 'same')
+    for i, c in enumerate(cards):
+        nxt = cards[i + 1]['t'] if i + 1 < len(cards) else end_card
+        t0 = c['t']
+        # Karte poppt auf der Leinwand
+        add(tone(880 if c['good'] else 330, 0.35, 0.35, 9) + tone(1320 if c['good'] else 247, 0.35, 0.2, 9), t0 + 0.02)
+        r = t0 + screen_dur
+        dur = nxt - r
+        if c['react'] in ('cheer', 'cheer2'):
+            add(cheer, r - 0.05, 1.0, fade=dur + 0.1)
+        elif c['react'] == 'boo':
+            add(boo, r - 0.05, 1.0, fade=dur + 0.1)
+        elif c['react'] == 'oma':
+            add(gasp, r, 0.5, fade=0.9)
+            add(boo, r + 0.2, 0.35, fade=dur - 0.2)
+        elif c['react'] == 'split':
+            add(gasp, r - 0.05, 1.0)
+            add(cheer, r + 0.35, 0.55, fade=dur)
+            # Blitz-Zap
+            n = rng.standard_normal(int(SR * 1.2)) * np.exp(-np.linspace(0, 3, int(SR * 1.2)))
+            add(0.35 * n * np.sign(np.sin(2 * np.pi * 60 * np.arange(len(n)) / SR)), r + 0.35)
+    # Endkarte
+    add(tone(1046, 0.8, 0.3, 4) + tone(1568, 0.8, 0.18, 4), end_card)
+    a = np.tanh(a * 1.1) * 0.85
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((a * 32767).astype(np.int16).tobytes())
