@@ -91,7 +91,7 @@ def header(img, remaining):
 def ranking(img, ranks, highlight=None):
     """ranks: dict platz -> land-index"""
     ov = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(ov)
-    x0s = [60, 500]; y0 = 1300; rh = 33
+    x0s = [60, 500]; y0 = 1325; rh = 33
     f = font(F_B, 27); fn = font(F_K, 27)
     for p in range(1, 17):
         col = 0 if p <= 8 else 1; row = (p - 1) % 8

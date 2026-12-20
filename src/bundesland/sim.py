@@ -31,7 +31,7 @@ LANDER = [
 ]
 
 
-def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0)):
+def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0), tail=0):
     rnd = random.Random(seed)
     balls = []
     for i, l in enumerate(LANDER):
@@ -48,6 +48,7 @@ def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0)):
     frames, events = [], []
     rank_next = len(balls)
     hits = []
+    end_f = 10**9
     for f in range(int(max_s * FPS)):
         fhits = []
         for s in range(SUB):
@@ -65,9 +66,9 @@ def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0)):
                 if d + BALL_R > R - 5:
                     ang = math.atan2(dy, dx) % (2 * math.pi)
                     diff = abs((ang - gaps[L] + math.pi) % (2 * math.pi) - math.pi)
-                    if diff < GAP - BALL_R / R * 0.6:
+                    if diff < GAP - BALL_R / R * 0.6 and not b.get("winner"):
                         b["lvl"] += 1
-                        if b["lvl"] == len(RINGS):
+                        if b["lvl"] == len(RINGS) and rank_next > 1:
                             b["out"] = True; b["rank"] = rank_next; b["t_out"] = f
                             events.append((f, b["i"], rank_next)); rank_next -= 1
                     else:
@@ -102,10 +103,11 @@ def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0)):
         gaps = [(phase0[k] + w[k] * (f + 1)) % (2 * math.pi) for k in range(len(RINGS))]
         frames.append(dict(gaps=gaps, balls=[(b["x"], b["y"], b["out"], b["rank"], b["lvl"]) for b in balls]))
         hits.append(fhits)
-        if rank_next == 1:
+        if rank_next == 1 and not any(e[2] == 1 for e in events):
             last = next(b for b in balls if not b["out"])
-            last["rank"] = 1
-            events.append((f, last["i"], 1))
+            last["rank"] = 1; last["winner"] = True
+            events.append((f, last["i"], 1)); end_f = f + tail
+        if rank_next <= 1 and f >= end_f:
             break
     return frames, events, hits
 
