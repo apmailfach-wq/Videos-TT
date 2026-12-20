@@ -7,12 +7,12 @@ import render as R
 from render import W, H, OUT, LANDER, CX, CY, RINGS, BALL_R, FPS, font, emoji, text_c, ball_img, F_HEAD, F_B
 from sim import simulate
 
-SEED = int(os.environ.get("SEED", 90))
-SPEED = 1.15
+SEED = int(os.environ.get("SEED", 49))
+SPEED = float(os.environ.get("SPEED", 1.0))
 OUTRO = 3.2
 SR = 44100
 frames, events, hits = simulate(SEED, tail=36)
-S, SCY = 0.92, 845
+S, SCY = 1.0, 866
 def sp(x, y): return CX + (x - CX) * S, SCY + (y - CY) * S
 BR = round(BALL_R * S)
 N_SIM = len(frames)
@@ -66,16 +66,20 @@ def render_frame(j):
             ef, i, r = recent[-1]; hl = r
             age = (f - ef) / (FPS * SPEED)
             s = min(1, age / 0.12)
-            bw = int(760 * (0.6 + 0.4 * s)); bx = (W - bw) // 2; by = 1222
-            d.rounded_rectangle([bx, by, bx + bw, by + 68], 22, fill="#e30613", outline="#fff", width=4)
+            bw = int(760 * (0.6 + 0.4 * s)); bx = (W - bw) // 2; by = 1238
+            d.rounded_rectangle([bx, by, bx + bw, by + 60], 22, fill="#e30613", outline="#fff", width=4)
             if s > .6:
-                text_c(d, by + 36, f"RAUS! PLATZ {r}: {LANDER[i][1].upper()}", font(F_HEAD, 34))
+                tx = f"RAUS! PLATZ {r}: {LANDER[i][1].upper()}"; fs = 34
+                while d.textlength(tx, font=font(F_HEAD, fs)) > 720: fs -= 1
+                text_c(d, by + 32, tx, font(F_HEAD, fs))
         elif f >= T_FINAL:
             a, b = LANDER[FINAL_TWO[0][1]][1].upper(), LANDER[FINAL_TWO[1][1]][1].upper()
             names = sorted([a, b])
             blink = (j // 8) % 2 == 0
-            d.rounded_rectangle([140, 1222, 940, 1290], 22, fill="#ffd400" if blink else "#ffb000", outline="#fff", width=4)
-            text_c(d, 1257, f"FINALE: {names[0]} vs {names[1]}", font(F_HEAD, 34), fill="#111")
+            d.rounded_rectangle([140, 1238, 940, 1298], 22, fill="#ffd400" if blink else "#ffb000", outline="#fff", width=4)
+            tx = f"FINALE: {names[0]} vs {names[1]}"; fs = 34
+            while d.textlength(tx, font=font(F_HEAD, fs)) > 740: fs -= 1
+            text_c(d, 1269, tx, font(F_HEAD, fs), fill="#111")
         R.ranking(img, rk, hl)
         return img.convert("RGB")
     # Outro: Sieger

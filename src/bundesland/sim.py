@@ -5,9 +5,9 @@ import math, random
 FPS = 30
 SUB = 6
 CX, CY = 540, 870
-RINGS = [175, 245, 315, 385]
-GAP = 0.46          # halbe Lückenbreite (rad)
-BALL_R = 23
+RINGS = [195, 280, 365]
+GAP = 0.42          # halbe Lückenbreite (rad)
+BALL_R = 34
 GRAV = 0.32 / SUB**2 * 1.0
 
 LANDER = [
@@ -31,15 +31,13 @@ LANDER = [
 ]
 
 
-def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0), tail=0):
+def simulate(seed=1, max_s=75, speeds=(1.0, -1.4, 1.8), tail=0):
     rnd = random.Random(seed)
     balls = []
+    slots = [(CX + (c - 1.5) * 72, CY + (r - 1.5) * 72) for r in range(4) for c in range(4)]
+    rnd.shuffle(slots)
     for i, l in enumerate(LANDER):
-        while True:
-            a = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(0, RINGS[0] - BALL_R - 4)
-            x, y = CX + d * math.cos(a), CY + d * math.sin(a)
-            if all((x - b["x"])**2 + (y - b["y"])**2 > (2 * BALL_R + 2)**2 for b in balls):
-                break
+        x, y = slots[i]
         sp = rnd.uniform(6, 9) / SUB; va = rnd.uniform(0, 2 * math.pi)
         balls.append(dict(i=i, x=x, y=y, vx=sp * math.cos(va), vy=sp * math.sin(va),
                           lvl=0, out=False, rank=None, t_out=None))
@@ -68,7 +66,9 @@ def simulate(seed=1, max_s=75, speeds=(0.9, -1.25, 1.6, -2.0), tail=0):
                     diff = abs((ang - gaps[L] + math.pi) % (2 * math.pi) - math.pi)
                     if diff < GAP - BALL_R / R * 0.6 and not b.get("winner"):
                         b["lvl"] += 1
-                        if b["lvl"] == len(RINGS) and rank_next > 1:
+                        if b["lvl"] == len(RINGS) and rank_next <= 1:
+                            b["lvl"] -= 1
+                        elif b["lvl"] == len(RINGS):
                             b["out"] = True; b["rank"] = rank_next; b["t_out"] = f
                             events.append((f, b["i"], rank_next)); rank_next -= 1
                     else:

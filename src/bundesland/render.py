@@ -40,7 +40,7 @@ def ball_img(i, r):
     im.putalpha(mask)
     d = ImageDraw.Draw(im)
     d.ellipse([2, 2, 2 * R - 3, 2 * R - 3], outline="#ffffff", width=max(4, R // 9))
-    d.text((R, R + s), k, font=font(F_K, int(R * 0.62)), fill="#ffffff", anchor="mm", stroke_width=int(R * 0.12), stroke_fill="#000000")
+    d.text((R, R + s), k, font=font(F_K, int(R * 0.74)), fill="#ffffff", anchor="mm", stroke_width=int(R * 0.12), stroke_fill="#000000")
     # Glanzlicht
     hl = Image.new("RGBA", im.size); ImageDraw.Draw(hl).ellipse([R * 0.45, R * 0.25, R * 1.0, R * 0.6], fill=(255, 255, 255, 70))
     im = Image.alpha_composite(im, hl)
@@ -91,7 +91,7 @@ def header(img, remaining):
 def ranking(img, ranks, highlight=None):
     """ranks: dict platz -> land-index"""
     ov = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(ov)
-    x0s = [60, 500]; y0 = 1325; rh = 33
+    x0s = [60, 500]; y0 = 1330; rh = 32
     f = font(F_B, 27); fn = font(F_K, 27)
     for p in range(1, 17):
         col = 0 if p <= 8 else 1; row = (p - 1) % 8
