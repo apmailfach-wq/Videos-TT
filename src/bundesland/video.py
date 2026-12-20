@@ -104,7 +104,7 @@ def render_frame(j):
     if t > .5:
         text_c(d, SCY + 205, f"PLATZ 1: {LANDER[WIN_I][1].upper()}", font(F_HEAD, 58), fill="#ffd400", stroke=6)
     if t > 1.0:
-        fb = font(F_B, 38); tx = "Ossis vs. Wessis – wer hat recht?"
+        fb = font(F_B, 38); tx = "Stimmt das? Dein Bundesland?"
         tw = d.textlength(tx, font=fb); x = (W - tw - 54) // 2
         d.text((x, SCY + 282), tx, font=fb, fill="#fff", anchor="lm", stroke_width=3, stroke_fill="#000")
         img.alpha_composite(emoji("👇", 48), (int(x + tw + 8), SCY + 258))
