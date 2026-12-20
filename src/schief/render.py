@@ -3,10 +3,12 @@
 Kevin stellt den Weihnachtsbaum auf, Oma sitzt im Sessel – mit leicht schiefem Kopf.
 "Schief." – "Oma, der steckt noch im NETZ!" – Netz auf: Baum explodiert, füllt das Zimmer,
 Tante klebt an der Wand. "Schief." – "Und zu groß isser och!" – Absägen, dann der
-Links-Rechts-Krieg im Zeitraffer (Uhr 18:00 -> 23:50, Bart wächst, Baum wird bei jedem
-Schnitt kleiner) bis zum 30-cm-Bäumchen. "Und…?" – "Schief." – Tante drückt Omas Kopf
+Links-Rechts-Krieg im Zeitraffer (Zifferblatt 18:00 -> 23:50, Adventskerzen brennen runter,
+Mond wandert, Kugeln fliegen ab – eine trifft Kevin –, Oma schläft ein und sagt trotzdem
+"Links.", Baum wird bei jedem Schnitt kleiner) bis zum 30-cm-Bäumchen. "Und…?" – "Schief." – Tante drückt Omas Kopf
 gerade: "Mama. Dein KOPF ist schief." – Wasserwaage: kerzengerade. "…Ach. Dann war er ja
-vorhin gerade." – Kevins Auge zuckt: "…Frohe Weihnachten." – Stern fällt ihm auf den Kopf.
+vorhin gerade." – Kevins Auge zuckt: "…Frohe Weihnachten." – Stern fällt ihm auf den Kopf. Kevin taumelt.
+Oma: "Kevin. DU stehst schief." – Kevin kippt um wie ein gefällter Baum. RUMMS.
 Karte: Wer sagt bei euch immer: STEHT SCHIEF? Markier ihn!
 
 python3 render.py                       # -> ../../schief.mp4
@@ -63,14 +65,21 @@ SH_KEV = 27.55
 K3 = 28.05               # "…Frohe Weihnachten."
 STAR_FALL = 29.85
 BONK = 30.20
-CARD = 30.90
-END = 35.20
+SH_END = 30.70
+O3 = 30.85               # "Kevin. DU stehst schief."
+FALL = 33.10
+LAND = FALL + 0.62
+CARD = 34.40
+END = 38.40
+SLEEP = 12.30            # Oma nods off in the time-lapse
+HIT_I = 4                # command whose flying bauble hits Kevin
+N_ORN = 7
 
 VOICES = [('o_s1', 'oma', 'o_schief.mp3', O_S1, None), ('k1', 'kevin', 'k1.mp3', K1, None),
           ('o_s2', 'oma', 'o_schief.mp3', O_S2, None), ('r1', 'tante', 'r1.mp3', R1, None),
           ('k2', 'kevin', 'k2.mp3', K2, None), ('o_s3', 'oma', 'o_schief.mp3', O_S3, None),
           ('r2', 'tante', 'r2.mp3', R2, None), ('o2', 'oma', 'o2.mp3', O2, None),
-          ('k3', 'kevin', 'k3_frohe.mp3', K3, None)]
+          ('k3', 'kevin', 'k3_frohe.mp3', K3, None), ('o3', 'oma', 'o3.mp3', O3, None)]
 # fast commands: played by build_audio with speed-up; mouth envelope from the files at their start
 for i, (ct, d) in enumerate(CMDS):
     VOICES.append((f'c{i}', 'oma' if d == 'L' else 'tante', 'o_links.mp3' if d == 'L' else 'r_rechts.mp3', ct, 0.8))
@@ -92,6 +101,7 @@ SUB_LINES += [
     (O2, 'oma', 2.64, [('…Ach.', .08), ('Dann', .80), ('war', 1.04), ('er', 1.20), ('ja', 1.36), ('vorhin', 1.60),
                        ('gerade.', 1.92)], {'gerade.'}),
     (K3, 'kevin', 1.6, [('…Frohe', .24), ('Weihnachten.', .72)], set()),
+    (O3, 'oma', 2.3, [('Kevin.', 0.0), ('DU', .96), ('stehst', 1.12), ('schief.', 1.60)], {'DU'}),
 ]
 
 fam.setup('schief', VOICES, SUB_LINES)
@@ -233,10 +243,150 @@ def time_of_day(t):
 
 
 def beard_g(t):
-    return 0.75 * ss(LR0, LR1, t)
+    return 0.0                          # no beard any more (feedback): time shown by clock + candles
+
+
+def asleep(t):
+    return SLEEP <= t < LR1
+
+
+def kev_rot(t):
+    """Kevin's tilt around his feet at the end (degrees, + = falls right)."""
+    if t < BONK + 0.3:
+        return 0.0
+    wob = 4 + 3 * ss(O3, FALL, t)
+    r = wob + 2.5 * math.sin((t - BONK) * 3.2)
+    if t >= FALL:
+        u = clamp((t - FALL) / (LAND - FALL))
+        r = lerp(r, 86, u * u * u)
+        if t >= LAND:
+            lt = t - LAND
+            r = 86 - 5 * math.exp(-lt * 9) * abs(math.sin(lt * 18))
+    return r
+
+
+def orn_local(j, h, hw):
+    bx = ((j * 61) % 100 - 50) / 100 * hw * (1 - ((j * 37) % 70) / 100)
+    by = -h * (0.15 + ((j * 37) % 70) / 100)
+    return bx, by
+
+
+ORN_COLS = ['#d62f2f', '#ffd23f', '#4cc9f0']
+KEV_HEAD_CROUCH = (-20.0, -500.0)       # where the bauble hits (tuned from stills)
+
+
+def orn_flights():
+    """(t0, j, start(x,y), dir) for each bauble flying off a swing."""
+    out = []
+    for k in range(N_ORN):
+        ct, d = CMDS[k]
+        t0 = ct + 0.12
+        j = N_ORN - 1 - k
+        s = tree_scale(t0)
+        bx, by = orn_local(j, 820 * s, 240 * s)
+        ang = math.radians(-9.0 if d == 'L' else 9.0)
+        base = -46 * max(0.45, s)
+        x = TREE_X + bx * math.cos(ang) - by * math.sin(ang)
+        y = base + bx * math.sin(ang) + by * math.cos(ang)
+        out.append((t0, j, (x, y), -1 if d == 'L' else 1, k))
+    return out
+
+
+ORN_FLIGHTS = orn_flights()
+
+
+def orn_count(t):
+    if t < LR0:
+        return N_ORN
+    return N_ORN - sum(1 for f in ORN_FLIGHTS if t >= f[0])
+
+
+def orn_pos(f, t):
+    """Bauble position after release; None before. Parabola, then lies on the floor."""
+    t0, j, (x0, y0), d, k = f
+    lt = t - t0
+    if lt < 0:
+        return None
+    if k == HIT_I:                                      # aimed at Kevin's head, bounces off
+        hx, hy = KEV_HEAD_CROUCH
+        T1 = 0.28
+        if lt < T1:
+            u = lt / T1
+            return lerp(x0, hx + 15, u), lerp(y0, hy - 40, u) - 160 * math.sin(math.pi * u)
+        lt -= T1
+        x0, y0 = hx + 15, hy - 40
+        vx, vy = 260.0, -520.0
+    else:
+        vx, vy = d * (380 + 50 * k), -460.0
+    g = 2400.0
+    floor = -14.0
+    tl = (vy + math.sqrt(vy * vy + 2 * g * (floor - y0))) / g
+    if lt < tl:
+        return x0 + vx * lt, y0 + vy * lt + 0.5 * g * lt * lt
+    lt2 = lt - tl                                       # small bounce, then rest
+    xb = x0 + vx * tl
+    bx = xb + vx * 0.25 * min(lt2, 0.3)
+    hb = 60 * max(0.0, math.sin(min(lt2 / 0.3, 1) * math.pi))
+    return bx, floor - hb
+
+
+def hit_time():
+    return ORN_FLIGHTS[HIT_I][0] + 0.28
 
 
 # ------------------------------------------------------------------ props
+def advent_wreath(c, t, x, y):
+    """Wall shelf with an advent wreath; 4 candles burn down during the time-lapse."""
+    rrect(c, x - 120, y, 240, 18, 4)
+    fs(c, C('#8a5a34'), 5)
+    for sx in (-90, 90):
+        poly(c, [(x + sx - 8, y + 18), (x + sx + 8, y + 18), (x + sx, y + 50)])
+        fs(c, C('#5a3420'), 3)
+    burn = ss(LR0, LR1 - 0.3, t)
+    for k in range(4):
+        cx = x - 72 + k * 48
+        hgt = lerp(120, 14, burn) * (1 - 0.06 * k)
+        rrect(c, cx - 13, y - hgt, 26, hgt, 4)
+        fs(c, C(['#c9302c', '#e9d9b0', '#c9302c', '#e9d9b0'][k]), 4)
+        fl = 1 + 0.15 * math.sin(t * 23 + k * 2)
+        ell(c, cx, y - hgt - 16 * fl, 8, 15 * fl)
+        fs(c, C('#ffb703'), 3)
+        ell(c, cx, y - hgt - 11, 3.5, 6)
+        src(c, C('#fff3b0'))
+        c.fill()
+    # wreath
+    for k in range(14):
+        a = k / 14 * 2 * math.pi
+        ell(c, x + math.cos(a) * 100, y - 4 + math.sin(a) * 12, 26, 14, a)
+        fs(c, C('#1f6f3d' if k % 2 else '#2a7a46'), 3)
+    for k in range(4):
+        ell(c, x - 75 + k * 50, y + 6, 8, 8)
+        fs(c, C('#d62f2f'), 3)
+
+
+def moon(c, t):
+    """Moon crossing the window during the time-lapse."""
+    x0, y0, w, h = -470, -880, 210, 280
+    u = ss(LR0 - 0.5, LR1, t)
+    if t >= LR1:
+        u = 1.0
+    mx = lerp(x0 - 10, x0 + w + 10, u)
+    my = y0 + 90 - 60 * math.sin(math.pi * u)
+    c.save()
+    rrect(c, x0, y0, w, h, 4)
+    c.clip()
+    ell(c, mx, my, 40, 40)
+    fs(c, C('#fff6c8'), 4)
+    ell(c, mx - 12, my - 8, 8, 8)
+    src(c, C('#e8dca0'))
+    c.fill()
+    c.restore()
+    rrect(c, x0 + w / 2 - 8, y0, 16, h, 0)              # window bars over the moon
+    fs(c, C('#f4efe6'), 4)
+    rrect(c, x0, y0 + h * 0.42 - 8, w, 16, 0)
+    fs(c, C('#f4efe6'), 4)
+
+
 def room_back(c, t):
     c.rectangle(-2200, -2600, 4400, 2600)
     src(c, C('#d9a06a'))
@@ -261,6 +411,8 @@ def room_back(c, t):
         c.line_to(2200, yy)
     c.stroke()
     ks.window(c, -470, -880, 210, 280, t)                     # window behind Oma
+    moon(c, t)
+    advent_wreath(c, t, -130, -700)
     # door (open) on the right
     rrect(c, DOOR_X - 150, -820, 300, 820, 6)
     fs(c, C('#f0e6d6'), 6)
@@ -330,12 +482,11 @@ def fir(c, h, half_w, bend=0.0, ornaments=True, needles=1.0):
         src(c, C('#2f8a52'))
         c.set_line_width(4)
         c.stroke()
-    if ornaments:
-        for j in range(7):
-            bx = ((j * 61) % 100 - 50) / 100 * half_w * (1 - ((j * 37) % 70) / 100)
-            by = -h * (0.15 + ((j * 37) % 70) / 100)
-            ell(c, bx, by, max(5, h * 0.022), max(5, h * 0.022))
-            fs(c, C(['#d62f2f', '#ffd23f', '#4cc9f0'][j % 3]), 3)
+    n_orn = N_ORN if ornaments is True else int(ornaments or 0)
+    for j in range(n_orn):
+        bx, by = orn_local(j, h, half_w)
+        ell(c, bx, by, max(5, h * 0.022), max(5, h * 0.022))
+        fs(c, C(ORN_COLS[j % 3]), 3)
 
 
 def stand(c, s=1.0):
@@ -455,12 +606,22 @@ def kev(c, t, x, crouch=False, sit_floor=False, **kw):
     kw.setdefault('blink', blink(t, 0.3))
     kw.setdefault('mouth', mouth('kevin', t))
     kw['head_extra'] = extra
+    rot = kw.pop('rot', 0.0)
+    after = kw.pop('after', None)
+    c.save()
+    if rot:
+        c.translate(x, 0)
+        c.rotate(math.radians(rot))
+        c.translate(-x, 0)
     if crouch:
         seated(c, KEVIN, x, -170, legs_fwd=70, **kw)
     elif sit_floor:
         seated(c, KEVIN, x, -40, legs_fwd=170, **kw)
     else:
         figure(c, KEVIN, x, 0, 1.0, **kw)
+    if after:
+        after(c)
+    c.restore()
 
 
 def oma_draw(c, t, **kw):
@@ -533,8 +694,17 @@ def scene(F, cam, t):
             stand(c, max(0.45, s))
             c.translate(0, -46 * max(0.45, s))
             c.rotate(math.radians(tree_angle(t)))
-            fir(c, 820 * s, 240 * s, ornaments=True)
+            squash = 1 - 0.65 * ss(LAND - 0.05, LAND + 0.05, t)     # Kevin lands on it
+            c.scale(1 + 0.4 * (1 - squash), squash)
+            fir(c, 820 * s, 240 * s, ornaments=orn_count(t))
             c.restore()
+            for f in ORN_FLIGHTS:                           # baubles flying off / on the floor
+                p = orn_pos(f, t)
+                if p is None:
+                    continue
+                r = 820 * tree_scale(f[0]) * 0.022
+                ell(c, p[0], p[1], r, r)
+                fs(c, C(ORN_COLS[f[1] % 3]), 3)
             if t >= SH_LEVEL and t < SH_PILE:               # spirit level on the tiny tree
                 c.save()
                 c.translate(TREE_X, -46 * 0.45 - 820 * 0.18 - 50)
@@ -551,7 +721,24 @@ def scene(F, cam, t):
             okw.update(expr='surprised' if t < PUSH + 0.5 else 'bored', look=(0.8, 0.1))
         if t >= O2 and talking('oma', t):
             okw.update(expr='talk', arm_f=(40, 80), hand_f=None)
+        if asleep(t):                                       # asleep – still commanding
+            okw.update(blink=1.0, head_tilt=-24, look=(0.0, 0.3))
+            if not (cmd == 'L'):
+                okw.update(expr='calm', arm_f=(20, 70), hand_f=None, lean=-4)
+        if LR1 <= t < LR1 + 0.45:                           # wakes with a jolt
+            okw.update(expr='surprised', blink=0.0, lean=-6)
+        if t >= BONK:
+            okw.update(expr='bored', look=(0.8, -0.1))
+        if t >= O3 and talking('oma', t):
+            okw.update(expr='talk', arm_f=(95, 10), hand_f='point', head_tilt=-12)
+        elif t >= O3:
+            okw.update(head_tilt=-12)
         oma_draw(c, t, **okw)
+        if asleep(t):                                       # Zzz bubble
+            for k in range(3):
+                ph = ((t - SLEEP) * 0.9 + k / 3) % 1
+                text(c, 'Z', OMA_X + 40 + 70 * ph + k * 4, -760 - 160 * ph, 40 + 26 * ph,
+                     (1, 1, 1, 1 - ph), outline=(0, 0, 0, 1 - ph), ow=6)
         armchair_arm(c, OMA_X)
         # ---------------- Tante
         walking = WALK0 <= t < WALK1
@@ -560,6 +747,8 @@ def scene(F, cam, t):
             tkw.update(expr='shout', arm_f=(100, 10), hand_f='point')
         if lr and cmd == 'R':
             tkw.update(expr='shout', arm_f=(110, 5), hand_f='point', lean=8)
+        elif asleep(t):
+            tkw.update(expr='bored', look=(0.9, 0.0), arm_f=(80, 20), hand_f='point')
         if walking:
             tkw.update(walk=(t - WALK0) * 11, expr='bored', arm_f=(20, 30), arm_b=(20, 30))
         if t >= WALK1:
@@ -598,10 +787,14 @@ def scene(F, cam, t):
                 ph = math.sin(t * 26)
                 kev(c, t, KEV_CROUCH_X, crouch=True, face=1, expr='panic', look=(0.8, 0.3),
                     arm_f=(70 + 14 * ph, 15), hold_f=saw_prop(), sweat_amt=1.0)
+            elif hit_time() <= t < hit_time() + 0.5:     # PLING – bauble on the head
+                kev(c, t, KEV_CROUCH_X, crouch=True, face=1, expr='shock', look=(0.0, -0.8),
+                    arm_f=(150, 40), arm_b=(140, 40), head_tilt=8, blink=0.0, sweat_amt=1.0)
             else:
                 lk = -0.9 if cmd == 'L' else (0.9 if cmd == 'R' else 0.5)
-                kev(c, t, KEV_CROUCH_X, crouch=True, face=1, expr='nervous', look=(lk, -0.2),
-                    arm_f=(60, 30), arm_b=(55, 30), sweat_amt=1.0)
+                tired = t > 13.5 and cmd is None
+                kev(c, t, KEV_CROUCH_X, crouch=True, face=1, expr='bored' if tired else 'nervous',
+                    look=(lk, -0.2), arm_f=(60, 30), arm_b=(55, 30), sweat_amt=1.0)
         else:                                               # standing, bearded, exhausted
             ex = 'calm'
             lk = (0.6, 0.2)
@@ -618,8 +811,20 @@ def scene(F, cam, t):
             if t >= BONK:
                 ex = 'shock'
                 lk = (0.0, -0.6)
-            kev(c, t, KEV_STAND_X, face=1, expr=ex, look=lk, arm_f=(15, 40), arm_b=(15, 40),
-                dizzy=1.0 if t >= BONK + 0.05 else 0.0, sweat_amt=0.4)
+            if t >= BONK + 0.6:
+                ex = 'bored'
+                lk = (0.1 * math.sin(t * 4), -0.2)
+            arms = (15, 40)
+            if t >= FALL:
+                ex, lk, arms = 'shock', (0.6, 0.3), (lerp(15, 160, ss(FALL, FALL + 0.3, t)), 30)
+            if t >= LAND:
+                ex = 'shock'
+
+            def star_on(cc):
+                if t >= BONK:
+                    star_shape(cc, KEV_STAND_X + 8, -745 + (6 * math.sin(t * 3) if t < FALL else 0), 46, rot=0.25)
+            kev(c, t, KEV_STAND_X, face=1, expr=ex, look=lk, arm_f=arms, arm_b=arms,
+                dizzy=1.0 if t >= BONK + 0.05 else 0.0, sweat_amt=0.4, rot=kev_rot(t), after=star_on)
         if BOOM <= t < SAW_DONE:                            # Tante's face poking out of the branches
             tx2 = tx
 
@@ -648,8 +853,6 @@ def scene(F, cam, t):
         elif STAR_FALL <= t < BONK:
             u = (t - STAR_FALL) / (BONK - STAR_FALL)
             star_shape(c, STAR_STUCK[0], lerp(STAR_STUCK[1], -730, u * u), 46, rot=0.6 + u * 3)
-        elif t >= BONK:
-            star_shape(c, KEV_STAND_X + 8, -745 + 6 * math.sin(t * 3), 46, rot=0.25)
         # needles burst
         if BOOM <= t < BOOM + 0.9:
             lt = t - BOOM
@@ -691,13 +894,17 @@ def shot_pile(F, t):
     scene(F, wide_cam(dx), t)
 
 
+def shot_end(F, t):
+    scene(F, Cam(120, -400, 0.62), t)
+
+
 def shot_kev(F, t):
     scene(F, Cam(KEV_STAND_X - 110, -520, 1.12), t)
 
 
 SHOTS = [(0.0, shot_wide), (SH_OMA1, shot_oma), (SH_TANTE, shot_wide), (SH_SAW, shot_wide),
          (SH_OMA2, shot_oma), (SH_WALK, shot_wide), (SH_PILE, shot_pile),
-         (SH_KEV, shot_kev), (CARD, shot_wide)]
+         (SH_KEV, shot_kev), (SH_END, shot_end)]
 
 
 # ------------------------------------------------------------------ overlays
@@ -731,6 +938,59 @@ def end_card(ctx, t):
     ctx.restore()
 
 
+HOUR_T = [(hr, next(tt for tt in np.arange(LR0, LR1, 0.01) if time_of_day(tt) >= hr)) for hr in range(19, 24)]
+
+
+def clock_overlay(ctx, t):
+    """Big analog clock face at the top of the safe area; hands race 18:00 -> 23:50."""
+    hh = time_of_day(t)
+    a = ss(LR0, LR0 + 0.3, t) * (1 - ss(LR1 - 0.3, LR1, t))
+    pop = back_out(clamp((t - LR0) / 0.3))
+    cx, cy, r = W / 2, 420, 118
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(pop, pop)
+    ell(ctx, 0, 0, r * 1.14, r * 1.14)
+    fs(ctx, C('#b5332b', a), 8, out=(0, 0, 0, a))
+    ell(ctx, 0, 0, r, r)
+    fs(ctx, (0.99, 0.98, 0.95, a), 5, out=(0, 0, 0, a))
+    for k in range(12):
+        ang = k / 12 * 2 * math.pi
+        if k % 3 == 0:
+            num = str(12 if k == 0 else k)
+            text(ctx, num, math.sin(ang) * r * 0.72, -math.cos(ang) * r * 0.72 + 13, 36, (0, 0, 0, a))
+        else:
+            ctx.move_to(math.sin(ang) * r * 0.78, -math.cos(ang) * r * 0.78)
+            ctx.line_to(math.sin(ang) * r * 0.9, -math.cos(ang) * r * 0.9)
+            src(ctx, (0, 0, 0, a))
+            ctx.set_line_width(5)
+            ctx.stroke()
+    # elapsed sector (how long it has been going)
+    a0 = (18.0 / 12) * 2 * math.pi - math.pi / 2
+    a1 = (hh / 12) * 2 * math.pi - math.pi / 2
+    if a1 > a0 + 0.01:
+        ctx.move_to(0, 0)
+        ctx.arc(0, 0, r * 0.62, a0, a1)
+        ctx.close_path()
+        src(ctx, (0.84, 0.18, 0.18, 0.22 * a))
+        ctx.fill()
+    ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+    for ang, ln, wd in ((hh / 12 * 2 * math.pi, 0.48, 12), (hh * 2 * math.pi, 0.8, 7)):
+        ctx.move_to(0, 0)
+        ctx.line_to(math.sin(ang) * r * ln, -math.cos(ang) * r * ln)
+        src(ctx, (0, 0, 0, a))
+        ctx.set_line_width(wd)
+        ctx.stroke()
+    ell(ctx, 0, 0, 10, 10)
+    fs(ctx, C('#b5332b', a), 3, out=(0, 0, 0, a))
+    ctx.restore()
+    # "+1 STUNDE" pops whenever an hour passes
+    for hr, th in HOUR_T:
+        if True:
+            stamp(ctx, t, th, "+1 STUNDE", cx + (60 if hr % 2 else -60), cy + 175, size=50,
+                  col='#ffffff', rot=0.12 * (1 if hr % 2 else -1), dur=0.5)
+
+
 def post(F, t):
     ctx = F.ctx
     ctx.save()
@@ -739,16 +999,7 @@ def post(F, t):
     if LR0 <= t < LR1:                                       # time-lapse tint + clock card
         ctx.set_source_rgba(0.1, 0.1, 0.3, 0.10 * ss(LR0, LR0 + 1, t))
         ctx.paint()
-        hh = time_of_day(t)
-        h, m = int(hh), int((hh % 1) * 60)
-        a = ss(LR0, LR0 + 0.3, t) * (1 - ss(LR1 - 0.3, LR1, t))
-        ctx.save()
-        ctx.translate(W / 2, 330)
-        rrect(ctx, -130, -52, 260, 92, 20)
-        src(ctx, (0, 0, 0, 0.55 * a))
-        ctx.fill()
-        text(ctx, f'{h:02d}:{m:02d}', 0, 18, 62, (1, 1, 1, a), outline=(0, 0, 0, a), ow=8)
-        ctx.restore()
+        clock_overlay(ctx, t)
     for ft, a in ((BOOM, 0.6), (PUSH, 0.3), (BONK, 0.4)):
         fam.flash(ctx, t, ft, a)
     ks.hook_ribbon(ctx, t)
@@ -758,6 +1009,9 @@ def post(F, t):
         stamp(ctx, t, ct, 'RITSCH!', W / 2 + 140, 700, size=80, col='#ffffff', rot=0.12, dur=0.45)
     stamp(ctx, t, PUSH, '*KLICK*', W / 2 - 150, 600, size=70, col='#ffffff', rot=-0.08, dur=0.6)
     stamp(ctx, t, BONK, 'BONK!', W / 2 - 60, 560, size=110, col='#ffd23f', rot=-0.1, dur=0.6)
+    stamp(ctx, t, hit_time(), 'PLING!', W / 2 - 150, 700, size=90, col='#4cc9f0', rot=-0.15, dur=0.6)
+    stamp(ctx, t, LR1, '!', W / 2 - 330, 640, size=110, col='#ffffff', rot=-0.1, dur=0.5)
+    stamp(ctx, t, LAND, 'RUMMS!', W / 2 + 60, 720, size=130, col='#ffd23f', rot=0.1, dur=0.9)
     if SH_LEVEL + 0.35 <= t < SH_PILE:                       # check mark: perfectly straight
         k = back_out(clamp((t - SH_LEVEL - 0.35) / 0.2))
         ctx.save()
@@ -842,7 +1096,7 @@ def build_audio(path):
     # sfx
     put(boing(), 0.05, 0.7)
     put(fam.thud(), 0.05, 0.6)
-    for st in (SH_SNIP, SH_OMA1, SH_TANTE, SH_SAW, SH_OMA2, SH_WALK, SH_PILE, SH_KEV):
+    for st in (SH_SNIP, SH_OMA1, SH_TANTE, SH_SAW, SH_OMA2, SH_WALK, SH_PILE, SH_KEV, SH_END):
         put(ZT.whoosh(0.3), st - 0.08, 0.25)
     put(snip_snd(), SNIP - 0.15, 0.6)
     put(snip_snd(), SNIP, 0.8)
@@ -870,6 +1124,23 @@ def build_audio(path):
     put(fam.tock(), BONK, 1.0)
     put(boing(), BONK + 0.02, 0.6)
     put(fam.bell(), BONK + 0.3, 0.35)
+    # baubles: clink on take-off and landing, PLING on Kevin
+    for f in ORN_FLIGHTS:
+        if f[4] == HIT_I:
+            put(ZT.ding(2093), hit_time(), 0.7)
+            put(ZT.ding(2637), hit_time() + 0.03, 0.4)
+            put(boing(), hit_time() + 0.02, 0.3)
+        else:
+            for tt in np.arange(f[0] + 0.1, f[0] + 1.2, 0.02):
+                p = orn_pos(f, tt)
+                if p and p[1] >= -15:
+                    put(ZT.ding(1760 + 200 * f[1]), tt, 0.22)
+                    break
+    put(ZT.pop(600), LR1, 0.5)                                  # Oma wakes
+    put(ZT.whoosh(0.6), FALL + 0.1, 0.5)                        # Kevin topples
+    put(boom_snd(), LAND, 0.7)
+    put(fam.thud(), LAND, 1.0)
+    put(fam.thud(), LAND + 0.12, 0.5)
     return fam.write_wav(mixb, path)
 
 
