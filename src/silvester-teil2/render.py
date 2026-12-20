@@ -672,7 +672,7 @@ class Card:
 
 
 RED_KEYS = ("TEUER", "SACHBESCHÄDIGUNG", "JAHRE", "SCHADEN", "TROTZDEM", "NIE", "BRANDSTIFTUNG", "STRAFTAT",
-            "NACHBARAUTO", "BRIEFKASTEN", "KAPUTT", "SPASS")
+            "KAPUTT", "BESCHÄDIGT", "SPASS")
 ORANGE = (236, 128, 38)
 
 
@@ -986,14 +986,12 @@ def build_cards():
     B = None
     tN = at("hook", "Nein")
     c = card(-0.2, tN, B)
-    c.text(-0.2, "BÖLLER IN DEN", "*BRIEFKASTEN*").text(at("hook", "Rakete"), "RAKETE AUFS", "*NACHBARAUTO*").text(
-        at("hook", "nur"), "NUR", "*SPASS?*")
-    c.prop(mailbox(), 270, 1100, 0.0, rot=-4, enter="pop")
-    c.prop(boeller(80), 270, 880, 0.3, rot=20, enter="drop")
-    c.prop(burst(170, (GOLD, RED)), 270, 1000, at("hook", "Briefkasten") + 0.5, enter="pop")
-    c.prop(car_flat(ORANGE, 440), 760, 1250, at("hook", "Rakete") - 0.1, enter="right")
-    c.prop(rocket(70), 900, 900, at("hook", "Rakete"), rot=-140, enter="pop")
-    c.prop(burst(150, (GOLD, PINK), seed=3), 760, 1150, at("hook", "Nachbarauto") + 0.3, enter="pop")
+    c.text(-0.2, "BRIEFKASTEN", "*KAPUTT*").text(at("hook", "Nachbarauto"), "NACHBARAUTO", "*BESCHÄDIGT*").text(
+        at("hook", "an"), "AN SILVESTER NUR", "*SPASS?*")
+    c.prop(mailbox(), 270, 1080, 0.0, rot=-4, enter="pop")
+    c.prop(stamp("KAPUTT", RED, 52), 280, 1180, at("hook", "kaputt"), rot=-12, enter="stamp")
+    c.prop(car_flat(ORANGE, 440), 760, 1230, at("hook", "Nachbarauto") - 0.1, enter="right")
+    c.prop(stamp("DELLE", RED, 52), 760, 1210, at("hook", "beschädigt"), rot=8, enter="stamp")
     c = card(tN, s1("hook"), B)
     c.text(tN, "NEIN:", "RICHTIG *TEUER*")
     c.prop(envelope("RECHNUNG"), 540, 1000, tN + 0.05, rot=-3, enter="drop")
@@ -1032,10 +1030,10 @@ def build_cards():
 
     b0 = s0("brand")
     c = card(b0, s1("brand"), B)
-    c.text(b0, "RAKETE SETZT HAUS IN BRAND:", "*FAHRLÄSSIGE BRANDSTIFTUNG*").text(
+    c.text(b0, "HAUS FÄNGT FEUER:", "*FAHRLÄSSIGE BRANDSTIFTUNG*").text(
         at("brand", "bis"), "§ 306D STGB", "BIS *5 JAHRE*")
-    c.prop(house(), 600, 1090, b0 + 0.05, enter="up")
-    c.prop(rocket(70), 200, 950, at("brand", "Rakete"), rot=-60, enter="left")
+    c.prop(house(fire=False), 380, 1080, b0 + 0.05, enter="up")
+    c.prop(emoji_card("🚒", "Feuerwehr"), 820, 1000, at("brand", "Feuer"), rot=6, enter="right")
     c.prop(stamp("BIS 5 JAHRE", RED, 60, fill=True), 540, 1320, at("brand", "fünf"), rot=-6, enter="stamp")
 
     k0 = s0("kinder")
@@ -1043,8 +1041,7 @@ def build_cards():
     c.text(k0, "UND BEI KINDERN?", "*ELTERN* HAFTEN").text(at("kinder", "wenn"), "WENN SIE DIE",
                                                          "*AUFSICHTSPFLICHT* VERLETZEN")
     c.fig("you", GROUND, [(k0, "stand", 330), (at("kinder", "wenn"), "shrug", 330)], facing=1)
-    c.fig("klaus", GROUND, [(k0, "stand", 560), (k0 + 0.4, "punch", 560)], facing=1, s=0.8)
-    c.prop(boeller(70), 700, 1150, k0 + 0.6, rot=30, enter="pop")
+    c.fig("klaus", GROUND, [(k0, "stand", 560), (k0 + 0.6, "shrug", 560)], facing=1, s=0.8)
     c.prop(doc_page("BGB", "§ 832\nAufsichtspflicht", "Eltern haften für Schäden ihrer Kinder, wenn sie die "
                     "Aufsicht verletzt haben.", lines=1, w=420, h=520), 860, 980, at("kinder", "Aufsichtspflicht"),
            rot=5, enter="right")
@@ -1236,7 +1233,7 @@ def card_at(t):
 # ------------------------------------------------------------------ trend layer: emojis, captions, progress
 F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_CAP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-CARD_EMOJI = ["🧨", "💸", "⚖️", "🧾", "🤷", "🛡️", "🔥", "🧒", "💬"]
+CARD_EMOJI = ["📮", "💸", "⚖️", "🧾", "🤷", "🛡️", "⚠️", "🧒", "💬"]
 YELLOW = (255, 226, 0)
 
 
@@ -1523,7 +1520,7 @@ def main():
             Image.frombytes("RGB", (W, H), render_frame(int(tt * FPS))).save(
                 BUILD / "stills" / f"t{tt:05.1f}.png")
         return
-    out = ROOT / os.environ.get("VIDEO_OUT", "silvester-teil2-sachbeschaedigung.mp4")
+    out = ROOT / os.environ.get("VIDEO_OUT", "silvester-teil2-clean.mp4")
     audio = BUILD / "voice.wav"
     lst = BUILD / "concat.txt"
     lst.write_text("".join(f"file '{s['audio']}'\n" for s in TIM))

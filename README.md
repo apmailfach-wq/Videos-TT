@@ -129,3 +129,7 @@ Haus in Brand → fahrlässige Brandstiftung § 306d StGB (bis 5 Jahre) · Elter
 cd src/silvester-teil2
 python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
 ```
+
+### silvester-teil2-clean.mp4 + cover-teil2-clean.png
+„Saubere“ Version (35 s) für die TikTok-Reichweite: kein „Böller“/„Rakete“ im Ton, keine Explosionen, Raketen oder
+Feuer-Effekte im Bild. Cover ohne Feuerwerk. (Die alte Version bekam nur 9 Aufrufe/Stunde.)
