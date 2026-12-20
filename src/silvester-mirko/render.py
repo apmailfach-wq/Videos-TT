@@ -530,7 +530,7 @@ def toc_page():
     return with_shadow(supersample(w, h, fn))
 
 
-QUESTION = ("Habt ihr noch *Fragen* zu *Silvester?* Wir beantworten sie im nächsten Video!")
+QUESTION = ("Habt ihr noch *Fragen* zu *Silvester?* Wir antworten im nächsten Video!")
 
 
 def question_bubble(w=960):
@@ -990,18 +990,12 @@ def build_cards():
         C.append(c)
         return c
 
-    tG = at("hook", "Gute")
-    c = card(-0.2, tG)
+    c = card(-0.2, s1("hook"))
     c.text(-0.2, "MIRKO FRAGT:", "WIESO SCHON *JETZT* BÖLLER?")
     c.prop(comment_card(), 540, 1080, 0.0, rot=-2, enter="pop")
-    c.fig("grey", GROUND + 120, [(0, "stand", 540), (0.9, "shrug", 540)], facing=1, s=1.0)
-    c = card(tG, s1("hook"))
-    c.text(tG, "", "GUTE *FRAGE!*")
-    c.prop(pyro_label("F1"), 300, 1150, tG + 0.05, rot=-6, enter="left")
-    c.prop(pyro_label("F2"), 780, 1150, tG + 0.2, rot=6, enter="right")
 
     B = None
-    a0, aD = s0("f1"), at("f1", "Das")
+    a0, aD = s0("f1"), at("f1", "Gibt")
     c = card(a0, aD, B)
     c.text(a0, "WAS DU JETZT SCHON KAUFEN KANNST:", "*KATEGORIE F1*")
     c.prop(pyro_label("F1"), 540, 945, at("f1", "Kategorie"), rot=-3, enter="drop")
@@ -1010,42 +1004,35 @@ def build_cards():
         c.prop(emoji_card(em, lab, h=330), 200 + k * 340, 1225, at("f1", word), rot=(-6, 0, 6)[k], enter="pop")
     c = card(aD, s1("f1"), B)
     c.text(aD, "DARF VERKAUFT WERDEN", "DAS *GANZE JAHR*").text(at("f1", "ab"), "DAS GANZE JAHR", "AB *12*")
-    c.prop(calendar_card(365, "TAGE", w=330), 540, 1050, aD + 0.1, enter="pop")
-    c.prop(check_badge(70), 700, 900, at("f1", "Jahr"), enter="pop")
-    c.prop(emoji_card("🧒", "ab 12"), 540, 1440, at("f1", "ab"), enter="pop")
+    c.prop(calendar_card(365, "TAGE", w=330), 540, 1000, aD + 0.05, enter="pop")
+    c.prop(check_badge(70), 700, 850, at("f1", "Jahr"), enter="pop")
+    c.prop(emoji_card("🧒", "ab 12"), 540, 1250, at("f1", "ab"), enter="pop")
 
-    B = None
-    b0, bD, bN = s0("f2"), at("f2", "Die"), at("f2", "nur")
+    b0, bD, bN = s0("f2"), at("f2", "Die"), at("f2", "ab", 1)
     c = card(b0, bD, B)
-    c.text(b0, "RAKETEN, BÖLLER & BATTERIEN =", "*KATEGORIE F2*")
-    c.prop(rocket(100), 180, 1150, at("f2", "Raketen"), rot=-10, enter="pop")
-    c.prop(boeller(130), 900, 1150, at("f2", "Böller"), rot=10, enter="pop")
-    c.prop(pyro_label("F2"), 540, 1150, at("f2", "Kategorie"), rot=2, enter="drop")
+    c.text(b0, "RAKETEN & BÖLLER =", "*KATEGORIE F2*")
+    c.prop(rocket(100), 180, 1100, at("f2", "Raketen"), rot=-10, enter="pop")
+    c.prop(boeller(130), 900, 1100, at("f2", "Böller"), rot=10, enter="pop")
+    c.prop(pyro_label("F2"), 540, 1060, at("f2", "F2"), rot=2, enter="drop")
     c = card(bD, s1("f2"), B)
     c.text(bD, "VERKAUF ERST AB", "*29. DEZEMBER*").text(bN, "UND NUR", "AB *18*")
     for k, dd in enumerate((29, 30, 31)):
-        c.prop(calendar_card(dd), 230 + k * 310, 1000, bD + 0.2 + k * 0.2, rot=(-5, 0, 5)[k], enter="pop")
-    c.prop(emoji_card("🔞", "ab 18"), 540, 1420, bN, enter="pop")
+        c.prop(calendar_card(dd), 230 + k * 310, 950, bD + 0.1 + k * 0.15, rot=(-5, 0, 5)[k], enter="pop")
+    c.prop(emoji_card("🔞", "ab 18"), 540, 1260, bN, enter="pop")
 
-    B = None
-    k0, kS = s0("check"), at("check", "Steht")
-    c = card(k0, kS, B)
-    c.text(k0, "DER TRICK:", "SCHAU AUFS *ETIKETT*")
-    c.prop(pyro_label("F1"), 300, 1180, k0 + 0.1, rot=-6, enter="left")
-    c.prop(pyro_label("F2"), 780, 1180, k0 + 0.25, rot=6, enter="right")
-    c.prop(big_emoji("🔍", 220), 540, 1450, at("check", "Etikett"), enter="pop")
-    c = card(kS, s1("check"), B)
-    c.text(kS, "F2 VOR DEM 29. VERKAUFT?", "*NICHT* ERLAUBT")
-    c.prop(pyro_label("F2"), 330, 1180, kS + 0.05, rot=-4, enter="left")
-    c.prop(calendar_card(20, "DEZ", hl=False), 780, 1080, at("check", "jetzt"), rot=5, enter="right")
-    c.prop(stamp("VERBOTEN", RED, 64), 560, 1450, at("check", "nicht"), rot=-8, enter="stamp")
+    k0, kN = s0("check"), at("check", "Nicht")
+    c = card(k0, s1("check"), B)
+    c.text(k0, "F2 SCHON JETZT IM LADEN?", "SCHAU AUFS *ETIKETT*").text(kN, "F2 VOR DEM 29. VERKAUFT?", "*NICHT* ERLAUBT")
+    c.prop(pyro_label("F2"), 330, 1060, k0 + 0.05, rot=-4, enter="left")
+    c.prop(calendar_card(20, "DEZ", hl=False), 780, 960, at("check", "jetzt"), rot=5, enter="right")
+    c.prop(stamp("VERBOTEN", RED, 64), 600, 1260, kN, rot=-8, enter="stamp")
 
     q0 = s0("cta")
     c = card(q0, s1("cta"))
-    c.text(q0, "DANKE, MIRKO!", "EURE *FRAGEN?*")
-    c.prop(question_bubble(), 540, 1130, q0 + 0.05, enter="pop")
-    c.prop(cta_pill("💬", "Ab in die Kommentare!", INK), 540, 1480, at("cta", "Ab"), enter="pop")
-    c.prop(disclaimer(), 540, 1640, q0 + 0.5, enter="fade")
+    c.text(q0, "NOCH FRAGEN ZU SILVESTER?", "EURE *FRAGEN?*")
+    c.prop(question_bubble(), 540, 1050, q0 + 0.05, enter="pop")
+    c.prop(cta_pill("💬", "Ab in die Kommentare!", INK), 540, 1330, at("cta", "Ab"), enter="pop")
+    c.prop(disclaimer(), 540, 1460, q0 + 0.5, enter="fade")
     return C
 
 
@@ -1227,7 +1214,7 @@ def card_at(t):
 # ------------------------------------------------------------------ trend layer: emojis, captions, progress
 F_EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_CAP = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-CARD_EMOJI = ["🤔", "👀", "✨", "✅", "🚀", "⏳", "🔍", "🚫", "💬"]
+CARD_EMOJI = ["🤔", "✨", "✅", "🚀", "⏳", "🔍", "💬"]
 YELLOW = (255, 226, 0)
 
 
