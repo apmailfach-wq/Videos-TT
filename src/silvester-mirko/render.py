@@ -45,7 +45,8 @@ BEIGE = (240, 234, 222)
 STAGE_Y = 650          # stage layer occupies y = STAGE_Y .. H
 STAGE_H = H - STAGE_Y
 # free slot y=670..990 for TikTok's "reply to comment" sticker: props are shrunk into y=1000..1420
-SLOT_TOP, SLOT_SCALE, SLOT_X, SLOT_Y = 1010, 0.62, 0.78, 0.54
+SLOT_TOP, SLOT_SCALE, SLOT_X, SLOT_Y = 1150, 0.5, 0.8, 0.34
+HEAD_OFF = 470   # headline moved below the sticker area (y=250..760 stays free)
 
 
 @lru_cache(maxsize=None)
@@ -996,7 +997,7 @@ def build_cards():
 
     c = card(-0.2, s1("hook"))
     c.text(-0.2, "MIRKO FRAGT:", "WIESO SCHON *JETZT* BÖLLER?")
-    c.prop(big_emoji("☝️", 300), 540, 1150, 0.1, enter="pop")
+    c.prop(big_emoji("☝️", 300), 200, 1000, 0.1, enter="pop")
 
     B = None
     a0, aD = s0("f1"), at("f1", "Gibt")
@@ -1244,8 +1245,8 @@ def draw_emoji(frame, card, idx, t):
     rot = 12 + math.sin(t * 3.2) * 6
     img = img.rotate(rot, resample=Image.BICUBIC, expand=True)
     img = img.resize((max(1, int(img.width * sc)), max(1, int(img.height * sc))), Image.BICUBIC)
-    y = 1050 + math.sin(t * 2.4) * 10
-    frame.alpha_composite(img, (int(915 - img.width / 2), int(y - img.height / 2)))
+    y = 520 + math.sin(t * 2.4) * 10
+    frame.alpha_composite(img, (int(850 - img.width / 2), int(y - img.height / 2)))
 
 
 def build_caps():
@@ -1375,7 +1376,7 @@ def render_frame(fi):
         hl = hl.resize((int(W * punch), int(STAGE_Y * punch)), Image.BICUBIC)
         hl = hl.crop((int((hl.width - W) / 2), int((hl.height - STAGE_Y) * 0.45),
                       int((hl.width - W) / 2) + W, int((hl.height - STAGE_Y) * 0.45) + STAGE_Y))
-    frame.alpha_composite(hl)
+    frame.alpha_composite(hl, (0, HEAD_OFF))
     draw_emoji(frame, card, CARDS.index(card), t)
     draw_caption(frame, t)
     draw_progress(frame, t, card.dark)
