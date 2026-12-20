@@ -108,3 +108,13 @@ cd src/silvester
 python3 el_align.py /pfad/zu/vosk-model-small-de-0.15        # -> build/silvester-el/
 VOICE_DIR=silvester-el VIDEO_OUT=silvester-video-elevenlabs.mp4 python3 render.py
 ```
+
+## silvester-mirko-antwort.mp4 (Kommentar-Antwort, 36 s)
+
+Antwort auf den Kommentar „Wieso kann ich seit 2 Wochen Böller kaufen?“: Kategorie F1 (Wunderkerzen, Knallerbsen,
+Tischfeuerwerk) ganzjährig ab 12 · Kategorie F2 (Raketen, Böller, Batterien) erst ab 29.12., ab 18 · Etikett checken.
+ElevenLabs-Stimme „Jan“, gleicher Look.
+```bash
+cd src/silvester-mirko
+python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
+```
