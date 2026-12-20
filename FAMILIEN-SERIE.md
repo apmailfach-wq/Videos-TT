@@ -47,7 +47,7 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
    sagt im Schlaf weiter „Links.“, Baum wird bei jedem Schnitt kleiner; Bart entfernt, war zu übertrieben) → 30-cm-Bäumchen → Tante: „Mama. Dein KOPF ist schief.“ → Wasserwaage: kerzengerade →
    „…Ach. Dann war er ja vorhin gerade.“ → Stern fällt Kevin auf den Kopf → Kevin taumelt, Oma: „Kevin. DU stehst schief.“ → Kevin kippt
    um wie ein gefällter Baum, RUMMS. Karte: „Wer sagt bei euch immer: STEHT
-   SCHIEF? Markier ihn!“ (Teilen/Markieren-Aufruf). Quelle `src/schief/render.py`, Stimmen `assets/schief/voice/`.
+   SCHIEF? Markier ihn!“ – v3: Hook „JEDES JAHR DASSELBE – Baum aufstellen mit Oma“, Endkarte „Wer hatte recht? LINKS oder RECHTS – Schreib's in die Kommentare!“ (Ein-Wort-Kommentare, Streit), Markieren in der Caption. Quelle `src/schief/render.py`, Stimmen `assets/schief/voice/`.
 
 ## Nächste Idee (vorgeschlagen, noch NICHT freigegeben)
 **„Das Wandergeschenk“**: Kevin schenkt der Tante einen hässlichen Porzellan-Engel – „DEN hab ICH dir letztes Jahr

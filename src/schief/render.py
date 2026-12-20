@@ -107,9 +107,9 @@ SUB_LINES += [
 fam.setup('schief', VOICES, SUB_LINES)
 mouth, talking = fam.mouth, fam.talking
 
-ks.HOOK_SMALL = 'POV'
-ks.HOOK_L1 = [('Du stellst den Baum auf', None)]
-ks.HOOK_L2 = [('…und ', None), ('Oma', C('#e6c6ff')), (' schaut zu', None)]
+ks.HOOK_SMALL = 'JEDES JAHR DASSELBE'
+ks.HOOK_L1 = [('Baum aufstellen', None)]
+ks.HOOK_L2 = [('mit ', None), ('Oma', C('#e6c6ff'))]
 ks.CARD = RIB_OUT                      # ribbon fades out before the time-lapse
 
 # ------------------------------------------------------------------ layout (world, floor y = 0)
@@ -909,32 +909,37 @@ SHOTS = [(0.0, shot_wide), (SH_OMA1, shot_oma), (SH_TANTE, shot_wide), (SH_SAW, 
 
 # ------------------------------------------------------------------ overlays
 def end_card(ctx, t):
+    """Debate card: Wer hatte recht? LINKS oder RECHTS – one-word comments."""
     lt = t - CARD
     if lt < 0:
         return
     k = back_out(clamp(lt / 0.3))
     ctx.save()
-    ctx.translate(W / 2, 450)
+    ctx.translate(W / 2, 460)
     ctx.scale(k, k)
-    rrect(ctx, -420, -170, 840, 330, 36)
-    src(ctx, (0, 0, 0, 0.66))
+    rrect(ctx, -420, -180, 840, 350, 36)
+    src(ctx, (0, 0, 0, 0.74))
     ctx.fill()
-    text(ctx, 'Wer sagt bei euch immer:', 0, -95, 46, (1, 1, 1, 1), outline=OUT, ow=10)
-    wig = 0.04 * math.sin(t * 7)
-    ctx.save()
-    ctx.rotate(wig)
+    text(ctx, 'Wer hatte recht?', 0, -95, 64, (1, 1, 1, 1), outline=OUT, ow=12)
     k2 = back_out(clamp((lt - 0.25) / 0.25))
-    ctx.scale(k2, k2)
-    text(ctx, '„STEHT SCHIEF!“', 0, 25, 78, C('#ffd23f'), outline=OUT, ow=14)
-    ctx.restore()
+    for sx, word, col in ((-1, 'LINKS', '#e6c6ff'), (1, 'RECHTS', '#7dff9a')):
+        wig = 0.05 * math.sin(t * 7 + (0 if sx < 0 else 1.6))
+        ctx.save()
+        ctx.translate(-215 if sx < 0 else 228, 22)
+        ctx.rotate(wig)
+        ctx.scale(k2, k2)
+        text(ctx, word, 0, 22, 64, C(col), outline=OUT, ow=12)
+        ctx.restore()
+        bob = 8 * math.sin(t * 8)                     # arrow pointing outwards
+        ctx.save()
+        ctx.translate(sx * 385 + sx * bob * 0.4, 14)
+        ctx.scale(sx * k2 * 0.8, k2 * 0.8)
+        poly(ctx, [(-22, -14), (0, -14), (0, -30), (26, 0), (0, 30), (0, 14), (-22, 14)])
+        fs(ctx, C(col), 4)
+        ctx.restore()
+    text(ctx, 'oder', -8, 32, 34, (1, 1, 1, k2), outline=(0, 0, 0, k2), ow=8)
     a3 = clamp((lt - 0.6) / 0.2)
-    text(ctx, 'Markier ihn!', -30, 118, 50, (1, 1, 1, a3), outline=(0, 0, 0, a3), ow=10)
-    bob = 10 * math.sin(t * 8)
-    ctx.save()
-    ctx.translate(185, 98 + bob)
-    poly(ctx, [(-18, -26), (18, -26), (18, 0), (34, 0), (0, 34), (-34, 0), (-18, 0)])
-    fs(ctx, C('#ffd23f', a3), 5, out=(0, 0, 0, a3))
-    ctx.restore()
+    text(ctx, 'Schreib\'s in die Kommentare!', 0, 128, 46, C('#ffd23f', a3), outline=(0, 0, 0, a3), ow=10)
     ctx.restore()
 
 
