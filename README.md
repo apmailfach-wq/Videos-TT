@@ -133,3 +133,14 @@ python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
 ### silvester-teil2-clean.mp4 + cover-teil2-clean.png
 „Saubere“ Version (35 s) für die TikTok-Reichweite: kein „Böller“/„Rakete“ im Ton, keine Explosionen, Raketen oder
 Feuer-Effekte im Bild. Cover ohne Feuerwerk. (Die alte Version bekam nur 9 Aufrufe/Stunde.)
+
+## kino-teil2-weihnachten-silvester.mp4 („Aus dem Kino“ Teil 2)
+Gleiches Format wie `kino-gesetze-2027.mp4`: Leinwand-Fakt → Reaktion der Familie im Kinosaal. 19 s, Sound inklusive.
+Umtausch im Laden (kein Recht, nur Kulanz → Oma: „Ich hab den Bon weggeworfen!“) · Online 14 Tage Widerruf (Kevin jubelt) ·
+Tannenbaum im Wald absägen = Diebstahl (Opa lässt die Säge fallen, KLONK) · Böller-Verkauf erst ab 29.12. (Kevin weint) ·
+Böllern nur 31.12. + 1.1. (Buhrufe). Quelle: `src/kino2/` (`python3 render.py`), nutzt `src/kino/lib` und `assets/kino`.
+
+## augen-weihnachtstisch.mp4 (Trend „Eye trend“)
+Kevin bringt zum ersten Mal seine Freundin Lea mit, Oma antwortet nur mit den Augen: „Hilfe.“ (vegan) · „Die ist süß.“ (Abwasch) ·
+„Die nervt.“ (Mayo-Kritik) · am Ende Kevin: „Hilfe.“ 20 s, stille Tonspur, also den Trend-Sound in TikTok drüberlegen.
+Quelle: `src/augen/render.py`. Captions und Hashtags für beide Videos: `posts-kino2-augen.txt`.
