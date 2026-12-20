@@ -30,18 +30,24 @@ TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a')
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)
 
+RALF = person_style(21, hair_style='opa', hair=C('#7a6a5a'), top=C('#3d6fb5'), top_kind='shirt',
+                    bottom=C('#3a3a3a'), skin=C('#efbd98'), detail=2, head_rx=98, head_ry=102,
+                    eye_scale=0.9, torso=200, shoulder_w=84, mustache=True, belly=True)
+
 # ------------------------------------------------------------------ Ablauf
 # (start, typ, daten)
 CARDS = [
     dict(t=0.0, title='MINDESTLOHN', val='14,60 €', old='vorher 13,90 €', good=True, react='cheer'),
-    dict(t=3.2, title='MINIJOB-GRENZE', val='633 €', old='vorher 603 €', good=True, react='cheer2'),
-    dict(t=6.2, title='DEUTSCHLANDTICKET', val='66,80 €', old='vorher 63 €', good=False, react='boo'),
-    dict(t=9.3, title='BRIEFPORTO', val='1,15 €', old='vorher 95 Cent', good=False, react='oma'),
-    dict(t=12.5, title='HOMÖOPATHIE', val='zahlt die Kasse', val2='NICHT MEHR', old='', good=None, react='split'),
+    dict(t=3.0, title='MINIJOB-GRENZE', val='633 €', old='vorher 603 €', good=True, react='cheer2'),
+    dict(t=5.9, title='DEUTSCHLANDTICKET', val='66,80 €', old='vorher 63 €', good=False, react='boo'),
+    dict(t=8.8, title='ZIGARETTEN', val='≈ 8,77 €', old='Ø Packung · vorher 8,05 €', good=False, react='ralf'),
+    dict(t=11.7, title='BRIEFPORTO', val='1,15 €', old='vorher 95 Cent', good=False, react='oma'),
+    dict(t=14.6, title='KINDERLOS?', val='0,9 %', old='Pflege-Zuschlag · vorher 0,6 %', good=False, react='kinderlos'),
+    dict(t=17.5, title='HOMÖOPATHIE', val='zahlt die Kasse', val2='NICHT MEHR', old='', good=None, react='split'),
 ]
-SCREEN_DUR = 1.15
-END_CARD = 16.4
-END = 19.0
+SCREEN_DUR = 1.0
+END_CARD = 21.0
+END = 23.5
 
 
 def segment(t):
@@ -182,9 +188,10 @@ def screen_shot(ctx, t, ci, lt):
     ctx.restore()
     # Köpfe im Vordergrund
     bob = 6 * math.sin(t * 5)
-    back_head(ctx, 250, 1560 + bob, 1.05, 'oma')
-    back_head(ctx, 540, 1540 - bob, 1.15, 'kevin')
-    back_head(ctx, 830, 1560 + bob * 0.5, 1.05, 'tante')
+    back_head(ctx, 170, 1580 + bob, 0.95, 'oma')
+    back_head(ctx, 420, 1555 - bob, 1.05, 'kevin')
+    back_head(ctx, 670, 1565 + bob * 0.5, 1.0, 'tante')
+    back_head(ctx, 920, 1580 - bob * 0.5, 1.05, 'ralf')
     # Projektorstrahl
     beam = cairo.LinearGradient(W / 2, 1920, W / 2, 400)
     beam.add_color_stop_rgba(0, 1, 1, 0.9, 0.10)
@@ -299,6 +306,74 @@ def anger_mark(amount):
     return f
 
 
+def tears(amount, t):
+    def f(ctx, cx, cy, rx, ry, lw):
+        if amount <= 0.02:
+            return
+        for sx in (-0.38, 0.36):
+            x = cx + 14 + sx * rx
+            ctx.new_path()
+            ctx.move_to(x - 10, cy + ry * 0.12)
+            ctx.curve_to(x - 14, cy + ry * 0.6, x + 14, cy + ry * 0.6, x + 10, cy + ry * 0.12)
+            ctx.close_path()
+            src(ctx, (0.45, 0.78, 1.0, 0.9 * amount))
+            ctx.fill()
+            for k in range(3):
+                ph = (t * 2.2 + k / 3 + sx) % 1
+                ell(ctx, x + (k - 1) * 18 * ph, cy + ry * (0.6 + ph * 1.1), 9, 13)
+                src(ctx, (0.45, 0.78, 1.0, amount * (1 - ph)))
+                ctx.fill()
+    return f
+
+
+def sweat(amount, t):
+    def f(ctx, cx, cy, rx, ry, lw):
+        if amount <= 0.02:
+            return
+        for k, (dx, dy) in enumerate(((-0.95, -0.35), (0.98, -0.2), (0.9, -0.6))):
+            ph = (t * 1.6 + k * 0.37) % 1.0
+            yy = cy + ry * dy + ph * 60
+            ctx.new_path()
+            ctx.move_to(cx + rx * dx, yy - 22)
+            ctx.curve_to(cx + rx * dx + 14, yy, cx + rx * dx + 10, yy + 14, cx + rx * dx, yy + 14)
+            ctx.curve_to(cx + rx * dx - 10, yy + 14, cx + rx * dx - 14, yy, cx + rx * dx, yy - 22)
+            ctx.close_path()
+            fs(ctx, (0.55, 0.85, 1.0, amount * (1 - ph * 0.6)), 3)
+    return f
+
+
+def blush(amount):
+    def f(ctx, cx, cy, rx, ry, lw):
+        for dx in (-0.48, 0.5):
+            ell(ctx, cx + 14 + dx * rx, cy + 0.34 * ry, 0.22 * rx, 0.13 * ry)
+            src(ctx, (0.95, 0.25, 0.25, 0.55 * amount))
+            ctx.fill()
+    return f
+
+
+def combine(*fns):
+    def f(*a):
+        for fn in fns:
+            if fn:
+                fn(*a)
+    return f
+
+
+def cigarette(ctx):
+    ctx.save()
+    ctx.translate(40, 6)
+    ctx.rotate(0.25)
+    rrect(ctx, 0, -7, 70, 14, 5)
+    fs(ctx, C('#ffffff'), 3)
+    rrect(ctx, 0, -7, 20, 14, 4)
+    src(ctx, C('#e8a15a'))
+    ctx.fill()
+    ell(ctx, 72, 0, 6, 6)
+    src(ctx, C('#ff5a2a'))
+    ctx.fill()
+    ctx.restore()
+
+
 def bubble(ctx, x, y, txt, tail_x, tail_y, k=1.0, size=46, col=(1, 1, 1)):
     """Sprechblase in Bildschirmkoordinaten."""
     if k <= 0.01:
@@ -333,46 +408,70 @@ def crowd_pose(kind, lt, ph):
         return dict(expr='laugh', arm_f=(a, 20), arm_b=(a, 20), up=40 * abs(math.sin(lt * 7 + ph)))
     if kind == 'boo':
         return dict(expr='shout', arm_f=(70, 90), arm_b=(30, 60), up=0)
-    if kind == 'oma':
+    if kind in ('oma',):
         return dict(expr='bored', arm_f=(20, 60), arm_b=(20, 60), up=0)
+    if kind in ('ralf', 'kinderlos'):
+        return dict(expr='laugh', arm_f=(40 + 10 * math.sin(lt * 12 + ph), 80), arm_b=(20, 60), up=0)
     if kind == 'split':
         return dict(expr='shock' if ph > 3 else 'laugh', arm_f=(160 if ph < 3 else 30, 20), arm_b=(20, 60), up=0)
     return dict(expr='calm', arm_f=(20, 60), arm_b=(20, 60), up=0)
 
 
 def main_kw(who, kind, lt, t):
-    """Pose der drei Hauptfiguren. up = wie weit aufgestanden (0 sitzt, 1 steht)."""
-    jump = abs(math.sin(lt * 9))
+    """Pose der Hauptfiguren. up = wie weit aufgestanden (0 sitzt, 1 steht)."""
+    jump = abs(math.sin(lt * 9 + len(who)))
     shake = math.sin(lt * 30)
+    wave = math.sin(lt * 16 + len(who))
+    a_in = min(1, lt / 0.2)
     d = dict(expr='calm', arm_f=(20, 60), arm_b=(20, 60), up=0.0, look=(0, 0.2), lean=0)
     if kind == 'cheer':
-        d.update(expr='laugh', arm_f=(155 + 12 * math.sin(lt * 16), 25), arm_b=(150 + 12 * math.sin(lt * 16 + 1), 25),
-                 up=min(1, lt / 0.2) * (0.75 + 0.25 * jump))
+        d.update(expr='laugh', arm_f=(155 + 14 * wave, 25), arm_b=(150 + 14 * wave, 25),
+                 up=a_in * (0.7 + 0.35 * jump), head_extra=blush(1))
         if who == 'kevin':
             d.update(expr='shout')
+        if who == 'ralf':
+            d.update(expr='grin', mouth_item=None)
     elif kind == 'cheer2':
-        d.update(expr='grin', arm_f=(150 + 18 * math.sin(lt * 14), 30), arm_b=(25, 60),
-                 up=min(1, lt / 0.2) * (0.6 + 0.4 * jump))
+        d.update(expr='grin', arm_f=(150 + 18 * wave, 30), arm_b=(25, 60), up=a_in * (0.5 + 0.4 * jump))
         if who == 'kevin':
-            d.update(expr='laugh', arm_f=(160, 20), arm_b=(160, 20), up=1.0 + 0.15 * jump)   # steht auf dem Sitz
+            d.update(expr='laugh', arm_f=(160, 20), arm_b=(160, 20), up=1.05 + 0.2 * jump, head_extra=blush(1))
     elif kind == 'boo':
-        d.update(expr='shout', arm_f=(145 + 14 * shake, 70), arm_b=(20, 60), up=min(1, lt / 0.25) * 0.6,
-                 head_extra=anger_mark(min(1, lt / 0.2)))
+        d.update(expr='shout', arm_f=(145 + 16 * shake, 70), arm_b=(20, 60), up=a_in * 0.6,
+                 head_extra=anger_mark(a_in))
         if who == 'tante':
             d.update(arm_f=(130 + 40 * min(1, lt / 0.3), 30), hand_f='open')   # wirft Popcorn
+    elif kind == 'ralf':
+        if who == 'ralf':
+            d.update(expr='panic', arm_f=(165 + 8 * shake, 40), arm_b=(165 - 8 * shake, 40), up=a_in * 0.7,
+                     head_extra=tears(a_in, t), lean=-4)
+        elif who == 'oma':
+            d.update(expr='smug', look=(0.9, 0.0), arm_f=(60, 90))
+        else:
+            d.update(expr='laugh', look=(0.9 if who == 'kevin' else 0.9, 0), arm_f=(40, 100), arm_b=(30, 90),
+                     up=0.15 * jump)
     elif kind == 'oma':
         if who == 'oma':
-            d.update(expr='shout', arm_f=(150 + 14 * shake, 70), arm_b=(20, 60), up=min(1, lt / 0.25), lean=6,
-                     head_extra=anger_mark(min(1, lt / 0.2)))
+            d.update(expr='shout', arm_f=(150 + 14 * shake, 70), arm_b=(20, 60), up=a_in, lean=6,
+                     head_extra=combine(anger_mark(a_in), blush(1)))
         else:
             d.update(expr='bored', look=(-0.9, 0.0), arm_f=(20, 60))
+    elif kind == 'kinderlos':
+        if who == 'kevin':
+            d.update(expr='panic', arm_f=(160, 50), arm_b=(160, 50), up=a_in * 0.5,
+                     head_extra=sweat(1, t), look=(0, -0.2))
+        elif who == 'oma':
+            d.update(expr='smug', arm_f=(100, 5), hand_f='point', look=(0.9, 0), lean=6)
+        else:
+            d.update(expr='laugh', arm_f=(40, 100), arm_b=(30, 90), look=(-0.9, 0), up=0.15 * jump)
     elif kind == 'split':
         if who == 'oma':
-            d.update(expr='laugh', arm_f=(155 + 12 * math.sin(lt * 16), 25), arm_b=(150, 25), up=0.8 * min(1, lt / 0.2))
+            d.update(expr='laugh', arm_f=(155 + 14 * wave, 25), arm_b=(150, 25), up=0.85 * a_in, head_extra=blush(1))
         elif who == 'tante':
-            d.update(expr='panic', arm_f=(160, 20), arm_b=(160, 20), up=0.6 * min(1, lt / 0.2), lean=-6)
+            d.update(expr='panic', arm_f=(160, 20), arm_b=(160, 20), up=0.6 * a_in, lean=-6,
+                     head_extra=tears(a_in, t))
         else:
-            d.update(expr='nervous', arm_f=(165, 60), arm_b=(165, 60), up=0.0, look=(-0.6, -0.4))
+            d.update(expr='nervous', arm_f=(165, 60), arm_b=(165, 60), up=0.0, look=(-0.6, -0.4),
+                     head_extra=sweat(1, t))
     return d
 
 
@@ -381,7 +480,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
     # Hintergrund: Rückwand + Projektorfenster
     ctx.set_source_rgb(0.09, 0.06, 0.11)
     ctx.paint()
-    cam = Cam(0, -500, 1.28)
+    cam = Cam(0, -520, 1.13)
     if cam_shake:
         cam = cam.shaken(cam_shake, t)
     ctx.save()
@@ -417,20 +516,27 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
         ctx.fill()
     seat_row(ctx, -300, 0.95, n=5, x0=-620, x1=620)
     # Hauptfiguren (sitzen: tief, stehen: hoch)
-    for who, st, x, face in (('oma', OMA, -285, 1), ('kevin', KEV, 0, 1), ('tante', TANTE, 285, -1)):
+    for who, st, x, face in (('oma', OMA, -300, 1), ('kevin', KEV, -100, 1), ('tante', TANTE, 100, -1),
+                             ('ralf', RALF, 300, -1)):
         d = main_kw(who, kind, lt, t)
         up = d.pop('up')
         y = 330 - up * 300
-        extra = {}
-        if who == 'kevin' and kind not in ('split',):
-            extra['hold_b'] = None
-        figure(ctx, st, x, y, 1.0, face=face, blink=blink(t, 0.3 * len(who)), **d)
+        if who == 'ralf' and kind != 'ralf' and 'mouth_item' not in d:
+            d['mouth_item'] = cigarette
+        figure(ctx, st, x, y, 0.95, face=face, blink=blink(t, 0.3 * len(who)), **d)
+        if who == 'ralf' and kind == 'ralf':
+            # Kippe fällt aus dem Mund
+            ctx.save()
+            ctx.translate(x - 30, y - 560 + 900 * min(lt, 0.6) ** 2 * 2)
+            ctx.rotate(lt * 8)
+            cigarette(ctx)
+            ctx.restore()
         if who == 'kevin' and kind == 'split':
             # Popcorn-Eimer als Helm
             ctx.save()
-            ctx.translate(x, y - 690)
+            ctx.translate(x, y - 655)
             ctx.rotate(math.pi)
-            popcorn_bucket(ctx, 1.35)
+            popcorn_bucket(ctx, 1.3)
             ctx.restore()
     # Vordere Sessel-Reihe verdeckt die Beine
     seat_row(ctx, -40, 1.25, n=4, x0=-760, x1=760)
@@ -442,7 +548,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
     if kind == 'boo':
         popcorn_burst(ctx, 330, -750, lt - 0.15, dirx=-0.2, spread=0.6, n=30)
     if kind == 'split' and lt > 0.35:
-        bolt(ctx, -215, -470, 215, -470, t)
+        bolt(ctx, -265, -470, 70, -470, t)
     ctx.restore()
     # Leinwandlicht auf den Gesichtern
     flick = 0.06 + 0.04 * math.sin(t * 23) * math.sin(t * 7)
@@ -451,14 +557,20 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
     ctx.set_source_rgba(*col, flick + 0.05 * (kind in ('cheer', 'cheer2')) * abs(math.sin(t * 10)))
     ctx.fill()
     # Sprechblasen
-    if kind == 'oma' and lt > 0.5:
-        bubble(ctx, 650, 640, 'Wer schreibt noch Briefe?', 620, 930, back_out(min(1, (lt - 0.5) / 0.2)), 42)
-    if kind == 'split' and lt > 0.5 and t < END_CARD:
-        bubble(ctx, 700, 560, 'MEINE GLOBULI!', 820, 760, back_out(min(1, (lt - 0.5) / 0.2)), 50)
+    def pop(d0):
+        return back_out(min(1, (lt - d0) / 0.2)) if lt > d0 else 0
+    if kind == 'oma':
+        bubble(ctx, 560, 640, 'Wer schreibt noch Briefe?', 470, 930, pop(0.5), 42)
+    if kind == 'ralf':
+        bubble(ctx, 700, 600, 'MEINE KIPPEN!', 830, 830, pop(0.35), 50)
+    if kind == 'kinderlos':
+        bubble(ctx, 400, 600, "Dann such dir 'ne Frau!", 300, 840, pop(0.4), 42)
+    if kind == 'split' and t < END_CARD:
+        bubble(ctx, 640, 580, 'MEINE GLOBULI!', 640, 800, pop(0.5), 50)
     if kind == 'boo' and lt > 0.3:
-        ctext(ctx, 'BUUUH!', W / 2, 520, 110, (1, 0.3, 0.3, 1), stroke=(0.1, 0.05, 0.05, 1), sw=12)
+        ctext(ctx, 'BUUUH!', W / 2, 500, 110, (1, 0.3, 0.3, 1), stroke=(0.1, 0.05, 0.05, 1), sw=12)
     if kind in ('cheer', 'cheer2') and lt > 0.15:
-        ctext(ctx, 'JAAAA!', W / 2, 520, 120, (1, 0.85, 0.2, 1), stroke=(0.15, 0.08, 0.02, 1), sw=12)
+        ctext(ctx, 'JAAAA!', W / 2, 500, 120, (1, 0.85, 0.2, 1), stroke=(0.15, 0.08, 0.02, 1), sw=12)
 
 
 def end_card(ctx, t, lt):

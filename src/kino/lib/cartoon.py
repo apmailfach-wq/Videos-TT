@@ -915,7 +915,7 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
     ctx.close_path()
     path = ctx.copy_path()
     fs(ctx, skin, lw)
-    shade_path(ctx, path, cx - rx * 0.55, cy + ry * 1.1, cy - ry * 1.4)
+    pass  # Kino: kein Gesichtsschatten
     # cheek shading
     ell(ctx, cx - rx * 0.62, cy + ry * 0.4, rx * 0.2, ry * 0.12)
     src(ctx, (0.95, 0.45, 0.4, 0.22))

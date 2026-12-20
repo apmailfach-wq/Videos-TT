@@ -35,7 +35,7 @@ def build(path, cards, screen_dur, end_card, end):
         e = min(len(a), i + len(x))
         a[i:e] += x[:e - i]
 
-    cheer, boo, gasp = load('cheer.mp3'), load('boo.mp3'), load('gasp.mp3')
+    cheer, boo, gasp, laugh = load('cheer.mp3'), load('boo.mp3'), load('gasp.mp3'), load('laugh.mp3')
     rng = np.random.default_rng(3)
     # Projektor-Surren
     t = np.arange(len(a)) / SR
@@ -55,6 +55,9 @@ def build(path, cards, screen_dur, end_card, end):
         elif c['react'] == 'oma':
             add(gasp, r, 0.5, fade=0.9)
             add(boo, r + 0.2, 0.35, fade=dur - 0.2)
+        elif c['react'] in ('ralf', 'kinderlos'):
+            add(gasp, r - 0.05, 0.6, fade=0.6)
+            add(laugh, r + 0.25, 1.0, fade=dur - 0.2)
         elif c['react'] == 'split':
             add(gasp, r - 0.05, 1.0)
             add(cheer, r + 0.35, 0.55, fade=dur)
