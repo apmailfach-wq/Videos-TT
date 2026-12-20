@@ -36,6 +36,10 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
 1. `kartoffelsalat.mp4` – Mayo vs. Essig & Öl, Pointe Nudelsalat. (gut)
 2. `raclette.mp4` – Raclette vs. Fondue, Stromausfall, Kevin mit Döner. (Nutzer: nicht stark genug)
 3. `bescherung.mp4` – Bescherung vor/nach dem Essen. (Nutzer: Pointe „Essig und Öl“ ohne Folge 1 unverständlich)
+4. `baum.mp4` – Echter Baum vs. Plastikbaum (24,4 s). Omas Tanne verliert alle Nadeln bei „seit 1994!“, Kevin:
+   „Lichterkette um den Wäscheständer“ → beide: „Dann bist DU dieses Jahr der Baum.“ (statt „RAUS.“) → Kevin als
+   Weihnachtsbaum, die zwei trinken Glühwein. Quelle `src/baum/render.py`, Stimmen `assets/baum/voice/`.
+   Kevin hier mit natürlicher Frisur `hair_style='kevin_natural'` (Wunsch des Nutzers, in `src/zeit/cartoon.py`).
 
 ## Nächste Idee (vorgeschlagen, noch NICHT freigegeben)
 **„Das Wandergeschenk“**: Kevin schenkt der Tante einen hässlichen Porzellan-Engel – „DEN hab ICH dir letztes Jahr

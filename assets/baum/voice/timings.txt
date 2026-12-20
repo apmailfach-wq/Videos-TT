@@ -1,0 +1,12 @@
+# word timings (s), ElevenLabs eleven_v4; *_f.mp3 = atempo 1.1 (Oma/Tante) bzw. 1.15 (k1)
+o1 [proud] Ein echter Baum muss nach Wald riechen!            Ein .08 echter .40 Baum .88 muss 1.20 nach 1.44 Wald 1.76 riechen! 2.16 (-> 2.88)
+r1 [mocking] Und ich sauge bis Ostern Nadeln, oder was?!       Und .08 ich .32 sauge .56 bis 1.00 Ostern 1.16 Nadeln, 1.68 oder 2.24 was?! 2.48 (-> 3.20)
+o2 [shouting] Plastik ist doch kein Weihnachten!               Plastik .08 ist .56 doch .72 kein .92 Weihnachten! 1.20 (-> 2.40)
+r2 [triumphant] Meiner hält seit neunzehnhundertvierundneunzig! Meiner .16 hält .56 seit .84 1994 1.12 (-> 3.28)
+o3 [shouting] KEVIN! Echt oder Plastik?!                       KEVIN! .08 Echt .96 oder 1.36 Plastik?! 1.60 (-> 2.64)
+r3 [shouting] KEVIN! Echt oder Plastik?!                       KEVIN! .08 Echt 1.04 oder 1.52 Plastik?! 1.76 (-> 2.72)
+k1 [nervous] Ähm… ich hab einfach 'ne Lichterkette um den Wäscheständer gemacht.
+   Ähm .24 ich 1.20 hab 1.56 einfach 1.76 'ne 2.12 Lichterkette 2.40 um 3.04 den 3.16 Wäscheständer 3.28 gemacht. 3.96 (-> 4.56)
+o4 [deadpan] Dann bist DU dieses Jahr der Baum.               Dann .08 bist .28 DU .64 dieses .88 Jahr 1.28 der 1.44 Baum. 1.60 (-> 2.24)
+r4 [deadpan] Dann bist DU dieses Jahr der Baum.               Dann .16 bist .36 DU .72 dieses .96 Jahr 1.32 der 1.52 Baum. 1.68 (-> 2.40)
+k2 [sad, quiet] …Frohe Weihnachten.                            Frohe .24 Weihnachten. .72 (-> 1.60)

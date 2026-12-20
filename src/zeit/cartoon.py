@@ -765,6 +765,49 @@ def draw_hair_front(ctx, st, cx, cy, rx, ry, lw):
         src(ctx, hair)
         ctx.set_line_width(4)
         ctx.stroke()
+    elif hs == 'kevin_natural':
+        # natural short haircut: soft rounded volume, gentle waves, fringe swept to one side
+        ctx.new_path()
+        ctx.move_to(cx - rx * 1.02, cy + ry * 0.08)                      # left sideburn
+        n = 10
+        for i in range(n + 1):
+            a = math.radians(188 + (352 - 188) * i / n)
+            rr = 1.12 + 0.05 * math.sin(i * 1.9) + (0.06 if 3 <= i <= 6 else 0.0)
+            x, y = cx + math.cos(a) * rx * rr, cy - ry * 0.05 + math.sin(a) * ry * rr
+            if i == 0:
+                ctx.line_to(x, y)
+            else:
+                pa = math.radians(188 + (352 - 188) * (i - 0.5) / n)
+                pr = rr + 0.06
+                ctx.curve_to(px, py, cx + math.cos(pa) * rx * pr, cy - ry * 0.05 + math.sin(pa) * ry * pr, x, y)
+            px, py = x, y
+        ctx.line_to(cx + rx * 1.02, cy + ry * 0.08)                      # right sideburn
+        ctx.curve_to(cx + rx * 0.95, cy - ry * 0.3, cx + rx * 0.85, cy - ry * 0.5, cx + rx * 0.62, cy - ry * 0.56)
+        # fringe: three soft locks swept to the left
+        ctx.curve_to(cx + rx * 0.4, cy - ry * 0.5, cx + rx * 0.2, cy - ry * 0.42, cx + rx * 0.02, cy - ry * 0.3)
+        ctx.curve_to(cx - rx * 0.1, cy - ry * 0.45, cx - rx * 0.28, cy - ry * 0.48, cx - rx * 0.42, cy - ry * 0.36)
+        ctx.curve_to(cx - rx * 0.56, cy - ry * 0.48, cx - rx * 0.78, cy - ry * 0.42, cx - rx * 0.9, cy - ry * 0.18)
+        ctx.curve_to(cx - rx * 0.96, cy - ry * 0.05, cx - rx * 1.0, cy + ry * 0.04, cx - rx * 1.02, cy + ry * 0.08)
+        ctx.close_path()
+        fs(ctx, hair, lw)
+        # strand lines following the sweep
+        dk = mix(hair, (0, 0, 0, 1), 0.35)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        for k, (x0, y0, x1, y1) in enumerate(((0.55, -1.0, 0.05, -0.42), (0.2, -1.12, -0.36, -0.46),
+                                             (-0.2, -1.05, -0.78, -0.3))):
+            ctx.move_to(cx + rx * x0, cy + ry * y0)
+            ctx.curve_to(cx + rx * (x0 - 0.15), cy + ry * (y0 + 0.25), cx + rx * (x1 + 0.2), cy + ry * (y1 - 0.2),
+                         cx + rx * x1, cy + ry * y1)
+        src(ctx, dk)
+        ctx.set_line_width(4)
+        ctx.stroke()
+        # soft shine
+        ctx.new_path()
+        ctx.move_to(cx - rx * 0.35, cy - ry * 0.98)
+        ctx.curve_to(cx - rx * 0.05, cy - ry * 1.1, cx + rx * 0.25, cy - ry * 1.08, cx + rx * 0.45, cy - ry * 0.95)
+        src(ctx, mix(hair, (1, 1, 1, 1), 0.28))
+        ctx.set_line_width(8)
+        ctx.stroke()
     elif hs == 'opa':
         # bald shine
         ctx.new_path()
