@@ -40,6 +40,12 @@ ElevenLabs: Modell `eleven_v4`, `generations_count=1`, nie zum Retry wiederholen
    „Lichterkette um den Wäscheständer“ → beide: „Dann bist DU dieses Jahr der Baum.“ (statt „RAUS.“) → Kevin als
    Weihnachtsbaum, die zwei trinken Glühwein. Quelle `src/baum/render.py`, Stimmen `assets/baum/voice/`.
    Kevin hier mit natürlicher Frisur `hair_style='kevin_natural'` (Wunsch des Nutzers, in `src/zeit/cartoon.py`).
+   (Nutzer: Idee okay, Umsetzung „nicht wirklich lustig“ → neue Geschichte, Folge 5.)
+5. `schief.mp4` – „Steht schief.“ (35,2 s). Oma im Sessel mit leicht schiefem Kopf sagt immer nur „Schief.“ –
+   Baum im Netz → Netz auf, Baum explodiert → Links-Rechts-Krieg im Zeitraffer (18:00→23:50, Bart, Baum wird bei jedem
+   Schnitt kleiner) → 30-cm-Bäumchen → Tante: „Mama. Dein KOPF ist schief.“ → Wasserwaage: kerzengerade →
+   „…Ach. Dann war er ja vorhin gerade.“ → Stern fällt Kevin auf den Kopf. Karte: „Wer sagt bei euch immer: STEHT
+   SCHIEF? Markier ihn!“ (Teilen/Markieren-Aufruf). Quelle `src/schief/render.py`, Stimmen `assets/schief/voice/`.
 
 ## Nächste Idee (vorgeschlagen, noch NICHT freigegeben)
 **„Das Wandergeschenk“**: Kevin schenkt der Tante einen hässlichen Porzellan-Engel – „DEN hab ICH dir letztes Jahr
