@@ -431,6 +431,66 @@ def drone(ctx, x, y, t, s=1.0, tilt=0.0):
     ctx.restore()
 
 
+# ------------------------------------------------------------------ Opas Kippe: 1927 qualmt sie, 2027 Vape
+def smoking_cig(t):
+    """Zigarette mit aufsteigendem Rauch (Kopf-Koordinaten, -y = oben)."""
+    def f(ctx):
+        cigarette(ctx)
+        tx, ty = 40 + 72 * math.cos(0.25), 6 + 72 * math.sin(0.25)
+        ell(ctx, tx, ty, 9, 9)
+        src(ctx, (1, 0.55, 0.2, 0.35 + 0.25 * abs(math.sin(t * 7))))
+        ctx.fill()
+        for i in range(7):
+            p = (t * 0.45 + i / 7) % 1
+            x = tx + 10 + 40 * p + 16 * math.sin(p * 9 + i)
+            y = ty - 20 - 260 * p
+            r = 10 + 30 * p
+            ell(ctx, x, y, r, r * 0.85)
+            ctx.set_source_rgba(0.92, 0.92, 0.95, 0.55 * (1 - p) * min(1, p * 6))
+            ctx.fill()
+    return f
+
+
+def vape(t):
+    """E-Zigarette mit leuchtender LED und Dampfwolke alle ~2,4 s."""
+    def f(ctx):
+        ctx.save()
+        ctx.translate(36, 8)
+        ctx.rotate(0.12)
+        rrect(ctx, 0, -13, 110, 26, 10)
+        fs(ctx, C('#2c3140'), 3)
+        rrect(ctx, -6, -6, 14, 12, 4)
+        fs(ctx, C('#111318'), 3)
+        rrect(ctx, 30, -4, 40, 8, 4)
+        src(ctx, (0.45, 0.5, 0.6, 1))
+        ctx.fill()
+        ph = (t % 2.0) / 2.0
+        pull = ph < 0.2
+        ell(ctx, 98, 0, 6, 6)
+        ctx.set_source_rgba(0.2, 0.95, 1.0, 1.0 if pull else 0.45)
+        ctx.fill()
+        if pull:
+            ell(ctx, 98, 0, 14, 14)
+            ctx.set_source_rgba(0.2, 0.95, 1.0, 0.3)
+            ctx.fill()
+        ctx.restore()
+        # Dampf: dicke Wolke nach dem Zug
+        q = (ph - 0.2) / 0.8
+        if 0 < q < 1:
+            for i in range(6):
+                d = q * (0.7 + 0.15 * i)
+                x = 20 + 220 * d + 20 * math.sin(i * 2.3)
+                y = 10 - 120 * d - 25 * i * d
+                r = 22 + 60 * d + 6 * i
+                ell(ctx, x, y, r, r * 0.8)
+                ctx.set_source_rgba(0.95, 0.97, 1.0, 0.8 * (1 - q) ** 0.7)
+                ctx.fill_preserve()
+                ctx.set_source_rgba(0.6, 0.9, 1.0, 0.35 * (1 - q))
+                ctx.set_line_width(3)
+                ctx.stroke()
+    return f
+
+
 # ------------------------------------------------------------------ Kapitel 1: Ticket
 def top_ticket(ctx, t, lt):
     old_wall(ctx)
@@ -475,7 +535,7 @@ def top_ticket(ctx, t, lt):
     else:
         kw = dict(arm_f=(150 + 8 * math.sin(lt * 9), 25), hold_f=paper_ticket, expr='grin')
     figure(ctx, RALF27, 300, 1015, 0.86, face=1, look=(0.9, -0.1), blink=blink(t, 0.4),
-           arm_b=(15, 30), head_extra=HAT['ralf'], mouth_item=cigarette, **kw)
+           arm_b=(15, 30), head_extra=HAT['ralf'], mouth_item=smoking_cig(t), **kw)
     # Münze fliegt rein, Ticket kommt raus
     if 0.55 < lt < 0.95:
         p = ss01((lt - 0.55) / 0.4)
@@ -870,7 +930,7 @@ def bot_snacks(ctx, t, lb):
     rx, ry = 780, 1700 + 15 * duck
     figure(ctx, RALF, rx, ry, 0.82, face=-1, expr='shock' if duck > 0.2 else 'calm', look=(0.3, -0.9) if duck else (-0.5, 0),
            blink=blink(t, 0.8), arm_f=(160 if duck > 0.2 else 20, 50), arm_b=(150 if duck > 0.2 else 20, 50),
-           lean=-6 * duck, mouth_item=cigarette, head_extra=sweat(duck, t))
+           lean=-6 * duck, mouth_item=vape(t), head_extra=sweat(duck, t))
     neon_seat_row(ctx, 1500, n=4, x0=60, x1=1020, h=320, col=MAGENTA)
     neon_light(ctx, MAGENTA, 0.04)
     # Holo-App über dem Handy
@@ -1000,7 +1060,7 @@ def bot_sitz(ctx, t, lb):
         kw = dict(expr='laugh' if int(lb * 2) % 2 == 0 else 'shout', arm_f=(158 + 10 * math.sin(lb * 12), 25),
                   arm_b=(150 + 10 * math.sin(lb * 12 + 1), 25), head_extra=blush(1), hand_f='open')
     else:
-        kw = dict(expr='calm', arm_f=(30, 80), arm_b=(30, 80), mouth_item=cigarette)
+        kw = dict(expr='calm', arm_f=(30, 80), arm_b=(30, 80), mouth_item=vape(t))
     figure(ctx, RALF, 540, 1665, 0.84, face=1, look=(0, -0.2), blink=blink(t, 0.8), **kw)
     # Sitzfläche + Armlehnen vorne
     rrect(ctx, 320, 1430, 440, 215, 40)
@@ -1046,7 +1106,7 @@ def top_family(ctx, t, lt, expr='shock'):
         e = expr if not isinstance(expr, dict) else expr[who]
         figure(ctx, st, x, 1000, 0.84, face=face, expr=e, look=(0, -0.5), blink=blink(t, 0.3 * len(who)),
                head_extra=HAT[who], arm_f=(20, 60), arm_b=(20, 60),
-               mouth_item=cigarette if who == 'ralf' else None)
+               mouth_item=smoking_cig(t) if who == 'ralf' else None)
     old_seats(ctx, 690, n=4, s=0.9)
     # Projektorstrahl kommt von vorne (wir sind die Leinwand)
     beam = cairo.RadialGradient(W / 2, 40, 10, W / 2, 40, 900)
@@ -1064,7 +1124,7 @@ def bot_family(ctx, t, lb, expr='amazed', fy=1690):
                              (RALF, 'ralf', 880, -1)):
         e = expr if not isinstance(expr, dict) else expr[who]
         figure(ctx, st, x, fy, 0.84, face=face, expr=e, look=(0, -0.5), blink=blink(t, 0.4 * len(who)),
-               arm_f=(20, 60), arm_b=(20, 60), mouth_item=cigarette if who == 'ralf' else None)
+               arm_f=(20, 60), arm_b=(20, 60), mouth_item=vape(t + 0.8) if who == 'ralf' else None)
     neon_seat_row(ctx, fy - 230, n=4, x0=40, x1=1040, h=300, col=MAGENTA)
     neon_light(ctx, CYAN, 0.06)
 
