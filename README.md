@@ -134,7 +134,7 @@ python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
 „Saubere“ Version (35 s) für die TikTok-Reichweite: kein „Böller“/„Rakete“ im Ton, keine Explosionen, Raketen oder
 Feuer-Effekte im Bild. Cover ohne Feuerwerk. (Die alte Version bekam nur 9 Aufrufe/Stunde.)
 
-## kino-teil2-weihnachten-silvester.mp4 („Aus dem Kino“ Teil 2)
+## kino-teil2-weihnachten-silvester.mp4 („Aus dem Kino“ Teil 2, 10 Regeln, 48 s)
 Gleiches Format wie `kino-gesetze-2027.mp4`: Leinwand-Fakt → Reaktion der Familie im Kinosaal. 19 s, Sound inklusive.
 Umtausch im Laden (kein Recht, nur Kulanz → Oma: „Ich hab den Bon weggeworfen!“) · Online 14 Tage Widerruf (Kevin jubelt) ·
 Tannenbaum im Wald absägen = Diebstahl (Opa lässt die Säge fallen, KLONK) · Böller-Verkauf erst ab 29.12. (Kevin weint) ·

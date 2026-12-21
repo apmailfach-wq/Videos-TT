@@ -23,9 +23,10 @@ BUILD = os.path.join(ROOT, 'build', 'kino2')
 os.makedirs(BUILD, exist_ok=True)
 
 KEV = dict(KEVIN, hair_style='kevin_natural')
-OMA = person_style(7, hair_style='bun', hair=C('#d6d6d6'), top=C('#7a3b6e'), top_kind='cardigan',
+OMA = person_style(7, hair_style='oma_bun', hair=C('#dcdcdf'), top=C('#7a3b6e'), top_kind='cardigan',
                    bottom=C('#4a3a5a'), bottom_kind='skirt', skin=C('#f3c6a5'), glasses=True, detail=2,
-                   head_rx=94, head_ry=98, eye_scale=0.85, torso=180, shoulder_w=74)
+                   head_rx=94, head_ry=98, eye_scale=0.85, torso=180, shoulder_w=74,
+                   wrinkles=2)
 TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a'), top_kind='shirt',
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)
@@ -38,15 +39,25 @@ RALF = person_style(21, hair_style='gent', hair=C('#c4c4c9'), top=C('#3d6fb5'), 
 # ------------------------------------------------------------------ Ablauf
 # (start, typ, daten)
 CARDS = [
-    dict(t=0.0, title='GESCHENK IM LADEN', title2='UMTAUSCHEN?', val='KEIN RECHT', old='nur aus Kulanz', good=False, react='umtausch'),
-    dict(t=3.3, title='ONLINE GEKAUFT?', val='14 TAGE', old='Widerruf ab Erhalt der Ware', good=True, react='cheer2'),
-    dict(t=6.6, title='TANNENBAUM IM WALD', title2='ABSÄGEN?', val='DIEBSTAHL', old='§ 242 StGB', good=False, react='saege'),
-    dict(t=10.0, title='BÖLLER KAUFEN', val='ab 29.12.', old='vorher kein Verkauf', good=False, react='weint'),
-    dict(t=13.3, title='BÖLLERN ERLAUBT', val='31.12. + 1.1.', old='sonst droht Bußgeld', good=False, react='boo'),
+    dict(title='HEILIGABEND', val='KEIN Feiertag', old='gesetzlich ein normaler Arbeitstag', good=False, react='arbeit'),
+    dict(title='WEIHNACHTSGELD', val='KEIN Gesetz', old='nur per Vertrag oder Tarif', good=False, react='geld'),
+    dict(title='GESCHENK IM LADEN', title2='UMTAUSCHEN?', val='KEIN RECHT', old='nur aus Kulanz', good=False, react='umtausch'),
+    dict(title='ONLINE GEKAUFT?', val='14 TAGE', old='Widerruf ab Erhalt der Ware', good=True, react='cheer2'),
+    dict(title='GUTSCHEIN', val='3 JAHRE', old='gültig ab Ende des Kaufjahres', good=True, react='gutschein'),
+    dict(title='TANNENBAUM IM WALD', title2='ABSÄGEN?', val='DIEBSTAHL', old='§ 242 StGB', good=False, react='saege'),
+    dict(title='BÖLLER KAUFEN', val='ab 29.12.', old='und nur ab 18 Jahren', good=False, react='weint'),
+    dict(title='BÖLLERN ERLAUBT', val='31.12. + 1.1.', old='sonst droht Bußgeld', good=False, react='boo'),
+    dict(title='BÖLLERN VERBOTEN', title2='IN DER NÄHE VON', lines=['Kirchen', 'Krankenhäusern', 'Kinder- & Altenheimen',
+         'Fachwerkhäusern'], good=False, react='kirche'),
+    dict(title='ILLEGALE BÖLLER', title2='(ohne Zulassung)', val='STRAFTAT', old='bis zu 3 Jahre Haft möglich', good=False,
+         react='polen'),
 ]
-SCREEN_DUR = 1.3
-END_CARD = 16.6
-END = 19.4
+SCREEN_DUR = 2.4
+CROWD_DUR = 2.1
+for _i, _c in enumerate(CARDS):
+    _c['t'] = _i * (SCREEN_DUR + CROWD_DUR)
+END_CARD = len(CARDS) * (SCREEN_DUR + CROWD_DUR)
+END = END_CARD + 3.0
 
 
 def segment(t):
@@ -87,13 +98,13 @@ def ctext(ctx, s, x, y, size, col, stroke=None, sw=8, maxw=None):
 
 
 def hook_pill(ctx, t):
-    s = 'Weihnachten & Silvester:'
-    font(ctx, 54)
+    s = '10 Regeln für Weihnachten & Silvester'
+    font(ctx, 46)
     w = ctx.text_extents(s).width + 70
     rrect(ctx, W / 2 - w / 2, 262, w, 92, 46)
     ctx.set_source_rgba(0.08, 0.06, 0.12, 0.82)
     ctx.fill()
-    ctext(ctx, s, W / 2, 307, 54, (1, 1, 1, 1))
+    ctext(ctx, s, W / 2, 307, 46, (1, 1, 1, 1))
 
 
 # ------------------------------------------------------------------ Leinwand-Shot
@@ -161,7 +172,7 @@ def screen_shot(ctx, t, ci, lt):
         ctext(ctx, c['title2'], W / 2, 640, 60, (0.12, 0.12, 0.16, 1), maxw=700)
     else:
         ctext(ctx, c['title'], W / 2, 600, 64, (0.12, 0.12, 0.16, 1), maxw=700)
-    ctext(ctx, 'TEIL 2', W / 2, 480, 34, (0.6, 0.6, 0.66, 1))
+    ctext(ctx, f'TEIL 2  ·  {ci + 1} / {len(CARDS)}', W / 2, 480, 36, (0.55, 0.55, 0.62, 1))
     if c['good'] is True:
         col = (0.13, 0.66, 0.3, 1)
         arrow = '▲'
@@ -171,7 +182,12 @@ def screen_shot(ctx, t, ci, lt):
     else:
         col = (0.55, 0.2, 0.75, 1)
         arrow = ''
-    if c.get('val2'):
+    if c.get('lines'):
+        for k, ln in enumerate(c['lines']):
+            kk = back_out(min(1, max(0, lt - 0.25 - 0.3 * k) / 0.2))
+            if kk > 0:
+                ctext(ctx, '✘ ' + ln, W / 2, 790 + k * 105, 62 * kk, col, maxw=700)
+    elif c.get('val2'):
         ctext(ctx, c['val'], W / 2, 790, 70, (0.12, 0.12, 0.16, 1), maxw=700)
         ctext(ctx, c['val2'], W / 2, 930, 108, col, maxw=720)
         # Globuli
@@ -188,7 +204,7 @@ def screen_shot(ctx, t, ci, lt):
         ctext(ctx, c['val'], W / 2, 860, 150, col, maxw=680)
         mark = '✔' if c['good'] else '✘'
         ctext(ctx, mark, W / 2, 1010, 90, col)
-        ctext(ctx, c['old'], W / 2, 1130, 48, (0.4, 0.4, 0.45, 1), maxw=700)
+        ctext(ctx, c['old'], W / 2, 1130, 52, (0.35, 0.35, 0.4, 1), maxw=700)
     ctx.restore()
     # Köpfe im Vordergrund
     bob = 6 * math.sin(t * 5)
@@ -435,16 +451,47 @@ def saw(ctx, s=1.0):
     ctx.restore()
 
 
+def voucher(ctx):
+    """Alter Gutschein in Omas Hand."""
+    ctx.save()
+    ctx.rotate(2.85)
+    rrect(ctx, -20, -150, 190, 115, 12)
+    fs(ctx, C('#ffe082'), 5)
+    rrect(ctx, -8, -138, 166, 91, 8)
+    src(ctx, C('#e53935'))
+    ctx.set_line_width(4)
+    ctx.stroke()
+    ctext(ctx, 'GUTSCHEIN', 75, -112, 26, (0.55, 0.1, 0.1, 1))
+    ctext(ctx, '2023', 75, -70, 36, (0.15, 0.1, 0.1, 1))
+    ctx.restore()
+
+
+def boeller_box(ctx, s=1.0):
+    """Verdächtige Böllerkiste ohne Zulassung."""
+    ctx.save()
+    ctx.scale(s, s)
+    rrect(ctx, -110, -90, 220, 180, 10)
+    fs(ctx, C('#d32f2f'), 6)
+    poly(ctx, [(-110, -90), (110, -90), (80, -120), (-80, -120)])
+    fs(ctx, C('#b71c1c'), 6)
+    ctext(ctx, 'XXL', 0, -35, 58, (1, 0.9, 0.2, 1), stroke=(0.1, 0.05, 0.05, 1), sw=6)
+    ctext(ctx, 'KRACHER', 0, 35, 30, (1, 1, 1, 1))
+    for k in range(3):
+        rrect(ctx, -70 + k * 55, -150, 30, 50, 6)
+        fs(ctx, C('#ffd23f'), 4)
+    ctx.restore()
+
+
 def crowd_pose(kind, lt, ph):
     """Hintergrund-Publikum."""
-    if kind in ('cheer', 'cheer2'):
+    if kind in ('cheer', 'cheer2', 'gutschein'):
         a = 150 + 15 * math.sin(lt * 14 + ph)
         return dict(expr='laugh', arm_f=(a, 20), arm_b=(a, 20), up=40 * abs(math.sin(lt * 7 + ph)))
     if kind == 'boo':
         return dict(expr='shout', arm_f=(70, 90), arm_b=(30, 60), up=0)
     if kind in ('oma',):
         return dict(expr='bored', arm_f=(20, 60), arm_b=(20, 60), up=0)
-    if kind in ('umtausch', 'saege', 'weint'):
+    if kind in ('umtausch', 'saege', 'weint', 'arbeit', 'geld', 'kirche', 'polen'):
         return dict(expr='laugh' if ph > 2 else 'surprised', arm_f=(40 + 10 * math.sin(lt * 12 + ph), 80),
                     arm_b=(20, 60), up=0)
     if kind in ('ralf', 'kinderlos'):
@@ -500,6 +547,54 @@ def main_kw(who, kind, lt, t):
             d.update(expr='smug', arm_f=(100, 5), hand_f='point', look=(0.9, 0), lean=6)
         else:
             d.update(expr='laugh', arm_f=(40, 100), arm_b=(30, 90), look=(-0.9, 0), up=0.15 * jump)
+    elif kind == 'arbeit':
+        if who == 'kevin':
+            d.update(expr='panic', arm_f=(165 + 6 * shake, 35), arm_b=(165 - 6 * shake, 35), up=a_in * 0.6,
+                     head_extra=sweat(1, t))
+        elif who == 'oma':
+            d.update(expr='smug', look=(0.9, 0), arm_f=(60, 90))
+        elif who == 'tante':
+            d.update(expr='laugh', look=(-0.9, 0), arm_f=(40, 100), arm_b=(30, 90), up=0.12 * jump)
+        else:
+            d.update(expr='grin', look=(-0.9, 0))
+    elif kind == 'geld':
+        if who == 'tante':
+            d.update(expr='panic', arm_f=(160 + 6 * shake, 40), arm_b=(160 - 6 * shake, 40), up=a_in * 0.5,
+                     head_extra=tears(a_in, t), look=(0, -0.3))
+        elif who == 'kevin':
+            d.update(expr='nervous', look=(0.9, 0), head_extra=sweat(0.7, t))
+        elif who == 'oma':
+            d.update(expr='bored', look=(0.9, 0))
+        else:
+            d.update(expr='shock', look=(-0.9, 0))
+    elif kind == 'gutschein':
+        if who == 'oma':
+            d.update(expr='laugh', arm_f=(160 + 10 * wave, 15), arm_b=(150 + 10 * wave, 25), up=a_in * (0.8 + 0.3 * jump),
+                     hold_f=voucher, head_extra=blush(1))
+        elif who == 'kevin':
+            d.update(expr='amazed', look=(-0.9, -0.3))
+        else:
+            d.update(expr='grin', look=(-0.9, -0.2), arm_f=(150 + 10 * wave, 30), up=0.3 * jump)
+    elif kind == 'kirche':
+        if who == 'oma':
+            d.update(expr='smug', arm_f=(100, 5), hand_f='point', look=(0.9, 0), lean=6)
+        elif who == 'kevin':
+            d.update(expr='shock', look=(-0.9, 0), arm_f=(160, 50), arm_b=(160, 50), up=a_in * 0.4)
+        elif who == 'tante':
+            d.update(expr='laugh', look=(-0.9, 0), arm_f=(40, 100), arm_b=(30, 90), up=0.12 * jump)
+        else:
+            d.update(expr='bored', look=(-0.9, 0))
+    elif kind == 'polen':
+        if who == 'ralf':
+            d.update(expr='nervous', look=(0.7 * math.sin(lt * 4), -0.8), arm_f=(15, 30), arm_b=(10, 20),
+                     head_extra=sweat(1, t), mouth_item=None)
+        elif who == 'kevin':
+            d.update(expr='smirk', look=(0.9, 0.1))
+        elif who == 'oma':
+            d.update(expr='shout', look=(0.9, 0), arm_f=(150 + 14 * shake, 70), up=a_in * 0.5,
+                     head_extra=anger_mark(a_in))
+        else:
+            d.update(expr='shock', look=(0.9, 0.3), lean=-4)
     elif kind == 'umtausch':
         if who == 'oma':
             d.update(expr='shock', arm_f=(75, 115), arm_b=(165 - 6 * shake, 35), up=a_in * 0.6,
@@ -607,6 +702,14 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
             ctx.rotate(math.pi)
             popcorn_bucket(ctx, 1.3)
             ctx.restore()
+    if kind == 'polen':
+        # Kiste lugt hinter Opa hervor und wird hektisch weggeschoben
+        push = min(1, max(0, lt - 0.9) / 0.5)
+        ctx.save()
+        ctx.translate(205 + 40 * push, -150 + 320 * push * push)
+        ctx.rotate(0.08 + 0.3 * push)
+        boeller_box(ctx, 0.85)
+        ctx.restore()
     if kind == 'saege':
         # Säge rutscht Opa aus der Hand und fällt hinter die Sessel
         fall = max(0.0, lt - 0.45)
@@ -636,6 +739,16 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
     # Sprechblasen
     def pop(d0):
         return back_out(min(1, (lt - d0) / 0.2)) if lt > d0 else 0
+    if kind == 'arbeit':
+        bubble(ctx, 520, 600, 'Ich muss ARBEITEN?!', 430, 860, pop(0.35), 50)
+    if kind == 'geld':
+        bubble(ctx, 560, 600, 'Und mein Weihnachtsgeld?!', 650, 860, pop(0.35), 46)
+    if kind == 'gutschein':
+        bubble(ctx, 520, 600, 'Mein Gutschein von 2023 gilt noch!', 220, 820, pop(0.4), 40)
+    if kind == 'kirche':
+        bubble(ctx, 520, 600, 'Ich wohn neben der Kirche!', 220, 880, pop(0.35), 44)
+    if kind == 'polen' and t < END_CARD:
+        bubble(ctx, 600, 600, 'Die sind … äh … vom Weihnachtsmarkt!', 860, 860, pop(0.4), 44)
     if kind == 'umtausch':
         bubble(ctx, 520, 600, 'Ich hab den Bon weggeworfen!', 230, 900, pop(0.4), 42)
     if kind == 'saege':

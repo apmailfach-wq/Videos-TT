@@ -72,6 +72,11 @@ def build(path, cards, screen_dur, end_card, end):
         elif c['react'] == 'weint':
             add(gasp, r - 0.05, 0.7, fade=0.7)
             add(laugh, r + 0.4, 0.9, fade=dur - 0.4)
+        elif c['react'] == 'gutschein':
+            add(cheer, r - 0.05, 0.9, fade=dur + 0.1)
+        elif c['react'] in ('arbeit', 'geld', 'kirche', 'polen'):
+            add(gasp, r - 0.05, 0.8, fade=0.8)
+            add(laugh, r + 0.45, 0.9, fade=dur - 0.45)
         elif c['react'] == 'split':
             add(gasp, r - 0.05, 1.0)
             add(cheer, r + 0.35, 0.55, fade=dur)

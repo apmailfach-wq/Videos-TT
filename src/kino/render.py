@@ -23,9 +23,10 @@ BUILD = os.path.join(ROOT, 'build', 'kino')
 os.makedirs(BUILD, exist_ok=True)
 
 KEV = dict(KEVIN, hair_style='kevin_natural')
-OMA = person_style(7, hair_style='bun', hair=C('#d6d6d6'), top=C('#7a3b6e'), top_kind='cardigan',
+OMA = person_style(7, hair_style='oma_bun', hair=C('#dcdcdf'), top=C('#7a3b6e'), top_kind='cardigan',
                    bottom=C('#4a3a5a'), bottom_kind='skirt', skin=C('#f3c6a5'), glasses=True, detail=2,
-                   head_rx=94, head_ry=98, eye_scale=0.85, torso=180, shoulder_w=74)
+                   head_rx=94, head_ry=98, eye_scale=0.85, torso=180, shoulder_w=74,
+                   wrinkles=2)
 TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a'), top_kind='shirt',
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)

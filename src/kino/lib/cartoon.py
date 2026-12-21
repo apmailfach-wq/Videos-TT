@@ -723,6 +723,35 @@ def draw_hair_back(ctx, st, cx, cy, rx, ry, lw):
     elif hs == 'bun':
         ell(ctx, cx - rx * 0.2, cy - ry * 1.08, rx * 0.42, ry * 0.36)
         fs(ctx, st['hair'], lw)
+    elif hs == 'oma_bun':
+        hair = st['hair']
+        dark = mix(hair, (0, 0, 0, 1), 0.25)
+        bx, by = cx - rx * 0.12, cy - ry * 1.1
+        ell(ctx, bx, by, rx * 0.4, ry * 0.34)
+        fs(ctx, hair, lw)
+        for k in range(3):
+            ctx.new_path()
+            ctx.arc(bx, by, rx * (0.12 + 0.09 * k), math.radians(160 + 40 * k), math.radians(380 + 40 * k))
+            src(ctx, dark)
+            ctx.set_line_width(lw * 0.5)
+            ctx.stroke()
+    elif hs == 'perm':
+        # Oma-Dauerwelle: Lockenwolke rund um den Oberkopf bis zu den Ohren
+        hair = st['hair']
+        pts = []
+        for i in range(13):
+            a = math.radians(160 + i * 18.3)
+            pts.append((cx + math.cos(a) * rx * 1.02, cy - ry * 0.18 + math.sin(a) * ry * 1.08))
+        for (x, y) in pts:
+            ell(ctx, x, y, rx * 0.34, ry * 0.32)
+            fs(ctx, hair, lw * 0.8)
+        for (x, y) in pts:
+            ell(ctx, x, y, rx * 0.34 - lw, ry * 0.32 - lw)
+            src(ctx, hair)
+            ctx.fill()
+        ell(ctx, cx, cy - ry * 0.35, rx * 1.05, ry * 0.95)
+        src(ctx, hair)
+        ctx.fill()
 
 
 def draw_hair_front(ctx, st, cx, cy, rx, ry, lw):
@@ -881,6 +910,58 @@ def draw_hair_front(ctx, st, cx, cy, rx, ry, lw):
             ctx.line_to(cx + rx * 0.3, cy - ry * 0.3)
             ctx.close_path()
             fs(ctx, st.get('cap', C('#dd3333')), lw)
+    elif hs == 'oma_bun':
+        dark = mix(hair, (0, 0, 0, 1), 0.25)
+        # Haarmasse: oben voll, an den Seiten wellig bis über die Ohren, Scheitel leicht seitlich
+        ctx.new_path()
+        ctx.move_to(cx - rx * 1.08, cy + ry * 0.22)
+        ctx.curve_to(cx - rx * 1.22, cy - ry * 1.4, cx + rx * 1.22, cy - ry * 1.4, cx + rx * 1.08, cy + ry * 0.22)
+        # rechte Seite: Wellen nach oben zum Ansatz
+        ctx.curve_to(cx + rx * 0.98, cy + ry * 0.02, cx + rx * 1.0, cy - ry * 0.12, cx + rx * 0.9, cy - ry * 0.22)
+        ctx.curve_to(cx + rx * 0.8, cy - ry * 0.3, cx + rx * 0.86, cy - ry * 0.42, cx + rx * 0.7, cy - ry * 0.5)
+        # Stirn-Haaransatz mit sanften Wellen
+        ctx.curve_to(cx + rx * 0.45, cy - ry * 0.62, cx + rx * 0.3, cy - ry * 0.5, cx + rx * 0.1, cy - ry * 0.6)
+        ctx.curve_to(cx - rx * 0.1, cy - ry * 0.7, cx - rx * 0.35, cy - ry * 0.55, cx - rx * 0.6, cy - ry * 0.5)
+        ctx.curve_to(cx - rx * 0.86, cy - ry * 0.42, cx - rx * 0.8, cy - ry * 0.3, cx - rx * 0.9, cy - ry * 0.22)
+        ctx.curve_to(cx - rx * 1.0, cy - ry * 0.12, cx - rx * 0.98, cy + ry * 0.02, cx - rx * 1.08, cy + ry * 0.22)
+        ctx.close_path()
+        fs(ctx, hair, lw)
+        # Strähnen vom Scheitel nach hinten/zur Seite
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        px = cx + rx * 0.15
+        for k in range(-4, 5):
+            if k == 0:
+                continue
+            sx = 1 if k > 0 else -1
+            f = abs(k) / 4
+            ctx.move_to(px + sx * rx * 0.05, cy - ry * (1.02 - 0.05 * f))
+            ctx.curve_to(px + sx * rx * (0.3 + 0.4 * f), cy - ry * (1.05 - 0.15 * f),
+                         px + sx * rx * (0.55 + 0.35 * f), cy - ry * (0.8 - 0.3 * f),
+                         cx + sx * rx * (0.55 + 0.45 * f), cy - ry * (0.5 - 0.6 * f))
+            src(ctx, dark)
+            ctx.set_line_width(lw * (0.5 if abs(k) % 2 else 0.35))
+            ctx.stroke()
+        # Glanzlicht
+        ctx.move_to(cx - rx * 0.55, cy - ry * 0.92)
+        ctx.curve_to(cx - rx * 0.35, cy - ry * 1.08, cx - rx * 0.1, cy - ry * 1.12, cx + rx * 0.05, cy - ry * 1.1)
+        src(ctx, (1, 1, 1, 0.75))
+        ctx.set_line_width(lw * 1.2)
+        ctx.stroke()
+    elif hs == 'perm':
+        # Lockenpony über der Stirn
+        dark = mix(hair, (0, 0, 0, 1), 0.18)
+        for row, (rad, n, a0, a1, r) in enumerate(((0.98, 7, 205, 335, 0.27), (0.74, 5, 218, 322, 0.24))):
+            for i in range(n):
+                a = math.radians(a0 + (a1 - a0) * i / (n - 1))
+                x = cx + math.cos(a) * rx * rad * 1.05
+                y = cy - ry * 0.12 + math.sin(a) * ry * rad
+                ell(ctx, x, y, rx * r, ry * r * 0.95)
+                fs(ctx, hair, lw * 0.8)
+                ctx.new_path()
+                ctx.arc(x, y, rx * r * 0.45, math.radians(200), math.radians(360))
+                src(ctx, dark)
+                ctx.set_line_width(lw * 0.5)
+                ctx.stroke()
     elif hs in ('long', 'bun'):
         ctx.new_path()
         ctx.move_to(cx - rx * 1.05, cy + ry * 0.1)
@@ -922,6 +1003,58 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
     ctx.fill()
     ell(ctx, cx + rx * 0.72, cy + ry * 0.4, rx * 0.18, ry * 0.12)
     ctx.fill()
+    if st.get('wrinkles'):
+        wc = mix(skin, (0.35, 0.15, 0.1, 1), 0.45)
+        src(ctx, wc)
+        ctx.set_line_width(lw * 0.55)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        fo_ = 14 + turn * 30
+        if st.get('wrinkles', 0) >= 2:
+            # Stirnfalten
+            for k in range(3):
+                yy = cy - ry * (0.3 + 0.08 * k)
+                w = rx * (0.32 - 0.05 * k)
+                ctx.move_to(cx + fo_ - w, yy + 3)
+                ctx.curve_to(cx + fo_ - w * 0.4, yy - 6, cx + fo_ + w * 0.4, yy + 6, cx + fo_ + w, yy - 3)
+                ctx.stroke()
+            # Tränensäcke
+            es_ = st.get('eye_scale', 1.0)
+            for sx in (-0.38, 0.36):
+                exx = cx + fo_ + sx * rx
+                ctx.new_path()
+                ctx.arc(exx, cy - ry * 0.05, 33 * es_ * ry / 114 + 9, math.radians(30), math.radians(150))
+                ctx.stroke()
+            # Mundwinkel-/Kinnfalten
+            for sx in (-1, 1):
+                mx = cx + fo_ + sx * rx * 0.3
+                ctx.move_to(mx, cy + ry * 0.72)
+                ctx.line_to(mx + sx * rx * 0.04, cy + ry * 0.86)
+                ctx.stroke()
+            # Halsfalten
+            for k in range(2):
+                yy = cy + ry * (1.08 + 0.1 * k)
+                ctx.move_to(cx - rx * 0.18, yy)
+                ctx.curve_to(cx - rx * 0.05, yy + 6, cx + rx * 0.05, yy + 6, cx + rx * 0.18, yy)
+                ctx.stroke()
+        # Lachfalten neben dem Mund
+        for sx in (-1, 1):
+            mx = cx + fo_ + sx * rx * 0.42
+            ctx.move_to(mx + sx * rx * 0.02, cy + ry * 0.28)
+            ctx.curve_to(mx + sx * rx * 0.12, cy + ry * 0.45, mx + sx * rx * 0.08, cy + ry * 0.6, mx, cy + ry * 0.68)
+            ctx.stroke()
+            # Krähenfüße
+            ex0 = cx + fo_ + sx * rx * 0.72
+            for k in (-1, 0, 1):
+                ctx.move_to(ex0, cy - ry * 0.05 + k * ry * 0.07)
+                ctx.line_to(ex0 + sx * rx * 0.12, cy - ry * 0.05 + k * ry * 0.11)
+                ctx.stroke()
+    if st.get('pearls'):
+        for k in range(11):
+            u = -1 + k / 5
+            px = cx + u * rx * 0.5
+            py = cy + ry * 1.22 + (1 - u * u) * ry * 0.2
+            ell(ctx, px, py, rx * 0.075, rx * 0.075)
+            fs(ctx, C('#fbf8f0'), lw * 0.5)
 
     if st.get('stubble'):
         ctx.new_path()
@@ -1007,8 +1140,8 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
             ell(ctx, ex_, ey, 38 * es, 38 * es)
             src(ctx, (0.8, 0.9, 1.0, 0.18))
             ctx.fill_preserve()
-            src(ctx, C('#3b2a1a'))
-            ctx.set_line_width(6)
+            src(ctx, st.get('glasses_col', C('#3b2a1a')))
+            ctx.set_line_width(st.get('glasses_lw', 6))
             ctx.stroke()
             ctx.move_to(ex_ - 18 * es, ey - 20 * es)
             ctx.line_to(ex_ - 4 * es, ey - 30 * es)
@@ -1017,7 +1150,18 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
             ctx.stroke()
         ctx.move_to(ex[0] + 38 * es, ey - 4)
         ctx.curve_to(ex[0] + 46 * es, ey - 14, ex[1] - 46 * es, ey - 14, ex[1] - 38 * es, ey - 4)
-        src(ctx, C('#3b2a1a'))
+        src(ctx, st.get('glasses_col', C('#3b2a1a')))
+        if st.get('glasses_chain'):
+            # Brillenkette
+            for ex_, sx in ((ex[0], -1), (ex[1], 1)):
+                ctx.move_to(ex_ + sx * 38 * es, ey)
+                ctx.curve_to(ex_ + sx * 70 * es, ey + ry * 0.5, ex_ + sx * 60 * es, ey + ry * 1.0,
+                             ex_ + sx * 40 * es, ey + ry * 1.15)
+                ctx.save()
+                ctx.set_dash([4, 7])
+                ctx.set_line_width(4)
+                ctx.stroke()
+                ctx.restore()
         ctx.set_line_width(5)
         ctx.stroke()
 
