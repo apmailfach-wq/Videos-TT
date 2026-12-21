@@ -37,14 +37,23 @@ def build(path, cards, screen_dur, end_card, end):
 
     cheer, boo, gasp, laugh = load('cheer.mp3'), load('boo.mp3'), load('gasp.mp3'), load('laugh.mp3')
     rng = np.random.default_rng(3)
-    # Projektor-Surren
-    t = np.arange(len(a)) / SR
-    a += 0.025 * np.sign(np.sin(2 * np.pi * 24 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t))
-    a += 0.015 * np.convolve(rng.standard_normal(len(a)), np.ones(60) / 60, 'same')
+    # kein Projektor-Brummen mehr – nur ganz leises, weiches Saal-Rauschen (Raumklang)
+    a += 0.006 * np.convolve(rng.standard_normal(len(a)), np.ones(400) / 400, 'same') * 20
     if cards[0]['t'] > 0.5:
         add(gasp, 0.05, 0.9, fade=cards[0]['t'] - 0.1)
         add(tone(330, 0.5, 0.35, 6) + tone(247, 0.5, 0.25, 6), 0.0)
+    base = dict(cheer=cheer, boo=boo, gasp=gasp, laugh=laugh)
+
+    def vary(x, i, salt):
+        # jede Karte klingt etwas anders: Tempo/Tonhöhe ±7 %, Lautstärke ±15 %
+        r = np.random.default_rng(i * 31 + salt)
+        rate = r.uniform(0.93, 1.07)
+        idx = np.arange(0, len(x) - 1, rate)
+        return np.interp(idx, np.arange(len(x)), x) * r.uniform(0.85, 1.0)
+
     for i, c in enumerate(cards):
+        cheer, boo = vary(base['cheer'], i, 1), vary(base['boo'], i, 2)
+        gasp, laugh = vary(base['gasp'], i, 3), vary(base['laugh'], i, 4)
         nxt = cards[i + 1]['t'] if i + 1 < len(cards) else end_card
         t0 = c['t']
         # Karte poppt auf der Leinwand
