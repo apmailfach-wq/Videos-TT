@@ -684,10 +684,10 @@ def table_front(ctx, t, beat, POS):
     for x in (-190, 330, 430):
         _glass(ctx, x, -60, wine=x != 430)
     # Braten
-    gx, gy = 30, -95
+    gx, gy = -5, -88
     ctx.save()
     ctx.translate(gx, gy)
-    ctx.scale(0.72, 0.72)
+    ctx.scale(0.58, 0.58)
     ctx.translate(-gx, -gy)
     _roast(ctx, gx, gy)
     ctx.restore()

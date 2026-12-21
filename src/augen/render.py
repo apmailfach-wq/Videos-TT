@@ -35,6 +35,7 @@ SEAT_Y = 330
 S = 0.85
 POS = dict(lea=(-215, 1), kevin=(-50, 1), oma=(120, -1), ralf=(282, -1))
 STYLE = dict(lea=LEA, kevin=KEV, oma=OMA, ralf=RALF)
+LIFT = dict(oma=45)   # Oma sitzt auf einem Kissen, damit man sie gut sieht
 WIDE = Cam(33, -190, 1.33)
 
 # ------------------------------------------------------------------ Ablauf
@@ -76,7 +77,7 @@ def head_world(who):
     st = STYLE[who]
     x, face = POS[who]
     hy = -(st['thigh'] + st['shin'] - 6) - st['torso'] - st['neck'] - st['head_ry'] * 0.82
-    return x + 14 * S * face, SEAT_Y + S * hy
+    return x + 14 * S * face, SEAT_Y + S * hy - LIFT.get(who, 0)
 
 
 # ------------------------------------------------------------------ Kulisse
@@ -499,7 +500,7 @@ def scene(ctx, cam, t, beat, lt, close=None):
             if close is not None:
                 d.update(blink=blink(t, len(who)))
         d.setdefault('blink', blink(t, 0.4 * len(who)))
-        figure(ctx, STYLE[who], x, SEAT_Y - up * 300, S, face=face, **d)
+        figure(ctx, STYLE[who], x, SEAT_Y - up * 300 - LIFT.get(who, 0), S, face=face, **d)
     table_front(ctx, t, beat)
     ctx.restore()
 
