@@ -77,3 +77,15 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## kino-1927-vs-2027.mp4 („Kino – 1927 vs. 2027“, Teil 1, 37 s)
+Splitscreen im „Aus dem Kino“-Stil (gleiche Familie wie `kino-gesetze-2027.mp4`): oben läuft immer 1927
+(Sepia, Filmkorn, Kratzer, Flackern, wackeliger Bildstand, Stummfilm-Zwischentitel als Untertitel), unten 2027 (dunkel, Neon).
+Oma, Kevin, Tante und Opa Ralf spielen in beiden Hälften: 1927 in 20er-Jahre-Kleidung mit Glockenhut, Schiebermütze,
+Federband und Melone. Neue Nebenfiguren: Hilde (Kartenverkäuferin) und Herr Albert (Kinopianist), dazu die Popcorn-Drohne.
+Ablauf: Hook „So hat sich KINO in 100 Jahren verändert · 1927 vs. 2027 · Teil 1“ → 1 Ticket (Papierticket für 10 Pf ↔
+Face-Scan ✔) → 2 Film („Ich liebe dich!“-Zwischentitel ↔ Lichtringe, Kevin schwebt IM Film) → 3 Ton (Pianist ↔
+Schallstrahl nur ans Ohr der Tante, Oma: „Ich hör nix!“) → 4 Snacks (Bonbontüte ↔ Geschmacks-App + Drohne) →
+5 Sitz (Holzbank, „AUA!“ ↔ Motion-Seat, „WOOOH!“) → „Und 2127?“ + Kommentar-Frage + „Folge mir, bevor es alle tun.“
+Kein Sprecher, nur Effekt-Sounds: Platz für einen Trend-Sound in TikTok.
+Quelle: `cd src/kino3 && python3 render.py` (nutzt `src/kino/lib`, `src/kino2` und `assets/kino`; Standbilder: `python3 render.py still 5 20`).
