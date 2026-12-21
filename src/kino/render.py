@@ -31,10 +31,10 @@ TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a')
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)
 
-RALF = person_style(21, hair_style='gent', hair=C('#c4c4c9'), top=C('#3d6fb5'), top_kind='shirt',
+RALF = person_style(21, hair_style='gent', hair=C('#dedee2'), top=C('#3d6fb5'), top_kind='shirt',
                     bottom=C('#3a3a3a'), skin=C('#efbd98'), detail=2, head_rx=98, head_ry=102,
                     eye_scale=0.9, torso=200, shoulder_w=84, mustache=True, belly=True,
-                    normal_brows=True, mustache_col=C('#b9b9be'))
+                    normal_brows=True, mustache_col=C('#d4d4d8'), wrinkles=2)
 
 # ------------------------------------------------------------------ Ablauf
 # (start, typ, daten)

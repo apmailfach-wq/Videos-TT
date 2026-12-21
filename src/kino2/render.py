@@ -31,10 +31,10 @@ TANTE = person_style(12, hair_style='curly', hair=C('#b3452b'), top=C('#2fae7a')
                      bottom=C('#2d3548'), skin=C('#f1c4a4'), detail=2, head_rx=92, head_ry=100,
                      eye_scale=0.9, torso=195, shoulder_w=76)
 
-RALF = person_style(21, hair_style='gent', hair=C('#c4c4c9'), top=C('#3d6fb5'), top_kind='shirt',
+RALF = person_style(21, hair_style='gent', hair=C('#dedee2'), top=C('#3d6fb5'), top_kind='shirt',
                     bottom=C('#3a3a3a'), skin=C('#efbd98'), detail=2, head_rx=98, head_ry=102,
                     eye_scale=0.9, torso=200, shoulder_w=84, mustache=True, belly=True,
-                    normal_brows=True, mustache_col=C('#b9b9be'))
+                    normal_brows=True, mustache_col=C('#d4d4d8'), wrinkles=2)
 
 # ------------------------------------------------------------------ Ablauf
 # (start, typ, daten)
@@ -54,14 +54,17 @@ CARDS = [
 ]
 SCREEN_DUR = 2.4
 CROWD_DUR = 2.1
+INTRO = 1.8   # Cold Open: Familie starrt geschockt auf die Leinwand
 for _i, _c in enumerate(CARDS):
-    _c['t'] = _i * (SCREEN_DUR + CROWD_DUR)
-END_CARD = len(CARDS) * (SCREEN_DUR + CROWD_DUR)
-END = END_CARD + 3.0
+    _c['t'] = INTRO + _i * (SCREEN_DUR + CROWD_DUR)
+END_CARD = INTRO + len(CARDS) * (SCREEN_DUR + CROWD_DUR)
+END = END_CARD + 3.2
 
 
 def segment(t):
     """-> (kind, card_index, local_t)"""
+    if t < INTRO:
+        return 'intro', 0, t
     for i, c in enumerate(CARDS):
         nxt = CARDS[i + 1]['t'] if i + 1 < len(CARDS) else END
         if c['t'] <= t < nxt:
@@ -491,6 +494,8 @@ def crowd_pose(kind, lt, ph):
         return dict(expr='shout', arm_f=(70, 90), arm_b=(30, 60), up=0)
     if kind in ('oma',):
         return dict(expr='bored', arm_f=(20, 60), arm_b=(20, 60), up=0)
+    if kind == 'intro':
+        return dict(expr='shock', arm_f=(20, 60), arm_b=(20, 60), up=0)
     if kind in ('umtausch', 'saege', 'weint', 'arbeit', 'geld', 'kirche', 'polen'):
         return dict(expr='laugh' if ph > 2 else 'surprised', arm_f=(40 + 10 * math.sin(lt * 12 + ph), 80),
                     arm_b=(20, 60), up=0)
@@ -547,6 +552,10 @@ def main_kw(who, kind, lt, t):
             d.update(expr='smug', arm_f=(100, 5), hand_f='point', look=(0.9, 0), lean=6)
         else:
             d.update(expr='laugh', arm_f=(40, 100), arm_b=(30, 90), look=(-0.9, 0), up=0.15 * jump)
+    elif kind == 'intro':
+        d.update(expr='shock', look=(0, -0.6), lean=-3)
+        if who == 'ralf':
+            d.update(expr='nervous', look=(0.8, 0.2), head_extra=sweat(1, t), mouth_item=None)
     elif kind == 'arbeit':
         if who == 'kevin':
             d.update(expr='panic', arm_f=(165 + 6 * shake, 35), arm_b=(165 - 6 * shake, 35), up=a_in * 0.6,
@@ -638,8 +647,8 @@ def main_kw(who, kind, lt, t):
     return d
 
 
-def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
-    kind = CARDS[ci]['react']
+def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
+    kind = kind or CARDS[ci]['react']
     # Hintergrund: Rückwand + Projektorfenster
     ctx.set_source_rgb(0.09, 0.06, 0.11)
     ctx.paint()
@@ -710,6 +719,12 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
         ctx.rotate(0.08 + 0.3 * push)
         boeller_box(ctx, 0.85)
         ctx.restore()
+    if kind == 'intro':
+        ctx.save()
+        ctx.translate(430, 30)
+        ctx.rotate(-0.06)
+        saw(ctx, 1.15)
+        ctx.restore()
     if kind == 'saege':
         # Säge rutscht Opa aus der Hand und fällt hinter die Sessel
         fall = max(0.0, lt - 0.45)
@@ -769,6 +784,25 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
         ctext(ctx, 'JAAAA!', W / 2, 500, 120, (1, 0.85, 0.2, 1), stroke=(0.15, 0.08, 0.02, 1), sw=12)
 
 
+def intro_text(ctx, lt):
+    k = back_out(min(1, lt / 0.25))
+    ctx.save()
+    ctx.translate(W / 2, 520)
+    ctx.scale(k, k)
+    ctext(ctx, '10 Regeln für', 0, -110, 84, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=14)
+    ctext(ctx, 'WEIHNACHTEN', 0, 0, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=980)
+    ctext(ctx, '& SILVESTER', 0, 115, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=980)
+    ctx.restore()
+    if lt > 0.6:
+        k2 = back_out(min(1, (lt - 0.6) / 0.25))
+        ctx.save()
+        ctx.translate(W / 2, 800)
+        ctx.scale(k2, k2)
+        ctext(ctx, 'Opa bricht gleich zwei davon …', 0, 0, 52, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=10,
+              maxw=960)
+        ctx.restore()
+
+
 def end_card(ctx, t, lt):
     k = back_out(min(1, lt / 0.3))
     ctx.save()
@@ -780,9 +814,9 @@ def end_card(ctx, t, lt):
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
     ctx.set_line_width(7)
     ctx.stroke()
-    ctext(ctx, 'Was wusstest DU', 0, -70, 70, (1, 1, 1, 1), maxw=800)
-    ctext(ctx, 'noch nicht?', 0, 20, 70, (1, 0.82, 0.2, 1), maxw=800)
-    ctext(ctx, 'Schreib’s in die Kommentare', 0, 110, 42, (0.85, 0.85, 0.9, 1), maxw=800)
+    ctext(ctx, 'Welche Nummer', 0, -80, 70, (1, 1, 1, 1), maxw=800)
+    ctext(ctx, 'war neu für dich?', 0, 10, 70, (1, 0.82, 0.2, 1), maxw=800)
+    ctext(ctx, 'Schreib die Zahl (1–10) in die Kommentare!', 0, 105, 38, (0.85, 0.85, 0.9, 1), maxw=800)
     ctx.restore()
 
 
@@ -791,12 +825,16 @@ def draw(t):
     ctx = cairo.Context(surf)
     ctx.set_line_join(cairo.LINE_JOIN_ROUND)
     kind, ci, lt = segment(t)
-    if kind == 'screen':
+    if kind == 'intro':
+        crowd_shot(ctx, t, 0, lt, 5 if lt < 0.3 else 0, kind='intro')
+        intro_text(ctx, lt)
+    elif kind == 'screen':
         screen_shot(ctx, t, ci, lt)
     else:
         shake = 6 if CARDS[ci]['react'] in ('cheer', 'split') and lt < 0.6 else 0
         crowd_shot(ctx, t, ci, lt, shake)
-    hook_pill(ctx, t)
+    if kind != 'intro':
+        hook_pill(ctx, t)
     if t >= END_CARD:
         end_card(ctx, t, t - END_CARD)
     # Vignette

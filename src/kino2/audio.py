@@ -41,6 +41,9 @@ def build(path, cards, screen_dur, end_card, end):
     t = np.arange(len(a)) / SR
     a += 0.025 * np.sign(np.sin(2 * np.pi * 24 * t)) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t))
     a += 0.015 * np.convolve(rng.standard_normal(len(a)), np.ones(60) / 60, 'same')
+    if cards[0]['t'] > 0.5:
+        add(gasp, 0.05, 0.9, fade=cards[0]['t'] - 0.1)
+        add(tone(330, 0.5, 0.35, 6) + tone(247, 0.5, 0.25, 6), 0.0)
     for i, c in enumerate(cards):
         nxt = cards[i + 1]['t'] if i + 1 < len(cards) else end_card
         t0 = c['t']
