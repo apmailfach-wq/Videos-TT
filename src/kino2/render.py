@@ -19,7 +19,8 @@ from cartoon import C, OUT, KEVIN, figure, person_style, fs, ell, rrect, poly, t
 from zrender import Cam, ss, eo, back_out, blink, np_view, boil, GRAIN, W, H, FPS  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-BUILD = os.path.join(ROOT, 'build', 'kino2')
+EPISODE = int(os.environ.get('EPISODE', '2'))
+BUILD = os.path.join(ROOT, 'build', 'kino2' if EPISODE == 2 else 'kino1')
 os.makedirs(BUILD, exist_ok=True)
 
 KEV = dict(KEVIN, hair_style='kevin_natural')
@@ -52,6 +53,17 @@ CARDS = [
     dict(title='ILLEGALE BÖLLER', title2='(ohne Zulassung)', val='STRAFTAT', old='bis zu 3 Jahre Haft möglich', good=False,
          react='polen'),
 ]
+CARDS_1 = [
+    dict(title='MINDESTLOHN', val='14,60 €', old='vorher 13,90 €', good=True, react='cheer'),
+    dict(title='MINIJOB-GRENZE', val='633 €', old='vorher 603 €', good=True, react='cheer2'),
+    dict(title='DEUTSCHLANDTICKET', val='66,80 €', old='vorher 63 €', good=False, react='boo'),
+    dict(title='ZIGARETTEN', val='≈ 9 €', old='Ø Packung · vorher 8,05 €', good=False, react='ralf'),
+    dict(title='BRIEFPORTO', val='1,15 €', old='vorher 95 Cent', good=False, react='oma'),
+    dict(title='KINDERLOS?', val='0,9 %', old='Pflege-Zuschlag · vorher 0,6 %', good=False, react='kinderlos'),
+    dict(title='HOMÖOPATHIE', val='zahlt die Kasse', val2='NICHT MEHR', old='', good=None, react='split'),
+]
+if EPISODE == 1:
+    CARDS = CARDS_1
 SCREEN_DUR = 2.0
 CROWD_DUR = 1.85
 INTRO = 1.6   # Cold Open: Familie starrt geschockt auf die Leinwand
@@ -101,7 +113,7 @@ def ctext(ctx, s, x, y, size, col, stroke=None, sw=8, maxw=None):
 
 
 def hook_pill(ctx, t):
-    s = '10 Regeln: Weihnachten & Silvester'
+    s = '10 Regeln: Weihnachten & Silvester' if EPISODE == 2 else 'Ab 1. Januar 2027: 7 Änderungen'
     font(ctx, 42)
     w = ctx.text_extents(s).width + 70
     rrect(ctx, W / 2 - w / 2, 262, w, 92, 46)
@@ -175,7 +187,7 @@ def screen_shot(ctx, t, ci, lt):
         ctext(ctx, c['title2'], W / 2, 640, 60, (0.12, 0.12, 0.16, 1), maxw=700)
     else:
         ctext(ctx, c['title'], W / 2, 600, 64, (0.12, 0.12, 0.16, 1), maxw=700)
-    ctext(ctx, f'TEIL 2  ·  {ci + 1} / {len(CARDS)}', W / 2, 480, 36, (0.55, 0.55, 0.62, 1))
+    ctext(ctx, f'TEIL {EPISODE}  ·  {ci + 1} / {len(CARDS)}', W / 2, 480, 36, (0.55, 0.55, 0.62, 1))
     if c['good'] is True:
         col = (0.13, 0.66, 0.3, 1)
         arrow = '▲'
@@ -559,7 +571,7 @@ def main_kw(who, kind, lt, t):
     elif kind == 'intro':
         d.update(expr='shock', look=(0, -0.6), lean=-3)
         if who == 'ralf':
-            d.update(expr='nervous', look=(0.8, 0.2), head_extra=sweat(1, t), mouth_item=None)
+            d.update(expr='nervous', look=(0.8, 0.2), head_extra=sweat(1, t), **({'mouth_item': None} if EPISODE == 2 else {}))
     elif kind == 'arbeit':
         if who == 'kevin':
             d.update(expr='panic', arm_f=(165 + 6 * shake, 35), arm_b=(165 - 6 * shake, 35), up=a_in * 0.6,
@@ -600,7 +612,7 @@ def main_kw(who, kind, lt, t):
     elif kind == 'polen':
         if who == 'ralf':
             d.update(expr='nervous', look=(0.7 * math.sin(lt * 4), -0.8), arm_f=(15, 30), arm_b=(10, 20),
-                     head_extra=sweat(1, t), mouth_item=None)
+                     head_extra=sweat(1, t), **({'mouth_item': None} if EPISODE == 2 else {}))
         elif who == 'kevin':
             d.update(expr='smirk', look=(0.9, 0.1))
         elif who == 'oma':
@@ -723,7 +735,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
         ctx.rotate(0.08 + 0.3 * push)
         boeller_box(ctx, 0.85)
         ctx.restore()
-    if kind == 'intro':
+    if kind == 'intro' and EPISODE == 2:
         ctx.save()
         ctx.translate(372, 30)
         ctx.rotate(-0.06)
@@ -776,10 +788,12 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
             ctext(ctx, 'KLONK!', 840, 1500, 80, (1, 0.85, 0.2, 1), stroke=(0.1, 0.05, 0.05, 1), sw=10)
     if kind == 'weint':
         bubble(ctx, 520, 600, 'Erst ab dem 29.?!', 430, 860, pop(0.4), 50)
+    if kind == 'oma':
+        bubble(ctx, 520, 600, 'Wer schreibt noch Briefe?', 230, 860, pop(0.4), 44)
     if kind == 'ralf':
         bubble(ctx, 700, 600, 'MEINE KIPPEN!', 830, 830, pop(0.35), 50)
     if kind == 'kinderlos':
-        bubble(ctx, 400, 600, "Dann such dir 'ne Frau!", 300, 840, pop(0.4), 42)
+        bubble(ctx, 420, 600, "Dann such dir 'ne Frau!", 250, 850, pop(0.4), 42)
     if kind == 'split' and t < END_CARD:
         bubble(ctx, 640, 580, 'MEINE GLOBULI!', 640, 800, pop(0.5), 50)
     if kind == 'boo' and lt > 0.3 and t < END_CARD:
@@ -793,16 +807,18 @@ def intro_text(ctx, lt):
     ctx.save()
     ctx.translate(W / 2, 520)
     ctx.scale(k, k)
-    ctext(ctx, '10 Regeln für', 0, -110, 84, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=14)
-    ctext(ctx, 'WEIHNACHTEN', 0, 0, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
-    ctext(ctx, '& SILVESTER', 0, 115, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
+    l1, l2, l3 = ('10 Regeln für', 'WEIHNACHTEN', '& SILVESTER') if EPISODE == 2 else \
+        ('7 Änderungen ab', '1. JANUAR', '2027')
+    ctext(ctx, l1, 0, -110, 84, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=14, maxw=820)
+    ctext(ctx, l2, 0, 0, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
+    ctext(ctx, l3, 0, 115, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
     ctx.restore()
     if lt > 0.6:
         k2 = back_out(min(1, (lt - 0.6) / 0.25))
         ctx.save()
         ctx.translate(W / 2, 800)
         ctx.scale(k2, k2)
-        ctext(ctx, 'Opa bricht gleich zwei davon …', 0, 0, 52, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=10,
+        ctext(ctx, 'Opa bricht gleich zwei davon …' if EPISODE == 2 else 'Nr. 4 trifft Opa besonders hart …', 0, 0, 52, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=10,
               maxw=820)
         ctx.restore()
 
@@ -818,9 +834,10 @@ def end_card(ctx, t, lt):
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
     ctx.set_line_width(7)
     ctx.stroke()
-    ctext(ctx, 'Welche Nummer', 0, -80, 70, (1, 1, 1, 1), maxw=740)
-    ctext(ctx, 'war neu für dich?', 0, 10, 70, (1, 0.82, 0.2, 1), maxw=740)
-    ctext(ctx, 'Schreib die Zahl (1–10) in die Kommentare!', 0, 105, 38, (0.85, 0.85, 0.9, 1), maxw=740)
+    q1, q2 = ('Welche Nummer', 'war neu für dich?') if EPISODE == 2 else ('Was trifft', 'DICH am meisten?')
+    ctext(ctx, q1, 0, -80, 70, (1, 1, 1, 1), maxw=740)
+    ctext(ctx, q2, 0, 10, 70, (1, 0.82, 0.2, 1), maxw=740)
+    ctext(ctx, f'Schreib die Zahl (1–{len(CARDS)}) in die Kommentare!', 0, 105, 38, (0.85, 0.85, 0.9, 1), maxw=740)
     ctx.restore()
 
 
@@ -868,7 +885,7 @@ if __name__ == '__main__':
     wav = os.path.join(BUILD, 'audio.wav')
     import audio
     audio.build(wav, CARDS, SCREEN_DUR, END_CARD, END)
-    out = os.path.join(BUILD, 'kino-teil2-weihnachten-silvester.mp4')
+    out = os.path.join(BUILD, 'kino-teil2-weihnachten-silvester.mp4' if EPISODE == 2 else 'kino-gesetze-2027.mp4')
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
                            '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
                            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out],

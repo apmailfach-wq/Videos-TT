@@ -134,6 +134,14 @@ python3 el_align.py /pfad/zu/vosk-model-small-de-0.15 && python3 render.py
 „Saubere“ Version (35 s) für die TikTok-Reichweite: kein „Böller“/„Rakete“ im Ton, keine Explosionen, Raketen oder
 Feuer-Effekte im Bild. Cover ohne Feuerwerk. (Die alte Version bekam nur 9 Aufrufe/Stunde.)
 
+## kino-gesetze-2027.mp4 („Aus dem Kino“ Teil 1, neu gerendert, 32 s)
+Jetzt identisch zu Teil 2: gleiche Oma/Opa (älter, Falten), gleiche TikTok-Ränder, Cold-Open-Hook
+„7 Änderungen ab 1. JANUAR 2027“, Zähler „TEIL 1 · n/7“, 2 s pro Leinwand, kein Projektor-Summen,
+Ende „Was trifft DICH am meisten? Zahl 1–7“. Fakten geprüft: Mindestlohn 14,60 € · Minijob 633 € ·
+Deutschlandticket 66,80 € · Zigaretten ≈ 9 € (Tabaksteuer; 8,77 € Regierungsentwurf / 9,10 € Koalition) ·
+Briefporto 1,15 € · Kinderlosen-Zuschlag 0,9 % · Homöopathie keine Kassenleistung mehr (GKV-BStabG).
+Quelle: `cd src/kino2 && EPISODE=1 python3 render.py`.
+
 ## kino-teil2-weihnachten-silvester.mp4 („Aus dem Kino“ Teil 2, 10 Regeln, 43 s)
 Gleiches Format wie `kino-gesetze-2027.mp4`: Leinwand-Fakt → Reaktion der Familie im Kinosaal. 19 s, Sound inklusive.
 Umtausch im Laden (kein Recht, nur Kulanz → Oma: „Ich hab den Bon weggeworfen!“) · Online 14 Tage Widerruf (Kevin jubelt) ·
