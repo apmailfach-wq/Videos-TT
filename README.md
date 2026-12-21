@@ -140,7 +140,9 @@ Umtausch im Laden (kein Recht, nur Kulanz → Oma: „Ich hab den Bon weggeworfe
 Tannenbaum im Wald absägen = Diebstahl (Opa lässt die Säge fallen, KLONK) · Böller-Verkauf erst ab 29.12. (Kevin weint) ·
 Böllern nur 31.12. + 1.1. (Buhrufe). Quelle: `src/kino2/` (`python3 render.py`), nutzt `src/kino/lib` und `assets/kino`.
 
-## augen-weihnachtstisch.mp4 (Trend „Eye trend“)
-Kevin bringt zum ersten Mal seine Freundin Lea mit, Oma antwortet nur mit den Augen: „Hilfe.“ (vegan) · „Die ist süß.“ (Abwasch) ·
-„Die nervt.“ (Mayo-Kritik) · am Ende Kevin: „Hilfe.“ 20 s, stille Tonspur, also den Trend-Sound in TikTok drüberlegen.
-Quelle: `src/augen/render.py`. Captions und Hashtags für beide Videos: `posts-kino2-augen.txt`.
+## augen-weihnachtstisch.mp4 (Trend „Eye trend“, 42 s, mit Stimmen)
+Hook: Close-up auf Omas Augen + „Wenn Kevin zum 1. Mal seine Freundin mitbringt … Oma sagt alles mit den AUGEN“.
+Kevin stellt Lea vor (Stimme Synchro Sam), Lea spricht mit ElevenLabs-Stimme „Lotte“: vegan → Oma: „Hilfe.“ ·
+Rauchen eklig → Opa (mit Kippe): „Die bleibt nicht lang.“ · Abwasch → Oma: „Die ist süß.“ · Mayo ungesund → Oma: „Die nervt.“ ·
+„Wann ziehen wir zusammen?“ → Kevin: „HILFE.“ Ende: „Welcher Blick ist DEINE Oma? 1 = Hilfe, 2 = süß, 3 = nervt“.
+Quelle: `src/augen/render.py`, Stimmen in `assets/augen/voice/`. Captions/Hashtags: `posts-kino2-augen.txt`.

@@ -723,6 +723,30 @@ def draw_hair_back(ctx, st, cx, cy, rx, ry, lw):
     elif hs == 'bun':
         ell(ctx, cx - rx * 0.2, cy - ry * 1.08, rx * 0.42, ry * 0.36)
         fs(ctx, st['hair'], lw)
+    elif hs == 'ponytail':
+        hair = st['hair']
+        dark = mix(hair, (0, 0, 0, 1), 0.25)
+        # Pferdeschwanz hinten am Hinterkopf, schwingt leicht
+        sw = st.get('pony_swing', 0.0)
+        ctx.save()
+        ctx.translate(cx - rx * 0.78, cy - ry * 0.55)
+        ctx.rotate(0.35 + sw)
+        ctx.new_path()
+        ctx.move_to(-rx * 0.16, 0)
+        ctx.curve_to(-rx * 0.5, ry * 0.4, -rx * 0.42, ry * 1.0, -rx * 0.12, ry * 1.25)
+        ctx.curve_to(rx * 0.05, ry * 1.0, rx * 0.22, ry * 0.5, rx * 0.16, 0)
+        ctx.close_path()
+        fs(ctx, hair, lw)
+        for k in range(2):
+            ctx.move_to(-rx * 0.05 + k * rx * 0.08, ry * 0.1)
+            ctx.curve_to(-rx * 0.25 + k * rx * 0.1, ry * 0.5, -rx * 0.2 + k * rx * 0.1, ry * 0.9,
+                         -rx * 0.1 + k * rx * 0.05, ry * 1.1)
+            src(ctx, dark)
+            ctx.set_line_width(lw * 0.45)
+            ctx.stroke()
+        rrect(ctx, -rx * 0.2, -ry * 0.06, rx * 0.4, ry * 0.12, 6)
+        fs(ctx, st.get('tie', C('#e36fa5')), lw * 0.7)
+        ctx.restore()
     elif hs == 'oma_bun':
         hair = st['hair']
         dark = mix(hair, (0, 0, 0, 1), 0.25)
@@ -910,6 +934,52 @@ def draw_hair_front(ctx, st, cx, cy, rx, ry, lw):
             ctx.line_to(cx + rx * 0.3, cy - ry * 0.3)
             ctx.close_path()
             fs(ctx, st.get('cap', C('#dd3333')), lw)
+    elif hs in ('ponytail', 'bob'):
+        dark = mix(hair, (0, 0, 0, 1), 0.25)
+        # glatt zurückgekämmt, Seitenscheitel mit Pony-Strähne über der Stirn, Ohren frei
+        ctx.new_path()
+        ctx.move_to(cx - rx * 1.03, cy - ry * 0.05)
+        ctx.curve_to(cx - rx * 1.12, cy - ry * 1.38, cx + rx * 1.12, cy - ry * 1.38, cx + rx * 1.03, cy - ry * 0.05)
+        ctx.curve_to(cx + rx * 0.95, cy - ry * 0.35, cx + rx * 0.8, cy - ry * 0.5, cx + rx * 0.55, cy - ry * 0.55)
+        # Pony fällt schräg von rechts nach links
+        ctx.curve_to(cx + rx * 0.2, cy - ry * 0.45, cx - rx * 0.2, cy - ry * 0.3, cx - rx * 0.55, cy - ry * 0.28)
+        ctx.curve_to(cx - rx * 0.8, cy - ry * 0.3, cx - rx * 0.95, cy - ry * 0.2, cx - rx * 1.03, cy - ry * 0.05)
+        ctx.close_path()
+        fs(ctx, hair, lw)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        for k in range(4):
+            f = k / 3
+            ctx.move_to(cx + rx * (0.35 - 0.1 * f), cy - ry * 1.0)
+            ctx.curve_to(cx + rx * (0.1 - 0.3 * f), cy - ry * (0.85 - 0.1 * f), cx - rx * (0.2 + 0.4 * f),
+                         cy - ry * (0.6 - 0.1 * f), cx - rx * (0.45 + 0.4 * f), cy - ry * (0.38 - 0.25 * f))
+            src(ctx, dark)
+            ctx.set_line_width(lw * 0.45)
+            ctx.stroke()
+        ctx.move_to(cx + rx * 0.1, cy - ry * 1.08)
+        ctx.curve_to(cx + rx * 0.4, cy - ry * 1.1, cx + rx * 0.65, cy - ry * 0.98, cx + rx * 0.8, cy - ry * 0.8)
+        src(ctx, (1, 1, 1, 0.45))
+        ctx.set_line_width(lw * 1.2)
+        ctx.stroke()
+        if hs == 'bob':
+            dark = mix(hair, (0, 0, 0, 1), 0.25)
+            # zwei offene Seitensträhnen bis knapp über die Schultern, nach außen geschwungen
+            for sx in (-1, 1):
+                ctx.new_path()
+                ctx.move_to(cx + sx * rx * 0.55, cy - ry * 0.85)
+                ctx.curve_to(cx + sx * rx * 1.4, cy - ry * 0.7, cx + sx * rx * 1.32, cy + ry * 0.5,
+                             cx + sx * rx * 1.45, cy + ry * 1.08)
+                ctx.curve_to(cx + sx * rx * 1.15, cy + ry * 1.2, cx + sx * rx * 0.88, cy + ry * 1.05,
+                             cx + sx * rx * 0.86, cy + ry * 0.6)
+                ctx.curve_to(cx + sx * rx * 0.84, cy + ry * 0.1, cx + sx * rx * 0.86, cy - ry * 0.3,
+                             cx + sx * rx * 0.55, cy - ry * 0.85)
+                ctx.close_path()
+                fs(ctx, hair, lw)
+                ctx.move_to(cx + sx * rx * 1.0, cy - ry * 0.3)
+                ctx.curve_to(cx + sx * rx * 1.1, cy + ry * 0.2, cx + sx * rx * 1.05, cy + ry * 0.6,
+                             cx + sx * rx * 1.15, cy + ry * 0.95)
+                src(ctx, dark)
+                ctx.set_line_width(lw * 0.45)
+                ctx.stroke()
     elif hs == 'oma_bun':
         dark = mix(hair, (0, 0, 0, 1), 0.25)
         # Haarmasse: oben voll, an den Seiten wellig bis über die Ohren, Scheitel leicht seitlich
@@ -1117,6 +1187,17 @@ def draw_head(ctx, st, cx, cy, expr, mouth, look, blink, sweat, turn, lw, mouth_
             src(ctx, OUT)
             ctx.set_line_width(lw * 0.8)
             ctx.stroke()
+            if st.get('lashes') and kind not in ('smug', 'half'):
+                sgn = -1 if i == 0 else 1
+                for q in range(3):
+                    a = math.radians(-60 - q * 22) if sgn > 0 else math.radians(-120 + q * 22)
+                    x0 = ex_ + math.cos(a) * erx * 1.0
+                    y0 = ey + math.sin(a) * ery * k
+                    ctx.move_to(x0, y0)
+                    ctx.line_to(x0 + math.cos(a) * 14, y0 + math.sin(a) * 14)
+                ctx.set_line_width(lw * 0.7)
+                ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+                ctx.stroke()
         elif kind == 'closed':
             ctx.new_path()
             ctx.move_to(ex_ - erx, ey + 4)

@@ -20,37 +20,48 @@ sys.path.insert(0, os.path.join(HERE, '..', 'kino'))
 import cairo  # noqa: E402
 from cartoon import C, figure, person_style, fs, ell, rrect, poly, src  # noqa: E402
 from zrender import Cam, eo, back_out, blink, np_view, GRAIN, W, H, FPS  # noqa: E402
-from render import KEV, OMA, RALF, TANTE, ctext, font, bubble, sweat, blush, combine  # noqa: E402
+from render import KEV, OMA, RALF, TANTE, ctext, font, bubble, sweat, blush, combine, cigarette  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 BUILD = os.path.join(ROOT, 'build', 'augen')
 os.makedirs(BUILD, exist_ok=True)
 
-LEA = person_style(31, hair_style='long', hair=C('#2a1a12'), top=C('#8bc34a'), top_kind='tshirt',
+LEA = person_style(31, hair_style='bob', hair=C('#8a5530'), lashes=True, top=C('#8bc34a'), top_kind='tshirt',
                    bottom=C('#2d3548'), skin=C('#f5cfb0'), detail=2, head_rx=90, head_ry=98,
                    eye_scale=0.95, torso=190, shoulder_w=70)
 
 # Sitzplätze am Tisch (Welt-x, Blickrichtung, Skala)
 SEAT_Y = 330
 S = 0.95
-POS = dict(lea=(-275, 1), kevin=(-80, 1), oma=(145, -1), ralf=(335, -1))
+POS = dict(lea=(-262, 1), kevin=(-80, 1), oma=(145, -1), ralf=(335, -1))
 STYLE = dict(lea=LEA, kevin=KEV, oma=OMA, ralf=RALF)
 WIDE = Cam(30, -215, 1.4)
 
 # ------------------------------------------------------------------ Ablauf
-# (start, ende, art, daten)
-SHOTS = [
-    (0.0, 2.3, 'wide', dict(say='Hallo, ich bin Lea!', who='lea', beat='hallo')),
-    (2.3, 3.9, 'wide', dict(say='Ich esse übrigens vegan!', who='lea', beat='vegan')),
-    (3.9, 6.5, 'eyes', dict(who='oma', line='„Hilfe.“', beat='hilfe')),
-    (6.5, 8.2, 'wide', dict(say='Oma, ich helf dir nachher beim Abwasch!', who='lea', beat='abwasch')),
-    (8.2, 10.8, 'eyes', dict(who='oma', line='„Die ist süß.“', beat='suess')),
-    (10.8, 12.6, 'wide', dict(say='Mayo im Kartoffelsalat? Voll ungesund.', who='lea', beat='mayo')),
-    (12.6, 15.2, 'eyes', dict(who='oma', line='„Die nervt.“', beat='nervt')),
-    (15.2, 17.6, 'eyes', dict(who='kevin', line='„Hilfe.“', beat='kevin')),
+VOICE = os.path.join(ROOT, 'assets', 'augen', 'voice')
+# (dauer, art, daten) – Dauer der Sprech-Shots = Länge der ElevenLabs-Aufnahme + Luft
+_PLAN = [
+    (2.6, 'hook', dict(who='oma', beat='hook')),
+    (5.6, 'wide', dict(say='Oma, Opa … das ist Lea!', who='kevin', beat='intro', voice='k1.mp3',
+                       say2='Hallo! Freut mich voll!', who2='lea', voice2='l0.mp3', split=3.05)),
+    (2.45, 'wide', dict(say='Ich esse übrigens vegan.', who='lea', beat='vegan', voice='l1.mp3')),
+    (2.6, 'eyes', dict(who='oma', line='„Hilfe.“', beat='hilfe')),
+    (3.4, 'wide', dict(say='Und Rauchen find ich echt voll eklig.', who='lea', beat='rauchen', voice='l2.mp3')),
+    (2.8, 'eyes', dict(who='ralf', line='„Die bleibt nicht lang.“', beat='opa')),
+    (3.1, 'wide', dict(say='Oma, ich helf dir nachher beim Abwasch!', who='lea', beat='abwasch', voice='l3.mp3')),
+    (2.6, 'eyes', dict(who='oma', line='„Die ist süß.“', beat='suess')),
+    (4.4, 'wide', dict(say='Mayo im Kartoffelsalat? Voll ungesund.', who='lea', beat='mayo', voice='l4.mp3')),
+    (2.6, 'eyes', dict(who='oma', line='„Die nervt.“', beat='nervt')),
+    (3.5, 'wide', dict(say='Kevin, wann ziehen wir zusammen?', who='lea', beat='zusammen', voice='l5.mp3')),
+    (2.9, 'eyes', dict(who='kevin', line='„HILFE.“', beat='kevin')),
 ]
-END_CARD = 17.6
-END = 20.0
+SHOTS = []
+_t = 0.0
+for _dur, _kind, _d in _PLAN:
+    SHOTS.append((_t, _t + _dur, _kind, _d))
+    _t += _dur
+END_CARD = _t
+END = _t + 3.4
 
 
 def shot_at(t):
@@ -232,8 +243,20 @@ def pose(who, beat, lt, t):
     a_in = min(1, lt / 0.25)
     wave = math.sin(lt * 12)
     d = dict(expr='calm', arm_f=(25, 70), arm_b=(20, 60), look=(0, 0.1), up=0.0)
+    talking = (lt * 7) % 2 < 1.3 and lt < 2.9
     if who == 'lea':
-        d.update(expr='talk' if (lt * 7) % 2 < 1.3 else 'grin', look=(0.9, 0))
+        d.update(expr='talk' if talking else 'grin', look=(0.9, 0))
+        if beat == 'intro':
+            if lt < 3.05:
+                d.update(expr='grin', look=(0.9, 0), head_extra=blush(0.6))
+            else:
+                l2 = lt - 3.05
+                d.update(expr='talk' if (l2 * 7) % 2 < 1.3 and l2 < 2.2 else 'grin', look=(0.9, 0),
+                         arm_f=(150 + 18 * wave, 40), up=0.1)
+        elif beat == 'rauchen':
+            d.update(expr='talk' if talking else 'smug', look=(0.95, -0.1), arm_f=(100, 10), hand_f='point')
+        elif beat == 'zusammen':
+            d.update(expr='talk' if talking else 'grin', look=(0.9, 0), head_extra=blush(1), arm_f=(60, 110))
         if beat == 'hallo':
             d.update(expr='grin', arm_f=(150 + 18 * wave, 40), up=0.1)
             if lt > 0.4:
@@ -244,6 +267,13 @@ def pose(who, beat, lt, t):
             d.update(expr='talk' if (lt * 7) % 2 < 1.3 else 'smug', arm_f=(95, 30), hand_f='point')
     elif who == 'kevin':
         d.update(expr='grin', look=(-0.9, 0), head_extra=blush(1))
+        if beat == 'intro':
+            d.update(expr='talk' if talking else 'grin', look=(0.9, 0) if lt < 3.05 else (-0.9, 0),
+                     arm_b=(70, 20), up=0.1)
+        if beat == 'rauchen':
+            d.update(expr='nervous', look=(0.9, 0), head_extra=sweat(0.8, t))
+        if beat == 'zusammen':
+            d.update(expr='shock', look=(-0.9, 0), head_extra=sweat(1, t))
         if beat in ('vegan', 'mayo'):
             d.update(expr='nervous', look=(0.9, 0), head_extra=sweat(0.8, t), head_extra2=None)
         if beat == 'abwasch':
@@ -256,10 +286,18 @@ def pose(who, beat, lt, t):
             d.update(expr='surprised' if lt < 0.6 else 'grin', look=(0.9, 0), head_extra=blush(1))
         elif beat == 'mayo':
             d.update(expr='bored' if lt > 0.5 else 'surprised', look=(0.9, 0))
+        elif beat == 'zusammen':
+            d.update(expr='shock', look=(0.9, 0))
+        elif beat == 'intro':
+            d.update(expr='grin', look=(0.9, 0), head_extra=blush(0.8))
     elif who == 'ralf':
-        d.update(expr='calm', look=(0.9, 0.2))
+        d.update(expr='calm', look=(0.9, 0.2), mouth_item=cigarette)
         if beat in ('vegan', 'mayo'):
             d.update(expr='bored', look=(0.9, 0.0))
+        if beat == 'rauchen':
+            d.update(expr='bored' if lt > 0.8 else 'surprised', look=(0.95, 0.0))
+        if beat == 'zusammen':
+            d.update(expr='shock', look=(0.9, 0.0))
     d.pop('head_extra2', None)
     return d
 
@@ -283,6 +321,18 @@ def eye_pose(who, beat, lt, t):
         # halb geschlossen, Blick wandert langsam zu Kevin … und bleibt da
         k = eo(min(1, max(0, (lt - 0.4) / 1.0)))
         d.update(expr='bored', look=(0.9 - 1.8 * k, 0.0), brow_extra=-4)
+    elif beat == 'hook':
+        seq = [(0.0, (0.9, 0)), (0.4, (-0.9, 0)), (0.8, (0.9, 0)), (1.2, (-0.9, 0.2)), (1.7, (0.9, 0)),
+               (2.2, (0, -0.2))]
+        lk = seq[0][1]
+        for tt, v in seq:
+            if lt >= tt:
+                lk = v
+        d.update(expr='nervous', look=lk, brow_extra=6)
+    elif beat == 'opa':
+        # Kippe im Mundwinkel, Augen verengen sich langsam, Blick klebt an Lea
+        k = eo(min(1, max(0, (lt - 0.3) / 0.8)))
+        d.update(expr='bored' if k > 0.5 else 'calm', look=(0.95, 0.05), brow_extra=-6 * k, mouth_item=cigarette)
     elif beat == 'kevin':
         seq = [(0.0, (0.9, 0)), (0.45, (-0.9, 0)), (0.9, (0.9, 0)), (1.3, (-0.9, 0)), (1.7, (0, -0.5))]
         lk = seq[0][1]
@@ -291,6 +341,56 @@ def eye_pose(who, beat, lt, t):
                 lk = v
         d.update(expr='nervous', look=lk, head_extra=sweat(1, t), brow_extra=8)
     return d
+
+
+# ------------------------------------------------------------------ Ton
+def build_audio(path):
+    import wave
+    SR = 44100
+
+    def load(f):
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
+                             capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).copy()
+
+    a = np.zeros(int(SR * (END + 0.5)))
+
+    def add(x, t0, g=1.0):
+        i = int(t0 * SR)
+        e = min(len(a), i + len(x))
+        a[i:e] += g * x[:e - i]
+
+    def tone(f, dur, vol, decay=6):
+        tt = np.arange(int(SR * dur)) / SR
+        return vol * np.sin(2 * np.pi * f * tt) * np.exp(-decay * tt) * np.minimum(1, tt * 200)
+
+    rng = np.random.default_rng(5)
+    tt = np.arange(len(a)) / SR
+    # leises Wohnzimmer-Ambiente + Glöckchen-Loop
+    a += 0.01 * np.convolve(rng.standard_normal(len(a)), np.ones(200) / 200, 'same')
+    for k in range(int(END / 1.6)):
+        add(tone(1568 if k % 2 else 1318, 0.6, 0.035, 5), k * 1.6 + 0.3)
+    for t0, t1, kind, d in SHOTS:
+        if d.get('voice'):
+            add(load(os.path.join(VOICE, d['voice'])), t0 + 0.12, 1.0)
+        if d.get('voice2'):
+            add(load(os.path.join(VOICE, d['voice2'])), t0 + d['split'] + 0.05, 1.0)
+        if kind in ('eyes', 'hook'):
+            # Whoosh + dramatischer „Dun-dun“-Stich beim Zoom auf die Augen
+            n = int(SR * 0.35)
+            w = rng.standard_normal(n) * np.sin(np.linspace(0, np.pi, n)) * 0.18
+            add(np.convolve(w, np.ones(30) / 30, 'same'), t0)
+            add(tone(110, 0.9, 0.45, 3) + tone(55, 0.9, 0.35, 3), t0 + 0.2)
+            if d['beat'] == 'suess':
+                for k in range(3):
+                    add(tone(1760 + 220 * k, 0.4, 0.15, 8), t0 + 0.4 + k * 0.12)
+    add(tone(1046, 0.8, 0.3, 4) + tone(1568, 0.8, 0.18, 4), END_CARD)
+    a = np.tanh(a * 1.1) * 0.9
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((a * 32767).astype(np.int16).tobytes())
 
 
 # ------------------------------------------------------------------ Szene
@@ -343,10 +443,29 @@ def eye_caption(ctx, who, line, lt):
     ctx.save()
     ctx.translate(W / 2, 1330)
     ctx.scale(k, k)
-    lab = 'Oma, mit den Augen:' if who == 'oma' else 'Kevin, mit den Augen:'
+    lab = {'oma': 'Oma', 'ralf': 'Opa', 'kevin': 'Kevin'}[who] + ', mit den Augen:'
     ctext(ctx, lab, 0, -70, 50, (1, 1, 1, 1), stroke=(0.05, 0.03, 0.05, 1), sw=10)
     ctext(ctx, line, 0, 50, 120, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=14, maxw=900)
     ctx.restore()
+
+
+def hook_text(ctx, lt):
+    k = back_out(min(1, lt / 0.25))
+    ctx.save()
+    ctx.translate(W / 2, 330)
+    ctx.scale(k, k)
+    ctext(ctx, 'Wenn Kevin zum 1. Mal', 0, -60, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13, maxw=1000)
+    ctext(ctx, 'seine Freundin mitbringt …', 0, 30, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13,
+          maxw=1000)
+    ctx.restore()
+    if lt > 0.7:
+        k2 = back_out(min(1, (lt - 0.7) / 0.25))
+        ctx.save()
+        ctx.translate(W / 2, 1400)
+        ctx.scale(k2, k2)
+        ctext(ctx, 'Oma sagt alles', 0, -55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=1000)
+        ctext(ctx, 'mit den AUGEN', 0, 55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=1000)
+        ctx.restore()
 
 
 def end_card(ctx, lt):
@@ -354,15 +473,16 @@ def end_card(ctx, lt):
     ctx.save()
     ctx.translate(W / 2, 1290)
     ctx.scale(k, k)
-    rrect(ctx, -440, -170, 880, 340, 40)
+    rrect(ctx, -460, -180, 920, 370, 40)
     ctx.set_source_rgba(0.08, 0.06, 0.12, 0.93)
     ctx.fill_preserve()
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
     ctx.set_line_width(7)
     ctx.stroke()
-    ctext(ctx, 'Welchen Blick hat', 0, -70, 66, (1, 1, 1, 1), maxw=800)
-    ctext(ctx, 'DEINE Oma drauf?', 0, 20, 66, (1, 0.82, 0.2, 1), maxw=800)
-    ctext(ctx, 'Hilfe · süß · nervt?', 0, 110, 42, (0.85, 0.85, 0.9, 1), maxw=800)
+    ctext(ctx, 'Welcher Blick ist', 0, -95, 64, (1, 1, 1, 1), maxw=800)
+    ctext(ctx, 'DEINE Oma?', 0, -10, 76, (1, 0.82, 0.2, 1), maxw=800)
+    ctext(ctx, '1 = Hilfe   2 = süß   3 = nervt', 0, 70, 44, (1, 1, 1, 1), maxw=820)
+    ctext(ctx, 'Schreib die Zahl in die Kommentare!', 0, 130, 36, (0.8, 0.8, 0.88, 1), maxw=820)
     ctx.restore()
 
 
@@ -375,14 +495,21 @@ def draw(t):
         # langsamer Push-in auf den Tisch
         cam = Cam(WIDE.cx, WIDE.cy, WIDE.z * (1 + 0.02 * lt))
         scene(ctx, cam, t, d['beat'], lt)
-        x, face = POS[d['who']]
-        hx, hy = head_world(d['who'])
+        who, say, l0 = d['who'], d['say'], lt
+        if d.get('split') and lt >= d['split']:
+            who, say, l0 = d['who2'], d['say2'], lt - d['split']
+        hx, hy = head_world(who)
         sx, sy = cam.to_screen(hx, hy - 150)
-        k = back_out(min(1, max(0, lt - 0.1) / 0.2))
+        k = back_out(min(1, max(0, l0 - 0.1) / 0.2))
         font(ctx, 44)
-        bw = ctx.text_extents(d['say']).width + 60
+        bw = ctx.text_extents(say).width + 60
         bx = min(max(sx + 160, bw / 2 + 30), W - bw / 2 - 30)
-        bubble(ctx, bx, 640, d['say'], sx + 20, sy - 30, k, 44)
+        bubble(ctx, bx, 640, say, sx + 20, sy - 30, k, 44)
+    elif kind == 'hook':
+        hx, hy = head_world('oma')
+        cam = Cam(hx, hy + 60, 3.0 * (1 + 0.03 * lt))
+        scene(ctx, cam, t, 'hook', lt, close='oma')
+        hook_text(ctx, lt)
     else:
         cam = eyes_cam(d['who'], lt)
         scene(ctx, cam, t, d['beat'], lt, close=d['who'])
@@ -427,9 +554,11 @@ if __name__ == '__main__':
         sys.exit()
     N = int(END * FPS)
     out = os.path.join(BUILD, 'augen-weihnachtstisch.mp4')
+    wav = os.path.join(BUILD, 'audio.wav')
+    build_audio(wav)
     # ohne eigenen Ton (stille Spur), Trend-Sound kommt in TikTok drüber
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
-                           '-r', str(FPS), '-i', '-', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo',
+                           '-r', str(FPS), '-i', '-', '-i', wav,
                            '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p',
                            '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out],
                           stdin=subprocess.PIPE)
