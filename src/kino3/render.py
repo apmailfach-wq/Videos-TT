@@ -44,14 +44,14 @@ CHAPTERS = [
          top='Kein Ton, nur Schwarz-Weiß', bot='Du sitzt nicht vor dem Film. Du bist IM Film.'),
     dict(key='ton', title='DER TON', t=15.0, dur=6.0,
          top='Ein Pianist spielt live daneben', bot='Sound nur für dich, ohne Kopfhörer'),
-    dict(key='snacks', title='SNACKS', t=21.0, dur=6.0,
+    dict(key='snacks', title='SNACKS', t=21.0, dur=7.6,
          top='Bonbons aus der Papiertüte', bot='Geschmack per App, die Drohne liefert'),
-    dict(key='sitz', title='DER SITZ', t=27.0, dur=5.0,
+    dict(key='sitz', title='DER SITZ', t=28.6, dur=5.0,
          top='Harte Holzbank', bot='Der Sitz bewegt sich mit dem Film'),
 ]
 BOT_IN = 2.4                     # unten startet 2,4 s nach oben
-END_T = 32.0
-END = 37.4
+END_T = 33.6
+END = 39.0
 
 
 def segment(t):
@@ -451,8 +451,9 @@ def smoking_cig(t):
     return f
 
 
-def vape(t):
-    """E-Zigarette mit leuchtender LED und Dampfwolke alle ~2,4 s."""
+def vape(t, forced=None, big=1.0):
+    """E-Zigarette mit leuchtender LED und Dampfwolke alle ~2 s.
+    forced: eigene Phase 0..1 für einen einzelnen Riesenzug (big = Größe der Wolke)."""
     def f(ctx):
         ctx.save()
         ctx.translate(36, 8)
@@ -464,7 +465,7 @@ def vape(t):
         rrect(ctx, 30, -4, 40, 8, 4)
         src(ctx, (0.45, 0.5, 0.6, 1))
         ctx.fill()
-        ph = (t % 2.0) / 2.0
+        ph = (t % 2.0) / 2.0 if forced is None else forced
         pull = ph < 0.2
         ell(ctx, 98, 0, 6, 6)
         ctx.set_source_rgba(0.2, 0.95, 1.0, 1.0 if pull else 0.45)
@@ -479,9 +480,9 @@ def vape(t):
         if 0 < q < 1:
             for i in range(6):
                 d = q * (0.7 + 0.15 * i)
-                x = 20 + 220 * d + 20 * math.sin(i * 2.3)
-                y = 10 - 120 * d - 25 * i * d
-                r = 22 + 60 * d + 6 * i
+                x = 20 + 220 * d * big + 20 * math.sin(i * 2.3)
+                y = 10 - (120 * d + 25 * i * d) * big * 1.3
+                r = (22 + 60 * d + 6 * i) * (1 + 0.6 * (big - 1))
                 ell(ctx, x, y, r, r * 0.8)
                 ctx.set_source_rgba(0.95, 0.97, 1.0, 0.8 * (1 - q) ** 0.7)
                 ctx.fill_preserve()
@@ -917,7 +918,10 @@ def bot_snacks(ctx, t, lb):
     neon_seat_row(ctx, 1300, n=4, x0=60, x1=1020, h=260, col=CYAN)
     kx, ky, ks = 360, 1700, 0.86
     got = lb > 2.05
-    if got:
+    CAUGHT = 3.3
+    if lb > CAUGHT + 0.2:
+        kw = dict(expr='laugh', arm_f=(100, 5), hand_f='point', look=(0.9, 0), head_extra=blush(1))
+    elif got:
         kw = dict(expr='laugh', arm_f=(150 + 10 * math.sin(lb * 10), 25), hand_f='open', head_extra=blush(1))
     elif lb > 0:
         kw = dict(expr='grin' if lb < 1.0 else 'amazed', arm_f=(62, 95), hold_f=phone,
@@ -928,9 +932,19 @@ def bot_snacks(ctx, t, lb):
     # Opa duckt sich vor der Drohne
     duck = ss01((lb - 1.0) / 0.3) * (1 - ss01((lb - 1.9) / 0.4))
     rx, ry = 780, 1700 + 15 * duck
-    figure(ctx, RALF, rx, ry, 0.82, face=-1, expr='shock' if duck > 0.2 else 'calm', look=(0.3, -0.9) if duck else (-0.5, 0),
-           blink=blink(t, 0.8), arm_f=(160 if duck > 0.2 else 20, 50), arm_b=(150 if duck > 0.2 else 20, 50),
-           lean=-6 * duck, mouth_item=vape(t), head_extra=sweat(duck, t))
+    if lb < 2.2:
+        okw = dict(expr='shock' if duck > 0.2 else 'calm', look=(0.3, -0.9) if duck else (-0.5, 0),
+                   arm_f=(160 if duck > 0.2 else 20, 50), arm_b=(150 if duck > 0.2 else 20, 50),
+                   lean=-6 * duck, mouth_item=vape(t), head_extra=sweat(duck, t))
+    elif lb < CAUGHT:
+        # Riesenzug
+        okw = dict(expr='smirk', look=(-0.5, -0.3), arm_f=(20, 60), arm_b=(20, 60),
+                   mouth_item=vape(t, forced=(lb - 2.2) / 1.3, big=2.4))
+    else:
+        # erwischt: Vape weg, unschuldig an die Decke gucken
+        okw = dict(expr='nervous', look=(0.6 * math.sin((lb - CAUGHT) * 3), -0.9), arm_f=(15, 30),
+                   arm_b=(-35, 70), head_extra=sweat(1, t))
+    figure(ctx, RALF, rx, ry, 0.82, face=-1, blink=blink(t, 0.8), **okw)
     neon_seat_row(ctx, 1500, n=4, x0=60, x1=1020, h=320, col=MAGENTA)
     neon_light(ctx, MAGENTA, 0.04)
     # Holo-App über dem Handy
@@ -979,6 +993,99 @@ def bot_snacks(ctx, t, lb):
         popcorn_bucket(ctx, 0.9)
         ctx.restore()
         K2.popcorn_burst(ctx, hx + 150, hy - 20, lb - 2.05, spread=0.5, n=24)
+    # Rauchmelder + Robo-Platzanweiser
+    if lb > 1.5:
+        smoke_detector(ctx, 600, 960, t, lb > 2.75)
+    if lb > 2.95:
+        p = ss01((lb - 2.95) / 0.45)
+        robo(ctx, 1220 - 335 * p, 1110 + 10 * math.sin(lb * 4), t, point=ss01((lb - 3.3) / 0.2))
+        bubble(ctx, 620, 1060, 'Rauchen verboten!', 860, 1110, k_in(lb, 3.35), 44)
+
+
+def smoke_detector(ctx, x, y, t, alarm):
+    rrect(ctx, x - 34, y - 6, 68, 16, 6)
+    fs(ctx, C('#d9dde6'), 4)
+    ell(ctx, x, y + 14, 46, 18)
+    fs(ctx, C('#eef1f6'), 4)
+    on = alarm and int(t * 8) % 2 == 0
+    ell(ctx, x, y + 16, 8, 8)
+    ctx.set_source_rgba(1, 0.15, 0.2, 1 if on else 0.35)
+    ctx.fill()
+    if alarm:
+        for k in range(3):
+            p = (t * 2.5 + k / 3) % 1
+            ell(ctx, x, y + 16, 30 + 110 * p, 12 + 50 * p)
+            ctx.set_source_rgba(1, 0.2, 0.25, 0.7 * (1 - p))
+            ctx.set_line_width(5)
+            ctx.stroke()
+        if on:
+            ctx.rectangle(0, BOT_Y, W, H - BOT_Y)
+            ctx.set_source_rgba(1, 0.1, 0.15, 0.07)
+            ctx.fill()
+
+
+def robo(ctx, x, y, t, point=1.0):
+    """Robo-Platzanweiser (neue Figur): schwebende Kapsel mit Visier-Gesicht, zeigt auf den Täter."""
+    ctx.save()
+    ctx.translate(x, y)
+    g = cairo.RadialGradient(0, 200, 5, 0, 200, 110)
+    g.add_color_stop_rgba(0, *CYAN, 0.55)
+    g.add_color_stop_rgba(1, *CYAN, 0)
+    ctx.set_source(g)
+    ell(ctx, 0, 200, 110, 30)
+    ctx.fill()
+    # Zeigearm (nach links zu Opa)
+    ang = math.radians(-10 - 15 * point)
+    ex, ey = -150 * math.cos(ang), 40 + 150 * math.sin(ang)
+    for w, col in ((24, OUT), (14, C('#c9d2e0'))):
+        ctx.move_to(-50, 50)
+        ctx.line_to(ex, ey)
+        src(ctx, col)
+        ctx.set_line_width(w)
+        ctx.stroke()
+    ell(ctx, ex, ey, 20, 20)
+    fs(ctx, C('#ffffff'), 5)
+    ctx.move_to(ex - 10, ey)
+    ctx.line_to(ex - 40, ey - 6)
+    src(ctx, OUT)
+    ctx.set_line_width(14)
+    ctx.stroke()
+    ctx.move_to(ex - 10, ey)
+    ctx.line_to(ex - 40, ey - 6)
+    src(ctx, C('#ffffff'))
+    ctx.set_line_width(7)
+    ctx.stroke()
+    # Körper
+    rrect(ctx, -70, -20, 140, 190, 60)
+    fs(ctx, C('#f4f6fb'), 6)
+    rrect(ctx, -40, 60, 80, 34, 10)
+    src(ctx, C('#1b1f2b'))
+    ctx.fill()
+    stext(ctx, 'KINO', 0, 77, 22, (*CYAN, 1))
+    # Kopf
+    ell(ctx, 0, -70, 80, 66)
+    fs(ctx, C('#f4f6fb'), 6)
+    rrect(ctx, -60, -100, 120, 58, 26)
+    src(ctx, C('#141824'))
+    ctx.fill()
+    for sx in (-1, 1):
+        ell(ctx, sx * 26, -70, 13, 10)
+        ctx.set_source_rgba(1, 0.3, 0.35, 1)
+        ctx.fill()
+        ctx.move_to(sx * 12, -88)
+        ctx.line_to(sx * 42, -96)
+        ctx.set_source_rgba(1, 0.3, 0.35, 1)
+        ctx.set_line_width(5)
+        ctx.stroke()
+    ctx.move_to(0, -136)
+    ctx.line_to(0, -170)
+    src(ctx, OUT)
+    ctx.set_line_width(6)
+    ctx.stroke()
+    on = int(t * 6) % 2 == 0
+    ell(ctx, 0, -176, 12, 12)
+    fs(ctx, (1, 0.2, 0.25, 1) if on else C('#7a1a22'), 4)
+    ctx.restore()
 
 
 # ------------------------------------------------------------------ Kapitel 5: Sitz
@@ -1060,7 +1167,7 @@ def bot_sitz(ctx, t, lb):
         kw = dict(expr='laugh' if int(lb * 2) % 2 == 0 else 'shout', arm_f=(158 + 10 * math.sin(lb * 12), 25),
                   arm_b=(150 + 10 * math.sin(lb * 12 + 1), 25), head_extra=blush(1), hand_f='open')
     else:
-        kw = dict(expr='calm', arm_f=(30, 80), arm_b=(30, 80), mouth_item=vape(t))
+        kw = dict(expr='calm', arm_f=(30, 80), arm_b=(30, 80))
     figure(ctx, RALF, 540, 1665, 0.84, face=1, look=(0, -0.2), blink=blink(t, 0.8), **kw)
     # Sitzfläche + Armlehnen vorne
     rrect(ctx, 320, 1430, 440, 215, 40)
@@ -1124,7 +1231,7 @@ def bot_family(ctx, t, lb, expr='amazed', fy=1690):
                              (RALF, 'ralf', 880, -1)):
         e = expr if not isinstance(expr, dict) else expr[who]
         figure(ctx, st, x, fy, 0.84, face=face, expr=e, look=(0, -0.5), blink=blink(t, 0.4 * len(who)),
-               arm_f=(20, 60), arm_b=(20, 60), mouth_item=vape(t + 0.8) if who == 'ralf' else None)
+               arm_f=(20, 60), arm_b=(20, 60), mouth_item=None)
     neon_seat_row(ctx, fy - 230, n=4, x0=40, x1=1040, h=300, col=MAGENTA)
     neon_light(ctx, CYAN, 0.06)
 

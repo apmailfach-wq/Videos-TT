@@ -142,7 +142,14 @@ def build(path, chapters, bot_in, hook, end_t, end):
             add(env(buzz * 0.09, 0.4, 0.4), b0 + 0.85)
             add(gasp, b0 + 1.0, 0.45, fade=0.8)
             add(tone(300, 0.2, 0.5, 15), b0 + 2.05)
-            add(cheer, b0 + 2.05, 0.6, fade=1.4)
+            add(cheer, b0 + 2.05, 0.6, fade=0.9)
+            # Riesenzug -> Rauchmelder piept -> Robo kommt
+            add(env(noise(1.0, rng, 40) * 0.25, 0.3, 0.5), b0 + 2.45)
+            for i in range(8):
+                add(sm(tone(3200, 0.09, 0.3, 2), tone(3200 * 1.5, 0.09, 0.1, 2)), b0 + 2.75 + i * 0.18)
+            add(env(sweep(300, 700, 0.45, 0.12), 0.05, 0.1), b0 + 2.95)
+            add(gasp, b0 + 3.3, 0.5, fade=0.6)
+            add(laugh, b0 + 3.55, 0.9, fade=1.5)
         elif k == 'sitz':
             for i in range(4):
                 t1 = t0 + 0.3 + i * 0.35
