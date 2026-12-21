@@ -77,3 +77,21 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## anruf-2050-folge-1.mp4 – „ANRUF AUS 2050 – Anruf #1/10“
+
+Hypnotischer Kurzfilm-Look (Schwarz · flüssiges Gold · Türkis-Neon), 29 s, 1080×1920, 30 fps, H.264/AAC.
+Stimme: ElevenLabs „Jones – News Anchor“ (eleven_v4, `assets/anruf2050-folge1-jones.mp3`, 24,7 s), Untertitel Wort für Wort
+nach dem ElevenLabs-Alignment. Alles Wichtige liegt in der TikTok-Sicherheitszone x 60–920, y 200–1440.
+
+Szenen: Handy vibriert → „2050“ aus Partikeln (Anzeigetafel) → Flug über eine Stadt 2050 → Geldscheine zerfallen zu Goldasche →
+Schlüssel löst sich auf / Kasse erlischt → Gesichtsscan „✅ 4,99 € bezahlt“ → Auto ohne Fahrer → Führerschein zersplittert →
+Schwarz + Herzschlag → Person von hinten → Glitch „SIGNAL VERLOREN“ → Pfeil zum Folgen-Button → Outro „Anruf #2 kommt bald…“.
+Fest: Anruf-Fenster oben links, roter Countdown oben mittig, Hook-Text, Sounddesign (Drone, Herzschlag, Funkrauschen, Besetztzeichen).
+
+```bash
+cd src/anruf2050
+python3 sfx.py ../../assets/anruf2050-folge1-jones.mp3   # Sounddesign + Stimme -> build/anruf2050/audio.wav
+python3 render.py preview 1 8 12 21                       # Standbilder mit roter Sicherheitszone
+python3 render.py                                         # rendert ../../anruf-2050-folge-1.mp4
+```
