@@ -153,4 +153,5 @@ Hook: Close-up auf Omas Augen, rote Bänder mit gelber Schrift: „Wenn Kevin zu
 Kevin stellt Lea vor (Stimme Synchro Sam), Lea spricht mit ElevenLabs-Stimme „Lotte“: vegan → Oma: „Hilfe.“ ·
 Rauchen eklig → Opa (mit Kippe): „Die bleibt nicht lang.“ · Abwasch → Oma: „Die ist süß.“ · Mayo ungesund → Oma: „Die nervt.“ ·
 „Wann ziehen wir zusammen?“ → Kevin: „HILFE.“ Ende: „Welcher Blick ist DEINE Oma? 1 = Hilfe, 2 = süß, 3 = nervt“.
+Hintergrund jetzt gemalt-realistisch mit Tiefenunschärfe (`src/augen/scene_bg.py`): Wohnzimmer mit Damast-Tapete, Holzvertäfelung, Fenster mit verschneitem Dorf, Samtvorhängen, Gemälde, Tannenbaum aus Nadeln mit Glanzkugeln, Goldgirlande, funkelnder Lichterkette und Stern; Tisch mit glänzendem Braten, Garnitur, Porzellan, Weingläsern und Kerzenschein.
 Quelle: `src/augen/render.py`, Stimmen in `assets/augen/voice/`. Captions/Hashtags: `posts-kino2-augen.txt`.

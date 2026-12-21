@@ -97,7 +97,7 @@ SNOW = [(random.Random(i).uniform(0, 1), random.Random(i + 50).uniform(0, 1), ra
         for i in range(40)]
 
 
-def room(ctx, t):
+def room_old(ctx, t):
     # Tapete
     ctx.rectangle(-1200, -2200, 2400, 2600)
     lg = cairo.LinearGradient(0, -1600, 0, 0)
@@ -167,7 +167,7 @@ def room(ctx, t):
     fs(ctx, C('#ffd23f'), 5)
 
 
-def table_front(ctx, t, beat):
+def table_front_old(ctx, t, beat):
     # Tischplatte
     ctx.save()
     ctx.translate(0, 110)
@@ -236,6 +236,17 @@ def table_front(ctx, t, beat):
     ell(ctx, POS['lea'][0] + 40, -66, 34, 12, rot=0.2)
     fs(ctx, C('#7cb342'), 4)
     ctx.restore()
+
+
+import scene_bg  # noqa: E402
+
+
+def room(ctx, t):
+    scene_bg.room(ctx, t)
+
+
+def table_front(ctx, t, beat):
+    scene_bg.table_front(ctx, t, beat, POS)
 
 
 # ------------------------------------------------------------------ Posen
@@ -685,6 +696,7 @@ if __name__ == '__main__':
         for a in sys.argv[2:]:
             Image.fromarray(draw(float(a))).save(os.path.join(BUILD, 'stills', f's_{a}.png'))
         sys.exit()
+    scene_bg.get_bg()
     N = int(END * FPS)
     out = os.path.join(BUILD, 'augen-weihnachtstisch.mp4')
     wav = os.path.join(BUILD, 'audio.wav')
