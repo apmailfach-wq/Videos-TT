@@ -32,10 +32,10 @@ LEA = person_style(31, hair_style='bob', hair=C('#8a5530'), lashes=True, top=C('
 
 # Sitzplätze am Tisch (Welt-x, Blickrichtung, Skala)
 SEAT_Y = 330
-S = 0.95
-POS = dict(lea=(-262, 1), kevin=(-80, 1), oma=(145, -1), ralf=(335, -1))
+S = 0.85
+POS = dict(lea=(-215, 1), kevin=(-50, 1), oma=(120, -1), ralf=(282, -1))
 STYLE = dict(lea=LEA, kevin=KEV, oma=OMA, ralf=RALF)
-WIDE = Cam(30, -215, 1.4)
+WIDE = Cam(33, -190, 1.33)
 
 # ------------------------------------------------------------------ Ablauf
 VOICE = os.path.join(ROOT, 'assets', 'augen', 'voice')
@@ -418,7 +418,7 @@ def scene(ctx, cam, t, beat, lt, close=None):
 
 def eyes_cam(who, lt):
     hx, hy = head_world(who)
-    z0, z1 = WIDE.z, 3.0
+    z0, z1 = WIDE.z, 3.05
     k = eo(min(1, lt / 0.22))
     z = z0 + (z1 - z0) * k
     cx = WIDE.cx + (hx - WIDE.cx) * k
@@ -444,8 +444,8 @@ def eye_caption(ctx, who, line, lt):
     ctx.translate(W / 2, 1330)
     ctx.scale(k, k)
     lab = {'oma': 'Oma', 'ralf': 'Opa', 'kevin': 'Kevin'}[who] + ', mit den Augen:'
-    ctext(ctx, lab, 0, -70, 50, (1, 1, 1, 1), stroke=(0.05, 0.03, 0.05, 1), sw=10)
-    ctext(ctx, line, 0, 50, 120, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=14, maxw=900)
+    ctext(ctx, lab, 0, -70, 50, (1, 1, 1, 1), stroke=(0.05, 0.03, 0.05, 1), sw=10, maxw=800)
+    ctext(ctx, line, 0, 50, 120, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=14, maxw=800)
     ctx.restore()
 
 
@@ -454,17 +454,17 @@ def hook_text(ctx, lt):
     ctx.save()
     ctx.translate(W / 2, 330)
     ctx.scale(k, k)
-    ctext(ctx, 'Wenn Kevin zum 1. Mal', 0, -60, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13, maxw=1000)
+    ctext(ctx, 'Wenn Kevin zum 1. Mal', 0, -60, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13, maxw=820)
     ctext(ctx, 'seine Freundin mitbringt …', 0, 30, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13,
-          maxw=1000)
+          maxw=820)
     ctx.restore()
     if lt > 0.7:
         k2 = back_out(min(1, (lt - 0.7) / 0.25))
         ctx.save()
-        ctx.translate(W / 2, 1400)
+        ctx.translate(W / 2, 1360)
         ctx.scale(k2, k2)
-        ctext(ctx, 'Oma sagt alles', 0, -55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=1000)
-        ctext(ctx, 'mit den AUGEN', 0, 55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=1000)
+        ctext(ctx, 'Oma sagt alles', 0, -55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=820)
+        ctext(ctx, 'mit den AUGEN', 0, 55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=820)
         ctx.restore()
 
 
@@ -473,7 +473,7 @@ def end_card(ctx, lt):
     ctx.save()
     ctx.translate(W / 2, 1290)
     ctx.scale(k, k)
-    rrect(ctx, -460, -180, 920, 370, 40)
+    rrect(ctx, -420, -180, 840, 370, 40)
     ctx.set_source_rgba(0.08, 0.06, 0.12, 0.93)
     ctx.fill_preserve()
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
@@ -481,8 +481,8 @@ def end_card(ctx, lt):
     ctx.stroke()
     ctext(ctx, 'Welcher Blick ist', 0, -95, 64, (1, 1, 1, 1), maxw=800)
     ctext(ctx, 'DEINE Oma?', 0, -10, 76, (1, 0.82, 0.2, 1), maxw=800)
-    ctext(ctx, '1 = Hilfe   2 = süß   3 = nervt', 0, 70, 44, (1, 1, 1, 1), maxw=820)
-    ctext(ctx, 'Schreib die Zahl in die Kommentare!', 0, 130, 36, (0.8, 0.8, 0.88, 1), maxw=820)
+    ctext(ctx, '1 = Hilfe   2 = süß   3 = nervt', 0, 70, 44, (1, 1, 1, 1), maxw=760)
+    ctext(ctx, 'Schreib die Zahl in die Kommentare!', 0, 130, 36, (0.8, 0.8, 0.88, 1), maxw=760)
     ctx.restore()
 
 
@@ -501,13 +501,17 @@ def draw(t):
         hx, hy = head_world(who)
         sx, sy = cam.to_screen(hx, hy - 150)
         k = back_out(min(1, max(0, l0 - 0.1) / 0.2))
-        font(ctx, 44)
+        size = 44
+        font(ctx, size)
+        while ctx.text_extents(say).width + 60 > 840 and size > 30:
+            size -= 2
+            font(ctx, size)
         bw = ctx.text_extents(say).width + 60
-        bx = min(max(sx + 160, bw / 2 + 30), W - bw / 2 - 30)
-        bubble(ctx, bx, 640, say, sx + 20, sy - 30, k, 44)
+        bx = min(max(sx + 160, 120 + bw / 2), W - 120 - bw / 2)
+        bubble(ctx, bx, 640, say, sx + 20, sy - 30, k, size)
     elif kind == 'hook':
         hx, hy = head_world('oma')
-        cam = Cam(hx, hy + 60, 3.0 * (1 + 0.03 * lt))
+        cam = Cam(hx, hy + 55, 3.05 * (1 + 0.03 * lt))
         scene(ctx, cam, t, 'hook', lt, close='oma')
         hook_text(ctx, lt)
     else:

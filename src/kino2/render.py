@@ -101,13 +101,13 @@ def ctext(ctx, s, x, y, size, col, stroke=None, sw=8, maxw=None):
 
 
 def hook_pill(ctx, t):
-    s = '10 Regeln für Weihnachten & Silvester'
-    font(ctx, 46)
+    s = '10 Regeln: Weihnachten & Silvester'
+    font(ctx, 42)
     w = ctx.text_extents(s).width + 70
     rrect(ctx, W / 2 - w / 2, 262, w, 92, 46)
     ctx.set_source_rgba(0.08, 0.06, 0.12, 0.82)
     ctx.fill()
-    ctext(ctx, s, W / 2, 307, 46, (1, 1, 1, 1))
+    ctext(ctx, s, W / 2, 307, 42, (1, 1, 1, 1), maxw=780)
 
 
 # ------------------------------------------------------------------ Leinwand-Shot
@@ -398,11 +398,15 @@ def cigarette(ctx):
 
 
 def bubble(ctx, x, y, txt, tail_x, tail_y, k=1.0, size=46, col=(1, 1, 1)):
-    """Sprechblase in Bildschirmkoordinaten."""
+    """Sprechblase in Bildschirmkoordinaten (bleibt in der TikTok-Safe-Zone)."""
     if k <= 0.01:
         return
     font(ctx, size)
+    while ctx.text_extents(txt).width + 60 > 820 and size > 30:
+        size -= 2
+        font(ctx, size)
     w = ctx.text_extents(txt).width + 60
+    x = min(max(x, 125 + w / 2), W - 125 - w / 2)
     h = size + 44
     ctx.save()
     ctx.translate(x, y)
@@ -688,15 +692,15 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
         ctx.fill()
     seat_row(ctx, -300, 0.95, n=5, x0=-620, x1=620)
     # Hauptfiguren (sitzen: tief, stehen: hoch)
-    for who, st, x, face in (('oma', OMA, -300, 1), ('kevin', KEV, -100, 1), ('tante', TANTE, 100, -1),
-                             ('ralf', RALF, 300, -1)):
+    for who, st, x, face in (('oma', OMA, -258, 1), ('kevin', KEV, -86, 1), ('tante', TANTE, 86, -1),
+                             ('ralf', RALF, 258, -1)):
         d = main_kw(who, kind, lt, t)
         up = d.pop('up')
         face = d.pop('face', face)
-        y = 330 - up * 300
+        y = 290 - up * 280
         if who == 'ralf' and kind != 'ralf' and 'mouth_item' not in d:
             d['mouth_item'] = cigarette
-        figure(ctx, st, x, y, 0.95, face=face, blink=blink(t, 0.3 * len(who)), **d)
+        figure(ctx, st, x, y, 0.86, face=face, blink=blink(t, 0.3 * len(who)), **d)
         if who == 'ralf' and kind == 'ralf':
             # Kippe fällt aus dem Mund
             ctx.save()
@@ -715,13 +719,13 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
         # Kiste lugt hinter Opa hervor und wird hektisch weggeschoben
         push = min(1, max(0, lt - 0.9) / 0.5)
         ctx.save()
-        ctx.translate(205 + 40 * push, -150 + 320 * push * push)
+        ctx.translate(172 + 40 * push, -150 + 320 * push * push)
         ctx.rotate(0.08 + 0.3 * push)
         boeller_box(ctx, 0.85)
         ctx.restore()
     if kind == 'intro':
         ctx.save()
-        ctx.translate(430, 30)
+        ctx.translate(372, 30)
         ctx.rotate(-0.06)
         saw(ctx, 1.15)
         ctx.restore()
@@ -729,7 +733,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0, kind=None):
         # Säge rutscht Opa aus der Hand und fällt hinter die Sessel
         fall = max(0.0, lt - 0.45)
         ctx.save()
-        ctx.translate(430 + 60 * fall, 30 + 1800 * fall * fall)
+        ctx.translate(372 + 60 * fall, 30 + 1800 * fall * fall)
         ctx.rotate(-0.06 + 2.4 * min(fall, 0.5))
         saw(ctx, 1.15)
         ctx.restore()
@@ -790,8 +794,8 @@ def intro_text(ctx, lt):
     ctx.translate(W / 2, 520)
     ctx.scale(k, k)
     ctext(ctx, '10 Regeln für', 0, -110, 84, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=14)
-    ctext(ctx, 'WEIHNACHTEN', 0, 0, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=980)
-    ctext(ctx, '& SILVESTER', 0, 115, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=980)
+    ctext(ctx, 'WEIHNACHTEN', 0, 0, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
+    ctext(ctx, '& SILVESTER', 0, 115, 112, (1, 0.84, 0.2, 1), stroke=(0.06, 0.03, 0.08, 1), sw=16, maxw=820)
     ctx.restore()
     if lt > 0.6:
         k2 = back_out(min(1, (lt - 0.6) / 0.25))
@@ -799,7 +803,7 @@ def intro_text(ctx, lt):
         ctx.translate(W / 2, 800)
         ctx.scale(k2, k2)
         ctext(ctx, 'Opa bricht gleich zwei davon …', 0, 0, 52, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=10,
-              maxw=960)
+              maxw=820)
         ctx.restore()
 
 
@@ -808,15 +812,15 @@ def end_card(ctx, t, lt):
     ctx.save()
     ctx.translate(W / 2, 1010)
     ctx.scale(k, k)
-    rrect(ctx, -440, -170, 880, 340, 40)
+    rrect(ctx, -410, -170, 820, 340, 40)
     ctx.set_source_rgba(0.08, 0.06, 0.12, 0.93)
     ctx.fill_preserve()
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
     ctx.set_line_width(7)
     ctx.stroke()
-    ctext(ctx, 'Welche Nummer', 0, -80, 70, (1, 1, 1, 1), maxw=800)
-    ctext(ctx, 'war neu für dich?', 0, 10, 70, (1, 0.82, 0.2, 1), maxw=800)
-    ctext(ctx, 'Schreib die Zahl (1–10) in die Kommentare!', 0, 105, 38, (0.85, 0.85, 0.9, 1), maxw=800)
+    ctext(ctx, 'Welche Nummer', 0, -80, 70, (1, 1, 1, 1), maxw=740)
+    ctext(ctx, 'war neu für dich?', 0, 10, 70, (1, 0.82, 0.2, 1), maxw=740)
+    ctext(ctx, 'Schreib die Zahl (1–10) in die Kommentare!', 0, 105, 38, (0.85, 0.85, 0.9, 1), maxw=740)
     ctx.restore()
 
 
