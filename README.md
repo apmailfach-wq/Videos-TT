@@ -149,7 +149,7 @@ Tannenbaum im Wald absägen = Diebstahl (Opa lässt die Säge fallen, KLONK) · 
 Böllern nur 31.12. + 1.1. (Buhrufe). Quelle: `src/kino2/` (`python3 render.py`), nutzt `src/kino/lib` und `assets/kino`.
 
 ## augen-weihnachtstisch.mp4 (Trend „Eye trend“, 42 s, mit Stimmen)
-Hook: Close-up auf Omas Augen + „Wenn Kevin zum 1. Mal seine Freundin mitbringt … Oma sagt alles mit den AUGEN“.
+Hook: Close-up auf Omas Augen, rote Bänder mit gelber Schrift: „Wenn Kevin zum 1. Mal seine Freundin mitbringt … Oma sagt alles mit den AUGEN“ + „Warte auf Opas Blick …“. Alle Blicke mit Kamera-Ruck: Oma-Schock (blaue Streifen, Schweiß), Opa-Zornader + Dampf aus den Ohren, Herzchen bei „süß“, Augenrollen bei „nervt“, Kevin-Panik.
 Kevin stellt Lea vor (Stimme Synchro Sam), Lea spricht mit ElevenLabs-Stimme „Lotte“: vegan → Oma: „Hilfe.“ ·
 Rauchen eklig → Opa (mit Kippe): „Die bleibt nicht lang.“ · Abwasch → Oma: „Die ist süß.“ · Mayo ungesund → Oma: „Die nervt.“ ·
 „Wann ziehen wir zusammen?“ → Kevin: „HILFE.“ Ende: „Welcher Blick ist DEINE Oma? 1 = Hilfe, 2 = süß, 3 = nervt“.

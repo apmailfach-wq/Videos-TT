@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'kino'))
 import cairo  # noqa: E402
 from cartoon import C, figure, person_style, fs, ell, rrect, poly, src  # noqa: E402
 from zrender import Cam, eo, back_out, blink, np_view, GRAIN, W, H, FPS  # noqa: E402
-from render import KEV, OMA, RALF, TANTE, ctext, font, bubble, sweat, blush, combine, cigarette  # noqa: E402
+from render import KEV, OMA, RALF, TANTE, ctext, font, bubble, sweat, blush, combine, cigarette, anger_mark  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 BUILD = os.path.join(ROOT, 'build', 'augen')
@@ -41,7 +41,7 @@ WIDE = Cam(33, -190, 1.33)
 VOICE = os.path.join(ROOT, 'assets', 'augen', 'voice')
 # (dauer, art, daten) – Dauer der Sprech-Shots = Länge der ElevenLabs-Aufnahme + Luft
 _PLAN = [
-    (2.6, 'hook', dict(who='oma', beat='hook')),
+    (3.0, 'hook', dict(who='oma', beat='hook')),
     (5.6, 'wide', dict(say='Oma, Opa … das ist Lea!', who='kevin', beat='intro', voice='k1.mp3',
                        say2='Hallo! Freut mich voll!', who2='lea', voice2='l0.mp3', split=3.05)),
     (2.45, 'wide', dict(say='Ich esse übrigens vegan.', who='lea', beat='vegan', voice='l1.mp3')),
@@ -302,44 +302,112 @@ def pose(who, beat, lt, t):
     return d
 
 
+def gloom(amount):
+    """Blaue Schock-Streifen auf der Stirn (Manga-Stil)."""
+    def f(ctx, cx, cy, rx, ry, lw):
+        if amount <= 0.02:
+            return
+        g = cairo.LinearGradient(0, cy - ry, 0, cy - ry * 0.2)
+        g.add_color_stop_rgba(0, 0.25, 0.35, 0.85, 0.55 * amount)
+        g.add_color_stop_rgba(1, 0.25, 0.35, 0.85, 0.0)
+        ell(ctx, cx, cy - ry * 0.45, rx * 0.8, ry * 0.5)
+        ctx.set_source(g)
+        ctx.fill()
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        for k in range(5):
+            x = cx - rx * 0.4 + k * rx * 0.2
+            ctx.move_to(x, cy - ry * 0.78)
+            ctx.line_to(x, cy - ry * (0.42 + 0.06 * (k % 2)))
+        src(ctx, (0.2, 0.25, 0.7, 0.8 * amount))
+        ctx.set_line_width(5)
+        ctx.stroke()
+    return f
+
+
+def sparkle(amount, t):
+    """Glitzer + Herzchen um den Kopf."""
+    def f(ctx, cx, cy, rx, ry, lw):
+        if amount <= 0.02:
+            return
+        for k, (ax, ay) in enumerate(((-1.15, -0.6), (1.1, -0.75), (-1.2, 0.2), (1.2, 0.1))):
+            sc = amount * (0.7 + 0.3 * math.sin(t * 8 + k * 2))
+            x, y = cx + ax * rx, cy + ay * ry
+            heart(ctx, x, y, 22 * sc, (1, 0.3, 0.5, 1)) if k % 2 == 0 else None
+            if k % 2:
+                poly(ctx, [(x, y - 26 * sc), (x + 7 * sc, y - 7 * sc), (x + 26 * sc, y), (x + 7 * sc, y + 7 * sc),
+                           (x, y + 26 * sc), (x - 7 * sc, y + 7 * sc), (x - 26 * sc, y), (x - 7 * sc, y - 7 * sc)])
+                src(ctx, (1, 0.9, 0.3, 1))
+                ctx.fill()
+    return f
+
+
+def _seq(lt, seq):
+    lk = seq[0][1]
+    for tt, v in seq:
+        if lt >= tt:
+            lk = v
+    return lk
+
+
+# Zeitpunkt des Kamera-Rucks pro Blick
+PUNCH = dict(hook=0.05, hilfe=0.45, opa=0.55, nervt=1.25, kevin=0.35)
+
+
 def eye_pose(who, beat, lt, t):
     """Nahaufnahme: nur die Augen sprechen."""
     d = dict(expr='neutral', look=(0, 0), blink=0.0, brow_extra=0.0)
     if beat == 'hilfe':
-        # Augen springen panisch hin und her, Mund lächelt tapfer weiter
-        seq = [(0.0, (0.9, 0)), (0.5, (-0.9, 0)), (0.85, (0.9, 0)), (1.2, (0, -0.2)), (1.7, (-0.9, 0.3)),
-               (2.1, (0, 0))]
-        lk = seq[0][1]
-        for tt, v in seq:
-            if lt >= tt:
-                lk = v
-        d.update(expr='nervous', look=lk, head_extra=sweat(min(1, lt / 0.6), t), brow_extra=6)
+        # erst Schock-Starre, dann Augen springen panisch, Mund lächelt tapfer
+        if lt < 0.45:
+            d.update(expr='surprised', look=(0.9, 0), brow_extra=4)
+        else:
+            k = min(1, (lt - 0.45) / 0.3)
+            lk = _seq(lt, [(0.45, (-0.9, 0)), (0.7, (0.9, 0)), (0.95, (-0.9, 0.2)), (1.2, (0.9, -0.1)),
+                           (1.5, (-0.9, 0.3)), (1.8, (0, -0.3))])
+            d.update(expr='nervous', look=lk, brow_extra=14,
+                     head_extra=combine(sweat(k, t), gloom(k)))
     elif beat == 'suess':
-        bl = 1.0 if 1.2 < lt < 1.32 else 0.0
-        d.update(expr='grin', look=(0.85, 0.15), blink=bl, head_extra=blush(min(1, lt / 0.5)))
+        # Augen werden groß, dann schmilzt sie: Augen zu, rot, Herzchen
+        k = min(1, lt / 0.4)
+        if lt < 0.7:
+            d.update(expr='amazed', look=(0.85, 0.1), brow_extra=6, head_extra=blush(k))
+        else:
+            d.update(expr='laugh', look=(0.85, 0.1), brow_extra=8, lean=4 * math.sin(lt * 4),
+                     head_extra=combine(blush(1.0), sparkle(min(1, (lt - 0.7) / 0.3), t)))
     elif beat == 'nervt':
-        # halb geschlossen, Blick wandert langsam zu Kevin … und bleibt da
-        k = eo(min(1, max(0, (lt - 0.4) / 1.0)))
-        d.update(expr='bored', look=(0.9 - 1.8 * k, 0.0), brow_extra=-4)
+        # großes Augenrollen … dann Todesblick zu Kevin
+        if lt < 0.3:
+            d.update(expr='bored', look=(0.9, 0.0))
+        elif lt < 1.25:
+            a = (lt - 0.3) / 0.95 * math.pi * 1.4
+            d.update(expr='bored', look=(0.9 * math.cos(a), -0.9 * abs(math.sin(a))), brow_extra=8)
+        else:
+            k = min(1, (lt - 1.25) / 0.2)
+            d.update(expr='glare', look=(-0.9, 0.05), brow_extra=-6 * k, head_extra=anger_mark(k))
     elif beat == 'hook':
-        seq = [(0.0, (0.9, 0)), (0.4, (-0.9, 0)), (0.8, (0.9, 0)), (1.2, (-0.9, 0.2)), (1.7, (0.9, 0)),
-               (2.2, (0, -0.2))]
-        lk = seq[0][1]
-        for tt, v in seq:
-            if lt >= tt:
-                lk = v
-        d.update(expr='nervous', look=lk, brow_extra=6)
+        lk = _seq(lt, [(0.0, (0.9, 0)), (0.35, (-0.9, 0)), (0.7, (0.9, 0)), (1.05, (-0.9, 0.2)), (1.45, (0.9, 0)),
+                       (1.9, (0, -0.2)), (2.4, (0.9, 0.1))])
+        squint = lt > 2.4
+        d.update(expr='glare' if squint else 'surprised', look=lk, brow_extra=-4 if squint else 10,
+                 head_extra=sweat(min(1, lt / 0.6), t) if not squint else None)
     elif beat == 'opa':
-        # Kippe im Mundwinkel, Augen verengen sich langsam, Blick klebt an Lea
-        k = eo(min(1, max(0, (lt - 0.3) / 0.8)))
-        d.update(expr='bored' if k > 0.5 else 'calm', look=(0.95, 0.05), brow_extra=-6 * k, mouth_item=cigarette)
+        if lt < 0.55:
+            d.update(expr='shock', look=(0.95, 0.0), brow_extra=6, mouth_item=cigarette)
+        else:
+            k = eo(min(1, (lt - 0.55) / 0.25))
+            pulse = 0.85 + 0.25 * abs(math.sin(lt * 9))
+            tw = 0.06 * math.sin(lt * 70) if 1.2 < lt < 1.5 else 0.0   # Augenzucken
+            d.update(expr='glare', look=(0.95 + tw, 0.05), brow_extra=-8 * k, mouth_item=cigarette,
+                     head_extra=combine(anger_mark(k * pulse), blush(0.9 * k)))
     elif beat == 'kevin':
-        seq = [(0.0, (0.9, 0)), (0.45, (-0.9, 0)), (0.9, (0.9, 0)), (1.3, (-0.9, 0)), (1.7, (0, -0.5))]
-        lk = seq[0][1]
-        for tt, v in seq:
-            if lt >= tt:
-                lk = v
-        d.update(expr='nervous', look=lk, head_extra=sweat(1, t), brow_extra=8)
+        if lt < 0.35:
+            d.update(expr='surprised', look=(0.9, 0), brow_extra=6)
+        else:
+            k = min(1, (lt - 0.35) / 0.3)
+            lk = _seq(lt, [(0.35, (-0.9, 0)), (0.6, (0.9, 0)), (0.85, (-0.9, 0.2)), (1.1, (0.9, 0)),
+                           (1.35, (-0.9, 0)), (1.7, (0, -0.6))])
+            d.update(expr='shock' if lt > 1.7 else 'nervous', look=lk, brow_extra=16,
+                     head_extra=combine(sweat(1, t), gloom(k)))
     return d
 
 
@@ -381,6 +449,15 @@ def build_audio(path):
             w = rng.standard_normal(n) * np.sin(np.linspace(0, np.pi, n)) * 0.18
             add(np.convolve(w, np.ones(30) / 30, 'same'), t0)
             add(tone(110, 0.9, 0.45, 3) + tone(55, 0.9, 0.35, 3), t0 + 0.2)
+            if d['beat'] in ('hilfe', 'nervt', 'kevin'):
+                add(tone(82, 0.6, 0.4, 5) + tone(41, 0.6, 0.3, 5), t0 + PUNCH[d['beat']])
+            if d['beat'] == 'opa':
+                add(tone(70, 0.7, 0.5, 4) + tone(35, 0.7, 0.4, 4), t0 + 0.55)
+                n = int(SR * 1.6)
+                ttn = np.arange(n) / SR
+                hiss = rng.standard_normal(n) * 0.07 * np.minimum(1, ttn / 0.15) * np.exp(-ttn)
+                hiss = hiss - np.convolve(hiss, np.ones(8) / 8, 'same')
+                add(hiss + 0.05 * np.sin(2 * np.pi * (1900 + 300 * ttn) * ttn) * np.exp(-ttn * 1.5), t0 + 0.65)
             if d['beat'] == 'suess':
                 for k in range(3):
                     add(tone(1760 + 220 * k, 0.4, 0.15, 8), t0 + 0.4 + k * 0.12)
@@ -416,7 +493,7 @@ def scene(ctx, cam, t, beat, lt, close=None):
     ctx.restore()
 
 
-def eyes_cam(who, lt):
+def eyes_cam(who, lt, beat=None):
     hx, hy = head_world(who)
     z0, z1 = WIDE.z, 3.05
     k = eo(min(1, lt / 0.22))
@@ -424,7 +501,57 @@ def eyes_cam(who, lt):
     cx = WIDE.cx + (hx - WIDE.cx) * k
     cy = WIDE.cy + (hy + 70 - WIDE.cy) * k
     # leichtes Nachziehen (Handkamera)
-    return Cam(cx + 4 * math.sin(lt * 1.3), cy + 3 * math.sin(lt * 1.7), z * (1 + 0.025 * lt))
+    sh = 0.0
+    tp = PUNCH.get(beat)
+    if tp is not None and lt > tp:
+        z *= 1 + 0.14 * eo(min(1, (lt - tp) / 0.12))
+        sh = 7 * max(0, 1 - (lt - tp) / 0.4)
+    return Cam(cx + 4 * math.sin(lt * 1.3) + sh * math.sin(lt * 90), cy + 3 * math.sin(lt * 1.7) + sh * math.cos(lt * 77),
+               z * (1 + 0.025 * lt))
+
+
+def ear_steam(ctx, cam, lt):
+    hx, hy = head_world('ralf')
+    rx = RALF['head_rx'] * S
+    for side in (-1, 1):
+        for k in range(5):
+            if lt * 1.6 < k / 5:
+                continue
+            ph = (lt * 1.6 + k / 5) % 1
+            wx = hx + side * (rx * 0.98 + ph * 38)
+            wy = hy + 20 - ph * 75 + 6 * math.sin(ph * 9 + k)
+            sx = W / 2 + (wx - cam.cx) * cam.z
+            sy = H / 2 + (wy - cam.cy) * cam.z
+            r = (14 + 30 * ph) * cam.z / 3
+            a = 0.95 * (1 - ph ** 2)
+            ell(ctx, sx, sy, r, r)
+            src(ctx, (0.97, 0.97, 1, a))
+            ctx.fill_preserve()
+            src(ctx, (0.45, 0.45, 0.52, a))
+            ctx.set_line_width(5)
+            ctx.stroke()
+
+
+def red_band(ctx, y, h, rot, lines, size, col=(1, 0.86, 0.1, 1), k=1.0, gap=None):
+    gap = gap or size * 1.05
+    ctx.save()
+    ctx.translate(W / 2, y)
+    ctx.rotate(rot)
+    ctx.scale(k, k)
+    ctx.rectangle(-W, -h / 2 + 10, 2 * W, h)          # Schatten
+    src(ctx, (0, 0, 0, 0.35))
+    ctx.fill()
+    ctx.rectangle(-W, -h / 2, 2 * W, h)
+    src(ctx, (0.84, 0.08, 0.12, 1))
+    ctx.fill()
+    for yy in (-h / 2 + 7, h / 2 - 7):                 # gelbe Kanten
+        ctx.rectangle(-W, yy - 3, 2 * W, 6)
+        src(ctx, (1, 0.86, 0.1, 1))
+        ctx.fill()
+    y0 = -(len(lines) - 1) * gap / 2
+    for i, ln in enumerate(lines):
+        ctext(ctx, ln, 0, y0 + i * gap, size, col, stroke=(0.25, 0.0, 0.02, 1), sw=size * 0.14, maxw=820)
+    ctx.restore()
 
 
 def pill(ctx, s, y, size=50, bg=(0.08, 0.06, 0.12, 0.85), col=(1, 1, 1, 1)):
@@ -450,21 +577,22 @@ def eye_caption(ctx, who, line, lt):
 
 
 def hook_text(ctx, lt):
-    k = back_out(min(1, lt / 0.25))
-    ctx.save()
-    ctx.translate(W / 2, 330)
-    ctx.scale(k, k)
-    ctext(ctx, 'Wenn Kevin zum 1. Mal', 0, -60, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13, maxw=820)
-    ctext(ctx, 'seine Freundin mitbringt …', 0, 30, 70, (1, 1, 1, 1), stroke=(0.06, 0.03, 0.08, 1), sw=13,
-          maxw=820)
-    ctx.restore()
-    if lt > 0.7:
-        k2 = back_out(min(1, (lt - 0.7) / 0.25))
+    k = back_out(min(1, lt / 0.22))
+    red_band(ctx, 420, 310, -0.035, ['WENN KEVIN', 'ZUM 1. MAL SEINE', 'FREUNDIN MITBRINGT …'], 84, k=k, gap=92)
+    if lt > 0.8:
+        k2 = back_out(min(1, (lt - 0.8) / 0.22))
+        red_band(ctx, 1370, 260, 0.035, ['OMA SAGT ALLES', 'MIT DEN AUGEN'], 104, k=k2, gap=112)
+    if lt > 1.8:
+        k3 = back_out(min(1, (lt - 1.8) / 0.2))
         ctx.save()
-        ctx.translate(W / 2, 1360)
-        ctx.scale(k2, k2)
-        ctext(ctx, 'Oma sagt alles', 0, -55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=820)
-        ctext(ctx, 'mit den AUGEN', 0, 55, 96, (1, 0.84, 0.2, 1), stroke=(0.08, 0.04, 0.02, 1), sw=15, maxw=820)
+        ctx.translate(W / 2, 1160)
+        ctx.scale(k3, k3)
+        font(ctx, 58)
+        tw = ctx.text_extents('Warte auf Opas Blick …').width + 60
+        rrect(ctx, -tw / 2, -50, tw, 100, 50)
+        src(ctx, (0.06, 0.04, 0.08, 0.85))
+        ctx.fill()
+        ctext(ctx, 'Warte auf Opas Blick …', 0, 0, 58, (1, 1, 1, 1), stroke=(0.05, 0.03, 0.05, 1), sw=11, maxw=820)
         ctx.restore()
 
 
@@ -515,7 +643,7 @@ def draw(t):
         scene(ctx, cam, t, 'hook', lt, close='oma')
         hook_text(ctx, lt)
     else:
-        cam = eyes_cam(d['who'], lt)
+        cam = eyes_cam(d['who'], lt, d['beat'])
         scene(ctx, cam, t, d['beat'], lt, close=d['who'])
         # Kino-Balken für den Close-up
         bar = 150 * eo(min(1, lt / 0.2))
@@ -523,6 +651,8 @@ def draw(t):
         ctx.rectangle(0, H - bar, W, bar)
         src(ctx, (0, 0, 0, 1))
         ctx.fill()
+        if d['beat'] == 'opa' and lt > 0.65:
+            ear_steam(ctx, cam, lt - 0.65)
         if d['beat'] == 'suess':
             for k in range(6):
                 ph = (lt * 0.6 + k / 6) % 1
@@ -531,8 +661,7 @@ def draw(t):
         if t < END_CARD:
             eye_caption(ctx, d['who'], d['line'], lt)
     if kind == 'wide':
-        pill(ctx, 'Kevin bringt zum 1. Mal', 280, 46)
-        pill(ctx, 'seine Freundin mit', 370, 46)
+        red_band(ctx, 330, 150, -0.02, ['KEVIN BRINGT ZUM 1. MAL', 'SEINE FREUNDIN MIT'], 46, gap=56)
     if t >= END_CARD:
         end_card(ctx, t - END_CARD)
     vg = cairo.RadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1250)
