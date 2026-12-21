@@ -15,6 +15,7 @@ SR = 48000
 N = int(DUR * SR)
 T = np.arange(N) / SR
 rng = np.random.default_rng(7)
+D = 5.9   # dream insert after 16.7 s (see splice.py)
 BUILD = ROOT / "build" / "anruf2050"
 
 
@@ -60,8 +61,8 @@ def build_bed():
              + 0.3 * np.sin(2 * np.pi * 82.4 * T * (1 + 0.002 * np.sin(2 * np.pi * 0.07 * T))))
     air = lowpass(rng.normal(0, 1, N), 220) * 0.6
     dr = (drone * 0.22 + air * 0.25) * lfo
-    dr *= np.clip(T / 1.2, 0, 1) * np.clip((27.5 - T) / 1.5, 0.15, 1)
-    dr *= 1 - 0.5 * window(20.2, 22.5)
+    dr *= np.clip(T / 1.2, 0, 1) * np.clip((27.5 + D - T) / 1.5, 0.15, 1)
+    dr *= 1 - 0.5 * window(20.2 + D, 22.5 + D)
     L += dr
     R += dr * 0.95
     # --- phone vibration at the start (0–1.5 s) and softly again at the end
@@ -69,7 +70,7 @@ def build_bed():
         g = window(t0, t1, 0.01, 0.01) * ((T % 0.6) < 0.42)
         b = np.sign(np.sin(2 * np.pi * 155 * T)) * 0.5 + np.sin(2 * np.pi * 310 * T) * 0.3
         return lowpass(b, 900) * g * vol
-    v = buzz(0.0, 1.5, 0.22) + buzz(25.4, 25.75, 0.07) + buzz(27.0, 27.35, 0.06)
+    v = buzz(0.0, 1.5, 0.22) + buzz(25.4 + D, 25.75 + D, 0.07) + buzz(27.0 + D, 27.35 + D, 0.06)
     L += v
     R += v
     # --- tap on 'Annehmen' + gold flash whoosh
@@ -99,8 +100,9 @@ def build_bed():
     L += sh
     R += sh * 0.9
     # --- heartbeat 17–18 s
-    for tb in (17.0, 17.18, 17.72, 17.9):
-        amp = 0.55 if tb in (17.0, 17.72) else 0.38
+    for tb0 in (17.0, 17.18, 17.72, 17.9):
+        tb = tb0 + D
+        amp = 0.55 if tb0 in (17.0, 17.72) else 0.38
         hb = np.sin(2 * np.pi * 52 * (T - tb)) * env(tb, 0.008, 0.16) * amp
         hb += lowpass(rng.normal(0, 1, N), 120) * env(tb, 0.005, 0.08) * amp * 0.6
         L += hb
@@ -110,18 +112,41 @@ def build_bed():
     crack = (rng.random(N) < 0.0009) * rng.normal(0, 6, N)
     crack = bandpass(crack, 500, 8000)
     gate = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 7.3 * T) + np.sin(2 * np.pi * 3.1 * T))
-    stw = window(19.9, 22.5, 0.3, 0.2) * gate * 0.13 + window(22.5, 24.9, 0.01, 0.3) * 0.05
+    stw = window(19.9 + D, 22.5 + D, 0.3, 0.2) * gate * 0.13 + window(22.5 + D, 24.9 + D, 0.01, 0.3) * 0.05
     L += (st + crack) * stw
     R += (st * 0.9 + crack) * stw
-    whine = np.sin(2 * np.pi * (950 + 300 * np.sin(2 * np.pi * 0.8 * T)) * T) * window(20.4, 22.3, 0.2, 0.2) * 0.03
+    whine = np.sin(2 * np.pi * (950 + 300 * np.sin(2 * np.pi * 0.8 * T)) * T) * window(20.4 + D, 22.3 + D, 0.2, 0.2) * 0.03
     L += whine
     R += whine
     # --- German busy tone (425 Hz, 480 ms on / 480 ms off) from 24.9 s
-    on = ((T - 24.9) % 0.96 < 0.48) & (T >= 24.9) & (T < 24.9 + 0.96 * 3)
+    tb = 24.9 + D
+    on = ((T - tb) % 0.96 < 0.48) & (T >= tb) & (T < tb + 0.96 * 3)
     busy = np.sin(2 * np.pi * 425 * T) * on * 0.14
     busy = lowpass(busy, 3400)
     L += busy
     R += busy
+    # --- dream insert: flash whoosh, dreamy shimmer pad, REC blip, play click, soft projector rattle
+    tb = 16.7
+    sweep = bandpass(rng.normal(0, 1, N), 300, 6000) * env(tb - 0.35, 0.33, 0.45) * 0.16
+    L += sweep
+    R += sweep * 0.8
+    pw = window(16.8, 22.6, 0.8, 0.6)
+    trem = 0.7 + 0.3 * np.sin(2 * np.pi * 0.5 * T)
+    pad = sum(np.sin(2 * np.pi * f * T + k) for k, f in enumerate((220.0, 277.2, 329.6, 440.0, 554.4)))
+    pad = lowpass(pad, 1800) * pw * trem * 0.035
+    sparkle = bandpass(rng.normal(0, 1, N), 5000, 12000) * pw * (0.5 + 0.5 * np.sin(2 * np.pi * 0.9 * T)) * 0.03
+    L += pad + sparkle
+    R += pad * 0.9 + sparkle
+    for tr, f in ((16.95, 1320), (17.15, 1320)):
+        blip = np.sin(2 * np.pi * f * T) * env(tr, 0.003, 0.02, 1.0, 0.02, 0.05) * 0.08
+        L += blip
+        R += blip
+    click = bandpass(rng.normal(0, 1, N), 1500, 6000) * env(19.2, 0.001, 0.03) * 0.25
+    L += click
+    R += click
+    rattle = bandpass(rng.normal(0, 1, N), 800, 4000) * (np.sin(2 * np.pi * 24 * T) > 0.6) * window(21.0, 22.5, 0.3, 0.4) * 0.05
+    L += rattle
+    R += rattle
     return np.stack([L, R], 1)
 
 

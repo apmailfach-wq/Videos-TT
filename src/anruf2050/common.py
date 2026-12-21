@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 W, H, FPS = 1080, 1920, 30
-DUR = 29.0
+DUR = 34.9  # 29 s + 5.9 s dream insert
 
 # TikTok safe zone
 SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 60, 920, 200, 1440

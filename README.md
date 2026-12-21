@@ -80,18 +80,21 @@ python3 render.py preview 5 30 # Standbilder
 
 ## anruf-2050-folge-1.mp4 – „ANRUF AUS 2050 – Anruf #1/10“
 
-Hypnotischer Kurzfilm-Look (Schwarz · flüssiges Gold · Türkis-Neon), 29 s, 1080×1920, 30 fps, H.264/AAC.
-Stimme: ElevenLabs „Jones – News Anchor“ (eleven_v4, `assets/anruf2050-folge1-jones.mp3`, 24,7 s), Untertitel Wort für Wort
-nach dem ElevenLabs-Alignment. Alles Wichtige liegt in der TikTok-Sicherheitszone x 60–920, y 200–1440.
+Hypnotischer Kurzfilm-Look (Schwarz · flüssiges Gold · Türkis-Neon), 34,9 s, 1080×1920, 30 fps, H.264/AAC.
+Stimme: ElevenLabs „Jones – News Anchor“ (eleven_v4). `splice.py` setzt den Zusatz-Fakt `assets/insert-traeume.mp3`
+hinter „…Führerschein.“ in `assets/anruf2050-folge1-jones.mp3` ein → `assets/anruf2050-folge1-jones-v2.mp3` (30,5 s).
+Untertitel Wort für Wort nach dem ElevenLabs-Alignment. Alles Wichtige liegt in der TikTok-Sicherheitszone x 60–920, y 200–1440.
 
 Szenen: Handy vibriert → „2050“ aus Partikeln (Anzeigetafel) → Flug über eine Stadt 2050 → Geldscheine zerfallen zu Goldasche →
 Schlüssel löst sich auf / Kasse erlischt → Gesichtsscan „✅ 4,99 € bezahlt“ → Auto ohne Fahrer → Führerschein zersplittert →
+**Träume werden nachts aufgenommen und morgens wie ein Film angeschaut** (Schläfer, Lichtstrom, Hologramm-Film mit Wal) →
 Schwarz + Herzschlag → Person von hinten → Glitch „SIGNAL VERLOREN“ → Pfeil zum Folgen-Button → Outro „Anruf #2 kommt bald…“.
 Fest: Anruf-Fenster oben links, roter Countdown oben mittig, Hook-Text, Sounddesign (Drone, Herzschlag, Funkrauschen, Besetztzeichen).
 
 ```bash
 cd src/anruf2050
-python3 sfx.py ../../assets/anruf2050-folge1-jones.mp3   # Sounddesign + Stimme -> build/anruf2050/audio.wav
+python3 splice.py                                         # Traum-Satz in die Stimme einsetzen
+python3 sfx.py ../../assets/anruf2050-folge1-jones-v2.mp3  # Sounddesign + Stimme -> build/anruf2050/audio.wav
 python3 render.py preview 1 8 12 21                       # Standbilder mit roter Sicherheitszone
 python3 render.py                                         # rendert ../../anruf-2050-folge-1.mp4
 ```

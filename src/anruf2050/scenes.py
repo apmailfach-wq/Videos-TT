@@ -839,3 +839,125 @@ def build_all():
     build_car()
     build_licence()
     build_person()
+    build_dream()
+
+
+# ================================================================== insert: dreams recorded at night, watched like a film
+def build_dream():
+    ss = 2
+    # sleeper (profile, lying on the back, head left, body under a blanket to the right)
+    w, h = 1000, 520
+    S_ = lambda *v: tuple(int(x * ss) for x in v)
+    im = Image.new("RGBA", (w * ss, h * ss))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle(S_(40, 250, 520, 430), 90 * ss, fill=(52, 62, 88, 255))          # pillow
+    d.rounded_rectangle(S_(400, 210, 1060, 560), 150 * ss, fill=(30, 40, 66, 255))       # blanket
+    for k in range(5):
+        d.arc(S_(450 + k * 110, 230, 700 + k * 110, 520), 200, 300, fill=(46, 58, 92, 255), width=5 * ss)
+    d.ellipse(S_(160, 120, 440, 340), fill=(22, 22, 30, 255))                            # head
+    d.polygon([S_(305, 128), S_(322, 98), S_(342, 126)], fill=(22, 22, 30, 255))         # nose
+    d.ellipse(S_(336, 126, 408, 196), fill=(22, 22, 30, 255))                            # chin
+    d.rounded_rectangle(S_(380, 170, 520, 280), 50 * ss, fill=(22, 22, 30, 255))         # neck -> blanket
+    d.chord(S_(150, 112, 300, 336), 90, 270, fill=(18, 16, 22, 255))                     # hair
+    d.arc(S_(250, 128, 296, 150), 0, 180, fill=(120, 200, 210, 255), width=3 * ss)       # closed eye
+    im = im.resize((w, h), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32)
+    al = a[..., 3] / 255
+    inner = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+    rim = np.clip(al - inner, 0, 1) * 2.2
+    yy = np.mgrid[0:h, 0:w][0].astype(np.float32)
+    rim *= np.clip(1.1 - yy / h * 1.6, 0, 1)
+    a[..., :3] += rim[..., None] * np.array(TEAL, np.float32) * 0.8
+    A["sleeper"] = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+    # whale silhouette for the dream film
+    ww, wh = 420, 180
+    wm = Image.new("RGBA", (ww * ss, wh * ss))
+    d = ImageDraw.Draw(wm)
+    d.ellipse(S_(60, 40, 330, 150), fill=(18, 40, 60, 255))
+    d.polygon([S_(300, 80), S_(400, 20), S_(380, 95), S_(410, 160), S_(300, 115)], fill=(18, 40, 60, 255))
+    d.polygon([S_(170, 120), S_(150, 175), S_(220, 130)], fill=(18, 40, 60, 255))
+    d.ellipse(S_(100, 70, 112, 82), fill=(255, 230, 170, 255))
+    for k in range(6):
+        d.line(S_(80 + k * 22, 120, 120 + k * 22, 140), fill=(40, 80, 100, 255), width=3 * ss)
+    A["whale"] = wm.resize((ww, wh), Image.LANCZOS)
+    rng = np.random.default_rng(23)
+    clouds = []
+    for k in range(9):
+        cw, ch = int(rng.integers(160, 320)), int(rng.integers(50, 90))
+        c = Image.new("RGBA", (cw + 60, ch + 60))
+        cd = ImageDraw.Draw(c)
+        for j in range(5):
+            ox = rng.integers(0, cw - ch)
+            cd.ellipse((30 + ox, 30 + rng.integers(0, ch // 2), 30 + ox + ch, 30 + ch), fill=(255, 225, 190, 200))
+        clouds.append((blur(c, 8), rng.random(), 0.15 + rng.random() * 0.7, 0.3 + rng.random() * 0.7))
+    A["clouds"] = clouds
+
+
+def dream_film(fw, fh, lt):
+    """The dream itself: a whale gliding through golden clouds at sunset."""
+    img = vgradient(fw, fh, [(0, (40, 20, 70)), (0.45, (240, 140, 70)), (0.62, (255, 210, 130)), (0.64, (20, 90, 110)), (1, (6, 30, 44))])
+    paste_c(img, glow_sprite(int(fh * 0.9), (255, 230, 160), 1.6, 0.8), fw * 0.62, fh * 0.6, 1, 0.9)
+    for c, x0, y0, sp in A["clouds"]:
+        x = ((x0 + lt * 0.05 * sp) % 1.3 - 0.15) * fw
+        paste_c(img, c, x, y0 * fh * 0.75, fw / 760, 0.9)
+    wx = lerp(-0.15, 1.1, (lt + 1.0) / 7.0) * fw
+    wy = fh * 0.36 + math.sin(lt * 1.6) * fh * 0.04
+    paste_c(img, A["whale"], wx, wy, fw / 900, 1, rot=math.sin(lt * 1.6) * 4)
+    arr = np.asarray(img).astype(np.float32)
+    arr[::4, :, :3] *= 0.82                                   # hologram scanlines
+    arr[..., :3] = arr[..., :3] * 0.85 + np.array([0, 40, 45]) * 0.15
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+
+
+def s_dream(lt):
+    img = vgradient(W, H, [(0, (2, 4, 12)), (0.5, (8, 14, 34)), (1, (2, 2, 6))])
+    paste_c(img, glow_sprite(1200, (40, 60, 140), 1.6), 760, 420, 1, 0.5)     # moonlight
+    up = ease_io(seg(lt, 2.0, 3.0))                                            # phase 2: watch it like a film
+    # sleeper slides down out of frame in phase 2
+    sy = lerp(1080, 1700, up)
+    paste_c(img, A["sleeper"], CX + 40, sy, 1.0, 1 - 0.85 * up)
+    # screen geometry
+    fw = int(lerp(560, 730, up))
+    fh = int(fw * 0.6)
+    scx, scy = CX, lerp(610, 760, up)
+    appear = ease_out(seg(lt, 0.15, 0.7))
+    # dream stream from the forehead into the screen
+    hx, hy = CX + 40 - 500 + 310, sy - 260 + 80
+    if appear > 0 and up < 0.98:
+        for i in range(70):
+            u = (i / 70 + lt * 0.55) % 1
+            p0, p1, p2 = (hx, hy), (hx - 220, (hy + scy) / 2), (scx, scy + fh / 2)
+            x = (1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0] + math.sin(i * 1.7 + lt * 3) * 18
+            y = (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]
+            col = GOLD if i % 3 else TEAL
+            paste_c(img, glow_sprite(10 + (i % 4) * 5, col, 1.6, 0.6), x, y, 1, appear * (1 - up) * math.sin(u * math.pi))
+    if appear > 0:
+        film = dream_film(fw, fh, lt)
+        fr = Image.new("RGBA", (fw + 120, fh + 120))
+        fr.alpha_composite(film, (60, 60))
+        fd = ImageDraw.Draw(fr)
+        fd.rounded_rectangle((56, 56, 64 + fw, 64 + fh), 18, outline=TEAL + (255,), width=4)
+        if up < 0.5:   # recording
+            if (lt * 2) % 1 < 0.6:
+                fd.ellipse((84, 82, 108, 106), fill=(255, 50, 60, 255))
+            fd.text((118, 94), "REC  03:14", font=font(F_BOLD, 26), fill=(255, 255, 255, 230), anchor="lm")
+        if up > 0:     # playback bar + play icon flash
+            prog = seg(lt, 2.4, 5.9)
+            fd.rectangle((80, 40 + fh, 80 + (fw - 40) * prog, 46 + fh), fill=GOLD + (255,))
+            pa = fade(lt, 2.5, 3.5, 0.15, 0.4)
+            if pa > 0:
+                cx, cy = 60 + fw / 2, 60 + fh / 2
+                fd.ellipse((cx - 60, cy - 60, cx + 60, cy + 60), fill=(0, 0, 0, int(140 * pa)), outline=(255, 255, 255, int(255 * pa)), width=4)
+                fd.polygon([(cx - 18, cy - 30), (cx - 18, cy + 30), (cx + 32, cy)], fill=(255, 255, 255, int(255 * pa)))
+        # film-strip perforations for 'wie einen Film'
+        fs = ease_out(seg(lt, 4.3, 4.8))
+        if fs > 0:
+            for x in range(70, fw + 50, 34):
+                for y in (24, fh + 80):
+                    fd.rounded_rectangle((x, y, x + 18, y + 16), 4, fill=(255, 225, 160, int(230 * fs)))
+        paste_c(img, glowed(fr, 18, 0.8, TEAL), scx, scy, 1, appear)
+        # caption under the screen
+        if up > 0.3:
+            m = text_mask("TRAUM · 21.12.2050 · 03:14 UHR", font(F_UNB_B, 24), 10)
+            paste_c(img, fill_mask(m, (150, 240, 235)), scx, scy + fh / 2 + 70, 1, seg(up, 0.3, 1.0))
+    return cam(img, 1.04 + 0.05 * seg(lt, 0, 5.9), rot=lerp(-1.0, 1.0, seg(lt, 0, 5.9)), cx=CX, cy=760)

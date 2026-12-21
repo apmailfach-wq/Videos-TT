@@ -33,9 +33,27 @@ WORDS = [("Hallo?", 0.08), ("Hörst", 0.72), ("du", 1.00), ("mich?", 1.08),
          ("Die", 20.22), ("Verbindung…", 20.32), ("wird", 21.12), ("schwächer…", 21.32),
          ("Folge", 22.38), ("diesem", 22.69), ("Kanal.", 22.92),
          ("Dann", 23.68), ("rufe", 23.84), ("ich", 24.08), ("wieder", 24.24), ("an.", 24.48)]
-CHUNK_SIZES = [4, 7, 5, 3, 7, 2, 2, 5, 3, 5, 3, 6, 4, 3, 5]
-KEYWORDS = {"2050", "Bargeld", "Gesicht", "Führerschein", "Wichtigste"}
-SUB_END = 24.9
+# --- insert: "Deine Träume nimmst du nachts auf. Und morgens schaust du sie an… wie einen Film." (see splice.py)
+INS0, D = 16.70, 5.90
+INS1 = INS0 + D
+DREAM = [("Deine", 0.144), ("Träume", 0.40), ("nimmst", 0.773), ("du", 1.04), ("nachts", 1.227), ("auf.", 1.52),
+         ("Und", 2.40), ("morgens", 2.64), ("schaust", 3.04), ("du", 3.32), ("sie", 3.44), ("an…", 3.60),
+         ("wie", 4.40), ("einen", 4.64), ("Film.", 4.96)]
+_k = next(i for i, (_, tt) in enumerate(WORDS) if tt >= INS0)
+WORDS = (WORDS[:_k] + [(w, round(INS0 + 0.15 + tt - 0.10, 3)) for w, tt in DREAM]
+         + [(w, tt + D) for w, tt in WORDS[_k:]])
+CHUNK_SIZES = [4, 7, 5, 3, 7, 2, 2, 5, 3, 5, 6, 6, 3, 3, 6, 4, 3, 5]
+KEYWORDS = {"2050", "Bargeld", "Gesicht", "Führerschein", "Wichtigste", "Träume", "Film"}
+SUB_END = 24.9 + D
+
+
+def old(t):
+    """Map real video time to the original (pre-insert) timeline."""
+    if t < INS0:
+        return t
+    if t < INS1:
+        return INS0 - 0.001
+    return max(t - D, 16.80)
 
 
 def build_chunks():
@@ -118,9 +136,10 @@ def draw_subtitles(layer, t):
 
 
 # ------------------------------------------------------------------ fixed UI
-def timer_value(t):
-    if t < 20.2:
-        return math.ceil(30 - 27 * seg(t, 2.3, 20.2) - 1e-6)
+def timer_value(tr):
+    if tr < 20.2 + D:
+        return math.ceil(30 - 27 * seg(tr, 2.3, 20.2 + D) - 1e-6)
+    t = old(tr)
     if t < 21.4:
         return 3
     if t < 23.0:
@@ -130,11 +149,12 @@ def timer_value(t):
     return 0
 
 
-def draw_timer(layer, t):
+def draw_timer(layer, tr):
+    t = old(tr)
     a = ease_out(seg(t, 2.3, 2.7)) * (1 - seg(t, 25.3, 25.8))
     if a <= 0:
         return
-    v = timer_value(t)
+    v = timer_value(tr)
     jump = 0.0
     for tj in (21.4, 23.0, 24.0):
         if 0 <= t - tj < 0.25:
@@ -150,7 +170,7 @@ def draw_timer(layer, t):
     paste_c(layer, tm, 540, 268, 1 + 0.25 * jump)
 
 
-def draw_call_window(layer, t, glitch_amt=0.0):
+def draw_call_window(layer, t, tr=None):
     if t < 1.95 or t > 25.4:
         return
     app = ease_io(seg(t, 1.95, 2.45))
@@ -178,7 +198,7 @@ def draw_call_window(layer, t, glitch_amt=0.0):
         d.text((acx, acy + 2), "?", font=font(F_BLACK, 40), fill=TEAL + (ca,), anchor="mm")
         d.text((30 + 106, 30 + 44), "Unbekannt", font=font(F_BOLD, 30), fill=(255, 255, 255, ca), anchor="lm")
         d.text((30 + 106, 30 + 84), "· 2050", font=font(F_UNB_B, 27), fill=GOLD + (ca,), anchor="lm")
-        dur = max(0, int(t - 1.75))
+        dur = max(0, int((t if tr is None else tr) - 1.75))
         d.text((30 + 22, 30 + 148), f"00:{dur:02d}", font=font(F_MONO, 30), fill=(140, 255, 240, ca), anchor="lm")
         # signal bars – die during the glitch
         bars_on = 4
@@ -385,7 +405,7 @@ SCENES = [
     (24.9, 29.01, S.s_end, 0.7),
 ]
 TRANS = {2.0: ("flash", GOLD), 4.1: ("flash", TEAL), 7.2: ("flash", GOLD), 9.3: ("flash", GOLD), 11.4: ("flash", TEAL),
-         13.5: ("flash", TEAL), 15.0: ("flash", GOLD), 16.8: ("fade", None), 18.1: ("fade", None),
+         13.5: ("flash", TEAL), 15.0: ("flash", GOLD), 16.8: ("cut", None), 18.1: ("fade", None),
          22.5: ("cut", None), 24.9: ("fade", None)}
 TW = 0.2
 
@@ -419,6 +439,24 @@ def scene_frame(t, fi):
                 burst(img, t, bnd, col)
             return img, ray
     return scene_at(idx, t, fi), ray
+
+
+def dream_frame(t, fi):
+    """Insert scene with a flash in from the licence and a fade out into the black heartbeat."""
+    lt = t - INS0
+    dream = S.s_dream(max(lt, 0.0))
+    if t < INS0 + TW:      # flash transition in
+        m = ease_io((t - (INS0 - TW)) / (2 * TW))
+        A_ = cam(scene_frame(min(t, INS0 - 0.001), fi)[0], 1 + 0.14 * m)
+        img = Image.blend(A_, _cover(dream, 0.94 + 0.06 * m), m)
+        fl = math.exp(-((t - INS0) / 0.09) ** 2)
+        paste_c(img, glow_sprite(1600, (190, 255, 250), 1.2), CX, 880, 1.2, 0.5 * fl)
+        burst(img, t, INS0, TEAL)
+        return img, 0.6
+    if t >= INS1 - TW:     # fade into darkness
+        m = ease_io((t - (INS1 - TW)) / (2 * TW))
+        return Image.blend(dream, scene_frame(16.85, fi)[0], m), lerp(0.6, 0.2, m)
+    return dream, 0.6
 
 
 def _cover(img, z):
@@ -465,11 +503,10 @@ def glitch_amount(t):
 
 def render_frame(fi, safe_lines=False):
     t = fi / FPS
-    img, ray = scene_frame(t, fi)
+    to = old(t)
+    img, ray = dream_frame(t, fi) if INS0 - TW <= t < INS1 + TW else scene_frame(to, fi)
     img = img.convert("RGBA")
-    if 22.5 <= t < 24.9:
-        pass
-    draw_particles(img, t, 0.5 if 16.8 < t < 18.1 else 1.0)
+    draw_particles(img, t, 0.5 if 16.8 < to < 18.1 and not INS0 <= t < INS1 else 1.0)
     arr = np.asarray(img.convert("RGB")).astype(np.float32)
     # light rays
     wa = 0.5 + 0.5 * math.sin(t * 0.7)
@@ -487,19 +524,19 @@ def render_frame(fi, safe_lines=False):
     # UI
     ui = Image.new("RGBA", (W, H))
     draw_hook(ui, t)
-    draw_call_window(ui, t)
-    draw_call_ended(ui, t)
-    draw_end_texts(ui, t)
+    draw_call_window(ui, to, t)
+    draw_call_ended(ui, to)
+    draw_end_texts(ui, to)
     frame.alpha_composite(ui)
-    g = glitch_amount(t)
+    g = glitch_amount(to)
     if g > 0:
         arr = glitch(np.asarray(frame.convert("RGB")).astype(np.float32), g, fi)
         frame = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
     top = Image.new("RGBA", (W, H))
     draw_timer(top, t)
-    draw_signal_lost(top, t, fi)
+    draw_signal_lost(top, to, fi)
     draw_subtitles(top, t)
-    draw_arrow(top, t)
+    draw_arrow(top, to)
     frame.alpha_composite(top)
     # film grain
     rng = np.random.default_rng(fi + 99)
