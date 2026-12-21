@@ -48,6 +48,10 @@ def build(path, cards, screen_dur, end_card, end):
         add(tone(880 if c['good'] else 330, 0.35, 0.35, 9) + tone(1320 if c['good'] else 247, 0.35, 0.2, 9), t0 + 0.02)
         r = t0 + screen_dur
         dur = nxt - r
+        if 'sfx' in c:
+            for name, off, g in c['sfx']:
+                add({'cheer': cheer, 'boo': boo, 'gasp': gasp, 'laugh': laugh}[name], r + off, g, fade=dur - off + 0.1)
+            continue
         if c['react'] in ('cheer', 'cheer2'):
             add(cheer, r - 0.05, 1.0, fade=dur + 0.1)
         elif c['react'] == 'boo':

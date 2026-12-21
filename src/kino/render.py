@@ -47,6 +47,10 @@ CARDS = [
     dict(t=17.5, title='HOMÖOPATHIE', val='zahlt die Kasse', val2='NICHT MEHR', old='', good=None, react='split'),
 ]
 SCREEN_DUR = 1.0
+HOOK = 'Ab 1. Januar 2027:'
+SHAKE_KINDS = ('cheer', 'split')
+END_Q = ('Was trifft DICH', 'am meisten?', 'Schreib’s in die Kommentare')
+OUT_NAME = 'kino-gesetze-2027.mp4'
 END_CARD = 21.0
 END = 23.5
 
@@ -89,7 +93,7 @@ def ctext(ctx, s, x, y, size, col, stroke=None, sw=8, maxw=None):
 
 
 def hook_pill(ctx, t):
-    s = 'Ab 1. Januar 2027:'
+    s = HOOK
     font(ctx, 54)
     w = ctx.text_extents(s).width + 70
     rrect(ctx, W / 2 - w / 2, 262, w, 92, 46)
@@ -169,23 +173,26 @@ def screen_shot(ctx, t, ci, lt):
         col = (0.55, 0.2, 0.75, 1)
         arrow = ''
     if c.get('val2'):
-        ctext(ctx, c['val'], W / 2, 790, 70, (0.12, 0.12, 0.16, 1), maxw=700)
+        ctext(ctx, c['val'], W / 2, 790, 70, (0.12, 0.12, 0.16, 1), maxw=720)
         ctext(ctx, c['val2'], W / 2, 930, 108, col, maxw=720)
+        if c.get('old'):
+            ctext(ctx, c['old'], W / 2, 1110, 44, (0.4, 0.4, 0.45, 1), maxw=700)
         # Globuli
-        for i in range(7):
+        for i in range(7 if c['title'] == 'HOMÖOPATHIE' else 0):
             gx = W / 2 - 180 + i * 60
             ell(ctx, gx, 1080 + 12 * math.sin(i * 1.7 + t * 6), 20, 20)
             fs(ctx, C('#ffffff'), 4)
-        ctx.move_to(W / 2 - 230, 1130)
-        ctx.line_to(W / 2 + 230, 1030)
-        ctx.set_source_rgba(0.88, 0.16, 0.18, 1)
-        ctx.set_line_width(16)
-        ctx.stroke()
+        if c['title'] == 'HOMÖOPATHIE':
+            ctx.move_to(W / 2 - 230, 1130)
+            ctx.line_to(W / 2 + 230, 1030)
+            ctx.set_source_rgba(0.88, 0.16, 0.18, 1)
+            ctx.set_line_width(16)
+            ctx.stroke()
     else:
         ctext(ctx, c['val'], W / 2, 830, 150, col, maxw=700)
         if arrow:
             ctext(ctx, arrow, W / 2, 1000, 90, col)
-        ctext(ctx, c['old'], W / 2, 1120, 48, (0.4, 0.4, 0.45, 1))
+        ctext(ctx, c['old'], W / 2, 1120, 48, (0.4, 0.4, 0.45, 1), maxw=720)
     ctx.restore()
     # Köpfe im Vordergrund
     bob = 6 * math.sin(t * 5)
@@ -539,6 +546,7 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
             ctx.rotate(math.pi)
             popcorn_bucket(ctx, 1.3)
             ctx.restore()
+    extra_world(ctx, kind, lt, t)
     # Vordere Sessel-Reihe verdeckt die Beine
     seat_row(ctx, -40, 1.25, n=4, x0=-760, x1=760)
     # Effekte
@@ -557,7 +565,14 @@ def crowd_shot(ctx, t, ci, lt, cam_shake=0.0):
     ctx.rectangle(0, 0, W, H)
     ctx.set_source_rgba(*col, flick + 0.05 * (kind in ('cheer', 'cheer2')) * abs(math.sin(t * 10)))
     ctx.fill()
-    # Sprechblasen
+    extra_overlay(ctx, kind, lt, t)
+
+
+def extra_world(ctx, kind, lt, t):
+    pass
+
+
+def extra_overlay(ctx, kind, lt, t):
     def pop(d0):
         return back_out(min(1, (lt - d0) / 0.2)) if lt > d0 else 0
     if kind == 'oma':
@@ -585,9 +600,9 @@ def end_card(ctx, t, lt):
     ctx.set_source_rgba(1, 0.82, 0.2, 1)
     ctx.set_line_width(7)
     ctx.stroke()
-    ctext(ctx, 'Was trifft DICH', 0, -70, 70, (1, 1, 1, 1), maxw=800)
-    ctext(ctx, 'am meisten?', 0, 20, 70, (1, 0.82, 0.2, 1), maxw=800)
-    ctext(ctx, 'Schreib’s in die Kommentare', 0, 110, 42, (0.85, 0.85, 0.9, 1), maxw=800)
+    ctext(ctx, END_Q[0], 0, -70, 70, (1, 1, 1, 1), maxw=800)
+    ctext(ctx, END_Q[1], 0, 20, 70, (1, 0.82, 0.2, 1), maxw=800)
+    ctext(ctx, END_Q[2], 0, 110, 42, (0.85, 0.85, 0.9, 1), maxw=800)
     ctx.restore()
 
 
@@ -599,7 +614,7 @@ def draw(t):
     if kind == 'screen':
         screen_shot(ctx, t, ci, lt)
     else:
-        shake = 6 if CARDS[ci]['react'] in ('cheer', 'split') and lt < 0.6 else 0
+        shake = 6 if CARDS[ci]['react'] in SHAKE_KINDS and lt < 0.6 else 0
         crowd_shot(ctx, t, ci, lt, shake)
     hook_pill(ctx, t)
     if t >= END_CARD:
@@ -620,18 +635,18 @@ def frame(j):
     return draw((j // 2) * 2 / FPS).tobytes()
 
 
-if __name__ == '__main__':
+def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'still':
         from PIL import Image
         os.makedirs(os.path.join(BUILD, 'stills'), exist_ok=True)
         for a in sys.argv[2:]:
             Image.fromarray(draw(float(a))).save(os.path.join(BUILD, 'stills', f's_{a}.png'))
-        sys.exit()
+        return
     N = int(END * FPS)
     wav = os.path.join(BUILD, 'audio.wav')
     import audio
     audio.build(wav, CARDS, SCREEN_DUR, END_CARD, END)
-    out = os.path.join(BUILD, 'kino-gesetze-2027.mp4')
+    out = os.path.join(BUILD, OUT_NAME)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
                            '-r', str(FPS), '-i', '-', '-i', wav, '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
                            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out],
@@ -642,3 +657,7 @@ if __name__ == '__main__':
     ff.stdin.close()
     ff.wait()
     print(out)
+
+
+if __name__ == '__main__':
+    main()
