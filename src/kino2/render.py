@@ -52,9 +52,9 @@ CARDS = [
     dict(title='ILLEGALE BÖLLER', title2='(ohne Zulassung)', val='STRAFTAT', old='bis zu 3 Jahre Haft möglich', good=False,
          react='polen'),
 ]
-SCREEN_DUR = 2.4
-CROWD_DUR = 2.1
-INTRO = 1.8   # Cold Open: Familie starrt geschockt auf die Leinwand
+SCREEN_DUR = 2.0
+CROWD_DUR = 1.85
+INTRO = 1.6   # Cold Open: Familie starrt geschockt auf die Leinwand
 for _i, _c in enumerate(CARDS):
     _c['t'] = INTRO + _i * (SCREEN_DUR + CROWD_DUR)
 END_CARD = INTRO + len(CARDS) * (SCREEN_DUR + CROWD_DUR)
