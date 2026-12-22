@@ -77,3 +77,15 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## tempo300-video.mp4
+
+**Thema:** 300 km/h nachts auf der Autobahn – das Sichtfahrgebot. Dunkler Look, Figuren im Stil des Kino-Videos
+(Oma, Jonas, Finn, Herbert). Länge ca. 161 s · Voiceover: `de-DE-ConradNeural` · ausgedachte Geschichte.
+
+Rechnung (gerundet, trocken, Vollbremsung): 300 km/h = 83 m/s; Reaktion 1 s = 83 m; Bremsweg ca. 350 m;
+zusammen ca. 433 m; Fernlicht ca. 200 m = rund 2,5 s Fahrt.
+
+```bash
+cd src/tempo && python3 tts.py && python3 render.py   # cast.py = Figuren, render.py = Szenen + Sound
+```

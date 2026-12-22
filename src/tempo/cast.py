@@ -1,0 +1,283 @@
+"""Vector cast in the look of the creator's cinema video: bold ink outlines, big eyes.
+
+Local units: feet at (0,0), y up is negative, a grown-up is ~ 620 units tall.
+"""
+import math
+from PIL import ImageDraw, ImageFont
+
+INK = (24, 18, 16)
+SKIN, SKIN_D = (240, 200, 160), (222, 178, 136)
+WHITE = (255, 255, 255)
+
+
+def shade(c, k):
+    return tuple(int(max(0, min(255, v * k))) for v in c)
+
+
+def spline(pts, n=10):
+    out, m = [], len(pts)
+    for i in range(m):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                   + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+    return out
+
+
+class Cv:
+    """drawing surface with offset + scale"""
+
+    def __init__(self, im, ox=0.0, oy=0.0, s=1.0):
+        self.im, self.d, self.ox, self.oy, self.s = im, ImageDraw.Draw(im), ox, oy, s
+
+    def at(self, x, y, s=1.0):
+        c = Cv.__new__(Cv)
+        c.im, c.d, c.ox, c.oy, c.s = self.im, self.d, self.ox + x * self.s, self.oy + y * self.s, self.s * s
+        return c
+
+    def p(self, q):
+        return (self.ox + q[0] * self.s, self.oy + q[1] * self.s)
+
+    def line(self, pts, col, w, caps=True):
+        w = max(1.0, w * self.s)
+        P = [self.p(q) for q in pts]
+        self.d.line(P, fill=col, width=int(round(w)), joint="curve")
+        if caps and w > 2:
+            for x, y in (P[0], P[-1]):
+                self.d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=col)
+
+    def poly(self, pts, fill, ol=INK, w=7):
+        self.d.polygon([self.p(q) for q in pts], fill=fill)
+        if ol:
+            self.line(list(pts) + [pts[0], pts[1]], ol, w)
+
+    def ell(self, x, y, rx, ry, fill, ol=INK, w=7):
+        a, b = self.p((x, y))
+        rx, ry, k = rx * self.s, ry * self.s, w * self.s / 2
+        if ol:
+            self.d.ellipse([a - rx - k, b - ry - k, a + rx + k, b + ry + k], fill=ol)
+            rx, ry = rx - k, ry - k
+        if rx > 0 and ry > 0:
+            self.d.ellipse([a - rx, b - ry, a + rx, b + ry], fill=fill)
+
+    def arc(self, x, y, rx, ry, a0, a1, col, w):
+        self.line([(x + rx * math.cos(math.radians(a)), y + ry * math.sin(math.radians(a)))
+                   for a in [a0 + (a1 - a0) * i / 14 for i in range(15)]], col, w)
+
+    def rr(self, x0, y0, x1, y1, r, fill, ol=INK, w=7):
+        a, b = self.p((x0, y0)), self.p((x1, y1))
+        self.d.rounded_rectangle([*a, *b], radius=r * self.s, fill=fill, outline=ol,
+                                 width=max(1, int(w * self.s)) if ol else 0)
+
+    def text(self, x, y, s, path, size, col, anchor="mm", stroke=0, sc=INK):
+        f = ImageFont.truetype(path, max(4, int(size * self.s)))
+        self.d.text(self.p((x, y)), s, font=f, fill=col, anchor=anchor, stroke_width=int(stroke * self.s), stroke_fill=sc)
+
+
+PEOPLE = {
+    "jonas": dict(top=(242, 146, 34), leg=(48, 96, 164), hx=106, hy=108),
+    "finn": dict(top=(46, 178, 120), leg=(34, 44, 66), hx=96, hy=100),
+    "oma": dict(top=(122, 64, 124), leg=(74, 64, 98), hx=98, hy=98),
+    "herbert": dict(top=(60, 116, 186), leg=(56, 60, 58), hx=104, hy=100),
+}
+
+
+def limb(c, pts, col, w=44):
+    c.line(pts, INK, w + 13)
+    c.line(pts, col, w)
+
+
+def hand(c, x, y, ang, side):
+    """ang: direction of the fingers in degrees (0 = down, 180 = up)"""
+    r = math.radians(ang)
+    dx, dy = math.sin(r), math.cos(r)
+    f = [(x + dx * 34 + dy * o * 1.0, y + dy * 34 - dx * o) for o in (-14, 0, 14)]
+    th = (x + dy * side * 30 + dx * 8, y - dx * side * 30 + dy * 8)
+    for w, col in ((27, INK), (15, SKIN)):
+        for q in f + [th]:
+            c.line([(x, y), q], col, w)
+    c.ell(x, y, 24, 24, SKIN, INK, 6)
+    for q in f:
+        c.line([(x, y), q], SKIN, 14)
+
+
+def arm(c, side, a1, a2, col, holding=None):
+    """angles in degrees away from the body, 0 = hanging down, 180 = up"""
+    sx, sy = side * 70, -368
+    ex = sx + side * math.sin(math.radians(a1)) * 88
+    ey = sy + math.cos(math.radians(a1)) * 88
+    hx = ex + side * math.sin(math.radians(a2)) * 88
+    hy = ey + math.cos(math.radians(a2)) * 88
+    hand(c, hx + side * math.sin(math.radians(a2)) * 16, hy + math.cos(math.radians(a2)) * 16, side * a2, -side)
+    limb(c, [(sx, sy), (ex, ey), (hx, hy)], col)
+
+
+def eyes(c, kind, look, brown=True, dx=42, y=-6, big=1.0):
+    iris = (112, 72, 34) if brown else (92, 140, 190)
+    for s in (-1, 1):
+        x = s * dx
+        if kind == "happy":
+            c.arc(x, y + 8, 26, 26, 200, 340, INK, 8)
+            continue
+        if kind == "closed":
+            c.arc(x, y, 26, 14, 20, 160, INK, 8)
+            continue
+        rx, ry = 29 * big, (40 if kind == "wide" else 34) * big
+        c.ell(x, y, rx, ry, WHITE, INK, 7)
+        px, py = x + look[0] * 11, y + look[1] * 12 + (6 if kind == "half" else 0)
+        q = .8 if kind == "wide" else 1
+        c.ell(px, py, 15 * q, 15 * q, iris, None)
+        c.ell(px, py, 9 * q, 9 * q, (20, 14, 12), None)
+        c.ell(px - 5, py - 6, 4, 4, WHITE, None)
+        if kind == "half":
+            a, b = c.p((x, y))
+            c.d.chord([a - (rx - 3) * c.s, b - (ry - 3) * c.s, a + (rx - 3) * c.s, b + (ry - 3) * c.s], 182, 358, fill=SKIN_D)
+            c.line([(x - rx + 1, y - 1), (x + rx - 1, y - 1)], INK, 7)
+
+
+def mouth(c, kind, y=52, x=6):
+    if kind == "smile":
+        c.arc(x, y - 14, 34, 22, 25, 155, INK, 8)
+    elif kind == "smirk":
+        c.line([(x - 26, y + 4), (x + 6, y + 6), (x + 30, y - 8)], INK, 8)
+    elif kind == "flat":
+        c.line([(x - 20, y), (x + 20, y)], INK, 8)
+    elif kind == "sad":
+        c.arc(x, y + 16, 28, 18, 205, 335, INK, 8)
+    elif kind in ("talk", "talk2"):
+        h = 17 if kind == "talk" else 9
+        c.ell(x, y, 24, h, (110, 26, 26), INK, 7)
+        if h > 10:
+            c.ell(x, y - 8, 15, 4, WHITE, None)
+    elif kind == "o":
+        c.ell(x, y + 6, 20, 26, (110, 26, 26), INK, 7)
+    elif kind == "grin":
+        c.poly([(x - 44, y - 14), (x + 44, y - 14), (x + 32, y + 14), (x, y + 24), (x - 32, y + 14)], WHITE, INK, 7)
+
+
+def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, brow=None, sweat=False):
+    P = PEOPLE[who]
+    hx, hy = P["hx"], P["hy"]
+    if eye in ("open", "half", "wide") and (t * .37 + len(who) * .21) % 1 < .035:
+        eye = "closed"
+    grey, grey_d = (222, 226, 228), (176, 182, 188)
+    hair, red = (84, 52, 28), (192, 72, 38)
+    if who == "oma":
+        c.ell(4, -128, 40, 38, grey)
+        c.arc(4, -128, 22, 20, 0, 300, grey_d, 5)
+        c.ell(0, -14, hx + 10, hy + 4, grey)
+    if who == "herbert":
+        c.ell(0, -22, hx + 12, hy + 6, grey)
+    for s in (-1, 1):
+        c.ell(s * hx, 2, 17, 24, SKIN)
+    c.ell(0, 0, hx, hy, SKIN)
+    a, b = c.p((0, 0))
+    if who == "jonas":     # stubble
+        c.d.chord([a - (hx - 5) * c.s, b - (hy - 5) * c.s, a + (hx - 5) * c.s, b + (hy - 5) * c.s], 22, 158,
+                  fill=(222, 180, 140))
+    for s in (-1, 1):
+        c.ell(s * 68, 34, 20, 12, (238, 168, 142), None)
+    c.line([(6, 8), (16, 24), (4, 28)], (196, 146, 106), 6)
+    dx = 42 if who != "herbert" else 38
+    eyes(c, eye, look, brown=who != "oma", dx=dx, y=-10)
+    if who == "oma":
+        for s in (-1, 1):
+            c.arc(s * dx, -10, 40, 41, 0, 360, (60, 42, 34), 9)
+        c.arc(0, -6, 8, 8, 180, 360, (60, 42, 34), 8)
+        for s in (-1, 1):
+            c.arc(s * 48 + 4, 56, 10, 22, 100, 200 if s > 0 else 260, SKIN_D, 5)
+    if who == "herbert":
+        mouth(c, "talk" if mth in ("talk", "o") else "talk2" if mth == "talk2" else "flat", 64, 0)
+        c.poly(spline([(0, 32), (40, 30), (84, 52), (104, 74), (60, 72), (0, 56), (-60, 72), (-104, 74), (-84, 52),
+                       (-40, 30)]), grey, INK, 7)
+        c.ell(0, 20, 21, 19, (238, 144, 124))
+    else:
+        mouth(c, mth, 56)
+    if who == "jonas":
+        c.poly(spline([(-112, 4), (-116, -56), (-92, -112), (-36, -146), (34, -146), (92, -112), (116, -58), (112, 0),
+                       (96, -40), (74, -66), (30, -46), (6, -62), (-40, -46), (-72, -68), (-96, -38)]), hair)
+        c.arc(4, -84, 60, 38, 222, 300, (140, 108, 78), 8)
+        for q in (-50, -14, 26, 60):
+            c.line([(q, -78), (q + 18, -118)], (56, 34, 18), 5)
+    elif who == "finn":
+        for i in range(11):
+            an = math.radians(172 + i * 19.6)
+            c.ell(math.cos(an) * 92, math.sin(an) * 88 - 12, 28, 28, red)
+        c.d.chord([a - 74 * c.s, b - 96 * c.s, a + 74 * c.s, b - 6 * c.s], 200, 340, fill=red)
+    elif who == "oma":
+        c.poly(spline([(-104, -6), (-98, -58), (-52, -98), (4, -108), (60, -96), (100, -56), (104, -4), (84, -50),
+                       (30, -72), (-30, -70), (-82, -48)]), grey)
+        c.arc(-6, -60, 60, 34, 210, 270, WHITE, 6)
+    elif who == "herbert":
+        c.poly(spline([(-110, 10), (-114, -52), (-74, -104), (0, -124), (74, -106), (114, -54), (110, 10), (92, -36),
+                       (56, -76), (0, -66), (-62, -72), (-94, -34)]), grey)
+        c.line([(30, -118), (44, -80)], grey_d, 6)
+    if brow or who in ("herbert", "oma"):
+        k = {"angry": 14, "worry": -14}.get(brow, 0)
+        bc = grey_d if who in ("herbert", "oma") else red if who == "finn" else (56, 34, 18)
+        for s in (-1, 1):
+            c.line([(s * (dx + 24), -62 - k * .5), (s * (dx - 20), -62 + k * .7)], bc, 9)
+    if bandage:
+        c.poly([(-104, -34), (-96, -76), (96, -76), (104, -34)], (244, 244, 240))
+        c.line([(-98, -56), (98, -52)], (206, 208, 210), 5)
+        c.rr(48, 18, 84, 38, 6, (236, 206, 160), INK, 4)
+    if sweat:
+        for x, y in ((-88, -58), (96, -30)):
+            y += (t * 40) % 24
+            c.poly(spline([(x, y - 18), (x + 10, y + 4), (x, y + 13), (x - 10, y + 4)]), (120, 196, 240), INK, 4)
+
+
+def torso(c, who, t=0.0):
+    P = PEOPLE[who]
+    col = P["top"]
+    if who == "herbert":
+        pts = spline([(-78, -398), (0, -408), (78, -398), (112, -300), (108, -196), (0, -180), (-108, -196), (-112, -300)])
+    elif who == "oma":
+        pts = [(-76, -400), (76, -400), (84, -200), (-84, -200)]
+    else:
+        pts = spline([(-82, -396), (0, -404), (82, -396), (90, -290), (86, -186), (0, -180), (-86, -186), (-90, -290)])
+    c.poly(pts, col)
+    x1 = 100 if who == "herbert" else 80
+    c.d.polygon([c.p(q) for q in ((26, -396), (72, -394), (x1, -300), (x1 - 2, -196), (22, -190))], fill=shade(col, .88))
+    if who == "jonas":
+        c.poly([(-44, -262), (44, -262), (58, -206), (-58, -206)], col, INK, 5)
+        c.arc(0, -400, 46, 30, 0, 180, shade(col, .72), 16)
+        for s in (-1, 1):
+            c.line([(s * 20, -372), (s * 22, -312)], (252, 240, 222), 6)
+    elif who == "finn":
+        c.poly([(-26, -402), (26, -402), (0, -366)], SKIN, INK, 6)
+
+
+def person(c, who, la=(12, 6), ra=(12, 6), eye="open", mth="smile", look=(0, 0), t=0.0, legs=True, tilt=0.0,
+           bandage=False, brow=None, sweat=False, front=(False, False), hop=0.0, shadow=True):
+    """la/ra: (upper, lower) arm angles for the viewer's left / right arm. front: draw arm over the head"""
+    P = PEOPLE[who]
+    if shadow and legs:
+        c.ell(0, 4, 118, 16, (6, 7, 16), None)
+    c = c.at(0, -hop)
+    br = math.sin(t * 2.6 + len(who)) * 3
+    if legs:
+        if who == "oma":
+            for s in (-1, 1):
+                limb(c, [(s * 32, -110), (s * 32, -20)], SKIN, 30)
+                c.rr(s * 32 - 30 + s * 6, -22, s * 32 + 30 + s * 6, 6, 13, (110, 56, 44))
+            c.poly([(-84, -206), (84, -206), (106, -78), (-106, -78)], P["leg"])
+        else:
+            for s in (-1, 1):
+                limb(c, [(s * 36, -200), (s * 38, -26)], P["leg"], 50)
+                c.rr(s * 38 - 36 + s * 8, -28, s * 38 + 36 + s * 8, 6, 15,
+                     WHITE if who != "herbert" else (92, 62, 44))
+    body = c.at(0, br * .5)
+    for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
+        if not fr and a[0] < 40:
+            arm(body, side, a[0], a[1], P["top"])
+    c.rr(-24, -432, 24, -380, 8, SKIN_D)
+    torso(body, who, t)
+    for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
+        if not fr and a[0] >= 40:
+            arm(body, side, a[0], a[1], P["top"])
+    head(c.at(tilt, -500 + br), who, eye, mth, look, t, bandage, brow, sweat)
+    for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
+        if fr:
+            arm(body, side, a[0], a[1], P["top"])
