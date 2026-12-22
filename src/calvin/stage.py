@@ -1,4 +1,4 @@
-"""Drawing kit for the Calvin video: night sets, vehicles, labels, speech bubbles."""
+"""Drawing kit for the Dennis video: night sets, vehicles, labels, speech bubbles."""
 import importlib.util
 import math
 import os

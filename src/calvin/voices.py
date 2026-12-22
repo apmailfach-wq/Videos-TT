@@ -43,7 +43,7 @@ def main():
         keys = keys.split()
         x = pcm(B / "takes" / f"{take}.mp3", SR)
         seg, _ = model.transcribe(pcm(B / "takes" / f"{take}.mp3", 16000), language="de", word_timestamps=True, beam_size=5,
-                                  initial_prompt="Calvin, BMW M4 Competition, 510 PS, Lkw, Finn, Oma, Opa, Sichtfahrgebot.")
+                                  initial_prompt="Dennis, BMW M4 Competition, 510 PS, Lkw, Finn, Oma, Opa, Sichtfahrgebot.")
         heard = [(norm(q), v.start, v.end) for s in seg for v in s.words for q in [v.word] if norm(q)]
         toks = [(k, t.strip(".,!?:„“"), norm(t)) for k in keys for t in lines[k]["text"].split() if norm(t)]
         tm = [None] * len(toks)

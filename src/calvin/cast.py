@@ -156,7 +156,7 @@ def mouth(c, kind, y=52, x=6):
         c.poly([(x - 44, y - 14), (x + 44, y - 14), (x + 32, y + 14), (x, y + 24), (x - 32, y + 14)], WHITE, INK, 7)
 
 
-def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, brow=None, sweat=False):
+def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, brow=None, sweat=False, hurt=False, bed=False):
     P = PEOPLE[who]
     hx, hy = P["hx"], P["hy"]
     if eye in ("open", "half", "wide") and (t * .37 + len(who) * .21) % 1 < .035:
@@ -176,17 +176,20 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
     if who == "jonas":     # stubble
         c.d.chord([a - (hx - 5) * c.s, b - (hy - 5) * c.s, a + (hx - 5) * c.s, b + (hy - 5) * c.s], 22, 158,
                   fill=(222, 180, 140))
-    if who == "finn":      # full short beard along the jaw
-        beard = (196, 98, 56)
-        c.d.chord([a - (hx - 4) * c.s, b - (hy - 4) * c.s, a + (hx - 4) * c.s, b + (hy - 4) * c.s], 8, 172, fill=beard)
-        c.poly(spline([(-99, 12), (-60, 30), (-34, 34), (0, 32), (34, 34), (60, 30), (99, 12), (60, -6), (0, -10), (-60, -6)], 8), SKIN, None)
-        c.ell(5, 56, 34, 19, SKIN, None)
+    if who == "finn":      # clean-shaven, freckles
         for q, y in ((-66, 14), (-54, 20), (-76, 22), (60, 14), (72, 20), (52, 22)):
             c.ell(q, y, 3, 3, (206, 140, 96), None)
     for s in (-1, 1):
         if who != "finn":
             c.ell(s * 68, 34, 20, 12, (238, 168, 142), None)
     c.line([(6, 8), (16, 24), (4, 28)], (196, 146, 106), 6)
+    if hurt:               # black eye, scratches
+        c.ell(44, -4, 52, 50, (206, 150, 142), None)
+        c.ell(45, -2, 45, 44, (150, 92, 136), None)
+        c.ell(48, 10, 36, 32, (108, 62, 116), None)
+        for i in range(3):
+            c.line([(-86 + i * 13, 24), (-74 + i * 13, 46)], (196, 52, 48), 4.5)
+        c.line([(-30, 82), (-14, 90)], (196, 52, 48), 4)
     dx = 42 if who != "herbert" else 38
     eyes(c, eye, look, brown=who != "oma", dx=dx, y=-10)
     if who == "oma":
@@ -232,7 +235,19 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
     if bandage:
         c.poly([(-104, -34), (-96, -76), (96, -76), (104, -34)], (244, 244, 240))
         c.line([(-98, -56), (98, -52)], (206, 208, 210), 5)
-        c.rr(48, 18, 84, 38, 6, (236, 206, 160), INK, 4)
+        c.rr(48, 38 if hurt else 18, 84, 58 if hurt else 38, 6, (236, 206, 160), INK, 4)
+    if hurt:
+        c.line([(-100, -70), (-20, -36)], (206, 208, 210), 4)
+        c.ell(-54, -58, 21, 13, (206, 44, 48), None)
+        c.ell(-46, -50, 12, 9, (164, 22, 32), None)
+        c.line([(-22, 10), (24, 10)], INK, 19)                        # broken nose
+        c.line([(-22, 10), (24, 10)], (246, 246, 242), 12)
+        c.line([(24, 56), (32, 66)], (190, 30, 36), 6)                # split lip
+    if bed:                                                           # oxygen
+        for w, col in ((9, INK), (5, (170, 226, 244))):
+            c.line(curve([(-hx - 2, 14), (-70, 36), (-20, 37), (4, 35), (28, 37), (74, 36), (hx + 2, 14)]), col, w)
+        c.ell(-6, 32, 4, 6, (170, 226, 244), None)
+        c.ell(14, 32, 4, 6, (170, 226, 244), None)
     if sweat:
         for x, y in ((-88, -58), (96, -30)):
             y += (t * 40) % 24
@@ -264,8 +279,22 @@ def torso(c, who, t=0.0):
         c.rr(24, -204, 86, -184, 4, (30, 33, 42), INK, 4)
 
 
+def curve(p, n=8):
+    """open smooth line through the points"""
+    q = [p[0]] + list(p) + [p[-1]]
+    out = []
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for i in range(n):
+            u = i / n
+            out.append(tuple(.5 * (2 * y + (z - x) * u + (2 * x - 5 * y + 4 * z - v) * u * u + (3 * y - x - 3 * z + v) * u ** 3) for x, y, z, v in zip(a, b, c, d)))
+    return out + [tuple(p[-1])]
+
+
+GOWN = (148, 200, 212)
+
+
 def person(c, who, la=(12, 6), ra=(12, 6), eye="open", mth="smile", look=(0, 0), t=0.0, legs=True, tilt=0.0,
-           bandage=False, brow=None, sweat=False, front=(False, False), hop=0.0, shadow=True):
+           bandage=False, brow=None, sweat=False, front=(False, False), hop=0.0, shadow=True, hurt=False, bed=False):
     """la/ra: (upper, lower) arm angles for the viewer's left / right arm. front: draw arm over the head"""
     P = PEOPLE[who]
     if shadow and legs:
@@ -285,14 +314,26 @@ def person(c, who, la=(12, 6), ra=(12, 6), eye="open", mth="smile", look=(0, 0),
                      WHITE if who != "herbert" else (92, 62, 44))
     body = c.at(0, br * .5)
     for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
-        if not fr and a[0] < 40:
-            arm(body, side, a[0], a[1], P["top"])
+        if a and not fr and a[0] < 40:
+            arm(body, side, a[0], a[1], GOWN if bed else P["top"])
     c.rr(-24, -432, 24, -380, 8, SKIN_D)
     torso(body, who, t)
+    if bed:
+        pts = spline([(-82, -396), (0, -404), (82, -396), (90, -290), (86, -186), (0, -180), (-86, -186), (-90, -290)])
+        body.poly(pts, GOWN)
+        body.d.polygon([body.p(q) for q in ((26, -396), (72, -394), (80, -300), (78, -196), (22, -190))], fill=shade(GOWN, .9))
+        body.rr(-85, -300, 85, -236, 6, (244, 245, 240), INK, 5)      # ribs are strapped
+        for y in (-284, -268, -252):
+            body.line([(-78, y), (78, y - 5)], (204, 208, 212), 3)
     for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
-        if not fr and a[0] >= 40:
-            arm(body, side, a[0], a[1], P["top"])
-    head(c.at(tilt, -500 + br), who, eye, mth, look, t, bandage, brow, sweat)
+        if a and not fr and a[0] >= 40:
+            arm(body, side, a[0], a[1], GOWN if bed else P["top"])
+    head(c.at(tilt, -500 + br), who, eye, mth, look, t, bandage, brow, sweat, hurt, bed)
+    if hurt:
+        import ward
+        ward.neck_brace(body)
+        if not bed:
+            ward.arm_cast(body)
     for side, a, fr in ((-1, la, front[0]), (1, ra, front[1])):
         if fr:
-            arm(body, side, a[0], a[1], P["top"])
+            arm(body, side, a[0], a[1], GOWN if bed else P["top"])

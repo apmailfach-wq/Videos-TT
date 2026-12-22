@@ -1,4 +1,4 @@
-"""Render calvin-video.mp4 (1080x1920, 60 fps): "Calvins 3 Chancen", dark night story with an own cast.
+"""Render calvin-video.mp4 (1080x1920, 60 fps): "Dennis' 3 Chancen", dark night story with an own cast.
 
 python3 voices.py && python3 render.py         full video (voices and sounds: ElevenLabs, see README)
 python3 render.py preview 3 20 60              stills -> build/calvin/stills/
@@ -12,11 +12,12 @@ from functools import lru_cache
 from multiprocessing import Pool
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from stage import (BLK, BLUE, BODY, DARK, FPS, GY, INK, NF, R, RED, SS, TOTAL, WHITE, YEL, H, W, at, bg_night, bg_stage, bubble,
                    cab, chip, clamp01, cone, coupe, cv, eb, eio, eo, finn_photo, glow, in_car, lerp, light, person, pov, s0, s1,
                    side_road, spline, truck, van, P, near_rail, front, top_view)
+import ward as ward_kit
 
 BLACKTXT = (16, 16, 18)
 GREEN = (38, 170, 84)
@@ -82,7 +83,7 @@ def found(t):
         c = cv(im)
     ring(c, 540, 900, 175, t, t0 + .32)
     chip(c, t, t0 + .3, 540, 660, "DA IST ER!", RED, WHITE, 100)
-    chip(c, t, w("h2", "Calvin"), 540, 440, "CALVIN SIEHT IHN NICHT", DARK, WHITE, 58)
+    chip(c, t, w("h2", "Dennis"), 540, 440, "DENNIS SIEHT IHN NICHT", DARK, WHITE, 58)
     return im, sh
 
 
@@ -94,11 +95,7 @@ def hook_face(t):
 
 
 def heart3(c, x, y, s, lost, k=1.0):
-    q = c.at(x, y, s * k)
-    p = spline([(0, 40), (-46, -4), (-36, -42), (0, -22), (36, -42), (46, -4)], 6)
-    q.poly(p, (58, 62, 80) if lost else (255, 60, 74), INK, 9)
-    if lost:
-        q.line([(-4, -30), (12, -8), (-10, 8), (4, 34)], INK, 8)
+    ward_kit.heart(c, x, y, s * k * (.84 if lost else 1), lost)
 
 
 @scene(s0("h3"), w("h3", "Und"))
@@ -275,10 +272,6 @@ lost("a2", 0, "CHANCE 1", "OMA NICHT ZUGEHÖRT")
 
 
 # ---------------------------------------------------------------- chance 2
-def heart(q, col=(255, 70, 92)):
-    q.poly(spline([(0, 34), (-38, -2), (-30, -34), (0, -18), (30, -34), (38, -2)], 6), col, None)
-
-
 @scene(s0("b1"), w("b1", "Und"))
 def viral(t):
     im = bg_stage().copy()
@@ -298,7 +291,7 @@ def viral(t):
     for i in range(12):
         u = (t * .6 + i / 12) % 1
         if t > w("b1", "viral"):
-            heart(c.at(860 + 60 * math.sin(i * 2.3 + t * 2), 1330 - u * 900, .7 + .6 * (1 - u)))
+            ward_kit.heart(c, 860 + 60 * math.sin(i * 2.3 + t * 2), 1330 - u * 900, round(.7 + .6 * (1 - u), 2))
     chip(c, t, w("b1", "viral"), 540, 470, f"{n:,} AUFRUFE".replace(",", "."), RED, WHITE, 64)
     return im, (0, 0)
 
@@ -582,40 +575,62 @@ def braking(t):
 def black(t):
     im = Image.new("RGB", (W * SS, H * SS), (0, 0, 0))
     u = clamp01((t - BLACK) / (s1("c4") - BLACK))
-    cv(im).rr(540 - 500 * (1 - u) ** 3, 958, 540 + 500 * (1 - u) ** 3, 962, 0, (170, 26, 26), None)
+    pts = []                                                            # flat line ... then one heartbeat
+    for i in range(201):
+        q = i / 200
+        if q <= u * 1.05:
+            v = math.exp(-((q - .74) / .012) ** 2) - .35 * math.exp(-((q - .768) / .012) ** 2)
+            pts.append((60 + 960 * q, 960 - 230 * v))
+    if len(pts) > 1:
+        glow(im, *pts[-1], 90, 90, (80, 255, 150) if u > .7 else (255, 50, 50), 150)
+        cv(im).line(pts, (80, 240, 140) if u > .7 else (220, 40, 44), 7)
     return im, (0, 0)
 
 
 # ---------------------------------------------------------------- hospital and the twist
 def ward(t, eye, mth, look, doc=False, finn=None):
-    """two beds: Calvin left, Herbert right"""
+    """two beds: Dennis left, Herbert right"""
     im = bg_stage("blue").copy()
     c = cv(im)
     c.rr(410, 560, 670, 820, 6, (12, 18, 50), (44, 52, 86), 12)
     c.line([(540, 560), (540, 820)], (44, 52, 86), 10)
-    c.rr(60, 620, 300, 790, 18, (6, 12, 16), (62, 70, 96), 9)
-    pts = []
-    for x in range(0, 206, 4):
-        q = (x / 104 - t * .8) % 1
-        pts.append((78 + x, 710 - 52 * math.exp(-((q - .5) / .04) ** 2) + 24 * math.exp(-((q - .6) / .04) ** 2)))
-    c.line(pts, (70, 230, 130), 6)
     c.rr(-10, 1330, W + 10, H, 0, (12, 14, 26), None)
-    for i, (x, who, e, m, l, b) in enumerate(((250, "jonas", eye, mth, look, True), (830, "herbert", "open", "flat", (-.3, .1), False))):
-        c.rr(x - 200, 850, x + 200, 1180, 50, (214, 220, 232), INK, 8)
-        person(c.at(x, 1400, .95), who, t=t + i, legs=False, eye=e, mth=m, bandage=b, brow="worry", look=l, shadow=False)
-        c.poly(spline([(x - 215, 1190), (x - 90, 1150), (x + 90, 1150), (x + 215, 1190), (x + 222, 1330), (x - 222, 1330)], 8),
-               (70, 104, 160), INK, 8)
-        c.rr(x - 232, 1310, x + 232, 1350, 10, (92, 102, 136), INK, 8)
+    ward_kit.patient(c.at(250, 1400, .95), t, eye, mth, look)
+    x = 830
+    c.rr(x - 200, 850, x + 200, 1180, 50, (214, 220, 232), INK, 8)
+    person(c.at(x, 1400, .95), "herbert", t=t + 1, legs=False, eye="open", mth="flat", brow="worry", look=(-.3, .1), shadow=False)
+    c.poly(spline([(x - 215, 1190), (x - 90, 1150), (x + 90, 1150), (x + 215, 1190), (x + 222, 1330), (x - 222, 1330)], 8), (54, 84, 138), INK, 8)
+    c.rr(x - 232, 1310, x + 232, 1350, 10, (92, 102, 136), INK, 8)
     return im, c
 
 
-@scene(s0("k1"), w("k1", "Dann"))
+@scene(s0("k1"), w("k1", "Auto"))
+def injuries(t):
+    """close on Dennis, every injury is named and lit up"""
+    im = bg_stage("blue").copy()
+    c = cv(im)
+    light(im, [(330, 0), (750, 0), (980, 1500), (60, 1500)], (190, 215, 255), 34, 60)
+    a = w("k1", "Arm")
+    glow(im, 260, 500, 330, 260, (60, 220, 140), 70 + 40 * math.sin(t * 10))
+    ward_kit.patient(c.at(440, 1690, 1.55), t, "closed" if t < w("k1", "wacht") else "half" if t < a else "open", "flat" if t < a else "sad",
+                     (.2, .3) if t < a else (-.5, .6) if t < w("k1", "Bein") else (.7, .6) if t < w("k1", "Drei") else (0, .8))
+    for t0, t1, x, y, r in ((a, w("k1", "Bein"), 330, 1310, 150), (w("k1", "Bein"), w("k1", "Drei"), 700, 1240, 170), (w("k1", "Drei"), s1("k1"), 440, 1270, 170)):
+        if t0 < t < t1:
+            ring(c, x, y, r, t, t0)
+    chip(c, t, s0("k1"), 540, 310, "DENNIS LEBT.", DARK, WHITE, 96, a)
+    chip(c, t, a, 540, 310, "ARM GEBROCHEN", RED, WHITE, 90, w("k1", "Bein"))
+    chip(c, t, w("k1", "Bein"), 540, 310, "BEIN GEBROCHEN", RED, WHITE, 90, w("k1", "Drei"))
+    chip(c, t, w("k1", "Drei"), 540, 310, "3 RIPPEN DURCH", RED, WHITE, 90)
+    k = max([math.exp(-(t - q) * 8) for q in (a, w("k1", "Bein"), w("k1", "Drei")) if t >= q] or [0])
+    return im, (math.sin(t * 85) * 12 * k, 0)
+
+
+@scene(w("k1", "Auto"), w("k1", "Dann"))
 def hospital(t):
     b = t > w("k1", "Im")
     im, c = ward(t, "half" if t < w("k1", "Auto") else "open", "flat" if t < w("k1", "Auto") else "sad", (.9, 0) if b else (.3, -.3))
-    chip(c, t, s0("k1"), 540, 450, "CALVIN LEBT.", DARK, WHITE, 88, w("k1", "Auto"))
-    chip(c, t, w("k1", "Auto"), 540, 430, "AUTO: SCHROTT", RED, WHITE, 76, w("k1", "Im"))
-    chip(c, t, w("k1", "Führer"), 540, 560, "FÜHRERSCHEIN: WEG", RED, WHITE, 66, w("k1", "Im"))
+    chip(c, t, w("k1", "Auto"), 540, 375, "AUTO: SCHROTT", RED, WHITE, 76, w("k1", "Im"))
+    chip(c, t, w("k1", "Führer"), 540, 503, "FÜHRERSCHEIN: WEG", RED, WHITE, 66, w("k1", "Im"))
     chip(c, t, w("k1", "Im"), 540, 450, "UND IM BETT DANEBEN?", DARK, WHITE, 66, w("k1", "der"))
     chip(c, t, w("k1", "der"), 540, 450, "DER LKW-FAHRER", YEL, BLACKTXT, 84)
     chip(c, t, w("k1", "Kein"), 790, 600, "KEIN KRATZER", GREEN, WHITE, 46)
@@ -647,7 +662,7 @@ def runs_past(t):
     u = eio((t - w("k1", "Aber")) / 1.1)
     person(c.at(lerp(-160, 590, u), 1450, 1.05), "finn", t=t, eye="wide" if t < s0("f2") else "closed", mth=talk(t, "f2") or "sad", brow="worry",
            look=(1, 0), ra=(100, 100), hop=abs(math.sin(t * 13)) * 24 * (1 - u))
-    chip(c, t, w("k1", "Aber"), 540, 450, "NICHT ZU CALVIN ...", DARK, WHITE, 72, s0("f2"))
+    chip(c, t, w("k1", "Aber"), 540, 450, "NICHT ZU DENNIS ...", DARK, WHITE, 72, s0("f2"))
     if t > s0("f2"):
         bubble(c, t, s0("f2"), 540, 480, ["OPA?!"], (590, 860), size=120)
     return im, (0, 0)
@@ -690,7 +705,7 @@ def rule(t):
 def ask(t):
     im = bg_stage("warm").copy()
     c = cv(im)
-    for i, (who, x, s, k) in enumerate((("oma", 165, .84, dict(mth="smile")), ("jonas", 415, .92, dict(mth="flat", bandage=True)),
+    for i, (who, x, s, k) in enumerate((("oma", 165, .84, dict(mth="smile")), ("jonas", 415, .92, dict(mth="flat", bandage=True, hurt=True, la=None)),
                                         ("finn", 665, .86, dict(mth="sad")), ("herbert", 915, .88, dict(mth="flat")))):
         person(c.at(x, 1420, s), who, t=t + i * .3, eye="open", look=(0, -.1), **k)
     if t > w("q1", "Hättest"):
@@ -725,6 +740,7 @@ def vignette():
 
 
 GONE = (w("a2", "weg"), w("b2", "weg"), w("m1", "Den"))
+NAMES = {"herbert": "LKW-FAHRER", "calvin": "DENNIS"}
 SPEAK = {"calvin": (255, 168, 70), "oma": (216, 160, 255), "finn": (110, 230, 150), "herbert": (130, 190, 255)}
 
 
@@ -750,6 +766,8 @@ def render_frame(fi):
     im = im.transform((W, H), Image.AFFINE, (k, 0, (W / 2 * SS) - k * (W / 2 + dx), 0, k, (900 * SS) - k * (900 + dy)), Image.BILINEAR)
     if a > 0 and t - a < .08:
         im = Image.blend(im, Image.new("RGB", im.size, (0, 0, 0)), .5 * (1 - (t - a) / .08))
+    b8 = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 150) * 2)                  # bloom: bright areas glow
+    im = ImageChops.screen(im, b8.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .24)).resize((W, H), Image.BILINEAR))
     im.paste((0, 0, 0), (0, 0, W, H), vignette())
     if s0("a1") <= t < s0("c4"):
         n = sum(t >= g for g in GONE)
@@ -765,7 +783,7 @@ def render_frame(fi):
             g = g.resize((int(g.width * s), int(g.height * s)), Image.BICUBIC)
             who = next((x["who"] for x, o in zip(reversed(sys.modules["script"].SCENES), reversed(R.OFF)) if t >= o - .01), "erz")
             if who in SPEAK and f is not full_throttle:                                   # coloured name above spoken dialogue
-                ImageDraw.Draw(im).text((540, 1478), who.upper() if who != "herbert" else "LKW-FAHRER", font=R.font(BLK, 34), fill=SPEAK[who],
+                ImageDraw.Draw(im).text((540, 1478), NAMES.get(who, who.upper()), font=R.font(BLK, 34), fill=SPEAK[who],
                                         anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
             im.paste(g, (540 - g.width // 2, 1550 - g.height // 2), g)
             break
@@ -832,6 +850,8 @@ def soundtrack():
     bed("engine_loop", s0("c4"), s1("c4") - 3.2, .5, .05)
     put("screech", s1("c4") - 3.4, .95, BLACK - s1("c4") + 3.4, .02)
     put("boom", BLACK, 1.1)
+    for q in ("Arm", "Bein", "Drei"):
+        put("fail", w("k1", q), .5)
     bed("monitor", s0("k1") - .4, s0("k2"), .26)
     put("door", w("k1", "Tür") - .1, .9)
     put("boom", w("k2", "Finns"), .9)
@@ -847,7 +867,7 @@ def soundtrack():
     return out[:int(TOTAL * SR)]
 
 
-POPS = [w("h2", "Calvin"), w("a1", "BMW"), w("a1", "510"), w("a2", "Ja"), w("b2", "Lass"), w("m1", "290"), w("m1", "80"), w("m1", "200"),
+POPS = [w("k1", "Arm"), w("k1", "Bein"), w("k1", "Drei"), w("h2", "Dennis"), w("a1", "BMW"), w("a1", "510"), w("a2", "Ja"), w("b2", "Lass"), w("m1", "290"), w("m1", "80"), w("m1", "200"),
         w("m1", "80", 1), w("m1", "330"), w("m1", "410"), w("m1", "200", 1), w("n1", "23"), w("n2", "80"), w("n3", "Zwei"), w("k1", "Auto"),
         w("k1", "Führer"), w("k1", "der"), w("k1", "Kein"), w("r1", "anhalten"), w("r1", "wo"), w("r1", "Sicht"), w("r1", "Auch"),
         w("q1", "Hättest")]
