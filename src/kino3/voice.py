@@ -1,6 +1,6 @@
 """Jan-Voiceover (eine Datei) -> Wortzeiten je Abschnitt für render.py.
 Wortzeiten per Vosk (vosk-model-small-de-0.15, alphacephei.com), Skript-Abgleich mit difflib (wie src/silvester*/el_align.py).
-Aufruf: python3 voice.py <voice.mp3> <vosk-model-dir>   -> build/kino3/voice.wav + build/kino3/voice.json
+Aufruf: python3 voice.py <voice.mp3> <vosk-model-dir> [tempo, z. B. 1.18]   -> build/kino3/voice.wav + build/kino3/voice.json
 """
 import difflib, json, re, subprocess, sys, wave
 from pathlib import Path
@@ -22,10 +22,12 @@ def clean(text):
     return re.sub(r"\[[^\]]*\]", " ", text)
 
 
-def main(src, model_dir):
+def main(src, model_dir, tempo=1.0):
     import vosk
     vosk.SetLogLevel(-1)
     wav16 = OUT / "voice16k.wav"
+    raw, src = src, str(OUT / "voice_tempo.wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af", f"atempo={tempo}", src], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "16000", str(wav16)], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "44100",
                     str(OUT / "voice.wav")], check=True)
@@ -94,4 +96,4 @@ def main(src, model_dir):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
