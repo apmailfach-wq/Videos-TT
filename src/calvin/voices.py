@@ -17,6 +17,7 @@ B = Path(__file__).resolve().parents[2] / "build" / "calvin"
 TAKES = {"hook": "h1", "erz1": "h2 h3", "erz2a": "a1", "legal": "a2", "erz2b": "b1 b2", "erz3": "m1", "erz4": "n1 n2 n3 n4", "erz5": "k1 k2", "erz6": "r1 q1",
          "calvin1": "c1 c2 c3", "calvin2": "c4", "oma": "o1", "finn1": "f1", "finn2": "f2", "herbert": "g1 g2"}
 SR = 48000
+TEMPO = 1.07                                                  # a little faster, same pitch
 
 
 def norm(s):
@@ -89,10 +90,10 @@ def main():
             y *= .1 / max(1e-4, np.sqrt(np.mean(y[np.abs(y) > .01] ** 2)))      # same loudness for every speaker
             y = np.tanh(y * 1.05)
             p = B / "lines" / f"{k}.wav"
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", str(p)],
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-af", f"atempo={TEMPO}", str(p)],
                            input=y.astype(np.float32).tobytes(), check=True)
-            out[k] = dict(audio=str(p), duration=len(y) / SR + lines[k]["gap"],
-                          words=[dict(text=t[1], start=max(0, tm[i][0] - a), end=max(.05, tm[i][1] - a)) for i, t in enumerate(toks) if t[0] == k])
+            out[k] = dict(audio=str(p), duration=len(y) / SR / TEMPO + lines[k]["gap"],
+                          words=[dict(text=t[1], start=max(0, tm[i][0] - a) / TEMPO, end=max(.05, tm[i][1] - a) / TEMPO) for i, t in enumerate(toks) if t[0] == k])
     (B / "timings.json").write_text(json.dumps([out[s["key"]] for s in SCENES], ensure_ascii=False, indent=1))
     print("total", round(sum(o["duration"] for o in out.values()), 1), "s")
 

@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 from stage import (BLK, BLUE, BODY, DARK, FPS, GY, INK, NF, R, RED, SS, TOTAL, WHITE, YEL, H, W, at, bg_night, bg_stage, bubble,
                    cab, chip, clamp01, cone, coupe, cv, eb, eio, eo, finn_photo, glow, in_car, lerp, light, person, pov, s0, s1,
-                   side_road, spline, truck, van)
+                   side_road, spline, truck, van, P, near_rail, front, top_view)
 
 BLACKTXT = (16, 16, 18)
 GREEN = (38, 170, 84)
@@ -52,14 +52,14 @@ def ring(c, x, y, r, t, t0, col=RED):
 
 
 # ---------------------------------------------------------------- hook: a search picture
-HIDDEN = dict(dist=170, lane=1.55, dim=.16)
+HIDDEN = dict(dist=330, lane=3.75, dim=0.)
 
 
 @scene(-1, w("h2", "Nicht"))
 def find(t):
     im, c, sh = pov(t, 290, rec=False, shake=1.5, **HIDDEN)
     k = 1 + .05 * math.exp(-((t * 2) % 1) * 6)
-    chip(c.at(540, 440, k), t, -1, 0, 0, "FINDE DEN LKW!", YEL, BLACKTXT, 92)
+    chip(c.at(540, 440, k), t, -1, 0, 0, "FINDE DEN LKW!", YEL, BLACKTXT, 104)
     t1 = s1("h1") - R.TIM[0]["duration"] * .45
     if t > t1:
         left = max(0., 2 * (1 - (t - t1) / (s1("h1") - t1)))
@@ -71,9 +71,17 @@ def find(t):
 @scene(w("h2", "Nicht"), w("h2", "Und"))
 def found(t):
     t0 = w("h2", "Nicht")
-    im, c, sh = pov(t, 290, rec=False, shake=1.5, dist=170, lane=1.55, dim=lerp(.16, 1, eo((t - t0) / .7)))
-    ring(c, 566, 838, 78, t, t0 + .1)
-    chip(c, t, t0 + .25, 540, 610, "DA!", RED, WHITE, 92)
+    im, c, sh = pov(t, 290, rec=False, shake=1.5, dist=330, lane=3.75, dim=clamp01((t - t0 - .1) / .25), sign=False)
+    x, y = P(330 / 3.2, 3.75, 2)
+    z = 1 + 5.5 * eio((t - t0) / .32)                                  # crash zoom on the lorry
+    if z > 1.01:
+        k = 1 / z
+        u = clamp01((z - 1) / 5.5)
+        tx, ty = lerp(x, 540, u), lerp(y, 900, u)
+        im = im.transform(im.size, Image.AFFINE, (k, 0, (x - tx * k) * SS, 0, k, (y - ty * k) * SS), Image.BICUBIC)
+        c = cv(im)
+    ring(c, 540, 900, 175, t, t0 + .32)
+    chip(c, t, t0 + .3, 540, 660, "DA IST ER!", RED, WHITE, 100)
     chip(c, t, w("h2", "Calvin"), 540, 440, "CALVIN SIEHT IHN NICHT", DARK, WHITE, 58)
     return im, sh
 
@@ -125,7 +133,35 @@ def hook_who(t):
 
 
 # ---------------------------------------------------------------- chance 1
-@scene(s0("a1"), s0("c1"))
+@scene(w("a1", "BMW"), s0("c1"))
+def hero_front(t):
+    """the car from the front: big kidneys, lights come on"""
+    im = bg_stage("blue").copy()
+    c = cv(im)
+    t0 = w("a1", "BMW")
+    on = t > t0 + .3
+    for y in range(560, 1060, 62):
+        c.rr(-10, y, W + 10, y + 54, 0, (20, 25, 46), None)
+    c.rr(-10, 1210, W + 10, H, 0, (13, 15, 26), None)
+    for x in (200, 540, 880):
+        light(im, [(x - 30, 380), (x + 30, 380), (x + 210, 1330), (x - 210, 1330)], (190, 205, 255), 40, 26)
+    glow(im, 540, 1345, 560, 60, (90, 88, 40), 120)
+    c.ell(540, 1330, 500, 30, (4, 5, 10), None)
+    q = c.at(540, 1335, 1.95)
+    front(q, on)
+    if on:
+        a = 235 * (.75 + .25 * math.exp(-(t - t0 - .3) * 5))
+        for s in (-1, 1):
+            glow(im, 540 + s * 300, 1045, 250, 150, (236, 242, 255), a * .72)
+            glow(im, 540 + s * 300, 1045, 90, 60, (255, 255, 255), a)
+            light(im, [(540 + s * 250, 1345), (540 + s * 370, 1345), (540 + s * 640, 1640), (540 + s * 120, 1640)], (226, 234, 255), 44, 40)
+    chip(c, t, t0, 540, 420, "BMW M4 COMPETITION", DARK, WHITE, 70)
+    chip(c, t, w("a1", "510"), 540, 580, "510 PS", RED, WHITE, 140)
+    z = math.exp(-(t - w("a1", "510")) * 7) * 12 if t > w("a1", "510") else 0
+    return im, (math.sin(t * 80) * z, 0)
+
+
+@scene(s0("a1"), w("a1", "BMW"))
 def garage(t):
     im = bg_stage("blue").copy()
     c = cv(im)
@@ -143,8 +179,6 @@ def garage(t):
            ra=(110, 130) if j else (12, 6), la=(150, 172) if t > w("a1", "510") else (12, 6),
            hop=abs(math.sin(t * 8)) * 26 if j else 0)
     chip(c, t, s0("a1"), 540, 450, "3 WOCHEN VORHER", DARK, WHITE, 58, w("a1", "BMW"))
-    chip(c, t, w("a1", "BMW"), 560, 470, "M4 COMPETITION", DARK, WHITE, 76)
-    chip(c, t, w("a1", "510"), 640, 640, "510 PS", RED, WHITE, 120)
     return im, (0, 0)
 
 
@@ -277,7 +311,7 @@ def voice_msg(t):
     tk = talk(t, "f1")
     person(c.at(300, 1400, 1.2), "finn", t=t, eye="happy" if f1 else "open", mth=tk or "grin", look=(.5, .2), ra=(100, 170),
            la=(60, 150) if f1 else (12, 6), hop=abs(math.sin(t * 8)) * 16 if f1 else 0)
-    chip(c, t, w("b1", "Finn"), 300, 640, "FINN", YEL, BLACKTXT, 52)
+    chip(c, t, w("b1", "Finn"), 760, 920, "FINN", YEL, BLACKTXT, 52)
     if t > w("b1", "schickt"):
         q = c.at(760, 760, max(.05, eb((t - w("b1", "schickt")) / .3, 2)))
         q.rr(-270, -90, 270, 90, 40, (30, 120, 84), INK, 8)
@@ -344,8 +378,8 @@ def chart(c, t):
         c.text(X(307), 1050, "BLIND", BLK, 84, WHITE, stroke=8)
     adv = 330 * eio((t - br) / 1.0) + 80 * eo((t - sec) / .5) if t > sec else 0
     q = c.at(X(min(410, adv)) - 20, 1050)
-    q.rr(-46, -28, 46, 28, 14, (250, 206, 24), INK, 6)
-    q.rr(-16, -21, 20, 21, 7, (26, 32, 52), INK, 4)
+    q.poly(spline([(-48, -24), (-10, -28), (30, -27), (48, -14), (50, 0), (48, 14), (30, 27), (-10, 28), (-48, 24)], 5), (232, 208, 0), INK, 5)
+    q.rr(-22, -20, 18, 20, 7, (26, 32, 52), INK, 4)
 
 
 @scene(s0("m1"), w("m1", "Dein"))
@@ -354,11 +388,12 @@ def second(t):
     im, c = side_road(t, 2300)
     glow(im, 860, GY - 90, 110, 80, (255, 246, 210), 200)
     cone(im, 850, GY - 90, 400)
-    coupe(c.at(170 + 10 * math.sin(t * 2), GY + math.sin(t * 60) * 2, 1.24), spin=t * 30, tail=True, driver=True)
     for i in range(12):
         y = 1010 + (i * 97) % 280
         x = 1500 - (t * (2600 + i * 90) + i * 331) % 2000
-        c.line([(x, y), (x + 260, y)], (92, 100, 140), 4)
+        c.line([(x, y), (x + 260, y)], (74, 80, 104), 4)
+    coupe(c.at(170 + 10 * math.sin(t * 2), GY + math.sin(t * 60) * 2, 1.24), spin=t * 30, tail=True, driver=True, fast=True)
+    near_rail(c, t, 2300)
     chip(c, t, s0("m1"), 540, 450, "CHANCE 3: RECHNE MIT!", YEL, BLACKTXT, 72, w("m1", "290"))
     chip(c, t, w("m1", "290"), 540, 450, "290 KM/H", DARK, WHITE, 92)
     if t > t0:
@@ -398,7 +433,8 @@ def night(t):
     x = lerp(-760, 160, eo((t - s0("n1")) / 1.2)) + 10 * math.sin(t * 1.7)
     cone(im, x + 640, GY - 90, 560)
     glow(im, x + 650, GY - 96, 100, 76, (255, 246, 210), 220)
-    coupe(c.at(x, GY + math.sin(t * 30), 1.2), spin=t * 20, tail=True, driver=True)
+    coupe(c.at(x, GY + math.sin(t * 30), 1.2), spin=t * 20, tail=True, driver=True, fast=True)
+    near_rail(c, t, 1500)
     chip(c, t, s0("n1"), 540, 450, "MITTWOCH", DARK, WHITE, 70)
     chip(c, t, w("n1", "23"), 540, 610, "23:58", None, YEL, 170)
     return im, (0, 0)
@@ -434,6 +470,7 @@ def lorry(t):
     cone(im, x + 716, GY - 72, 420, 100)
     glow(im, x - 4, GY - 66, 90, 60, (255, 40, 24), 190)
     truck(c.at(x, GY + math.sin(t * 22), 1))
+    near_rail(c, t, 420)
     chip(c, t, s0("n2"), 540, 460, "WEIT VOR IHM ...", DARK, WHITE, 64)
     chip(c, t, w("n2", "80"), 540, 640, "80 KM/H", BLUE, WHITE, 100)
     return im, (0, 0)
@@ -455,6 +492,7 @@ def slow_van(t):
     cone(im, x + 716, GY - 72, 260, 100)
     truck(c.at(x, GY + math.sin(t * 22), 1))
     van(c.at(720, GY, 1))
+    near_rail(c, t, 260)
     chip(c, t, w("n3", "schleicht"), 540, 500, "TRANSPORTER: 60", DARK, WHITE, 74)
     return im, (0, 0)
 
@@ -481,31 +519,41 @@ def mirror(t):
 def pullout(t):
     im = bg_stage().copy()
     c = cv(im)
-    c.rr(140, -20, 940, H + 20, 0, (24, 26, 36), None)
-    for x in (156, 918):
-        c.rr(x, -20, x + 7, H + 20, 0, WHITE, None)
-    for k in range(-3, 13):
-        for x in (404, 668):
-            y = k * 150 + (t * 420) % 150 + 300
-            c.rr(x, y, x + 7, y + 80, 0, (220, 222, 230), None)
+    im.paste((8, 13, 14), (0, 0, W * SS, H * SS))
+    c.rr(-10, -20, 110, H + 20, 0, (18, 20, 29), None)
+    c.rr(190, -20, 960, H + 20, 0, (31, 33, 43), None)
+    for x in (226, 738):
+        c.rr(x, -20, x + 9, H + 20, 0, WHITE, None)
+    sh = t * 900
+    for k in range(-1, 9):
+        y = k * 270 + sh % 270
+        c.rr(480, y, 488, y + 110, 0, (226, 228, 236), None)
+    for x in (166, 940):                                               # barriers on both sides
+        for k in range(-1, 18):
+            y = k * 120 + sh % 120
+            c.rr(x - 14, y, x + 34, y + 14, 2, (62, 66, 78), None)
+        for o, col in ((0, (206, 212, 224)), (6, (108, 114, 130)), (12, (176, 184, 198)), (18, (74, 79, 94))):
+            c.rr(x + o, -20, x + o + 6, H + 20, 0, col, None)
     u = eio((t - s0("n4") - .1) / 1.1)
-    x = lerp(796, 538, u)
-    yj = lerp(1640, 1230, clamp01((t - s0("n4")) / 1.8))
-    light(im, [(520, yj - 50), (556, yj - 50), (650, yj - 420), (426, yj - 420)], (255, 240, 178), 80, 24)
-    q = c.at(796, 470)
-    q.rr(-46, -70, 46, 70, 12, (170, 176, 188), INK, 6)
-    q.rr(-34, -50, 34, -22, 6, (24, 32, 56), None)
-    q = c.at(x, 740)
-    q.rr(-60, -90, 60, 180, 6, (208, 214, 226), INK, 7)
-    q.rr(-58, -160, 58, -96, 10, (214, 48, 34), INK, 7)
+    x = lerp(612, 356, u)
+    yj = lerp(1480, 1210, clamp01((t - s0("n4")) / 1.8))
+    light(im, [(326, yj - 90), (386, yj - 90), (500, yj - 340), (212, yj - 340)], (255, 240, 178), 84, 24)
+    light(im, [(x - 40, 640), (x + 40, 640), (x + 100, 420), (x - 100, 420)], (255, 240, 178), 60, 24)
+    q = c.at(612, 530)
+    q.rr(-48, -80, 48, 80, 14, (176, 182, 194), INK, 6)
+    q.rr(-36, -56, 36, -26, 6, (24, 32, 56), None)
+    q = c.at(x, 820, 1.12)
+    q.rr(-58, -76, 58, 210, 5, (190, 197, 212), INK, 7)
+    for y in range(-52, 200, 32):
+        q.line([(-50, y), (50, y)], (158, 166, 184), 3)
+    q.rr(-56, -160, 56, -88, 12, (206, 40, 28), INK, 7)
+    q.rr(-46, -156, 46, -140, 5, (24, 32, 56), None)
     if int(t * 3.4) % 2 == 0:
-        for y in (164, -150):
-            glow(im, x - 62, 740 + y, 64, 64, (255, 170, 20), 240)
-            c.ell(x - 60, 740 + y, 12, 12, (255, 206, 90), None)
-    q = c.at(538, yj)
-    q.rr(-40, -64, 40, 64, 20, (250, 206, 24), INK, 7)
-    q.rr(-30, -20, 30, 30, 9, (26, 32, 52), INK, 4)
-    chip(c, t, s0("n4"), 540, 420, "ER ZIEHT RÜBER", RED, WHITE, 92)
+        for y in (225, -165):
+            glow(im, x - 66, 820 + y, 70, 70, (255, 170, 20), 240)
+            c.ell(x - 64, 820 + y, 12, 12, (255, 206, 90), None)
+    top_view(c.at(356, yj, 1.05))
+    chip(c, t, s0("n4"), 540, 350, "ER ZIEHT RÜBER", RED, WHITE, 92)
     return im, (0, 0)
 
 
@@ -523,7 +571,7 @@ def shock(t):
 def braking(t):
     a = s1("c4") - 3.3
     u = clamp01((t - a) / (BLACK - a))
-    im, c, sh = pov(t, lerp(290, 210, u), dist=lerp(190, 20, eio(u) * .5 + u * .5), blink=True, rec=False, shake=10)
+    im, c, sh = pov(t, lerp(290, 210, u), dist=lerp(190, 20, eio(u) * .5 + u * .5), lane=lerp(1.6, 0, eio(u * 1.6)), sign=False, blink=True, rec=False, shake=10)
     light(im, [(0, 0), (W, 0), (W, H), (0, H)], (255, 20, 10), int(100 * u ** 2), 2)
     m = int(lerp(200, 0, u))
     chip(c, t, a, 540, 520, f"NOCH {m} M", RED, WHITE, 110)
@@ -629,6 +677,7 @@ def rule(t):
     c.poly([(930, 1200), (985, 1200), (1012, 1250), (903, 1250)], (255, 120, 30), INK, 6)
     c.poly([(945, 1140), (970, 1140), (990, 1212), (925, 1212)], (255, 120, 30), INK, 6)
     c.line([(938, 1176), (978, 1176)], WHITE, 14)
+    near_rail(c, 0, 0)
     chip(c, t, s0("r1"), 540, 440, "NUR SO SCHNELL, DASS DU", DARK, WHITE, 58)
     chip(c, t, w("r1", "anhalten"), 540, 565, "ANHALTEN KANNST,", YEL, BLACKTXT, 76)
     chip(c, t, w("r1", "wo"), 540, 695, "WO DU NOCH SIEHST", YEL, BLACKTXT, 76)
@@ -660,7 +709,7 @@ def loop(t):
     im, c, sh = pov(t - TOTAL, 290, rec=False, shake=1.5, **HIDDEN)
     chip(c, t, w("q1", "Schau"), 540, 440, "SCHAU NOCHMAL HIN ...", YEL, BLACKTXT, 70, TOTAL - .25)
     if t >= TOTAL - .25:
-        chip(c, t, 0, 540, 440, "FINDE DEN LKW!", YEL, BLACKTXT, 92)
+        chip(c, t, 0, 540, 440, "FINDE DEN LKW!", YEL, BLACKTXT, 104)
     return im, sh
 
 

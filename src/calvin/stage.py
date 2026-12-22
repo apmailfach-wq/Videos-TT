@@ -29,11 +29,14 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "tempo")]
 _load("script", HERE / "script.py")
 R = _load("explainer", HERE.parent / "fuehrerschein2" / "render.py")   # timings, captions, sound helpers
 from cast import INK, Cv, head, person, spline  # noqa: E402
+import cars  # noqa: E402
+from cars import coupe, front, gfill, top_view, truck  # noqa: E402,F401
 
 W, H, FPS, SS = 1080, 1920, int(os.environ.get("FPS", 60)), 2
 at, s0, s1, clamp01, lerp, eo, eio, eb = R.at, R.s0, R.s1, R.clamp01, R.lerp, R.ease_out, R.ease_io, R.ease_back
 BLK = R.F_CAP
 BODY = R.F_BODY_B
+cars.FONT = BLK
 WHITE, RED, YEL, DARK = (255, 255, 255), (255, 52, 38), (255, 212, 0), (18, 20, 28)
 BLUE = (52, 152, 255)
 TOTAL = R.OFF[-1] + R.TIM[-1]["duration"]
@@ -136,58 +139,7 @@ def bg_night(horizon):
     return im
 
 
-# ------------------------------------------------------------------ vehicles (facing right, origin = ground, rear left)
-def coupe(c, spin=0.0, tail=False, driver=False):
-    """yellow two-door sports coupe"""
-    y, yd, yl = (250, 206, 24), (206, 158, 10), (255, 232, 110)
-    c.poly(spline([(96, -112), (170, -160), (232, -178), (300, -176), (352, -152), (408, -112)], 8), (22, 24, 32), INK, 7)
-    c.poly([(150, -118), (196, -156), (258, -166), (262, -118)], (52, 66, 100), INK, 5)
-    c.poly([(276, -118), (272, -166), (322, -158), (376, -118)], (52, 66, 100), INK, 5)
-    if driver:
-        c.ell(306, -134, 16, 17, (240, 200, 160), INK, 4)
-        c.arc(306, -140, 13, 11, 180, 360, (84, 52, 28), 9)
-    c.line([(20, -122), (58, -130)], INK, 12)
-    c.poly(spline([(8, -52), (6, -96), (34, -118), (110, -118), (280, -116), (400, -114), (500, -100), (552, -76), (560, -44),
-                   (546, -24), (300, -20), (24, -22)], 6), y, INK, 7)
-    c.poly([(110, -108), (400, -106), (500, -92), (420, -90), (110, -92)], yl, None)
-    c.line([(262, -112), (256, -44)], yd, 5)
-    c.line([(276, -86), (300, -86)], INK, 6)
-    c.line([(150, -34), (410, -32)], (18, 18, 24), 14)
-    c.poly([(430, -84), (462, -78), (456, -66), (432, -70)], (18, 18, 24), None)
-    c.poly([(492, -92), (540, -76), (548, -64), (500, -74)], (255, 250, 226), INK, 5)
-    c.rr(540, -58, 560, -32, 5, (18, 18, 24), INK, 3)
-    c.rr(4, -98, 34, -80, 5, (255, 54, 44) if tail else (176, 30, 30), INK, 5)
-    c.rr(6, -34, 26, -22, 4, (120, 124, 134), INK, 4)
-    for x in (112, 444):
-        c.ell(x, -28, 48, 48, (14, 14, 18), INK, 5)
-        c.ell(x, -28, 35, 35, (34, 36, 44), (96, 100, 112), 3)
-        for k in range(5):
-            a = spin + k * math.tau / 5
-            for o in (-.17, .17):
-                c.line([(x, -28), (x + 31 * math.cos(a + o), -28 + 31 * math.sin(a + o))], (150, 154, 166), 5)
-        c.ell(x, -28, 7, 7, (200, 204, 212), None)
-
-
-wagon = coupe
-
-
-def truck(c, blink=False, tail=True):
-    c.rr(0, -262, 560, -62, 8, (208, 214, 226), INK, 7)
-    c.rr(16, -246, 544, -78, 4, (208, 214, 226), (166, 174, 190), 4)
-    c.text(280, -162, "NACHTFRACHT", BLK, 54, (40, 72, 150))
-    c.rr(0, -62, 560, -44, 3, (40, 44, 56), INK, 4)
-    c.poly([(574, -44), (574, -244), (676, -244), (710, -160), (716, -44)], (214, 48, 34), INK, 7)
-    c.poly([(622, -222), (668, -222), (696, -152), (622, -152)], (24, 32, 56), INK, 5)
-    c.rr(690, -84, 718, -60, 5, (255, 244, 200), INK, 4)
-    for x in (70, 138, 206, 600, 676):
-        c.ell(x, -30, 32, 32, (18, 18, 22), INK, 5)
-        c.ell(x, -30, 14, 14, (150, 156, 166), None)
-    if tail:
-        c.rr(-6, -84, 12, -48, 4, (255, 48, 36), INK, 4)
-    if blink:
-        c.rr(-8, -118, 12, -90, 4, (255, 176, 20), INK, 4)
-
-
+# ------------------------------------------------------------------ van and photo
 def van(c):
     c.poly([(0, -30), (0, -170), (16, -184), (210, -184), (268, -106), (300, -96), (300, -30)], (170, 176, 188), INK, 7)
     c.poly([(206, -168), (252, -106), (206, -106)], (24, 32, 56), INK, 5)
@@ -207,89 +159,202 @@ def finn_photo(c):
 
 # ------------------------------------------------------------------ recurring sets
 GY = 1240            # ground line for side views
+STEEL = [(0, (214, 220, 232)), (.12, (150, 158, 174)), (.3, (86, 92, 108)), (.42, (176, 184, 200)), (.55, (120, 127, 143)), (.72, (70, 75, 90)),
+         (.86, (156, 164, 180)), (1, (62, 66, 80))]      # W-beam profile, top to bottom
+
+
+def steel(y0, y1, k=1.0):
+    return [(y0 + (y1 - y0) * u, tuple(int(v * k) for v in col)) for u, col in STEEL]
+
+
+def post_sign(c, x, y, s, lines, k=1.0):
+    """blue German motorway board, origin = middle of the board"""
+    q = c.at(x, y, s)
+    f = lambda col: tuple(int(v * k) for v in col)  # noqa: E731
+    for o in (-120, 120):
+        q.rr(o - 8, 80, o + 8, 420, 0, f((96, 102, 116)), None)
+    q.rr(-190, -100, 190, 100, 14, f((240, 244, 250)), None)
+    q.rr(-181, -91, 181, 91, 9, f((0, 78, 168)), None)
+    if q.s > .1:
+        for i, tx in enumerate(lines):
+            q.text(0, (i - (len(lines) - 1) / 2) * 62, tx, BODY, 50, f((246, 248, 252)))
+
+
+@lru_cache(maxsize=None)
+def _side_base(horizon):
+    """motorway seen from the hard shoulder: opposite carriageway, central barrier, two lanes, shoulder"""
+    im = bg_night(horizon).copy()
+    c = cv(im)
+    gfill(c, [(-10, 962), (W + 10, 962), (W + 10, 1000), (-10, 1000)], [(962, (12, 14, 22)), (1000, (20, 22, 31))], None)
+    gfill(c, [(-10, 1000), (W + 10, 1000), (W + 10, 1420), (-10, 1420)], [(1000, (26, 28, 38)), (1230, (40, 42, 53)), (1420, (27, 29, 38))], None)
+    a = np.random.default_rng(3).integers(0, 26, (420, W), dtype=np.uint8)                 # asphalt grain
+    im.paste((92, 96, 112), (0, 1000 * SS, W * SS, 1420 * SS), Image.fromarray(a).resize((W * SS, 420 * SS)))
+    c.rr(-10, 1016, W + 10, 1024, 0, (222, 226, 234), None)
+    c.rr(-10, 1306, W + 10, 1316, 0, (222, 226, 234), None)
+    c.rr(-10, 1420, W + 10, H, 0, (7, 12, 12), None)
+    return im
 
 
 def side_road(t, v, horizon=900):
-    im = bg_night(horizon).copy()
+    im = _side_base(horizon).copy()
     c = cv(im)
     sh = t * v
-    c.rr(-10, 1010, W + 10, 1360, 0, (24, 26, 36), None)
-    for x in range(-1, 6):
-        q = x * 260 - sh % 260
-        c.rr(q, 928, q + 12, 1000, 3, (210, 214, 222), None)
-        c.rr(q, 938, q + 12, 954, 2, (255, 150, 40), None)
-    c.rr(-10, 1000, W + 10, 1012, 0, (128, 132, 146), None)
-    c.rr(-10, 1022, W + 10, 1028, 0, (226, 228, 234), None)
-    c.rr(-10, 1338, W + 10, 1345, 0, (226, 228, 234), None)
+    for x in range(-1, 5):                                                                  # trees behind the motorway
+        q = x * 330 - sh * .05 % 330
+        for o, r in ((0, 60), (70, 44), (150, 72), (225, 50)):
+            c.ell(q + o, horizon + 16 - r * .3, r * .8, r, (6, 8, 15), None)
+    for i in range(4):                                                                      # oncoming traffic beyond the barrier
+        q = 1500 - (t * (v * .55 + 760) + i * 760) % 3000
+        glow(im, q, 934, 120, 46, (255, 244, 214), 190)
+        glow(im, q + 150, 936, 50, 26, (255, 60, 40), 110)
+    if v:
+        x = 1700 - (sh * .55) % 4200
+        if -300 < x < W + 300:
+            post_sign(c, x, 700, 1, ("Hannover 64", "Hamburg 212"), .8)
+    for x in range(-1, 9):
+        q = x * 150 - sh % 150
+        c.rr(q, 948, q + 15, 1002, 0, (72, 77, 91), None)
+    gfill(c, [(-10, 930), (W + 10, 930), (W + 10, 976), (-10, 976)], steel(930, 976, .86), (12, 13, 19), 3)
+    for x in range(-1, 5):                                                                  # joints of the barrier
+        q = x * 300 - sh % 300
+        c.line([(q, 932), (q, 974)], (54, 58, 72), 3, caps=False)
     for x in range(-1, 5):
-        q = x * 330 - sh % 330
-        c.rr(q, 1146, q + 170, 1155, 0, (226, 228, 234), None)
-    c.rr(-10, 1346, W + 10, H, 0, (6, 11, 12), None)
+        q = x * 420 - sh % 420
+        c.rr(q, 1130, q + 180, 1140, 0, (222, 226, 234), None)
     return im, c
+
+
+def near_rail(c, t, v):
+    """barrier between camera and road, drawn over the vehicles"""
+    sh = t * v * 1.5
+    for x in range(-1, 5):
+        q = x * 380 - sh % 380
+        c.rr(q, 1400, q + 34, 1500, 0, (48, 52, 64), None)
+    gfill(c, [(-10, 1362), (W + 10, 1362), (W + 10, 1446), (-10, 1446)], steel(1362, 1446, .8), INK, 6)
+    for x in range(-1, 4):
+        q = x * 760 - sh % 760
+        c.line([(q, 1366), (q, 1442)], (50, 54, 68), 5, caps=False)
+        c.rr(q + 300, 1396, q + 324, 1412, 3, (255, 190, 70), None)
 
 
 def cone(im, x, y, L, a=110):
     light(im, [(x, y - 8), (x + L, y - 80), (x + L, y + 74), (x, y + 10)], (255, 240, 178), a, 18)
 
 
-def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0, lane=0.0, dim=1.0):
-    """driver's view; dist = metres to the lorry in our lane (None: empty road)"""
-    HZ, VX = 800, 540
+HZ, VX, CAM = 800, 540, 2700      # horizon, vanishing point, camera height factor (900 px = 1 m at z = 1)
+
+
+def P(z, x, h=0.0):
+    """road coordinates (z ahead, x metres right of the driver, h metres up) -> screen"""
+    return VX + x * 880 / z, HZ + (CAM - 900 * h) / z
+
+
+@lru_cache(maxsize=None)
+def _pov_base():
+    """two lanes and hard shoulder; the driver is in the left lane right next to the central barrier"""
     im = bg_night(HZ).copy()
     c = cv(im)
-    c.poly([(VX - 6, HZ), (VX + 6, HZ), (VX + 1500, 1700), (VX - 1500, 1700)], (20, 22, 32), None)
-    light(im, [(VX - 40, HZ + 30), (VX + 40, HZ + 30), (VX + 620, 1500), (VX - 620, 1500)], (206, 192, 150), 92, 50)
+    F, N = 420, 2.2
+    c.poly([P(F, -17), P(F, -7), P(N, -7), P(N, -17)], (17, 19, 28), None)
+    c.poly([P(F, -2.7), P(F, 8.9), P(N, 8.9), P(N, -2.7)], (25, 27, 36), None)
+    a = np.random.default_rng(3).integers(0, 30, (H - HZ, W), dtype=np.uint8)
+    im.paste((92, 96, 112), (0, HZ * SS, W * SS, H * SS), Image.fromarray(a).resize((W * SS, (H - HZ) * SS)))
+    light(im, [P(70, -2), P(70, 4), P(3.4, 5), P(3.4, -3.4)], (214, 204, 168), 62, 60)
+    light(im, [P(34, -1.6), P(34, 2.6), P(3.4, 2.6), P(3.4, -2.4)], (226, 216, 184), 66, 60)
+    zs = [2.2 * 1.24 ** i for i in range(25)]
+    for z0, z1 in reversed(list(zip(zs, zs[1:]))):
+        k = max(.13, min(1, 1.12 - z0 / 62))
+        for x in (-1.9, 5.65):
+            q = 72
+            (x0, y0), (x1, y1) = P(z0, x), P(z1, x)
+            c.poly([(x0 - q / z0, y0), (x0 + q / z0, y0), (x1 + q / z1, y1), (x1 - q / z1, y1)], tuple(int(v * k) for v in (238, 241, 247)), None)
+        for x in (-3.0, 8.9):                                                               # steel barriers
+            for (u0, c0), (u1, _) in zip(STEEL, STEEL[1:]):
+                h0, h1 = .86 - .42 * u0, .86 - .42 * u1
+                c.poly([P(z0, x, h0), P(z1, x, h0), P(z1, x, h1), P(z0, x, h1)], tuple(int(v * k * .92) for v in c0), None)
+    return im
 
-    def P(z, x):
-        return VX + x * 880 / z, HZ + 3400 / z
-    for s in (-1, 1):
-        c.line([P(400, 5.6 * s), P(3, 5.6 * s)], (214, 218, 226), 5)
+
+def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0, lane=0.0, dim=1.0, sign=True):
+    """driver's view; dist = metres to the lorry (None: empty road)"""
+    im = _pov_base().copy()
+    c = cv(im)
     off = phase + t * v / 3.6 * .42
-    for k in range(18):
-        z0 = k * 14 + 5 - off % 14
-        z1 = z0 + 6
-        z0 = max(z0, 3.6)
+    for k in range(5):                                                                      # oncoming traffic
+        z = 150 - (off * 1.7 + k * 37) % 150 + 5
+        for o in (-.7, .7):
+            x, y = P(z, -10.5 + o, .7)
+            glow(im, x, y, 420 / z + 9, 300 / z + 7, (255, 246, 222), 210 * clamp01((150 - z) / 40))
+    for k in range(34):                                                                     # barrier posts
+        z = k * 6 + 3 - off % 6
+        if 2.4 < z < 120:
+            q = max(.13, min(1, 1.12 - z / 62))
+            for x in (-3.0, 8.9):
+                (a, b), (_, e) = P(z, x, .44), P(z, x)
+                r = 70 / z
+                c.rr(a - r, b, a + r, e, 0, tuple(int(n * q) for n in (104, 110, 126)), None)
+    for k in range(16):                                                                     # broken lane line
+        z0 = k * 18 + 5 - off % 18
+        z1, z0 = z0 + 6, max(z0, 3.2)
         if z1 > z0:
-            for s in (-1, 1):
-                (a, b), (e, f) = P(z0, 1.9 * s), P(z1, 1.9 * s)
-                p, q = 62 / z0, 62 / z1
-                c.poly([(a - p, b), (a + p, b), (e + q, f), (e - q, f)], (244, 246, 250), None)
-    for k in range(12):
-        z = k * 22 + 6 - off % 22
+            q = max(.16, min(1, 1.12 - z0 / 80))
+            (a, b), (e, f) = P(z0, 1.9), P(z1, 1.9)
+            c.poly([(a - 66 / z0, b), (a + 66 / z0, b), (e + 66 / z1, f), (e - 66 / z1, f)], tuple(int(n * q) for n in (244, 246, 250)), None)
+    for k in range(9):                                                                      # marker posts: white, black band, reflector
+        z = k * 25 + 6 - off % 25
         if z > 4:
-            for s in (-1, 1):
-                x, y = P(z, 7.4 * s)
-                h, w = 900 / z, 62 / z
-                c.rr(x - w, y - h, x + w, y, 0, (200, 204, 214), None)
-                c.rr(x - w, y - h * .84, x + w, y - h * .62, 0, (255, 160, 60), None)
+            q = max(.3, min(1, 1.2 - z / 110))
+            for s, x in ((-1, -3.9), (1, 9.9)):
+                a, b = P(z, x)
+                u, n = 900 / z, 58 / z
+                c.rr(a - n, b - u * 1.05, a + n, b - u * (.86 if s > 0 else .8), 0, tuple(int(m * q) for m in (222, 226, 234)), None)
+                c.poly([(a - n, b - u * .98), (a + n, b - u * .9), (a + n, b - u * .74), (a - n, b - u * .82)], (12, 13, 18), None)
+                c.rr(a - n * .45, b - u * .92, a + n * .45, b - u * .8, 0, tuple(int(m * q) for m in (255, 236, 190)), None)
+    if sign:
+        z = 190 - (off + 95) % 190 + 6
+        if z < 120:
+            x, y = P(z, 11.6, 4.6)
+            post_sign(c, x, y, 7.2 / z, ("Hannover 64", "Hamburg 212"), max(.12, min(1, 1.15 - z / 90)))
     if v > 150:
         rnd = random.Random(8)
         k = clamp01((v - 150) / 140)
-        for i in range(26):
-            a = rnd.uniform(-.55, math.pi + .55)
+        for i in range(18):
+            a = rnd.choice((-.42, math.pi + .42)) + rnd.uniform(-.36, .36)
             u = (rnd.random() + t * rnd.uniform(1.1, 1.9)) % 1
-            r0, r1 = 260 + 900 * u ** 2, 260 + 900 * u ** 2 + 40 + 190 * u
-            if abs(math.cos(a)) > .45:
-                q = int(lerp(30, 120, u) * k)
-                c.line([(VX + r0 * math.cos(a), HZ + r0 * math.sin(a) * .8), (VX + r1 * math.cos(a), HZ + r1 * math.sin(a) * .8)],
-                       (20 + q, 24 + q, 40 + q), 2 + 4 * u)
+            r0, r1 = 330 + 900 * u ** 2, 330 + 900 * u ** 2 + 40 + 190 * u
+            q = int(lerp(10, 70, u) * k)
+            c.line([(VX + r0 * math.cos(a), HZ + r0 * math.sin(a) * .8), (VX + r1 * math.cos(a), HZ + r1 * math.sin(a) * .8)],
+                   (16 + q, 20 + q, 36 + q), 2 + 3 * u)
     if dist:
         z = max(5.4, dist / 3.2)
         x, y = P(z, lane)
-        w, h = 1180 / z, 3000 / z
+        wd, h = 1180 / z, 3500 / z
         near = clamp01(1.4 - dist / 150)
-        col = tuple(int(lerp(26, q, near)) for q in (196, 202, 214))
-        if w > 5:
-            c.rr(x - w, y - h, x + w, y - h * .1, w * .04, col, INK, max(1, w * .03))
-            c.line([(x, y - h * .97), (x, y - h * .2)], tuple(int(q * .7) for q in col), max(1, w * .02))
-            c.rr(x - w, y - h * .2, x + w, y - h * .1, 0, (30, 32, 42), None)
-        for s in (-1, 1):
-            r = max(2.2, w * .1)
-            glow(im, x + s * w * .82, y - h * .16, r * 5, r * 4, (255, 30, 20), 210 * dim)
-            c.ell(x + s * w * .82, y - h * .16, r * (.45 + .55 * dim), r * .7, tuple(int(q * (.35 + .65 * dim)) for q in (255, 70, 54)), None)
+        col = tuple(int(lerp(a, b, near)) for a, b in zip((lerp(11, 26, dim), lerp(13, 28, dim), lerp(20, 40, dim)), (206, 212, 224)))
+        edge = tuple(int(lerp(a, b, near)) for a, b in zip((10, 11, 19), INK))
+        box = tuple(int(q * SS) for q in (x - wd - 4, y - h - 4, x + wd + 4, y + 4))
+        behind = im.crop(box) if dim < 1 else None
+        c.rr(x - wd, y - h, x + wd, y - h * .1, wd * .04, col, edge if wd > 40 else None, max(1, wd * .03))
+        c.rr(x - wd * .86, y - h * .1, x + wd * .86, y, 0, (6, 7, 11), None)
+        if behind:                                                                          # unlit lorry fades into the night
+            im.paste(Image.blend(behind, im.crop(box), lerp(.4, 1, dim)), box[:2])
+        if near > .05:
+            f = lambda k: tuple(int(q * k) for q in col)  # noqa: E731
+            c.line([(x, y - h * .97), (x, y - h * .2)], f(.6), max(1, wd * .025))
+            for o in (-.5, -.2, .2, .5):
+                c.line([(x + wd * o, y - h * .94), (x + wd * o, y - h * .24)], f(.8), max(1, wd * .018))
+            for s in (-1, 1):                                                               # red-yellow reflective boards
+                c.rr(x + s * wd * .56 - wd * .3, y - h * .235, x + s * wd * .56 + wd * .3, y - h * .205, 0, (230, 190, 40), None)
+            c.rr(x - wd, y - h * .2, x + wd, y - h * .1, 0, (30, 32, 42), None)
+        for s in (-1, 1) if dim else ():
+            r = max(2.0, wd * .1)
+            if dim > .2:
+                glow(im, x + s * wd * .82, y - h * .15, r * 5, r * 4, (255, 30, 20), 210 * dim)
+            c.ell(x + s * wd * .82, y - h * .15, r * (.4 + .6 * dim), r * .7, tuple(int(lerp(a, b, dim)) for a, b in zip((20, 14, 22), (255, 70, 54))),
+                  None)
             if blink and s == -1 and int(t * 3.4) % 2 == 0:
-                glow(im, x - w * .82, y - h * .27, r * 6, r * 5, (255, 170, 20), 230)
-                c.ell(x - w * .82, y - h * .27, r, r * .7, (255, 206, 90), None)
+                glow(im, x - wd * .82, y - h * .27, r * 6, r * 5, (255, 170, 20), 230)
+                c.ell(x - wd * .82, y - h * .27, r, r * .7, (255, 206, 90), None)
     if dash:
         c.ell(540, 2020, 980, 720, (9, 10, 17), (22, 24, 36), 8)
         c.arc(540, 1580, 330, 330, 182, 358, (30, 32, 44), 46)

@@ -93,7 +93,7 @@ cd src/tempo && python3 tts.py && python3 render.py   # cast.py = Figuren, rende
 ## calvin-video.mp4
 
 **Thema:** Calvin, BMW M4 Competition (510 PS), 290 km/h bei Nacht – drei verpasste Chancen und eine Wendung am Ende.
-Dunkler Look, Suchbild als Hook, letzte Szene führt zurück zum Anfang. Ausgedachte Geschichte.
+Finn als junger Typ mit Cap, M4 in São Paulo Gelb (`cars.py`), Autobahn mit Leitplanken. Dunkler Look, Suchbild als Hook, letzte Szene führt zurück zum Anfang. Ausgedachte Geschichte.
 
 Alle Stimmen (eleven_v4) und Geräusche (eleven_text_to_sound_v3) stammen von ElevenLabs. Die Aufnahmen liegen in
 `src/calvin/audio/`, damit sie nicht noch einmal Credits kosten.
