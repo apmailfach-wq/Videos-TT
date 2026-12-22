@@ -436,7 +436,7 @@ def phone(ctx):
     rrect(ctx, -28, -56, 56, 110, 6)
     src(ctx, (0.1, 0.5, 0.6, 1))
     ctx.fill()
-    stext(ctx, '🍿', 0, -20, 26, (1, 1, 1, 1))
+    emoji(ctx, '🍿', 0, -20, 30)
     rrect(ctx, -20, 14, 40, 18, 9)
     src(ctx, (0.35, 1, 0.5, 1))
     ctx.fill()

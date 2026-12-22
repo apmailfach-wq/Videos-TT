@@ -8,8 +8,8 @@ from script import SEGMENTS
 
 OUT = Path(__file__).resolve().parents[2] / "build" / "kino3"
 OUT.mkdir(parents=True, exist_ok=True)
-SPOKEN = {"1927": "neunzehnhundertsiebenundzwanzig", "2027": "zweitausendsiebenundzwanzig",
-          "2127": "einundzwanzig siebenundzwanzig", "100": "hundert", "2": "zwei", "schreib's": "schreibs",
+SPOKEN = {"1927": "neunzehnhundert siebenundzwanzig", "2027": "zweitausend siebenundzwanzig",
+          "2127": "zweitausend einhundert siebenundzwanzig", "100": "einhundert", "2": "zwei", "schreib's": "schreibs",
           "schwarz-weiß": "schwarz weiß"}
 
 
