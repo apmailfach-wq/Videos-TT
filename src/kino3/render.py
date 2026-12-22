@@ -35,23 +35,73 @@ BOT_Y = 920          # 2027: y 920–1920
 TOP_CAP_Y = 800
 BOT_CAP_Y = 1462
 
-# ------------------------------------------------------------------ Ablauf
-HOOK = 3.0
+# ------------------------------------------------------------------ Ablauf (richtet sich nach Jans Stimme)
+import json  # noqa: E402
+
 CHAPTERS = [
-    dict(key='ticket', title='DAS TICKET', t=3.0, dur=6.0,
+    dict(key='ticket', title='DAS TICKET', ids=('t1', 't2'),
          top='10 Pfennig, ein Zettel aus Papier', bot='In die Kamera schauen. Fertig.'),
-    dict(key='film', title='DER FILM', t=9.0, dur=6.0,
+    dict(key='film', title='DER FILM', ids=('f1', 'f2'),
          top='Kein Ton, nur Schwarz-Weiß', bot='Du sitzt nicht vor dem Film. Du bist IM Film.'),
-    dict(key='ton', title='DER TON', t=15.0, dur=6.0,
+    dict(key='ton', title='DER TON', ids=('s1', 's2'),
          top='Ein Pianist spielt live daneben', bot='Sound nur für dich, ohne Kopfhörer'),
-    dict(key='snacks', title='SNACKS', t=21.0, dur=7.6,
+    dict(key='snacks', title='SNACKS', ids=('n1', 'n2'),
          top='Bonbons aus der Papiertüte', bot='Geschmack per App, die Drohne liefert'),
-    dict(key='sitz', title='DER SITZ', t=28.6, dur=5.0,
+    dict(key='sitz', title='DER SITZ', ids=('b1', 'b2'),
          top='Harte Holzbank', bot='Der Sitz bewegt sich mit dem Film'),
 ]
-BOT_IN = 2.4                     # unten startet 2,4 s nach oben
-END_T = 33.6
-END = 39.0
+VOICE = json.load(open(os.path.join(BUILD, 'voice.json')))
+LEADIN = 0.25
+
+
+def vst(sid):
+    return VOICE['segs'][sid]['start']
+
+
+def vwd(sid, word, occ=0):
+    n = 0
+    for w in VOICE['words']:
+        if w['seg'] == sid and w['text'].lower().startswith(word.lower()):
+            if n == occ:
+                return w['start']
+            n += 1
+    raise KeyError((sid, word))
+
+
+HOOK = vst('t1') - LEADIN
+END_T = vst('e1') - LEADIN
+END = VOICE['total'] + 1.4
+for _i, _c in enumerate(CHAPTERS):
+    x1, x2 = _c['ids']
+    _c['t'] = vst(x1) - LEADIN
+    _c['bi'] = vst(x2) - vst(x1)
+for _i, _c in enumerate(CHAPTERS):
+    _c['dur'] = (CHAPTERS[_i + 1]['t'] if _i + 1 < len(CHAPTERS) else END_T) - _c['t']
+# Zeitverzerrung unten: echte Zeit seit Sprecher-Einsatz -> Animationszeit der Szene
+_T2, _N2 = vst('t2'), vst('n2')
+CHAPTERS[0]['warp'] = [(0, 0), (vwd('t2', 'Fertig') - _T2, 1.45)]
+CHAPTERS[3]['warp'] = [(0, 0), (vwd('n2', 'App') - _N2, 0.45), (vwd('n2', 'Drohne') - _N2 + 0.2, 1.55),
+                       (vwd('n2', 'liefert') - _N2 + 0.35, 2.05), (vwd('n2', 'zieht') - _N2, 2.2),
+                       (vwd('n2', 'Rauchmelder') - _N2, 2.75), (vwd('n2', 'Roboter') - _N2 - 0.1, 3.0),
+                       (vwd('n2', 'Erwischt') - _N2, 3.35)]
+for _c in CHAPTERS:
+    _c.setdefault('warp', [(0, 0)])
+EV = dict(hook_opa=vwd('hook', 'pass'), q=vwd('e1', 'Wie'), comments=vwd('e1', "Schreib"),
+          teil2=vst('e2'), opa=vwd('e2', 'Opa'), follow=vwd('e2', 'Folge'))
+
+
+def warp(pts, x):
+    """Stückweise linear, nach dem letzten Punkt Steigung 1."""
+    if x <= pts[0][0]:
+        return x - pts[0][0] + pts[0][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / max(1e-6, x1 - x0)
+    return pts[-1][1] + x - pts[-1][0]
+
+
+def unwarp(pts, y):
+    return warp([(b, a) for a, b in pts], y)
 
 
 def segment(t):
@@ -1351,57 +1401,141 @@ def hook_text(ctx, lt):
         ctx.fill()
         ctext(ctx, txt, 0, 0, 46, (1, 1, 1, 1), maxw=780)
         ctx.restore()
+    k3 = k_in(lt, EV['hook_opa'], 0.25)
+    if k3 > 0:
+        ctx.save()
+        ctx.translate(W / 2, 1350)
+        ctx.scale(k3, k3)
+        ctx.rotate(-0.03)
+        rrect(ctx, -390, -50, 780, 100, 50)
+        src(ctx, C('#fe2c55'))
+        ctx.fill()
+        ctext(ctx, 'Achte bei den Snacks auf Opa!', 30, 0, 42, (1, 1, 1, 1), maxw=640)
+        emoji(ctx, '👀', -330, 0, 64)
+        ctx.restore()
+
+
+def opa_silhouette(t, shake=0.0):
+    """Opa als Schattenriss mit Neon-Rand (Teaser für Teil 2)."""
+    sw, sh = 520, 760
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sw, sh)
+    c2 = cairo.Context(surf)
+    c2.set_line_join(cairo.LINE_JOIN_ROUND)
+    figure(c2, RALF, sw / 2 + shake, sh - 10, 0.78, face=1, expr='panic', look=(0, -0.6),
+           arm_f=(165, 40), arm_b=(160, 40), head_extra=sweat(1, t))
+    c2.set_operator(cairo.OPERATOR_ATOP)
+    c2.set_source_rgba(0.35, 0.1, 0.6, 0.45)
+    c2.paint()
+    return surf
 
 
 def end_text(ctx, t, lt):
     ctx.rectangle(0, 0, W, H)
-    ctx.set_source_rgba(0, 0, 0, min(0.55, lt * 1.2))
+    ctx.set_source_rgba(0, 0, 0, min(0.6, lt * 1.2))
     ctx.fill()
-    # „Und 2127?“ mit Glitch
-    k = k_in(lt, 0.0, 0.3)
-    y = 700 if lt < 1.4 else 700 - 160 * ss01((lt - 1.4) / 0.3)
-    sc = 1.0 if lt < 1.4 else 1 - 0.35 * ss01((lt - 1.4) / 0.3)
+    tq, tc, t2, to, tf = EV['q'], EV['comments'], EV['teil2'], EV['opa'], EV['follow']
+    # Frage mit Glitch
+    k = k_in(t, tq - 0.05, 0.3)
     if k > 0:
+        m = ss01((t - t2) / 0.35)
+        y = 620 - 300 * m
+        sc = k * (1 - 0.42 * m)
         ctx.save()
         ctx.translate(W / 2, y)
-        ctx.scale(k * sc, k * sc)
+        ctx.scale(sc, sc)
         g = 10 * (1 if int(t * 15) % 5 == 0 else 0.25)
-        ctext(ctx, 'Und 2127?', -g, 0, 150, (*CYAN, 0.8), maxw=840)
-        ctext(ctx, 'Und 2127?', g, 0, 150, (*MAGENTA, 0.8), maxw=840)
-        ctext(ctx, 'Und 2127?', 0, 0, 150, YEL, stroke=INK, sw=18, maxw=840)
+        for txt, yy, size, col in (('Wie sieht Kino', -80, 96, (1, 1, 1, 1)), ('2127 aus?', 50, 150, YEL)):
+            ctext(ctx, txt, -g, yy, size, (*CYAN, 0.75), maxw=860)
+            ctext(ctx, txt, g, yy, size, (*MAGENTA, 0.75), maxw=860)
+            ctext(ctx, txt, 0, yy, size, col, stroke=INK, sw=16, maxw=860)
         ctx.restore()
-    k2 = k_in(lt, 1.45, 0.3)
-    if k2 > 0:
+    # Kommentar-Karte (fliegt beim Teil-2-Teaser raus)
+    k2 = k_in(t, tc - 0.05, 0.3) * (1 - ss01((t - t2) / 0.25))
+    if k2 > 0.01:
         ctx.save()
-        ctx.translate(W / 2, 860)
+        ctx.translate(W / 2, 930)
         ctx.scale(k2, k2)
-        rrect(ctx, -410, -150, 820, 300, 40)
+        rrect(ctx, -400, -110, 800, 220, 40)
         ctx.set_source_rgba(0.08, 0.06, 0.12, 0.94)
         ctx.fill_preserve()
         src(ctx, YEL)
         ctx.set_line_width(7)
         ctx.stroke()
-        ctext(ctx, 'Was glaubst du?', 0, -62, 72, (1, 1, 1, 1), maxw=740)
-        ctext(ctx, "Schreib's in die", 0, 30, 54, YEL, maxw=740)
-        ctext(ctx, 'Kommentare', 0, 98, 54, YEL, maxw=740)
-        emoji(ctx, '👇', 330, 70 + 10 * math.sin(lt * 8), 80)
+        ctext(ctx, "Schreib's in die", -40, -38, 62, (1, 1, 1, 1), maxw=600)
+        ctext(ctx, 'Kommentare!', -40, 42, 62, YEL, maxw=600)
+        emoji(ctx, '👇', 310, 10 + 10 * math.sin(t * 8), 90)
         ctx.restore()
-    k3 = k_in(lt, 3.0, 0.3)
+    # Teaser Teil 2
+    k3 = k_in(t, t2 + 0.1, 0.35)
     if k3 > 0:
-        ctx.rectangle(0, 1040, W, H - 1040)
-        ctx.set_source_rgba(0, 0, 0, 0.35 * min(1, k3))
-        ctx.fill()
         ctx.save()
-        ctx.translate(W / 2, 1180)
+        ctx.translate(W / 2, 900)
         ctx.scale(k3, k3)
-        ctext(ctx, 'Folge mir,', 0, -50, 76, (1, 1, 1, 1), stroke=INK, sw=14, maxw=820)
-        ctext(ctx, 'bevor es alle tun.', 0, 40, 76, (1, 1, 1, 1), stroke=INK, sw=14, maxw=820)
-        pk = 1 + 0.06 * math.sin(lt * 9)
-        ctx.scale(pk, pk)
-        rrect(ctx, -160, 135, 320, 96, 48)
+        pw, ph = 760, 560
+        rrect(ctx, -pw / 2, -ph / 2, pw, ph, 30)
+        src(ctx, (0.03, 0.02, 0.07, 0.97))
+        ctx.fill_preserve()
+        ctx.save()
+        ctx.clip()
+        r = random.Random(int(t * 15))
+        for i in range(40):     # Bildrauschen
+            yy = r.uniform(-ph / 2, ph / 2)
+            ctx.rectangle(-pw / 2, yy, pw, r.uniform(1, 4))
+            ctx.set_source_rgba(1, 1, 1, r.uniform(0.02, 0.08))
+            ctx.fill()
+        g = 14 * (1 if int(t * 12) % 4 == 0 else 0.3)
+        for dx, col in ((-g, (*CYAN, 0.35)), (g, (*MAGENTA, 0.35)), (0, (0.6, 0.4, 1, 0.45))):
+            ctext(ctx, '2127', dx, -10, 250, col, maxw=700)
+        ctx.restore()
+        rrect(ctx, -pw / 2, -ph / 2, pw, ph, 30)
+        glow(ctx, MAGENTA, 4)
+        # TEIL 2 Plakette
+        rrect(ctx, -150, -ph / 2 - 45, 300, 90, 45)
         src(ctx, C('#fe2c55'))
         ctx.fill()
-        ctext(ctx, '+ Folgen', 0, 183, 48, (1, 1, 1, 1))
+        ctext(ctx, 'TEIL 2', 0, -ph / 2, 54, (1, 1, 1, 1))
+        # Opa als Schattenriss + Fragezeichen
+        ko = k_in(t, to - 0.05, 0.3)
+        if ko > 0:
+            flick = 1 if int(t * 10) % 7 else 0.4
+            sil = opa_silhouette(t, 6 * math.sin(t * 40))
+            ctx.save()
+            rrect(ctx, -pw / 2, -ph / 2, pw, ph, 30)
+            ctx.clip()
+            sc = 0.66 * ko
+            ctx.translate(-120 - 260 * sc, ph / 2 - 90 - 760 * sc)
+            ctx.scale(sc, sc)
+            for ox, oy, col in ((-9, 0, CYAN), (9, 0, MAGENTA)):
+                ctx.set_source_rgba(*col, 0.55 * flick)
+                ctx.mask_surface(sil, ox, oy)
+            ctx.set_source_surface(sil, 0, 0)
+            ctx.paint_with_alpha(0.6 + 0.4 * flick)
+            ctx.restore()
+            for i, (qx, qy, qs) in enumerate(((150, -110, 150), (260, 20, 100), (80, 90, 80))):
+                kk = k_in(t, to + 0.15 * i, 0.25)
+                if kk > 0:
+                    ctx.save()
+                    ctx.translate(qx, qy + 8 * math.sin(t * 4 + i))
+                    ctx.scale(kk, kk)
+                    ctext(ctx, '?', 0, 0, qs, YEL, stroke=INK, sw=12)
+                    ctx.restore()
+        blinkon = int(t * 2.5) % 2 == 0
+        ctext(ctx, 'kommt bald …', 0, ph / 2 - 50, 48, (1, 1, 1, 0.95 if blinkon else 0.55))
+        ctx.restore()
+    # Folgen
+    k4 = k_in(t, tf - 0.05, 0.3)
+    if k4 > 0:
+        ctx.save()
+        ctx.translate(W / 2, 1300)
+        ctx.scale(k4, k4)
+        ctext(ctx, 'Folge mir, bevor es alle tun.', 0, 0, 60, (1, 1, 1, 1), stroke=INK, sw=12, maxw=840)
+        pk = 1 + 0.06 * math.sin(t * 9)
+        ctx.translate(0, 120)
+        ctx.scale(pk, pk)
+        rrect(ctx, -160, -48, 320, 96, 48)
+        src(ctx, C('#fe2c55'))
+        ctx.fill()
+        ctext(ctx, '+ Folgen', 0, 0, 48, (1, 1, 1, 1))
         ctx.restore()
 
 
@@ -1483,9 +1617,9 @@ def draw(t, fi=None):
         year_badge(ctx, 280, '1927', True)
     if kind == 'chapter':
         top_caption(ctx, ch['top'], k_in(lt, 0.1))
-        if lt > BOT_IN:   # Aufmerksamkeit nach unten
+        if lt > ch['bi']:   # Aufmerksamkeit nach unten
             ctx.rectangle(0, 0, W, TOP_H)
-            ctx.set_source_rgba(0, 0, 0, 0.28 * ss01((lt - BOT_IN) / 0.3))
+            ctx.set_source_rgba(0, 0, 0, 0.28 * ss01((lt - ch['bi']) / 0.3))
             ctx.fill()
     ctx.restore()
     # ---- unten: 2027
@@ -1497,8 +1631,8 @@ def draw(t, fi=None):
     elif kind == 'end':
         bot_family(ctx, t, lt, expr=dict(oma='nervous', kevin='amazed', tante='surprised', ralf='smirk'), fy=1830)
     else:
-        lb = lt - BOT_IN
-        BOT_FN[ch['key']](ctx, t, lb)
+        lb = lt - ch['bi']
+        BOT_FN[ch['key']](ctx, t, warp(ch['warp'], lb))
         bot_caption(ctx, ch['bot'], k_in(lb, 0.1))
         if lb < 0:
             ctx.rectangle(0, BOT_Y, W, H - BOT_Y)
@@ -1540,8 +1674,9 @@ def frame(j):
 
 
 def mux(video_only, wav, out):
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', video_only, '-i', wav, '-c:v', 'copy', '-c:a', 'aac',
-                    '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', video_only, '-i', wav, '-c:v', 'copy',
+                    '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k',
+                    '-shortest', '-movflags', '+faststart', out], check=True)
 
 
 if __name__ == '__main__':
@@ -1564,6 +1699,6 @@ if __name__ == '__main__':
     ff.wait()
     import audio
     wav = os.path.join(BUILD, 'audio.wav')
-    audio.build(wav, CHAPTERS, BOT_IN, HOOK, END_T, END)
+    audio.build(wav, os.path.join(BUILD, 'voice.wav'), CHAPTERS, unwarp, HOOK, END_T, END, EV)
     mux(vid, wav, os.path.join(ROOT, 'kino-1927-vs-2027.mp4'))
     print('fertig: kino-1927-vs-2027.mp4')
