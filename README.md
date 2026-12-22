@@ -89,3 +89,20 @@ zusammen ca. 433 m; Fernlicht ca. 200 m = rund 2,5 s Fahrt.
 ```bash
 cd src/tempo && python3 tts.py && python3 render.py   # cast.py = Figuren, render.py = Szenen + Sound
 ```
+
+## calvin-video.mp4
+
+**Thema:** Calvin, BMW M4 Competition (510 PS), 290 km/h bei Nacht – drei verpasste Chancen und eine Wendung am Ende.
+Dunkler Look, Suchbild als Hook, letzte Szene führt zurück zum Anfang. Ausgedachte Geschichte.
+
+Alle Stimmen (eleven_v4) und Geräusche (eleven_text_to_sound_v3) stammen von ElevenLabs. Die Aufnahmen liegen in
+`src/calvin/audio/`, damit sie nicht noch einmal Credits kosten.
+
+Rechnung (gerundet, trocken, Vollbremsung): 290 km/h = 80 m/s; Reaktion 1 s = 80 m; Bremsweg ca. 330 m; zusammen ca. 410 m;
+Fernlicht ca. 200 m.
+
+```bash
+mkdir -p build/calvin && cp -r src/calvin/audio/* build/calvin/
+python3 src/calvin/voices.py    # schneidet die Aufnahmen, Wortzeiten mit faster-whisper
+python3 src/calvin/render.py    # Bild + Tonmischung -> calvin-video.mp4
+```

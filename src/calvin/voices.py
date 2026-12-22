@@ -14,7 +14,7 @@ import numpy as np
 from script import SCENES
 
 B = Path(__file__).resolve().parents[2] / "build" / "calvin"
-TAKES = {"erz1": "h1 h2 h3", "erz2": "a1 a2 b1 b2", "erz3": "m1", "erz4": "n1 n2 n3 n4", "erz5": "k1 k2", "erz6": "r1 q1",
+TAKES = {"hook": "h1", "erz1": "h2 h3", "erz2a": "a1", "legal": "a2", "erz2b": "b1 b2", "erz3": "m1", "erz4": "n1 n2 n3 n4", "erz5": "k1 k2", "erz6": "r1 q1",
          "calvin1": "c1 c2 c3", "calvin2": "c4", "oma": "o1", "finn1": "f1", "finn2": "f2", "herbert": "g1 g2"}
 SR = 48000
 

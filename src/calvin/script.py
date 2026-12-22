@@ -1,13 +1,13 @@
 """One entry per spoken line: key, speaker, text, pause after the line (s)."""
 L = [
-    ("h1", "erz", "Such den Lastwagen! Du hast ZWEI Sekunden.", 1.5),
+    ("h1", "erz", "Finde den Lastwagen! Du hast ZWEI Sekunden.", 1.5),
     ("h2", "erz", "Nicht gesehen? Calvin auch nicht. Und der fährt gerade 290.", .25),
     ("h3", "erz", "Drei Chancen hatte er, das hier zu verhindern. Und wer in diesem Lkw sitzt … das glaubst du mir erst am Ende.", .45),
     ("a1", "erz", "Drei Wochen vorher. Calvin holt sein Traumauto ab: BMW M4 Competition. 510 PS.", .15),
     ("c1", "calvin", "Alter, hör dir DAS an!", 2.3),
     ("o1", "oma", "Ach Calvin … wer so schnell fährt, der kann doch gar nicht mehr GUCKEN!", .15),
     ("c2", "calvin", "Oma, hier ist kein Tempolimit. Alles legal!", .3),
-    ("a2", "erz", "Legal? Ja. Aber Chance eins: weg.", .6),
+    ("a2", "erz", "Ist das legal? Ja. Aber Chance eins: weg.", .6),
     ("b1", "erz", "Dann geht sein Clip viral. 250 km/h. Und sein bester Kumpel Finn schickt eine Sprachnachricht.", .5),
     ("f1", "finn", "Bruder! 250 ist Kindergarten. Mach die 290!", .3),
     ("b2", "erz", "Ein Satz hätte gereicht: Lass es. Chance zwei: weg.", .6),
