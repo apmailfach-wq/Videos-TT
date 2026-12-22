@@ -71,7 +71,7 @@ def load_wav(path):
     return x
 
 
-def build(path, voice_path, chapters, unwarp, hook, end_t, end, ev):
+def build(path, voice_path, chapters, unwarp, hook, end_t, end, ev, whisper=None):
     """Stimme (Jan) + Effekte. Effekte werden unter der Stimme leiser (Ducking)."""
     n = int(SR * (end + 0.5))
     a = np.zeros(n)
@@ -198,6 +198,13 @@ def build(path, voice_path, chapters, unwarp, hook, end_t, end, ev):
     k = int(0.12 * SR)
     venv = np.convolve(np.abs(v), np.ones(k) / k, 'same')
     duck = 1 - np.clip(venv * 9, 0, 0.62)
+    if whisper:
+        # Geflüsterte Stelle: Stimme +8 dB, Effekte stark zurück (weiche Übergänge)
+        w0, w1 = whisper
+        x = np.arange(n) / SR
+        m = np.clip(np.minimum((x - w0) / 0.08 + 1, (w1 - x) / 0.08 + 1), 0, 1)
+        v = v * (1 + m * (10 ** (8 / 20) - 1))
+        duck = duck * (1 - m * 0.88)
     mix = v * 1.0 + a * 0.75 * duck
     mix = np.tanh(mix * 1.05) * 0.9
     with wave.open(path, 'wb') as w:

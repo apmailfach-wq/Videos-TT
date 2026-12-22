@@ -4,6 +4,7 @@ Oben läuft immer 1927 (sepia, Filmkorn, Kratzer, wackelig), unten 2027 (dunkel,
 
 Aufruf: python3 render.py              -> kino-1927-vs-2027.mp4 (+ Variante ohne Effekt-Sounds)
         python3 render.py still 2 8    -> build/kino3/stills/
+        python3 render.py ton          -> nur Ton neu mischen, Bild aus build/kino3/video.mp4
 """
 import math
 import os
@@ -1687,18 +1688,20 @@ if __name__ == '__main__':
         sys.exit()
     N = int(END * FPS)
     vid = os.path.join(BUILD, 'video.mp4')
-    ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
-                           '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '23',
-                           '-pix_fmt', 'yuv420p', '-movflags', '+faststart', vid], stdin=subprocess.PIPE)
-    with Pool(4) as p:
-        for i, b in enumerate(p.imap(frame, range(N), chunksize=6)):
-            ff.stdin.write(b)
-            if i % 150 == 0:
-                print(f'frame {i}/{N}', flush=True)
-    ff.stdin.close()
-    ff.wait()
+    if sys.argv[1:] != ['ton']:
+        ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}',
+                               '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '23',
+                               '-pix_fmt', 'yuv420p', '-movflags', '+faststart', vid], stdin=subprocess.PIPE)
+        with Pool(4) as p:
+            for i, b in enumerate(p.imap(frame, range(N), chunksize=6)):
+                ff.stdin.write(b)
+                if i % 150 == 0:
+                    print(f'frame {i}/{N}', flush=True)
+        ff.stdin.close()
+        ff.wait()
     import audio
     wav = os.path.join(BUILD, 'audio.wav')
-    audio.build(wav, os.path.join(BUILD, 'voice.wav'), CHAPTERS, unwarp, HOOK, END_T, END, EV)
+    audio.build(wav, os.path.join(BUILD, 'voice.wav'), CHAPTERS, unwarp, HOOK, END_T, END, EV,
+                whisper=(vwd('n2', 'Opa', 1), vwd('n2', 'Rauchmelder') - 0.15))
     mux(vid, wav, os.path.join(ROOT, 'kino-1927-vs-2027.mp4'))
     print('fertig: kino-1927-vs-2027.mp4')
