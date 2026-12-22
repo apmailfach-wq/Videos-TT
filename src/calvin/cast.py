@@ -10,6 +10,10 @@ SKIN, SKIN_D = (240, 200, 160), (222, 178, 136)
 WHITE = (255, 255, 255)
 
 
+GREEN = (74, 146, 84)
+SILVER, SILVER_D, GINGER = (208, 198, 188), (164, 150, 138), (196, 134, 98)      # grandpa: grey with a rest of the family ginger
+
+
 def shade(c, k):
     return tuple(int(max(0, min(255, v * k))) for v in c)
 
@@ -113,8 +117,7 @@ def arm(c, side, a1, a2, col, holding=None):
     limb(c, [(sx, sy), (ex, ey), (hx, hy)], col)
 
 
-def eyes(c, kind, look, brown=True, dx=42, y=-6, big=1.0):
-    iris = (112, 72, 34) if brown else (92, 140, 190)
+def eyes(c, kind, look, iris=(112, 72, 34), dx=42, y=-6, big=1.0):
     for s in (-1, 1):
         x = s * dx
         if kind == "happy":
@@ -167,8 +170,6 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
         c.ell(4, -128, 40, 38, grey)
         c.arc(4, -128, 22, 20, 0, 300, grey_d, 5)
         c.ell(0, -14, hx + 10, hy + 4, grey)
-    if who == "herbert":
-        c.ell(0, -22, hx + 12, hy + 6, grey)
     for s in (-1, 1):
         c.ell(s * hx, 2, 17, 24, SKIN)
     c.ell(0, 0, hx, hy, SKIN)
@@ -176,13 +177,18 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
     if who == "jonas":     # stubble
         c.d.chord([a - (hx - 5) * c.s, b - (hy - 5) * c.s, a + (hx - 5) * c.s, b + (hy - 5) * c.s], 22, 158,
                   fill=(222, 180, 140))
-    if who == "finn":      # clean-shaven, freckles
+    if who in ("finn", "herbert"):      # the family freckles
         for q, y in ((-66, 14), (-54, 20), (-76, 22), (60, 14), (72, 20), (52, 22)):
             c.ell(q, y, 3, 3, (206, 140, 96), None)
     for s in (-1, 1):
         if who != "finn":
             c.ell(s * 68, 34, 20, 12, (238, 168, 142), None)
-    c.line([(6, 8), (16, 24), (4, 28)], (196, 146, 106), 6)
+    if who in ("finn", "herbert"):      # same round nose
+        r = 14 if who == "finn" else 17
+        c.ell(3, 21, r + 2, r - 1, (232, 164, 128), (196, 128, 94), 4)
+        c.ell(-2, 16, 4, 3, (250, 206, 178), None)
+    else:
+        c.line([(6, 8), (16, 24), (4, 28)], (196, 146, 106), 6)
     if hurt:               # black eye, scratches
         c.ell(44, -4, 52, 50, (206, 150, 142), None)
         c.ell(45, -2, 45, 44, (150, 92, 136), None)
@@ -190,8 +196,8 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
         for i in range(3):
             c.line([(-86 + i * 13, 24), (-74 + i * 13, 46)], (196, 52, 48), 4.5)
         c.line([(-30, 82), (-14, 90)], (196, 52, 48), 4)
-    dx = 42 if who != "herbert" else 38
-    eyes(c, eye, look, brown=who != "oma", dx=dx, y=-10)
+    dx = 42
+    eyes(c, eye, look, {"oma": (92, 140, 190), "finn": GREEN, "herbert": GREEN}.get(who, (112, 72, 34)), dx=dx, y=-10)
     if who == "oma":
         for s in (-1, 1):
             c.arc(s * dx, -10, 40, 41, 0, 360, (60, 42, 34), 9)
@@ -199,10 +205,15 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
         for s in (-1, 1):
             c.arc(s * 48 + 4, 56, 10, 22, 100, 200 if s > 0 else 260, SKIN_D, 5)
     if who == "herbert":
-        mouth(c, "talk" if mth in ("talk", "o") else "talk2" if mth == "talk2" else "flat", 64, 0)
-        c.poly(spline([(0, 32), (40, 30), (84, 52), (104, 74), (60, 72), (0, 56), (-60, 72), (-104, 74), (-84, 52),
-                       (-40, 30)]), grey, INK, 7)
-        c.ell(0, 20, 21, 19, (238, 144, 124))
+        for q in (-1, 1):                                   # age lines
+            c.arc(q * 42, -2, 46, 40, 58, 118, SKIN_D, 4)
+            c.line([(q * 84, -14), (q * 93, -20)], SKIN_D, 4)
+            c.line([(q * 84, -6), (q * 94, -6)], SKIN_D, 4)
+        mouth(c, mth, 72 if mth != "grin" else 70, 2)
+        c.poly(spline([(2, 40), (24, 36), (44, 45), (53, 60), (32, 58), (2, 51), (-28, 58), (-49, 60), (-40, 45), (-20, 36)], 8), SILVER, INK, 5)
+        for q in (-1, 1):                                   # short trimmed moustache with single hairs
+            for x0, x1, y1 in ((8, 13, 51), (19, 27, 54), (31, 41, 56)):
+                c.line([(2 + q * x0, 42), (2 + q * x1, y1)], SILVER_D if x0 != 19 else GINGER, 3)
     else:
         mouth(c, mth, 56)
     if who == "jonas":
@@ -223,15 +234,24 @@ def head(c, who, eye="open", mth="smile", look=(0, 0), t=0.0, bandage=False, bro
         c.poly(spline([(-104, -6), (-98, -58), (-52, -98), (4, -108), (60, -96), (100, -56), (104, -4), (84, -50),
                        (30, -72), (-30, -70), (-82, -48)]), grey)
         c.arc(-6, -60, 60, 34, 210, 270, WHITE, 6)
-    elif who == "herbert":
-        c.poly(spline([(-110, 10), (-114, -52), (-74, -104), (0, -124), (74, -106), (114, -54), (110, 10), (92, -36),
-                       (56, -76), (0, -66), (-62, -72), (-94, -34)]), grey)
-        c.line([(30, -118), (44, -80)], grey_d, 6)
+    elif who == "herbert":         # short, combed to the side, receding at the temples
+        for q in (-1, 1):
+            c.poly(spline([(q * 99, 6), (q * 110, -20), (q * 111, -62), (q * 98, -96), (q * 82, -84), (q * 88, -48), (q * 92, -14)], 6), SILVER_D, (92, 78, 68), 3)
+            for i in range(3):
+                c.line([(q * (92 + i * 5), -78 + i * 6), (q * (97 + i * 3), -22)], SILVER, 3)
+        top = spline([(-94, -70), (-98, -102), (-70, -134), (-18, -152), (44, -148), (88, -122), (103, -84), (92, -64), (76, -80), (50, -90),
+                      (14, -84), (-18, -88), (-44, -82), (-60, -94), (-78, -78)], 8)
+        c.poly(top, SILVER, INK, 6)
+        for i, col in enumerate((SILVER_D, (236, 230, 222), SILVER_D, GINGER, (236, 230, 222), SILVER_D, SILVER_D)):
+            x = -66 + i * 23
+            c.line(curve([(x - 14, -100 - (3 - abs(i - 3)) * 1.5), (x + 6, -122 - (3 - abs(i - 3)) * 4), (x + (30 if i < 5 else 18), -119 - (3 - abs(i - 3)) * 3)]), col, 3.5)
+        for y in (-70, -58):
+            c.arc(4, y + 44, 74, 40, 248, 292, SKIN_D, 3.5)
     if brow or who in ("herbert", "oma", "finn"):
         k = {"angry": 14, "worry": -14}.get(brow, 0)
-        bc = grey_d if who in ("herbert", "oma") else red if who == "finn" else (56, 34, 18)
+        bc = GINGER if who == "herbert" else grey_d if who == "oma" else red if who == "finn" else (56, 34, 18)
         for s in (-1, 1):
-            c.line([(s * (dx + 24), -62 - k * .5), (s * (dx - 20), -62 + k * .7)], bc, 13 if who == "finn" else 9)
+            c.line([(s * (dx + 24), -62 - k * .5), (s * (dx - 20), -62 + k * .7)], bc, 13 if who in ("finn", "herbert") else 9)
     if bandage:
         c.poly([(-104, -34), (-96, -76), (96, -76), (104, -34)], (244, 244, 240))
         c.line([(-98, -56), (98, -52)], (206, 208, 210), 5)
@@ -266,6 +286,10 @@ def torso(c, who, t=0.0):
     c.poly(pts, col)
     x1 = 100 if who == "herbert" else 80
     c.d.polygon([c.p(q) for q in ((26, -396), (72, -394), (x1, -300), (x1 - 2, -196), (22, -190))], fill=shade(col, .88))
+    if who == "herbert":           # shirt collar over the jumper
+        for q in (-1, 1):
+            c.poly([(0, -384), (q * 44, -406), (q * 58, -374), (q * 26, -352)], (206, 216, 232), INK, 5)
+        c.arc(0, -262, 78, 80, 20, 160, shade(col, .8), 5)
     if who == "jonas":
         c.poly([(-44, -262), (44, -262), (58, -206), (-58, -206)], col, INK, 5)
         c.arc(0, -400, 46, 30, 0, 180, shade(col, .72), 16)

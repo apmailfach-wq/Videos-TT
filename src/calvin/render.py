@@ -15,9 +15,10 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from stage import (BLK, BLUE, BODY, DARK, FPS, GY, INK, NF, R, RED, SS, TOTAL, WHITE, YEL, H, W, at, bg_night, bg_stage, bubble,
-                   cab, chip, clamp01, cone, coupe, cv, eb, eio, eo, finn_photo, glow, in_car, lerp, light, person, pov, s0, s1,
+                   chip, clamp01, cone, coupe, cv, eb, eio, eo, finn_photo, glow, lerp, light, person, pov, s0, s1,
                    side_road, spline, truck, van, P, near_rail, front, top_view)
 import ward as ward_kit
+from cabins import cab, in_car
 
 BLACKTXT = (16, 16, 18)
 GREEN = (38, 170, 84)
@@ -435,13 +436,14 @@ def night(t):
 
 @scene(s0("c3"), w("c3", "Los"))
 def record(t):
-    im, c = in_car(t, eye="open", mth=talk(t, "c3") or "smirk", look=(.9, .5))
-    c.rr(842, 1080, 1012, 1320, 22, (6, 12, 34), (44, 50, 70), 7)
+    im, c = in_car(t, eye="open", mth=talk(t, "c3") or "smirk", look=(-.9, .4))
+    c.line([(300, 1190), (300, 1270)], INK, 26)
+    c.rr(214, 960, 386, 1200, 24, (6, 12, 34), (62, 70, 94), 8)                 # phone on the dashboard films along
     if int(t * 3) % 2 == 0:
-        c.ell(874, 1116, 9, 9, RED, None)
-    c.text(892, 1117, "REC", BLK, 22, RED, "lm")
-    c.text(927, 1206, "164", BLK, 58, WHITE)
-    c.text(927, 1262, "km/h", BODY, 24, (150, 160, 186))
+        c.ell(246, 998, 9, 9, RED, None)
+    c.text(264, 999, "REC", BLK, 24, RED, "lm")
+    c.text(300, 1086, "164", BLK, 62, WHITE)
+    c.text(300, 1146, "km/h", BODY, 26, (150, 160, 186))
     chip(c, t, w("c3", "290"), 540, 480, "„290.“", None, WHITE, 150)
     return im, (0, 0)
 
@@ -472,7 +474,7 @@ def lorry(t):
 @scene(w("n2", "Der"), s0("n3"))
 def tired(t):
     im, c = cab(t, eye="half", mth=talk(t, "g1") or "flat", sweat=True, look=(.8, .4) if t > s0("g1") else (0, 0))
-    bubble(c, t, s0("g1"), 560, 490, ["Noch zwanzig Minuten ...", "dann bin ich zu Hause."], (440, 760))
+    bubble(c, t, s0("g1"), 560, 490, ["Noch zwanzig Minuten ...", "dann bin ich zu Hause."], (630, 740))
     if t < s0("g1"):                                 # the photo on the dashboard is the quiet clue
         chip(c, t, w("n2", "Stunden"), 540, 480, "SEIT STUNDEN AM STEUER", DARK, WHITE, 58)
     return im, (0, 0)
@@ -493,7 +495,7 @@ def slow_van(t):
 @scene(w("n3", "Blick"), s0("n4"))
 def mirror(t):
     g2 = t > s0("g2")
-    im, c = cab(t, photo=False, eye="half" if g2 else "open", mth=talk(t, "g2") or "flat", look=(1, 0))
+    im, c = cab(t, photo=False, dx=-270, eye="half" if g2 else "open", mth=talk(t, "g2") or "flat", look=(1, 0))
     q = c.at(850, 850, 1.15 * max(.05, eb((t - w("n3", "Blick")) / .4, 1.3)))
     q.rr(-150, -230, 150, 230, 34, (8, 9, 18), (34, 36, 48), 18)
     q.poly([(-126, 206), (126, 206), (20, -20), (-6, -20)], (22, 24, 36), None)
@@ -504,7 +506,7 @@ def mirror(t):
             c.ell(858 + s * 10 * g, 836, 4 * g, 4 * g, WHITE, None)
     chip(c, t, w("n3", "Zwei"), 540, 500, "2 KLEINE LICHTER", DARK, WHITE, 70, w("n3", "Ganz"))
     chip(c, t, w("n3", "Ganz"), 540, 500, "SIEHT WEIT WEG AUS", DARK, WHITE, 64, s0("g2"))
-    bubble(c, t, w("g2", "Das"), 420, 500, ["Das passt."], (430, 780), size=72)
+    bubble(c, t, w("g2", "Das"), 420, 500, ["Das passt."], (380, 745), size=72)
     return im, (0, 0)
 
 
@@ -612,9 +614,11 @@ def injuries(t):
     light(im, [(330, 0), (750, 0), (980, 1500), (60, 1500)], (190, 215, 255), 34, 60)
     a = w("k1", "Arm")
     glow(im, 260, 500, 330, 260, (60, 220, 140), 70 + 40 * math.sin(t * 10))
-    ward_kit.patient(c.at(440, 1690, 1.55), t, "closed" if t < w("k1", "wacht") else "half" if t < a else "open", "flat" if t < a else "sad",
-                     (.2, .3) if t < a else (-.5, .6) if t < w("k1", "Bein") else (.7, .6) if t < w("k1", "Drei") else (0, .8))
-    for t0, t1, x, y, r in ((a, w("k1", "Bein"), 330, 1310, 150), (w("k1", "Bein"), w("k1", "Drei"), 700, 1240, 170), (w("k1", "Drei"), s1("k1"), 440, 1270, 170)):
+    c.rr(-10, 1400, W + 10, H, 0, (12, 14, 26), None)
+    c.ell(540, 1436, 520, 22, (5, 6, 12), None)
+    ward_kit.patient_side(c, t, "closed" if t < w("k1", "wacht") else "half" if t < a else "open", "flat" if t < a else "sad",
+                          (.2, .3) if t < a else (0, .8) if t < w("k1", "Bein") else (.9, .5) if t < w("k1", "Drei") else (.2, .9))
+    for t0, t1, x, y, r in ((a, w("k1", "Bein"), 395, 1160, 130), (w("k1", "Bein"), w("k1", "Drei"), 770, 990, 205), (w("k1", "Drei"), s1("k1"), 412, 1090, 130)):
         if t0 < t < t1:
             ring(c, x, y, r, t, t0)
     chip(c, t, s0("k1"), 540, 310, "DENNIS LEBT.", DARK, WHITE, 96, a)

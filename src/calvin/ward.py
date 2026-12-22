@@ -177,6 +177,109 @@ def iv_stand(c, x, t, hand):
     c.line(curve([(x - 14, -372), (x - 24, -300), (hx + 40, hy - 40), (hx, hy)], 10), TUBE, 6)
 
 
+def toes(c, pts, r):
+    for x, y, k in pts:
+        c.ell(x, y, r * k, r * k, (238, 196, 154), INK, 5)
+        c.arc(x + r * .1, y - r * .2, r * k * .5, r * k * .45, 200, 340, (250, 226, 200), 3.5)
+
+
+def foot_front(c, x, y):
+    """plaster foot seen from the front (sole towards us), held by a sling"""
+    for s in (-1, 1):
+        for w, col in ((7, INK), (3.5, (214, 206, 186))):
+            c.line([(x + s * 45, y + 34), (164, -596)], col, w)
+    c.line(curve([(x - 47, y + 22), (x, y + 78), (x + 47, y + 22)]), INK, 25)
+    c.line(curve([(x - 47, y + 22), (x, y + 78), (x + 47, y + 22)]), (52, 96, 156), 16)
+    toes(c, [(x - 27, y - 57, 1.25), (x - 4, y - 63, .95), (x + 15, y - 59, .85), (x + 31, y - 51, .75)], 14)
+    sole = spline([(x - 44, y - 34), (x - 20, y - 54), (x + 16, y - 52), (x + 42, y - 32), (x + 38, y + 14), (x + 30, y + 58), (x, y + 72), (x - 28, y + 58),
+                   (x - 36, y + 14)], 8)
+    gfill(c, sole, [(y - 54, (250, 250, 246)), (y + 72, (190, 196, 206))], INK, 7)
+    for i in range(5):
+        c.line([(x - 34, y - 26 + i * 19), (x + 34, y - 34 + i * 19)], PLASTER_D, 3)
+    c.ell(164, -600, 13, 13, (158, 166, 184), INK, 5)
+
+
+HIP, TILT, SIZE = (470, 1170), math.radians(38), 1.15
+
+
+def on_body(x, y):
+    """point of the upright figure -> scene position of the reclining one"""
+    u, v = x * SIZE, (y + 190) * SIZE
+    return HIP[0] + u * math.cos(TILT) + v * math.sin(TILT), HIP[1] - u * math.sin(TILT) + v * math.cos(TILT)
+
+
+def patient_side(c, t, eye, mth, look):
+    """Dennis from the side: raised backrest, leg in traction, everything wired up. Scene coordinates 1080 x 1920."""
+    steel, rope = (158, 166, 184), (214, 206, 186)
+    def bar(p, wd, col=steel):  # noqa: E306
+        c.line(p, INK, wd + 8)
+        c.line(p, col, wd)
+    monitor(c, 62, 470, 372, 654, t)
+    c.rr(196, 662, 238, 700, 4, (44, 50, 70), INK, 5)
+    iv_stand(c.at(590, 1336), 0, t, (-120, -330))
+    bar([(1024, 1340), (1024, 560), (770, 560)], 16)                                           # traction frame
+    for x in (64, 1024):                                                                       # bed legs with castors
+        bar([(x, 1300), (x, 1410)], 16)
+        c.ell(x, 1424, 19, 19, (40, 44, 58), INK, 6)
+    c.rr(38, 900, 82, 1330, 18, (112, 122, 150), INK, 8)
+    c.rr(1002, 1090, 1046, 1330, 18, (112, 122, 150), INK, 8)
+    gfill(c, [(404, 1240), (104, 856), (62, 888), (110, 1000), (300, 1240)], [(856, (206, 214, 230)), (1240, (150, 160, 184))], INK, 7)
+    c.rr(84, 1222, 1004, 1294, 26, (222, 228, 240), INK, 8)                                    # mattress
+    c.rr(60, 1286, 1026, 1330, 12, (92, 102, 136), INK, 8)
+    gfill(c, spline([(86, 862), (150, 772), (260, 760), (330, 830), (322, 940), (236, 1024), (150, 1010), (92, 950)], 8),
+          [(760, (252, 253, 255)), (1024, (186, 196, 216))], INK, 7)                           # pillow
+    # healthy leg under the blanket
+    gfill(c, spline([(398, 1262), (412, 1176), (500, 1128), (600, 1118), (700, 1136), (820, 1172), (930, 1164), (984, 1122), (1010, 1180), (1012, 1268), (700, 1280)], 8),
+          [(1118, (86, 124, 190)), (1280, (42, 68, 120))], INK, 8)
+    for p in ([(640, 1180), (690, 1212), (700, 1256)], [(850, 1196), (836, 1226), (846, 1262)], [(944, 1190), (930, 1220), (934, 1256)]):
+        c.line(curve(p), (44, 70, 122), 5)
+    # traction: sling, rope over two pulleys, weight
+    sw = math.sin(t * 1.5) * 4
+    for x in (766, 848):
+        for wd, col in ((8, INK), (4, rope)):
+            c.line([(x, 996), (806, 760)], col, wd)
+    for wd, col in ((9, INK), (5, rope)):
+        c.line([(806, 760), (806, 582), (966, 582), (966 + sw, 726)], col, wd)
+    for x in (806, 966):
+        c.ell(x, 580, 21, 21, (196, 204, 220), INK, 6)
+        c.ell(x, 580, 6, 6, INK, None)
+    c.rr(928 + sw, 726, 1004 + sw, 806, 10, (74, 82, 104), INK, 6)
+    c.text(966 + sw, 767, "5 kg", cars.FONT, 27, (236, 240, 248))
+    # broken leg: thigh, bent knee, shin, foot
+    toes(c, [(944, 846, 1.6), (921, 842, 1.2), (901, 846, 1.05), (884, 853, .95)], 14)
+    cast_tube(c, [(886, 994), (912, 884)], 78)
+    cast_tube(c, [(500, 1172), (668, 1040)], 108)
+    cast_tube(c, [(668, 1040), (886, 992)], 88)
+    c.arc(668, 1042, 34, 34, 190, 300, PLASTER_D, 4)
+    c.line([(640, 1022), (700, 1052)], PLASTER_D, 3)
+    for x in (766, 848):
+        c.line([(x - 3, 964), (x + 5, 1056)], INK, 27)
+        c.line([(x - 3, 964), (x + 5, 1056)], (52, 96, 156), 18)
+    k = c.s
+    n = int(1040 * k)
+    lay = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    q = cars.Cv(lay, n / 2, n / 2 + 190 * SIZE * k, SIZE * k)
+    br = math.sin(t * 2.6 + 5) * 3
+    person(q, "jonas", t=t, legs=False, eye=eye, mth=mth, bandage=True, brow="worry", look=look, shadow=False, hurt=True, bed=True, la=None, ra=(16, 4))
+    for x, y in ((-34, -338), (36, -338), (0, -300)):
+        q.ell(x, y, 13, 13, (244, 246, 250), INK, 4)
+        q.ell(x, y, 5, 5, (120, 126, 140), None)
+    arm_cast(q.at(0, br * .5))
+    q.rr(50, -226, 76, -210, 5, (230, 236, 244), INK, 4)
+    q.ell(68, -218, 4, 4, (255, 40, 40) if int(t * 3.2) % 2 else (120, 20, 20), None)
+    lay = lay.rotate(math.degrees(TILT), Image.BICUBIC)
+    c.im.paste(lay, (round(c.ox + HIP[0] * k - n / 2), round(c.oy + HIP[1] * k - n / 2)), lay)
+    for i, (x, y, col) in enumerate(((-34, -338, (76, 240, 140)), (36, -338, (250, 200, 60)), (0, -300, (236, 80, 70)))):
+        x0, y0 = on_body(x, y)                                                                 # leads run past the head on the right
+        p = curve([(x0, y0), (x0 + 46, y0 - 50), (436 + i * 12, 880), (424 + i * 12, 760), (396 + i * 5, 690), (384, 636 - i * 24)], 10)
+        c.line(p, INK, 7)
+        c.line(p, col, 4)
+    ax, ay = on_body(92, -262)                                                                 # drip in the arm
+    c.line(curve([(574, 966), (556, 1030), (ax + 40, ay - 26), (ax, ay)]), INK, 9)
+    c.line(curve([(574, 966), (556, 1030), (ax + 40, ay - 26), (ax, ay)]), TUBE, 5)
+    c.rr(ax - 17, ay - 14, ax + 17, ay + 14, 4, (244, 246, 250), INK, 4)
+
+
 def patient(c, t, eye, mth, look):
     """Dennis in bed: plaster, brace, drip, oxygen, ECG. Origin like person()."""
     br = math.sin(t * 2.6 + 5) * 3
@@ -200,20 +303,9 @@ def patient(c, t, eye, mth, look):
     c.poly(spline([(-226, -221), (-95, -196), (95, -196), (226, -221), (234, -74), (-234, -74)], 8), (54, 84, 138), INK, 8)
     gfill(c, spline([(-222, -217), (-95, -192), (95, -192), (222, -217), (226, -178), (95, -156), (-95, -156), (-226, -178)], 8),
           [(-217, (236, 240, 248)), (-156, (186, 196, 216))], INK, 4)                          # folded sheet
-    c.line(curve([(240, -330), (170, -350), (112, -316)]), TUBE, 6)                           # needle in the arm
+    c.line(curve([(240, -350), (180, -372), (112, -316)]), TUBE, 6)                           # needle in the arm
     c.rr(92, -330, 124, -302, 4, (244, 246, 250), INK, 4)
     c.rr(50, -226, 76, -210, 5, (230, 236, 244), INK, 4)                                       # finger clip
     c.ell(68, -218, 4, 4, (255, 40, 40) if int(t * 3.2) % 2 else (120, 20, 20), None)
-    sway = math.sin(t * 1.4) * 3
-    fx, fy = 172 + sway, -296
-    for x, y in ((142, -200), (fx, fy + 10)):                                                  # ropes, then the plaster over them
-        c.line([(x, y), (164, -596)], INK, 7)
-        c.line([(x, y), (164, -596)], (214, 206, 186), 3.5)
-    cast_tube(c, [(134, -146), (fx, fy)], 62)
-    cast_tube(c, [(fx - 1, fy + 2), (fx + 14, fy - 40)], 56)
-    for i in range(4):
-        c.ell(fx - 6 + i * 13, fy - 70 + i * 4, 8, 8, (238, 196, 154), INK, 3.5)
-    c.line([(114, -214), (184, -230)], INK, 25)
-    c.line([(114, -214), (184, -230)], (52, 96, 156), 16)
-    c.ell(164, -600, 13, 13, (158, 166, 184), INK, 5)
+    foot_front(c, 134 + math.sin(t * 1.4) * 2, -232)
     c.rr(-244, -95, 244, -53, 10, (92, 102, 136), INK, 8)
