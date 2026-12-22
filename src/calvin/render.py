@@ -333,7 +333,7 @@ def chart(c, t):
         c.text(X(40), 890, "80", BLK, 46, WHITE)
     if t > br:
         u = eio((t - br) / 1.0)
-        c.rr(X(82), 850, X(80 + 330 * u), 930, 10, RED, None)
+        c.rr(X(82), 850, X(82 + 328 * u), 930, 10, RED, None)
         c.text(X(245), 890, "BREMSEN  330 m", BLK, 44, WHITE)
     if t > see:
         for y in range(690, 1130, 36):
