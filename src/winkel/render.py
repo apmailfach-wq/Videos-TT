@@ -48,15 +48,26 @@ def bmw(lit):
     front(cv(im).at(985, 1630, .95), lit)
     if not lit:
         a = im.getchannel("A")
-        im = Image.composite(Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (13, 15, 25)), .84), Image.new("RGB", im.size), a.point(lambda v: 255 if v else 0))
+        im = Image.composite(Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (15, 17, 26)), .945), Image.new("RGB", im.size), a.point(lambda v: 255 if v else 0))
         im.putalpha(a)
     return im
 
 
+_MASK = []
+
+
+def shadow_mask(im):
+    """the dark car never stands out against the red cab: only the part over the road is drawn"""
+    if not _MASK:
+        r, g, _ = im.split()
+        red = ImageChops.subtract(r, g).point(lambda v: 255 if v > 14 else 0).filter(ImageFilter.MaxFilter(9))
+        _MASK.append(ImageChops.multiply(bmw(False).getchannel("A"), ImageChops.invert(red)))
+    return _MASK[0]
+
+
 def lorry(t, lit=0.0, eye="open", mth="flat", look=(1, 0), road=None):
     im, c = cab(t, photo=False, dx=-330, eye=eye, mth=mth, look=look)
-    g = bmw(False)
-    im.paste(g, (0, 0), g)
+    im.paste(bmw(False), (0, 0), shadow_mask(im))
     if lit:
         g = bmw(True)
         im.paste(g, (0, 0), g.getchannel("A").point(lambda v: int(v * lit)))
