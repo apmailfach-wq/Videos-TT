@@ -5,12 +5,13 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-from cars import CARBON, gfill, roundel
+from cars import CARBON, front_body, front_wheels, gfill, sym
 from cast import INK, curve, person, spline
 from stage import BLK, H, SS, W, bg_night, cv, finn_photo, glow, lerp, light
 
 SKIN = (240, 200, 160)
-PANE = spline([(228, 652), (380, 634), (540, 630), (700, 634), (852, 652), (926, 850), (1006, 1130), (1034, 1262), (540, 1290), (46, 1262), (74, 1130), (154, 850)], 8)
+MX, MY, MK = 540, 1660, 2.1                                                          # M4 front view: middle, ground, scale
+PANE = [(MX + x * MK, MY + y * MK) for x, y in spline(sym([(0, -398), (92, -394), (130, -376), (158, -312), (182, -256), (176, -240), (0, -230)]), 6)]
 TPANE = [(66, 654), (90, 632), (990, 632), (1014, 654), (1030, 1240), (1008, 1264), (72, 1264), (50, 1240)]
 
 
@@ -47,38 +48,37 @@ def seat(c, x, col, stitch):
 @lru_cache(maxsize=1)
 def _m4():
     ins, c = layer()                                                                # cabin behind the driver
-    gfill(c, PANE, [(630, (20, 22, 32)), (1290, (34, 38, 56))], None)
-    c.poly(spline([(330, 700), (540, 690), (750, 700), (800, 850), (280, 850)], 6), (26, 34, 72), INK, 8)      # rear window
+    gfill(c, PANE, [(820, (22, 24, 36)), (1180, (38, 42, 62))], None)
+    c.poly(spline([(350, 858), (540, 850), (730, 858), (770, 960), (310, 960)], 6), (30, 40, 84), INK, 6)      # rear window
     for s in (-1, 1):
-        c.poly([(540 + s * 356, 730), (540 + s * 392, 860), (540 + s * 440, 1060), (540 + s * 330, 1060), (540 + s * 316, 760)], (24, 31, 66), INK, 7)
-        c.line(curve([(540 + s * 330, 1110), (540 + s * 400, 1120), (540 + s * 460, 1150)]), (60, 130, 255) if s < 0 else (255, 60, 70), 6)
-    for x in (300, 640):
-        seat(c, x, (40, 42, 54), (240, 205, 30))
-        c.rr(x - 30, 780, x + 30, 806, 8, (28, 30, 40), None)
-        for i, col in enumerate(((70, 160, 235), (30, 60, 150), (226, 44, 44))):
-            c.poly([(x - 20 + i * 13, 784), (x - 10 + i * 13, 784), (x - 14 + i * 13, 802), (x - 24 + i * 13, 802)], col, None)
-    out, c = layer()                                                                # bodywork around the glass
-    roof = spline([(200, 640), (330, 596), (540, 584), (750, 596), (880, 640), (960, 850), (1050, 1130), (1090, 1300), (-10, 1300), (30, 1130), (120, 850)], 8)
-    gfill(c, roof, [(584, (84, 90, 108)), (640, (28, 30, 38)), (1300, (14, 15, 20))], INK, 9)
-    hood = [(-20, 1330), (60, 1282), (540, 1306), (1020, 1282), (1100, 1330), (1100, 1930), (-20, 1930)]
-    gfill(c, hood, [(1282, (252, 226, 40)), (1345, (214, 184, 6)), (1480, (150, 126, 2)), (1640, (92, 76, 2)), (1920, (34, 28, 2))], INK, 9)
-    c.poly([(40, 1262), (540, 1288), (1040, 1262), (1056, 1294), (540, 1322), (24, 1294)], (12, 13, 18), INK, 5)
-    for s in (-1, 1):
-        for dx, col, wd in ((0, (92, 76, 0), 8), (9, (255, 238, 120), 4)):
-            c.line(curve([(540 + s * (330 + dx), 1318), (540 + s * (290 + dx), 1500), (540 + s * (236 + dx), 1900)]), col, wd)
-        c.poly(spline([(540 + s * 470, 1130), (540 + s * 500, 1096), (540 + s * 570, 1086), (540 + s * 580, 1190), (540 + s * 520, 1206), (540 + s * 476, 1180)], 6),
-               CARBON, INK, 8)                                                      # M mirrors
-        c.line([(540 + s * 494, 1120), (540 + s * 560, 1108)], (90, 96, 114), 5)
+        c.line([(540 + s * 330, 1106), (540 + s * 250, 1090)], (60, 130, 255) if s < 0 else (255, 60, 70), 6)    # ambient light
+    for x in (400, 650):                                                            # M bucket seats in red leather
+        c.poly(spline([(x - 112, 1200), (x - 118, 1060), (x - 84, 990), (x - 62, 900), (x, 876), (x + 62, 900), (x + 84, 990), (x + 118, 1060), (x + 112, 1200)], 8),
+               (30, 31, 40), INK, 7)
+        c.poly(spline([(x - 74, 1200), (x - 78, 1070), (x - 50, 1000), (x, 990), (x + 50, 1000), (x + 78, 1070), (x + 74, 1200)], 8), (176, 26, 32), INK, 5)
+        c.poly(spline([(x - 42, 960), (x - 30, 914), (x, 904), (x + 30, 914), (x + 42, 960), (x, 968)], 6), (176, 26, 32), INK, 5)
+        for y in (1040, 1080, 1120, 1160):
+            c.line([(x - 52, y), (x + 52, y)], (120, 14, 20), 5)
+        for i, col in enumerate(((70, 160, 235), (30, 60, 150), (240, 240, 244))):
+            c.poly([(x - 16 + i * 12, 924), (x - 7 + i * 12, 924), (x - 12 + i * 12, 944), (x - 21 + i * 12, 944)], col, None)
+    out, c0 = layer()
+    c = c0.at(MX, MY, MK)
+    front_wheels(c)
+    top = spline(sym([(0, -420), (88, -416), (136, -398), (172, -322), (204, -238)]), 6)
+    gfill(c, top, [(-420, (112, 120, 142)), (-402, (40, 43, 54)), (-230, CARBON)], INK, 5)
     cut(out, PANE)
-    c = cv(out)
-    c.line(PANE + PANE[:2], (8, 8, 12), 13)
-    for x0, x1 in ((230, 560), (590, 930)):                                          # wipers
-        c.line([(x0, 1268), (x1, 1246)], (6, 6, 10), 13)
-        c.line([(x0, 1266), (x1, 1243)], (70, 76, 92), 3)
-    c.rr(452, 640, 628, 704, 22, (12, 13, 18), (62, 68, 84), 5)                      # rear-view mirror from the back
-    c.rr(526, 626, 554, 648, 4, (12, 13, 18), None)
-    roundel(c, 540, 1800, 40, 1.1)
-    shine(out, PANE, ([(250, 630), (330, 630), (150, 1290), (30, 1290)], [(360, 630), (384, 630), (214, 1290), (184, 1290)]), 46)
+    c = cv(out).at(MX, MY, MK)
+    c.line([((x - MX) / MK, (y - MY) / MK) for x, y in PANE + PANE[:2]], (8, 8, 12), 5)
+    c.poly(sym([(0, -250), (120, -254), (178, -260), (184, -238), (0, -226)]), (16, 17, 23), INK, 3)      # dashboard edge
+    for x0, x1 in ((-150, 10), (20, 160)):
+        c.line([(x0, -240), (x1, -250)], (70, 76, 92), 2.4)
+    c.rr(-27, -401, 27, -383, 7, (12, 13, 18), (62, 68, 84), 2.5)
+    front_body(c, True, plate=False)
+    c.poly(sym([(0, -30), (150, -28), (232, -34), (238, -14), (0, -8)]), (20, 22, 28), INK, 4)            # carbon splitter
+    c.rr(-62, -36, 62, -11, 4, (244, 246, 250), INK, 3.5)
+    c.rr(-62, -36, -50, -11, 3, (20, 70, 190), None)
+    c.text(6, -23, "DENNIS", BLK, 21, (16, 16, 20))
+    shine(out, PANE, ([(300, 820), (370, 820), (262, 1190), (150, 1190)], [(396, 820), (414, 820), (318, 1190), (292, 1190)]), 50)
     return ins, out
 
 
@@ -91,35 +91,49 @@ def wheel(c, x, y, r, badge):
 
 
 def in_car(t, who="jonas", **k):
-    """Dennis behind the windscreen of the M4, night flying past"""
+    """the M4 comes straight at us at night, Dennis visible through the windscreen"""
     ins, out = _m4()
     im = bg_night(1010).copy()
     c = cv(im)
-    c.rr(-10, 1010, W + 10, H, 0, (16, 18, 27), None)
+    c.poly([(480, 1008), (600, 1008), (1700, H), (-620, H)], (30, 32, 42), None)
+    for s in (-1, 1):                                                               # edge lines and steel barriers
+        c.poly([(540 + s * 50, 1008), (540 + s * 54, 1008), (540 + s * 930, H), (540 + s * 850, H)], (206, 210, 220), None)
+        for (y0, y1, col) in ((0, .3, (150, 158, 176)), (.3, .55, (84, 90, 108)), (.55, .8, (166, 174, 190)), (.8, 1, (74, 80, 96))):
+            c.poly([(540 + s * 70, 1002 + 5 * y0), (540 + s * 760, 1010 + 150 * y0), (540 + s * 760, 1010 + 150 * y1), (540 + s * 70, 1002 + 5 * y1)], col, None)
+        for i in range(7):
+            u = ((i / 7 + t * 2.6) % 1) ** 2.4
+            x = 540 + s * (70 + 690 * u)
+            c.poly([(x - 1 - 9 * u, 1006 + 150 * u), (x + 1 + 9 * u, 1006 + 150 * u), (x + 1 + 9 * u, 1010 + 250 * u), (x - 1 - 9 * u, 1010 + 250 * u)], (70, 75, 90), None)
     rnd = random.Random(2)
-    for i in range(16):                                                             # lights shoot past on both sides
-        s = 1 if i % 2 else -1
-        u = (rnd.random() + t * rnd.uniform(1.0, 1.8)) % 1
-        y = lerp(rnd.uniform(700, 980), 960, u)
-        x = 540 + s * lerp(900, 330, u ** .6)
-        L = lerp(260, 20, u)
-        c.line([(x, y), (x + s * L, lerp(y, y - 30, .5))], ((255, 236, 170), (255, 190, 90), (226, 234, 255), (255, 80, 60))[i % 4], lerp(11, 2, u))
-    im.paste(ins, (0, 0), ins)
-    glow(im, 640, 900, 330, 330, (86, 104, 190), 110)
-    x = 640
-    person(c.at(x, 1482, 1.2), who, t=t, legs=False, la=(39, 25), ra=(39, 25), **k)
-    c.line(curve([(x + 104, 1040), (x + 40, 1130), (x - 70, 1250)]), INK, 32)         # seat belt
-    c.line(curve([(x + 104, 1040), (x + 40, 1130), (x - 70, 1250)]), (52, 56, 72), 22)
-    wheel(c, x, 1322, 232, True)
+    for i in range(22):                                                             # tunnel of light streaks out of the vanishing point
+        an = rnd.uniform(-2.95, -.19)
+        u = ((rnd.random() + t * rnd.uniform(1.1, 1.9)) % 1) ** 1.8
+        r0, r1 = 210 + 900 * u, 210 + 900 * u + 30 + 260 * u
+        c.line([(540 + r0 * math.cos(an), 1000 + r0 * math.sin(an)), (540 + r1 * math.cos(an), 1000 + r1 * math.sin(an))],
+               tuple(int(v * (.25 + .6 * u)) for v in ((255, 226, 160), (120, 160, 255), (226, 234, 255), (255, 90, 70))[i % 4]), 2 + 6 * u)
+    hop = math.sin(t * 41) * 2.5
+    glow(im, 540, 1650, 620, 90, (0, 0, 0), 230)
+    im.paste(ins, (0, round(hop * SS)), ins)
+    glow(im, 650, 960, 230, 220, (86, 104, 190), 100)
+    x = 650
+    person(c.at(x, 1404 + hop, .9), who, t=t, legs=False, la=(39, 25), ra=(39, 25), **k)
+    c.line(curve([(x + 74, 1066 + hop), (x + 30, 1120 + hop), (x - 40, 1200)]), INK, 23)
+    c.line(curve([(x + 74, 1066 + hop), (x + 30, 1120 + hop), (x - 40, 1200)]), (196, 34, 40), 15)
+    wheel(c.at(x, 1252 + hop, .72), 0, 0, 200, True)
     for s in (-1, 1):
-        c.ell(x + s * 196, 1206, 39, 35, SKIN, INK, 8)
-        for o in (-13, 3):
-            c.line([(x + s * 196 + o, 1186), (x + s * 196 + o + s * 3, 1208)], (206, 160, 120), 4)
-    im.paste(out, (0, 0), out)
-    u = (t * 1.9) % 1                                                               # street lamps sweep over glass and bonnet
-    if u < .6:
-        y = lerp(620, 1900, u / .6)
-        light(im, [(140, y), (940, y), (1000, y + 90), (80, y + 90)], (255, 226, 160), 46, 26)
+        c.ell(x + s * 124, 1146 + hop, 29, 26, SKIN, INK, 6)
+        for o in (-9, 3):
+            c.line([(x + s * 124 + o, 1132 + hop), (x + s * 124 + o + s * 2, 1148 + hop)], (206, 160, 120), 3)
+    im.paste(out, (0, round(hop * SS)), out)
+    f = 1 + .06 * math.sin(t * 31)
+    for s in (-1, 1):                                                               # laser lights
+        glow(im, 540 + s * 335, 1332 + hop, 250 * f, 130 * f, (214, 228, 255), 150)
+        glow(im, 540 + s * 330, 1332 + hop, 80 * f, 46 * f, (255, 255, 255), 200)
+        light(im, [(540 + s * 290, 1690), (540 + s * 380, 1690), (540 + s * 620, 1960), (540 + s * 90, 1960)], (214, 226, 255), 52, 40)
+    u = (t * 2.3) % 1                                                               # street lamps sweep over glass and bonnet
+    if u < .5:
+        y = lerp(790, 1330, u / .5)
+        light(im, [(250, y), (830, y), (880, y + 44), (200, y + 44)], (255, 232, 176), 54, 18)
     return im, cv(im)
 
 

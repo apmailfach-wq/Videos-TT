@@ -16,7 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from stage import (BLK, BLUE, BODY, DARK, FPS, GY, INK, NF, R, RED, SS, TOTAL, WHITE, YEL, H, W, at, bg_night, bg_stage, bubble,
                    chip, clamp01, cone, coupe, cv, eb, eio, eo, finn_photo, glow, lerp, light, person, pov, s0, s1,
-                   side_road, spline, truck, van, P, near_rail, front, top_view)
+                   side_road, spline, truck, van, P, near_rail, front, top_view, dial)
 import ward as ward_kit
 from cabins import cab, in_car
 
@@ -194,14 +194,9 @@ def rev(t):
     coupe(c.at(230, 1262 + 3 * p * math.sin(t * 90), 1.3), tail=True, driver=True)
     for s in (0, 1):
         glow(im, 236, 1222, 90 * p, 54 * p, (255, 150, 30), 230 * p)
-    c.ell(540, 800, 190, 190, (6, 7, 13), (118, 126, 146), 9)
-    for i in range(9):
-        a = math.radians(145 + i * 250 / 8)
-        c.line([(540 + 150 * math.cos(a), 800 + 150 * math.sin(a)), (540 + 172 * math.cos(a), 800 + 172 * math.sin(a))],
-               RED if i > 5 else WHITE, 8)
-    a = math.radians(145 + 250 * (.12 + .82 * p))
-    c.line([(540, 800), (540 + 140 * math.cos(a), 800 + 140 * math.sin(a))], RED, 12)
-    c.ell(540, 800, 18, 18, WHITE, None)
+    dial(c, 206, 850, 128, .16 + .05 * p, range(0, 331, 55), .78, "km/h")
+    dial(c, 874, 850, 128, .5 + .1 * p, (50, 80, 110, 140, 170), .82, "ÖL °C")
+    dial(c, 540, 800, 196, .12 + .82 * p, range(0, 9), .84, "", f"{.96 + 6.6 * p:.1f}", "x1000 U/min")
     bubble(c, t, s0("c1"), 540, 470, ["Alter, hör dir DAS an!"], (580, 580), t1 + .2, size=60)
     if t > t1 + .15:
         chip(c, t, t1 + .15, 540, 480, "WROOOOM", None, YEL, 130)
@@ -437,13 +432,14 @@ def night(t):
 @scene(s0("c3"), w("c3", "Los"))
 def record(t):
     im, c = in_car(t, eye="open", mth=talk(t, "c3") or "smirk", look=(-.9, .4))
-    c.line([(300, 1190), (300, 1270)], INK, 26)
-    c.rr(214, 960, 386, 1200, 24, (6, 12, 34), (62, 70, 94), 8)                 # phone on the dashboard films along
+    q = c.at(330, 1052, .62)                                                     # phone on the dashboard films along
+    q.line([(0, 110), (0, 190)], INK, 26)
+    q.rr(-90, -124, 90, 120, 24, (6, 12, 34), (110, 120, 150), 9)
     if int(t * 3) % 2 == 0:
-        c.ell(246, 998, 9, 9, RED, None)
-    c.text(264, 999, "REC", BLK, 24, RED, "lm")
-    c.text(300, 1086, "164", BLK, 62, WHITE)
-    c.text(300, 1146, "km/h", BODY, 26, (150, 160, 186))
+        q.ell(-56, -84, 10, 10, RED, None)
+    q.text(-36, -83, "REC", BLK, 30, RED, "lm")
+    q.text(0, 8, "164", BLK, 74, WHITE)
+    q.text(0, 72, "km/h", BODY, 32, (150, 160, 186))
     chip(c, t, w("c3", "290"), 540, 480, "„290.“", None, WHITE, 150)
     return im, (0, 0)
 
@@ -915,7 +911,7 @@ def main():
     out = R.ROOT / "calvin-video.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-i", str(B / "mix.wav"), "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries",
-                          "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
+                          "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                           "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
     with Pool(os.cpu_count()) as pool:
         for i, buf in enumerate(pool.imap(render_frame, range(NF), chunksize=8)):

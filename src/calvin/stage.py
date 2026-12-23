@@ -249,6 +249,52 @@ def P(z, x, h=0.0):
     return VX + x * 880 / z, HZ + (CAM - 900 * h) / z
 
 
+def dial(c, x, y, r, u, marks, red, title, big=None, unit=None):
+    """round BMW instrument; u = needle 0..1, marks = printed numbers, red = start of the red zone 0..1"""
+    c.ell(x, y, r * 1.07, r * 1.07, (150, 158, 178), INK, r * .05)
+    c.ell(x, y, r * 1.01, r * 1.01, (7, 8, 13), (40, 44, 58), r * .03)
+    c.arc(x, y, r * .93, r * .93, 145 + 250 * red, 395, (226, 34, 36), r * .07)
+    n = (len(marks) - 1) * 4
+    for i in range(n + 1):
+        a = math.radians(145 + 250 * i / n)
+        k = .76 if i % 4 == 0 else .85
+        c.line([(x + r * k * math.cos(a), y + r * k * math.sin(a)), (x + r * .93 * math.cos(a), y + r * .93 * math.sin(a))],
+               (255, 120, 110) if i / n >= red else (240, 243, 250), r * (.035 if i % 4 == 0 else .018), caps=False)
+    for i, m in enumerate(marks):
+        if big and i in (0, len(marks) - 1):       # room for the big number
+            continue
+        a = math.radians(145 + 250 * i / (len(marks) - 1))
+        c.text(x + r * .59 * math.cos(a), y + r * .59 * math.sin(a), str(m), BLK, r * .165, (236, 240, 248))
+    a = math.radians(145 + 250 * clamp01(u))
+    ca, sa = math.cos(a), math.sin(a)
+    c.poly([(x - sa * r * .045, y + ca * r * .045), (x + ca * r * .84, y + sa * r * .84), (x + sa * r * .045, y - ca * r * .045), (x - ca * r * .16, y - sa * r * .16)],
+           (255, 58, 40), None)
+    c.ell(x, y, r * .12, r * .12, (36, 39, 50), (110, 118, 138), r * .03)
+    if big:
+        c.text(x, y + r * .36, big, BLK, r * .33, WHITE)
+        c.text(x, y + r * .62, unit, BODY, r * .14, (160, 170, 194))
+    else:
+        c.text(x, y + r * .52, title, BLK, r * .16, (160, 170, 194))
+
+
+def rpm(v):
+    return v / next((g for g in (62, 104, 150, 200, 252) if v < g), 330) * 7.3 / 8
+
+
+def cockpit(c, im, v, t):
+    """dashboard low in the picture: revs, speed and oil temperature behind the M steering wheel"""
+    c.ell(540, 2190, 1010, 770, (10, 11, 18), (30, 33, 46), 8)
+    c.poly(spline([(70, 1960), (84, 1690), (200, 1600), (400, 1586), (540, 1566), (680, 1586), (880, 1600), (996, 1690), (1010, 1960)], 8), (15, 16, 24), (48, 52, 68), 6)
+    glow(im, 540, 1760, 520, 190, (70, 90, 190), 70)
+    dial(c, 246, 1752, 108, rpm(v), range(0, 9), .84, "x1000")
+    dial(c, 834, 1752, 108, .5 + .12 * clamp01(v / 290), (50, 80, 110, 140, 170), .82, "ÖL °C")
+    dial(c, 540, 1738, 140, v / 330, range(0, 331, 55), .78, "", str(int(v)), "km/h")
+    for r, wd, col, a0, a1 in ((500, 64, INK, 184, 356), (500, 50, (34, 36, 47), 184, 356), (514, 5, (84, 90, 112), 205, 335)):      # smooth rim
+        c.line([(540 + r * math.cos(math.radians(a / 2)), 1990 + (r + 20) * math.sin(math.radians(a / 2))) for a in range(a0 * 2, a1 * 2 + 1, 3)], col, wd)
+    c.rr(532, 1446, 548, 1494, 2, (226, 40, 40), None)
+
+
+
 @lru_cache(maxsize=None)
 def _pov_base():
     """two lanes and hard shoulder; the driver is in the left lane right next to the central barrier"""
@@ -356,23 +402,12 @@ def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0,
                 glow(im, x - wd * .82, y - h * .27, r * 6, r * 5, (255, 170, 20), 230)
                 c.ell(x - wd * .82, y - h * .27, r, r * .7, (255, 206, 90), None)
     if dash:
-        c.ell(540, 2020, 980, 720, (9, 10, 17), (22, 24, 36), 8)
-        c.arc(540, 1580, 330, 330, 182, 358, (30, 32, 44), 46)
-        cx, cy = 540, 1355
-        c.ell(cx, cy, 128, 128, (6, 7, 13), (118, 126, 146), 6)
-        for i in range(13):
-            a = math.radians(145 + i * 250 / 12)
-            c.line([(cx + 98 * math.cos(a), cy + 98 * math.sin(a)), (cx + 114 * math.cos(a), cy + 114 * math.sin(a))],
-                   RED if i > 8 else WHITE, 5)
-        a = math.radians(145 + clamp01(v / 320) * 250)
-        c.line([(cx, cy), (cx + 88 * math.cos(a), cy + 88 * math.sin(a))], RED, 8)
-        c.ell(cx, cy, 11, 11, WHITE, None)
-        c.text(cx, cy + 62, str(int(v)), BLK, 48, WHITE)
+        cockpit(c, im, v, t)
         if rec:
-            c.rr(846, 1140, 1016, 1380, 22, (6, 10, 22), (44, 50, 70), 7)
+            c.rr(846, 1200, 1016, 1440, 22, (6, 10, 22), (44, 50, 70), 7)
             if int(t * 2) % 2 == 0:
-                c.ell(878, 1176, 9, 9, RED, None)
-            c.text(896, 1177, "REC", BLK, 22, RED, "lm")
-            c.text(931, 1266, str(int(v)), BLK, 58, WHITE)
-            c.text(931, 1320, "km/h", BODY, 24, (150, 160, 186))
+                c.ell(878, 1236, 9, 9, RED, None)
+            c.text(896, 1237, "REC", BLK, 22, RED, "lm")
+            c.text(931, 1326, str(int(v)), BLK, 58, WHITE)
+            c.text(931, 1380, "km/h", BODY, 24, (150, 160, 186))
     return im, c, (math.sin(t * 67) * shake, math.sin(t * 53) * shake)
