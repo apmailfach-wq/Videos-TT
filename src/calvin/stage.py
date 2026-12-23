@@ -26,7 +26,7 @@ def _load(name, path):
 
 
 sys.path[:0] = [str(HERE), str(HERE.parent / "tempo")]
-_load("script", HERE / "script.py")
+_load("script", Path(os.environ.get("SCRIPT_DIR", HERE)) / "script.py")
 R = _load("explainer", HERE.parent / "fuehrerschein2" / "render.py")   # timings, captions, sound helpers
 from cast import INK, Cv, head, person, spline  # noqa: E402
 import cars  # noqa: E402
