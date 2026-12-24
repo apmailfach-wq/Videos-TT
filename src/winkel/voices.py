@@ -1,6 +1,7 @@
 """Cut the takes in audio/ into lines; "Das passt." comes from the first Dennis film (run calvin/voices.py before)."""
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +18,10 @@ V.B = OLD.parent / "winkel"
 (V.B / "takes").mkdir(parents=True, exist_ok=True)
 for f in (HERE / "audio").glob("*.mp3"):
     shutil.copy(f, V.B / "takes")
+# the car is dark grey now: the word "knallgelber" is cut out of the take (13.93 - 14.78 s)
+subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(HERE / "audio" / "erz.mp3"), "-filter_complex",
+                "[0]atrim=0:13.95,asetpts=PTS-STARTPTS[a];[0]atrim=14.77,asetpts=PTS-STARTPTS[b];[a][b]acrossfade=d=0.02:c1=tri:c2=tri",
+                "-b:a", "256k", str(V.B / "takes" / "erz.mp3")], check=True)
 V.SCENES = [s for s in ALL if s["key"] != "g2"]
 V.TAKES = {"erz": "h1 h2 h3 a1 a2 b1 c1 q1", "oma": "o1"}
 V.main()

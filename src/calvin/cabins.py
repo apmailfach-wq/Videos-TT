@@ -5,6 +5,7 @@ from functools import lru_cache
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import cars
 from cars import CARBON, front_body, front_wheels, gfill, sym
 from cast import INK, curve, person, spline
 from stage import BLK, H, SS, W, bg_night, cv, finn_photo, glow, lerp, light
@@ -77,7 +78,7 @@ def _m4():
     c.poly(sym([(0, -30), (150, -28), (232, -34), (238, -14), (0, -8)]), (20, 22, 28), INK, 4)            # carbon splitter
     c.rr(-62, -36, 62, -11, 4, (244, 246, 250), INK, 3.5)
     c.rr(-62, -36, -50, -11, 3, (20, 70, 190), None)
-    c.text(6, -23, "DENNIS", BLK, 21, (16, 16, 20))
+    c.text(6, -23, cars.PLATE, BLK, 21, (16, 16, 20))
     shine(out, PANE, ([(300, 820), (370, 820), (262, 1190), (150, 1190)], [(396, 820), (414, 820), (318, 1190), (292, 1190)]), 50)
     return ins, out
 

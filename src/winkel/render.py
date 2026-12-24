@@ -19,12 +19,16 @@ os.environ["SCRIPT_DIR"] = str(HERE)
 sys.path[:0] = [str(HERE.parent / "calvin")]
 from stage import (BLK, DARK, FPS, GY, INK, NF, R, RED, SS, TOTAL, WHITE, YEL, H, W, at as w, bg_stage, bubble, chip, clamp01,  # noqa: E402
                    cone, cv, eb, eio, eo, front, glow, lerp, light, near_rail, person, s0, s1, side_road, top_view, truck)
+import cars  # noqa: E402
 from cabins import cab, in_car  # noqa: E402
+
+cars.dark_grey("OMA 1")                                 # the plate already gives the ending away
 
 BLACKTXT = (16, 16, 18)
 GREEN = (38, 170, 84)
 SR = 48000
 SC = []
+CX, CY = 815, 1265                                      # the hidden car: left of the buttons, above the description
 STOP = s0("h3")
 END = s1("q1")
 
@@ -45,7 +49,7 @@ def talk(t, k):
 @lru_cache(maxsize=None)
 def bmw(lit):
     im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
-    front(cv(im).at(985, 1630, .95), lit)
+    front(cv(im).at(CX, 1440, .84), lit)
     if not lit:
         a = im.getchannel("A")
         im = Image.composite(Image.blend(im.convert("RGB"), Image.new("RGB", im.size, (15, 17, 26)), .945), Image.new("RGB", im.size), a.point(lambda v: 255 if v else 0))
@@ -66,14 +70,14 @@ def shadow_mask(im):
 
 
 def lorry(t, lit=0.0, eye="open", mth="flat", look=(1, 0), road=None):
-    im, c = cab(t, photo=False, dx=-330, eye=eye, mth=mth, look=look)
+    im, c = cab(t, photo=False, dx=-430, eye=eye, mth=mth, look=look)
     im.paste(bmw(False), (0, 0), shadow_mask(im))
     if lit:
         g = bmw(True)
         im.paste(g, (0, 0), g.getchannel("A").point(lambda v: int(v * lit)))
-        for x in (905, 1065):
-            glow(im, x, 1478, 90, 50, (220, 232, 255), 200 * lit)
-    q = c.at(868, 850, 1.1)                                                # the mirror: road, nobody there
+        for x in (CX - 134, CX + 134):
+            glow(im, x, 1306, 100, 60, (220, 232, 255), 200 * lit)
+    q = c.at(794, 850, .98)                                                # the mirror: road, nobody there
     q.rr(-150, -230, 150, 230, 34, (8, 9, 18), (34, 36, 48), 18)
     q.poly([(-126, 206), (126, 206), (20, -20), (-6, -20)], (30, 32, 44), None)
     for i in range(4):
@@ -88,6 +92,8 @@ def countdown(c, t):
     left = 10 * (1 - t / STOP)
     n = max(1, math.ceil(left))
     k = 1 + .22 * math.exp(-((10 - left) % 1) * 7)
+    if n <= 3:                                                          # red alarm on every second
+        glow(c.im, 540, 900, 900, 1300, (255, 20, 10), 105 * math.exp(-((10 - left) % 1) * 4))
     c.ell(540, 480, 128, 128, (8, 9, 16), INK, 8)
     c.arc(540, 480, 110, 110, -90, -90 + 360 * clamp01(left / 10), RED if n <= 3 else YEL, 20)
     c.at(540, 480, k).text(0, 0, str(n), BLK, 124 if n < 10 else 104, RED if n <= 3 else WHITE, stroke=6)
@@ -123,20 +129,22 @@ def blink(t):
 def fits(t):
     im, c = lorry(t, eye="half", mth=talk(t, "g2") or "flat")
     countdown(c, t)
-    bubble(c, t, w("g2", "Das"), 330, 690, ["Das passt."], (310, 800), size=66)
+    bubble(c, t, w("g2", "Das"), 300, 690, ["Das passt."], (215, 800), size=66)
     return im, (0, 0)
 
 
 @scene(STOP, w("a1", "Direkt"))
 def freeze(t):
     im, c = lorry(STOP, eye="half")
+    im = Image.blend(im, im.convert("L").convert("RGB"), .8)
+    c = cv(im)
     if t - STOP < .1:
         im.paste((255, 255, 255), (0, 0, W * SS, H * SS))
         return im, (0, 0)
-    chip(c, t, STOP + .1, 540, 330, "STOPP!", RED, WHITE, 170)
+    chip(c, t, STOP + .1, 540, 340, "STOPP!", RED, WHITE, 170)
     chip(c, t, w("h3", "Siehst"), 540, 560, "SIEHST DU DAS AUTO?", YEL, BLACKTXT, 78)
     sh = 16 * math.exp(-(t - STOP) * 7)
-    return im, (sh * math.sin(t * 90), sh * math.cos(t * 77))
+    return im, (sh * math.sin(t * 90), sh * math.cos(t * 77), 1 + .04 * clamp01((t - STOP) / 3), 900, 700)
 
 
 def ring(c, x, y, rx, ry, t, t0):
@@ -149,9 +157,9 @@ def ring(c, x, y, rx, ry, t, t0):
 def found(t):
     t0 = w("a1", "Direkt")
     im, c = lorry(STOP, lit=clamp01((t - t0 - .15) / .3), eye="half")
-    chip(c, t, t0, 540, 400, "DA IST ER!", RED, WHITE, 130)
-    ring(c, 905, 1425, 165, 235, t, t0 + .1)
-    return im, (0, 0)
+    chip(c, t, t0, 590, 560, "DA IST ER!", RED, WHITE, 112)
+    ring(c, CX, CY, 232, 215, t, t0 + .1)
+    return im, (0, 0, 1 + .15 * eo((t - t0) / .5), 1080, 1380)
 
 
 # ---------------------------------------------------------------- from above
@@ -159,13 +167,13 @@ def road(t, v=900.):
     im = bg_stage().copy()
     im.paste((8, 13, 14), (0, 0, W * SS, H * SS))
     c = cv(im)
-    c.rr(120, -20, 960, H + 20, 0, (31, 33, 43), None)
-    for x in (176, 896):
+    c.rr(60, -20, 900, H + 20, 0, (31, 33, 43), None)
+    for x in (116, 836):
         c.rr(x, -20, x + 10, H + 20, 0, WHITE, None)
     for k in range(-1, 9):
         y = k * 270 + t * v % 270
-        c.rr(531, y, 541, y + 110, 0, (226, 228, 236), None)
-    for x in (92, 950):
+        c.rr(471, y, 481, y + 110, 0, (226, 228, 236), None)
+    for x in (32, 890):
         for k in range(-1, 18):
             y = k * 120 + t * v % 120
             c.rr(x - 14, y, x + 34, y + 14, 2, (62, 66, 78), None)
@@ -190,11 +198,11 @@ def lorry_top(im, c, x, y, t, on=False):
             c.ell(x - 86, y + k * 1.5, 13, 13, (255, 206, 90), None)
 
 
-LX, LY = 715, 860
-ZONES = {"links": ([(630, 610), (630, 1130), (290, 1130), (290, 760), (520, 640)], (460, 900)),
-         "rechts": ([(800, 610), (800, 1130), (940, 1130), (940, 700)], (875, 960)),
-         "vorne": ([(630, 600), (800, 600), (830, 455), (600, 455)], (LX, 528)),
-         "hinten": ([(630, 1190), (800, 1190), (850, 1440), (580, 1440)], (LX, 1310))}
+LX, LY, CARX = 655, 860, 340
+ZONES = {"links": ([(570, 610), (570, 1130), (230, 1130), (230, 760), (460, 640)], (400, 900)),
+         "rechts": ([(740, 610), (740, 1130), (880, 1130), (880, 700)], (815, 960)),
+         "vorne": ([(570, 600), (740, 600), (770, 455), (540, 455)], (LX, 528)),
+         "hinten": ([(570, 1190), (740, 1190), (790, 1400), (520, 1400)], (LX, 1300))}
 
 
 def zones(im, c, t, times):
@@ -210,7 +218,7 @@ def invisible(t):
     im, c = road(t)
     zones(im, c, t, {"links": w("a1", "Für") + .15})
     lorry_top(im, c, LX, LY, t, True)
-    top_view(c.at(400, 850 + 5 * math.sin(t * 3), 1.4))
+    top_view(c.at(CARX, 850 + 5 * math.sin(t * 3), 1.4))
     if t < w("a2", "Das"):
         chip(c, t, w("a1", "komplett"), 540, 330, "KOMPLETT UNSICHTBAR", RED, WHITE, 70)
     chip(c, t, w("a2", "tote"), 540, 330, "TOTER WINKEL", YEL, BLACKTXT, 116)
@@ -226,7 +234,7 @@ def four(t):
     lorry_top(im, c, LX, LY, t)
     for k in names:
         x, y = ZONES[k][1]
-        chip(c, t, tm[k], x + (15 if k == "rechts" else 0), y, k.upper(), DARK, WHITE, 40 if k == "rechts" else 50)
+        chip(c, t, tm[k], x, y, k.upper(), DARK, WHITE, 40 if k == "rechts" else 50)
     n = sum(t > v for v in tm.values())
     chip(c, t, w("a2", "VIER"), 540, 320, f"{n} VON 4 TOTEN WINKELN" if n else "4 TOTE WINKEL", YEL, BLACKTXT, 66)
     return im, (0, 0)
@@ -273,14 +281,20 @@ def brakes(t):
     im, c = road(t)
     u = eio(clamp01((t - a - .15) / 1.9))
     v = eo(clamp01((t - b) / .9))
-    yj = 850 + 480 * v
+    yj = 850 + 455 * v
     if t > b:
         for s in (-1, 1):
-            c.rr(400 + s * 38 - 8, yj - 330 * v, 400 + s * 38 + 8, yj, 3, (14, 15, 20), None)
-            glow(im, 400 + s * 40, yj + 135, 70, 60, (255, 40, 24), 240)
-    top_view(c.at(400, yj, 1.4), brake=t > b)
-    lorry_top(im, c, lerp(LX, 400, u), LY - 40 * u, t, True)
-    chip(c, t, b, 540, 330, "BREMST!", RED, WHITE, 130)
+            c.rr(CARX + s * 38 - 8, yj - 330 * v, CARX + s * 38 + 8, yj, 3, (14, 15, 20), None)
+            glow(im, CARX + s * 40, yj + 135, 70, 60, (255, 40, 24), 240)
+    top_view(c.at(CARX, yj, 1.4), brake=t > b)
+    lorry_top(im, c, lerp(LX, CARX, u), LY - 40 * u, t, True)
+    for s in (-1, 1):                                                   # low beam of the car, sparks of rain on the hot tyres
+        if t > b:
+            for i in range(9):
+                q = (i / 9 + t * 2.3) % 1
+                c.ell(CARX + s * (46 + 60 * q), yj + 90 + 90 * q + 8 * math.sin(i * 7), 7 * (1 - q) + 1, 7 * (1 - q) + 1, (200, 206, 220), None)
+    chip(c, t, b, 520, 320, "BREMST!", RED, WHITE, 130)
+    chip(c, t, w("c1", "letzter"), 520, 490, "NUR NOCH 1 METER", YEL, BLACKTXT, 68)
     sh = 9 * math.exp(-max(0, t - b) * 2) if t > b else 0
     return im, (sh * math.sin(t * 80), sh * math.cos(t * 67))
 
@@ -312,8 +326,8 @@ def oma(t):
 def proof(t):
     t0 = w("q1", "BMW")
     im, c = lorry(t, lit=.8 * clamp01((t - t0) / .4))
-    ring(c, 905, 1425, 165, 235, t, t0)
-    chip(c, t, w("q1", "Der"), 540, 330, "ER WAR IMMER DA", RED, WHITE, 90)
+    ring(c, CX, CY, 232, 215, t, t0)
+    chip(c, t, w("q1", "Der"), 540, 330, "ER WAR IMMER DA", RED, WHITE, 86)
     return im, (0, 0)
 
 
@@ -333,6 +347,32 @@ def vignette():
     return Image.fromarray(np.maximum(np.clip((r - .6) * 190, 0, 140), np.clip(1 - yy / 380, 0, 1) * 130).astype(np.uint8))
 
 
+@lru_cache(maxsize=None)
+def rain_tile(n):
+    """streaks on a canvas that repeats vertically"""
+    rnd = np.random.default_rng(n)
+    im = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range((150, 70)[n]):
+        x, y, q = rnd.uniform(-20, W + 60), rnd.uniform(0, H), rnd.uniform(.6, 1) * (46, 96)[n]
+        for o in (-H, 0, H):
+            d.line([(x, y + o), (x - q * .16, y + o + q)], fill=int(rnd.uniform(30, 62)), width=(2, 3)[n])
+    return im.filter(ImageFilter.GaussianBlur(.8))
+
+
+def rain(im, t):
+    m = Image.new("L", (W, H), 0)
+    for n, v in ((0, 1900), (1, 2800)):
+        y = int(t * v) % H
+        g = rain_tile(n)
+        q = Image.new("L", (W, H))
+        q.paste(g, (0, y))
+        q.paste(g, (0, y - H))
+        m = ImageChops.lighter(m, q)
+    im.paste((190, 206, 236), (0, 0), m)
+    return im
+
+
 NAMES = {"herbert": "LKW-FAHRER"}
 SPEAK = {"oma": (216, 160, 255), "herbert": (130, 190, 255)}
 
@@ -340,13 +380,16 @@ SPEAK = {"oma": (216, 160, 255), "herbert": (130, 190, 255)}
 def render_frame(fi):
     t = fi / FPS
     a, b, f = next(((a, b, f) for a, b, f in reversed(SC) if t >= a - 1e-6), SC[0])
-    im, (dx, dy) = f(t)
+    im, (dx, dy, *z) = f(t)
+    z, zx, zy = z or (1, W / 2, 900)
     a, b = max(0, a), min(b, TOTAL)
     push = .04 * clamp01((t - a) / max(1, b - a)) + (.06 * (1 - eo((t - a) / .22)) if a > 0 else 0)
     if f in (empty, fits, freeze, found, proof, loop):                       # the searched picture never zooms: nothing leaves the frame
         push = 0
-    k = SS / (1 + push + .012)
-    im = im.transform((W, H), Image.AFFINE, (k, 0, (W / 2 * SS) - k * (W / 2 + dx), 0, k, (900 * SS) - k * (900 + dy)), Image.BILINEAR)
+    k = SS / ((1 + push + .012) * z)
+    im = im.transform((W, H), Image.AFFINE, (k, 0, zx * SS - k * (zx + dx), 0, k, zy * SS - k * (zy + dy)), Image.BILINEAR)
+    if f in (empty, blink, fits, freeze, found, oma, proof, loop):
+        im = rain(im, STOP if f in (freeze, found) else t - END if f is loop else t)
     if a > 0 and t - a < .08 and f is not freeze:
         im = Image.blend(im, Image.new("RGB", im.size, (0, 0, 0)), .5 * (1 - (t - a) / .08))
     b8 = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 150) * 2)
@@ -356,10 +399,10 @@ def render_frame(fi):
         if c["start"] <= t < c["end"]:
             act = max([i for i, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             g = R.cap_img(ci, act)
-            s = min(.9, 940 / g.width) * (.9 + .1 * eb((t - c["start"]) / .12, 2))
+            s = min(.9, 800 / g.width) * (.9 + .1 * eb((t - c["start"]) / .12, 2))
             g = g.resize((int(g.width * s), int(g.height * s)), Image.BICUBIC)
             sp = next((x["who"] for x, o in zip(reversed(sys.modules["script"].SCENES), reversed(R.OFF)) if t >= o - .01), "erz")
-            y = 1700 if f in (empty, fits, freeze, found, proof, loop) else 1550    # below the hidden car
+            y = 1530
             if sp in SPEAK:
                 ImageDraw.Draw(im).text((540, y - 72), NAMES.get(sp, sp.upper()), font=R.font(BLK, 34), fill=SPEAK[sp], anchor="mm", stroke_width=5, stroke_fill=(0, 0, 0))
             im.paste(g, (540 - g.width // 2, y - g.height // 2), g)
@@ -458,7 +501,10 @@ def main():
             I = p.map(render_frame, [int(q * FPS) for q in ts], chunksize=1)
         o = Image.new("RGB", (8 * 270, math.ceil(len(I) / 8) * 480))
         for i, x in enumerate(I):
-            o.paste(Image.frombytes("RGB", (W, H), x).resize((270, 480), Image.LANCZOS), (i % 8 * 270, i // 8 * 480))
+            g = Image.frombytes("RGB", (W, H), x)
+            for q in ((0, 0, W, 130), (950, 850, W, 1600), (0, 1600, W, H)):          # covered by the TikTok interface
+                g.paste(Image.blend(g.crop(q), Image.new("RGB", (q[2] - q[0], q[3] - q[1]), (0, 200, 200)), .3), q[:2])
+            o.paste(g.resize((270, 480), Image.LANCZOS), (i % 8 * 270, i // 8 * 480))
         o.save(B / "sheet.png")
         return
     mix()
