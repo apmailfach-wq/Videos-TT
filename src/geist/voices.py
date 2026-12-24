@@ -1,6 +1,6 @@
 """Cut the takes in audio/ into lines and write build/geist/timings.json."""
 import importlib.util
-import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -11,7 +11,8 @@ V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 V.B = V.B.parent / "geist"
 (V.B / "takes").mkdir(parents=True, exist_ok=True)
+CUT = {"finn": ["-t", "17.2"], "radio": ["-t", "6.3"]}                        # the rest of these takes is not used
 for f in (HERE / "audio").glob("*.mp3"):
-    shutil.copy(f, V.B / "takes")
-V.TAKES = {"finn": "f1 f2 f3 f4 f5 f6", "oma": "o1 o2 o3 o4", "herbert": "g1", "radio": "r1 r2"}
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, *CUT.get(f.stem, []), V.B / "takes" / f.name], check=True)
+V.TAKES = {"finn": "f1 f2 f3 f4 f5", "oma": "o1 o2 o3 o4", "radio": "r1", "cop": "p1 p2", "oma2": "o5 o6", "finn2": "f6"}
 V.main()

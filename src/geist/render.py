@@ -22,8 +22,8 @@ from stage import BLK, R, TOTAL, YEL, H, W, eb, at as w, s0, s1  # noqa: E402
 import film  # noqa: E402
 
 FPS = 30
-FR = R.BUILD / "frames"
-SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "herbert": (140, 200, 255), "radio": (255, 214, 90)}
+FR = R.BUILD / "frames2"
+SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "cop": (140, 200, 255), "radio": (255, 214, 90)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
@@ -33,10 +33,11 @@ CHIPS = [(0, s0("o1"), "FALSCHFAHRER!", RED, WHITE),
          (w("r1", "Ein"), s0("o2"), "GRAUER BMW", (240, 240, 246), INK),
          (w("f3", "Bloß"), s0("f4"), "NIEMALS WENDEN!", RED, WHITE),
          (w("f4", "Warn"), w("f4", "Ganz"), "1. WARNBLINKER AN", YEL, INK),
-         (w("f4", "Ganz"), s0("f5") - .1, "2. DICHT AN DEN RAND", YEL, INK),
+         (w("f4", "Ganz"), s0("f5") - .1, "2. DICHT AN DIE LEITPLANKE", YEL, INK),
          (s0("f5") - .1, s0("o4") - .2, "3. HINTER DIE LEITPLANKE", YEL, INK),
-         (s0("o4") - .2, s0("g1"), "4. 110 ANRUFEN", YEL, INK),
-         (w("r2", "ZWEITER"), 1e9, "TEIL 2? SCHREIB'S REIN!", YEL, INK)]
+         (s0("o4") - .2, s0("p1") - .4, "4. 110 ANRUFEN", YEL, INK),
+         (s0("p1") - .35, w("p1", "Wie"), "10 MINUTEN SPÄTER", (240, 240, 246), INK),
+         (s0("f6") + .5, 1e9, "WELCHE STRAFE FÜR OMA?", YEL, INK)]
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -72,7 +73,7 @@ def finish(i):
     col = SPEAK[R.SCENES[k]["who"]] if True else YEL
     cy = 1545 if h.get("tag") else 1400                             # aerial views: keep the car free
     for c in CAPS:
-        if c["start"] <= t < c["end"]:
+        if c["start"] <= t < c["end"] and not s0("p1") - .6 < t < s0("p1"):       # time jump without old words
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             f = R.font(BLK, 86)
             ws = [x["text"].upper() for x in c["words"]]
@@ -116,7 +117,6 @@ def sound(s):
     s.put("boom", .02, .6)
     s.put("boom", w("f2", "BMW"), 1.)
     s.put("pop", s0("r1"), .6)
-    s.put("pop", s0("r2"), .6)
     s.put("screech", w("o3", "schnell"), .35)
     s.put("boom", s0("f3"), .7)
     s.rise(ps, .6)
@@ -128,14 +128,13 @@ def sound(s):
     s.put("boom", ps, .9)
     s.bed("blinker", w("f4", "Warn"), s0("f5"), .4)
     s.put("door", s0("f5") - .45, .8)
-    for t in np.arange(s0("f5") + .8, s0("r2"), 1.75):
+    for t in np.arange(s0("f5") + .8, s0("p1") - .6, 1.75):
         s.put("whoosh", t, .13)
-    s.put("ping", s0("g1") - .35, .5)
-    s.bed("engine_loop", w("g1", "Ich"), s1("g1"), .2)
-    s.put("boom", w("f6", "NEIN"), 1.)
-    s.bed("drone", s0("f6"), n / film.SR, .15)
-    s.bed("engine_loop", s0("r2"), TOTAL, .2)
-    horn(s.out, w("r2", "ZWEITER"), 1.2, 185, .16)
+    siren(s.out, s0("p1") - .75, 1.5, .1)
+    s.put("ping", w("o5", "Bitte") - .05, .8)
+    s.bed("drone", s0("p2"), s0("f6"), .13)
+    s.put("boom", w("o6", "abgenommen"), .7)
+    s.put("boom", s0("f6"), 1.)
     for a, _ in MK["shots"][1:]:
         s.put("whoosh", a - .15, .1)
 
@@ -150,6 +149,17 @@ def horn(o, t, dur, f, g):
     i = int(max(0, t) * film.SR)
     y = (y * e * g)[:max(0, len(o) - i), None]
     o[i:i + len(y)] += y.astype(np.float32)
+
+
+def siren(o, t, dur, g):
+    """German police horn, two tones, fading out as the car stops"""
+    n = int(dur * film.SR)
+    x = np.arange(n) / film.SR
+    f = np.where((x // .37).astype(int) % 2, 585, 440)
+    y = sum(np.sin(np.cumsum(f) / film.SR * 2 * np.pi * h) / h for h in range(1, 6))
+    y *= np.minimum(1, np.minimum(x / .05, (dur - x) / .7)) * g
+    i = int(t * film.SR)
+    o[i:i + n] += y[:, None].astype(np.float32)
 
 
 def main():

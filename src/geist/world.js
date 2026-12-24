@@ -95,6 +95,11 @@ export function car(color, kind = 0) {
   g.userData.lamps = [-1, 1].map(s => glow(g, 0xfff2cc, s * .62, .7, -2.3, 2.4, .95));
   return g;
 }
+export function police() {
+  const g = car(0xdfe5ee, 1), B = 0x1f55c0; for (const s of [-1, 1]) { box(g, B, s * .925, .78, 0, .02, .2, 3.5, .005, {ink: false}); box(g, 0xd8ff2a, s * .925, .62, 0, .02, .1, 3.5, .005, {ink: false}); }
+  box(g, B, 0, .985, -1.55, 1.2, .02, .7, .01, {ink: false}); const tx = label(512, 128, (c, w, h) => { c.fillStyle = '#fff'; c.font = '900 104px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('POLIZEI', w / 2, h / 2); }), m = new T.Mesh(new T.PlaneGeometry(1.1, .3), new T.MeshBasicMaterial({map: tx, transparent: true})); m.position.set(0, 1.02, -1.6); m.rotation.set(-Math.PI / 2 + .1, 0, Math.PI, 'YXZ'); m.rotation.set(-Math.PI / 2, 0, Math.PI); g.add(m);
+  box(g, 0x20242e, 0, 1.72, -.2, 1.25, .06, .3, .03); g.userData.blue = [-1, 1].map(s => { box(g, M(0x2f7dff, {glow: 1}), s * .4, 1.8, -.2, .42, .13, .24, .05); return glow(g, 0x3f8cff, s * .4, 1.82, -.35, 4, 1); }); return g;
+}
 export function lorry(cabC, boxC = 0xe9ebf0, text = 'NACHTFRACHT') {
   const g = new T.Group(), P = M(cabC), D = 0x17181e;
   mesh(g, side([[-1.0, .6], [-1.0, 3.35, -.8, 3.5], [.6, 3.45, .75, 3.2], [1.15, 1.9], [1.2, .5], [-1.0, .5]], 2.46, 0, .06), P, 0, 0, -6.6);
@@ -118,12 +123,13 @@ export function lorry(cabC, boxC = 0xe9ebf0, text = 'NACHTFRACHT') {
 const SK = 0xf8d2ac, SKD = 0xeda883;
 export function person(who) {
   const g = new T.Group(), h = new T.Group(), u = g.userData; u.head = h; h.position.set(0, .7, 0); g.add(h); u.who = who;
-  const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4}[who];
+  const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4, cop: 0x1d3563}[who];
   const body = new T.LatheGeometry([[0, -.06], [.17, -.05], [.2, .04], [.195, .2], [.2, .34], [.165, .44], [.08, .49], [0, .5]].map(a => new T.Vector2(...a)), 28);
   mesh(g, body, top, 0, 0, 0, {s: [1.08, 1, .8]});
   cyl(g, SK, 0, .51, 0, .058, .12);
   if (who === 'finn') { const L = (dr, c, p0, len) => { const m = mesh(g, new T.LatheGeometry([[.175, -.05], [.2, .04], [.195, .2], [.2, .34], [.165, .44], [.1, .485]].map(([r, y]) => new T.Vector2(r + dr, y)), 12, Math.PI + p0, len), new T.MeshToonMaterial({color: c, gradientMap: ramp, side: T.DoubleSide}), 0, 0, 0, {s: [1.08, 1, .8], ink: false}); (u.front ??= []).push(m); }; L(.004, 0xf4f6fa, -.36, .72); L(.008, 0x1d2230, -.44, .1); L(.008, 0x1d2230, .34, .1); mesh(g, new T.TorusGeometry(.085, .028, 10, 24), 0x262c3c, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); }
   if (who === 'oma') { mesh(g, new T.TorusGeometry(.08, .03, 10, 24), 0xa65bab, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); for (let i = 0; i < 9; i++) { const a = (i - 4) * .3; ball(g, 0xfaf6ea, Math.sin(a) * .1, .43 - Math.cos(a) * .035, -.09 - Math.cos(a) * .05, .014, .014, .014, {ink: false}); } }
+  if (who === 'cop') { for (const s of [-1, 1]) box(g, 0x9fc4ea, s * .05, .465, -.105, .09, .05, .05, .015, {r: [.5, 0, s * .55]}); box(g, 0x10182c, 0, .36, -.163, .045, .2, .02, .01, {r: [-.1, 0, 0], ink: false}); for (const s of [-1, 1]) { box(g, 0x16294e, s * .1, .3, -.158, .085, .08, .02, .01, {r: [0, -s * .5, 0]}); box(g, 0xd8dee8, s * .1, .37, -.15, .05, .02, .02, .005, {r: [0, -s * .5, 0], ink: false}); } }
   if (who === 'opa') for (const s of [-1, 1]) box(g, 0xeef2fa, s * .055, .47, -.1, .1, .05, .06, .015, {r: [.5, 0, s * .55]});
   // head
   mesh(h, new T.SphereGeometry(.17, 40, 30), SK, 0, 0, 0, {s: [1, 1.06, .97]});
@@ -132,17 +138,17 @@ export function person(who) {
   u.eyes = [-1, 1].map(s => {
     const e = new T.Group(); e.position.set(s * .062, .026, -.138); e.rotation.y = -s * .3; e.scale.set(1, 1.12, .62); h.add(e);
     ball(e, M(0xffffff, {glow: .35}), 0, 0, 0, .05);
-    const iris = new T.Group(); e.add(iris); ball(iris, who === 'oma' ? 0x3f86cf : 0x3f9a55, 0, 0, -.041, .025, .025, .014, {ink: false}); ball(iris, 0x0c0c12, 0, 0, -.05, .0135, .0135, .009, {ink: false}); ball(iris, M(0xffffff, {flat: 1}), -.008, .01, -.058, .0055, .0055, .004, {ink: false});
-    const lid = mesh(e, new T.SphereGeometry(.0535, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), SK, 0, 0, 0, {ink: false}); const edge = mesh(lid, new T.TorusGeometry(.0535, .0035, 6, 30), 0x2a1a18, 0, 0, 0, {r: [Math.PI / 2, 0, 0], ink: false});
+    const iris = new T.Group(); e.add(iris); ball(iris, {oma: 0x3f86cf, cop: 0x8a5a30}[who] ?? 0x3f9a55, 0, 0, -.038, .025, .025, .013, {ink: false}); ball(iris, 0x0c0c12, 0, 0, -.0435, .0135, .0135, .009, {ink: false}); ball(iris, M(0xffffff, {flat: 1}), -.008, .01, -.0495, .0055, .0055, .004, {ink: false});
+    const lid = mesh(e, new T.SphereGeometry(.0558, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), SK, 0, 0, 0, {ink: false}); const edge = mesh(lid, new T.TorusGeometry(.0558, .0033, 6, 30), 0x2a1a18, 0, 0, 0, {r: [Math.PI / 2, 0, 0], ink: false});
     return {e, iris, lid};
   });
-  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc}[who], browC = {oma: 0xb9bcc8, finn: 0xc2461a, opa: 0xa9988a}[who];
+  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc, cop: 0x5b3a26}[who], browC = {oma: 0xb9bcc8, finn: 0xc2461a, opa: 0xa9988a, cop: 0x4c3020}[who];
   u.brows = [-1, 1].map(s => box(h, browC, s * .064, .103, -.145, .075, .018, .022, .009));
   u.mouth = new T.Group(); u.mouth.position.set(0, -.088, -.136); u.mouth.rotation.x = .45; h.add(u.mouth);
   u.open = ball(u.mouth, 0x5a1420, 0, 0, 0, .035, .02, .014); u.tongue = ball(u.mouth, 0xe5707a, 0, -.01, -.007, .02, .01, .01, {ink: false}); u.teeth = box(u.mouth, 0xffffff, 0, .012, -.009, .044, .009, .012, .004, {ink: false});
   const arc = new T.TorusGeometry(.04, .0052, 8, 20, 2.0); arc.rotateZ(-Math.PI / 2 - 1.0);
   u.smile = mesh(u.mouth, arc, 0x3a1518, 0, .034, -.018, {ink: false}); u.frown = mesh(u.mouth, arc, 0x3a1518, 0, -.03, -.018, {r: [0, 0, Math.PI], ink: false});
-  for (const s of [-1, 1]) { ball(h, M(0xf09a86), s * .112, -.045, -.108, .028, .02, .02, {ink: false}); if (who !== 'oma') for (const [a, b] of [[.095, -.025], [.115, -.01], [.128, -.03]]) ball(h, 0xc27c4c, s * a, b, -.136 + (a - .095) * .9, .004, .004, .006, {ink: false}); }
+  for (const s of [-1, 1]) { ball(h, M(0xf09a86), s * .112, -.045, -.108, .028, .02, .02, {ink: false}); if (who !== 'oma' && who !== 'cop') for (const [a, b] of [[.095, -.025], [.115, -.01], [.128, -.03]]) ball(h, 0xc27c4c, s * a, b, -.136 + (a - .095) * .9, .004, .004, .006, {ink: false}); }
   const R = rnd(7);
   if (who === 'oma') {
     mesh(h, new T.SphereGeometry(.185, 32, 20, 0, Math.PI * 2, 0, 1.75), hair, 0, .012, .03, {r: [.42, 0, 0]});
@@ -157,6 +163,10 @@ export function person(who) {
     mesh(h, new T.SphereGeometry(.192, 36, 20, 0, Math.PI * 2, 0, 1.35), 0x1b1d26, 0, .035, .012, {r: [.12, 0, 0]});
     ball(h, hair, 0, .125, -.148, .062, .032, .03); mesh(h, new T.TorusGeometry(.064, .009, 8, 24, Math.PI), 0x1b1d26, 0, .118, -.168, {r: [-.5, 0, 0]});
     ball(h, 0x1b1d26, 0, .06, .24, .11, .012, .1, {r: [.25, 0, 0]}); ball(h, 0xd9541e, 0, .228, .005, .014, .01, .014);
+  } else if (who === 'cop') {
+    mesh(h, new T.SphereGeometry(.178, 32, 20, 0, Math.PI * 2, 0, 1.6), hair, 0, .0, .022, {r: [.4, 0, 0]}); for (const s of [-1, 1]) ball(h, hair, s * .164, .03, -.03, .016, .06, .035);
+    mesh(h, new T.CylinderGeometry(.19, .182, .07, 36), 0xe4eaf2, 0, .135, .0, {r: [.1, 0, 0]}); mesh(h, new T.SphereGeometry(.235, 36, 16, 0, Math.PI * 2, 0, 1.6), 0x1d3563, 0, .165, .01, {s: [1, .33, 1], r: [.1, 0, 0]});
+    ball(h, 0x14151c, 0, .1, -.165, .135, .013, .085, {r: [-.3, 0, 0]}); mesh(h, new T.CylinderGeometry(.03, .03, .014, 6), 0xf2c230, 0, .163, -.2, {r: [1.45, 0, 0]});
   } else {
     mesh(h, new T.SphereGeometry(.18, 32, 20, 0, Math.PI * 2, 0, 1.55), hair, 0, .015, .03, {r: [.45, 0, 0]});
     for (let i = 0; i < 9; i++) ball(h, i % 2 ? hair : 0xb9afa4, -.115 + i * .029, .147 + Math.sin(i / 8 * Math.PI) * .03, -.075, .025, .05, .07, {r: [.5, 0, -.5 + i * .1]});
@@ -167,7 +177,7 @@ export function person(who) {
     g.add(a.hand); cyl(a.hand, top, 0, .035, 0, .06, .05); ball(a.hand, SK, 0, -.025, 0, .042, .05, .03);
     a.fing = [-1.5, -.5, .5, 1.5].map(i => { const f = new T.Group(); f.position.set(i * .019, -.06, 0); a.hand.add(f); mesh(f, new T.CapsuleGeometry(.0115, .045, 4, 10), SK, 0, -.025, 0); return f; }); a.th = mesh(a.hand, new T.CapsuleGeometry(.013, .035, 4, 10), SK, s * -.045, -.03, -.01, {r: [0, 0, s * -.7]}); return a; });
   // legs
-  const legC = {oma: SK, finn: 0x26304a, opa: 0x3a4246}[who]; u.legs = [-1, 1].map(s => ({s, a: cyl(g, legC, 0, 0, 0, .075, 1), b: cyl(g, legC, 0, 0, 0, .062, 1), k: ball(g, legC, 0, 0, 0, .072), f: box(g, who === 'finn' ? 0xf2f4f8 : 0x5a3324, 0, 0, 0, .13, .1, .27, .05)}));
+  const legC = {oma: SK, finn: 0x26304a, opa: 0x3a4246, cop: 0x18233f}[who]; u.legs = [-1, 1].map(s => ({s, a: cyl(g, legC, 0, 0, 0, .075, 1), b: cyl(g, legC, 0, 0, 0, .062, 1), k: ball(g, legC, 0, 0, 0, .072), f: box(g, who === 'finn' ? 0xf2f4f8 : 0x5a3324, 0, 0, 0, .13, .1, .27, .05)}));
   if (who === 'oma') u.skirt = mesh(g, new T.CylinderGeometry(.19, .27, .42, 28), 0x4c3d63, 0, -.2, 0);
   u.vest = new T.Group(); g.add(u.vest); u.vest.visible = false;
   mesh(u.vest, new T.LatheGeometry([[.215, .02], [.215, .2], [.212, .33], [.17, .445]].map(a => new T.Vector2(...a)), 28), new T.MeshToonMaterial({color: 0xd8ff2a, gradientMap: ramp, side: T.DoubleSide, emissive: 0xa8cc10, emissiveIntensity: .35}), 0, 0, 0, {s: [1.09, 1, .84], ink: false});
@@ -229,12 +239,12 @@ export function cabin(paint = 0x50545f, trim = 0xb02a30, truck = false) {
   mesh(r, new T.TorusGeometry(.165, .019, 14, 44), 0x15161c, 0, 0, 0, N); box(r, 0x20222c, 0, 0, -.01, .13, .1, .05, .03, N); for (const q of [-1, 1]) box(r, 0x3a3e4a, q * .1, 0, 0, .1, .03, .02, .01, N); box(r, 0x3a3e4a, 0, -.1, 0, .035, .1, .02, .01, N); cyl(r, 0xf4f6fa, 0, 0, .02, .024, .01, S({r: [Math.PI / 2, 0, 0]})); cyl(r, 0x2a78d4, 0, 0, .022, .016, .012, S({r: [Math.PI / 2, 0, 0], ink: false})); box(r, 0xe02b31, 0, .165, 0, .022, .042, .042, .01, S({ink: false}));
   return g;
 }
-export function screen(u, v, haz) {
+export function screen(u, v, haz, navi) {
   const c = u.cv.getContext('2d'); c.fillStyle = '#070a12'; c.fillRect(0, 0, 1024, 256); const g = c.createLinearGradient(0, 0, 500, 0); g.addColorStop(0, '#12306a'); g.addColorStop(1, '#0a0f1e'); c.fillStyle = g; c.fillRect(12, 12, 480, 232);
   c.lineWidth = 16; c.strokeStyle = '#1d2a48'; c.beginPath(); c.arc(250, 150, 116, Math.PI * .85, Math.PI * 2.15); c.stroke(); c.strokeStyle = '#ff4a3c'; c.beginPath(); c.arc(250, 150, 116, Math.PI * .85, Math.PI * (.85 + 1.3 * Math.min(1, v / 200))); c.stroke();
   c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 92px Inter'; c.fillText(Math.round(v), 250, 138); c.font = '700 26px Inter'; c.fillText('km/h', 250, 200);
   if (haz) { c.fillStyle = '#ffb020'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(250 + s * 220, 50); c.lineTo(250 + s * 170, 20); c.lineTo(250 + s * 170, 80); c.fill(); } }
-  c.fillStyle = '#10182c'; c.fillRect(510, 12, 500, 232); c.fillStyle = '#e03030'; c.fillRect(530, 32, 460, 74); c.fillStyle = '#fff'; c.font = '900 40px Inter'; c.fillText('FALSCHFAHRER', 760, 70); c.font = '800 46px Inter'; c.fillText('RADIO  A7', 760, 170); u.tex.needsUpdate = true;
+  c.fillStyle = '#10182c'; c.fillRect(510, 12, 500, 232); c.fillStyle = '#e03030'; c.fillRect(530, 32, 460, 74); c.fillStyle = '#fff'; c.font = '900 40px Inter'; c.fillText('FALSCHFAHRER', 760, 70); c.font = '800 46px Inter'; c.fillText('RADIO  A7', 760, 170); if (navi) { c.fillStyle = '#1b62d8'; c.fillRect(510, 12, 500, 232); c.strokeStyle = '#fff'; c.lineWidth = 20; c.beginPath(); c.moveTo(705, 160); c.lineTo(705, 82); c.arc(760, 82, 55, Math.PI, 0); c.lineTo(815, 118); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(780, 112); c.lineTo(850, 112); c.lineTo(815, 160); c.fill(); c.font = '900 50px Inter'; c.fillText('BITTE WENDEN', 760, 206); } u.tex.needsUpdate = true;
 }
 
 // ------------------------------------------------------------ motorway
@@ -242,26 +252,27 @@ export const LANE = {fast: -4, slow: -7.75, shoulder: -11, rail: -12.9}, TILE = 
 function instanced(p, geo, c, list, ink = true) { for (const m of [M(c), ...(ink ? [INK] : [])]) { const q = new T.InstancedMesh(m === INK ? hull(geo) : geo, m, list.length); list.forEach((a, i) => q.setMatrixAt(i, a)); q.frustumCulled = false; if (m !== INK) q.castShadow = q.receiveShadow = true; p.add(q); } }
 const mat4 = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0) => new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromAxisAngle(UP, ry), V(sx, sy, sz));
 export const ground = (x, z) => { const a = Math.max(0, Math.abs(x) - 14.5); return Math.min(a * .22, 2 + a * .05) + (Math.sin(z * 2 * Math.PI / TILE * 3 + x * .11) * .7 + Math.sin(z * 2 * Math.PI / TILE * 7 + x * .3) * .3) * Math.min(1, a / 14); };
+const MED = 5, ox = s => s > 0 ? MED : 0;                                  // snowy central reserve between x = 0 and 5
 export function motorway() {
   const w = new T.Group(), tiles = [];
-  const snow = M(0xe4ecfb), geoS = s => { const g = new T.PlaneGeometry(120, TILE, 40, 60); g.rotateX(-Math.PI / 2); g.translate(s * 72.6, 0, 0); const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, ground(a.getX(i), a.getZ(i)) + .02); g.computeVertexNormals(); return g; };
+  const snow = M(0xe4ecfb), geoS = s => { const g = new T.PlaneGeometry(120, TILE, 40, 60); g.rotateX(-Math.PI / 2); g.translate(s * 72.6, 0, 0); const a = g.attributes.position; for (let i = 0; i < a.count; i++) { a.setY(i, ground(a.getX(i), a.getZ(i)) + .02); a.setX(i, a.getX(i) + ox(s)); } g.computeVertexNormals(); return g; };
   const gl = geoS(-1), gr = geoS(1);
   for (let k = 0; k < 4; k++) {
     const t = new T.Group(), R = rnd(11); w.add(t); tiles.push(t);
     for (const g of [gl, gr]) mesh(t, g, snow, 0, 0, 0, {ink: false});
     const plane = (c, x, W, y, L = TILE, z = 0) => { const m = new T.Mesh(new T.PlaneGeometry(W, L), M(c)); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; t.add(m); return m; };
-    plane(0x555a6c, 0, 25.6, .0); for (const s of [-1, 1]) { plane(0x494d5e, s * 11.1, 3, .005); plane(0xf4f7ff, s * 9.6, .28, .012); plane(0xf4f7ff, s * 2, .2, .012); plane(0x737a90, s * 7.0, .5, .006); plane(0x737a90, s * 8.6, .5, .006); }
-    const dash = []; for (let i = 0; i < 20; i++) for (const s of [-1, 1]) dash.push(mat4(s * 5.87, .014, -TILE / 2 + 6 + i * 12)); const dg = new T.PlaneGeometry(.18, 6); dg.rotateX(-Math.PI / 2); instanced(t, dg, 0xf4f7ff, dash, false);
-    box(t, 0xaab2c6, 0, .42, 0, .3, .84, TILE, .05); box(t, 0xf2f6ff, 0, .87, 0, .36, .09, TILE, .04);        // concrete median
-    const post = [], del = [], cap = []; for (const s of [-1, 1]) { box(t, 0xc3cbdc, s * 12.9, .66, 0, .07, .3, TILE, .03); box(t, 0x8f98ae, s * 12.86, .66, 0, .05, .06, TILE, .02, {ink: false}); box(t, 0xf2f6ff, s * 12.9, .83, 0, .13, .06, TILE, .03); for (let i = 0; i < 60; i++) post.push(mat4(s * 12.98, .33, -TILE / 2 + 2 + i * 4)); for (let i = 0; i < 5; i++) del.push(mat4(s * 13.5, .5, -TILE / 2 + 24 + i * 48)); }
+    { const e = plane; for (const s of [-1, 1]) e(0x555a6c, s * 6.4 + ox(s), 12.8, .0); mesh(t, new RoundedBoxGeometry(MED, .16, TILE, 2, .05), snow, MED / 2, 0, 0, {ink: false}); } for (const s of [-1, 1]) { const o = ox(s), plane0 = plane, plane1 = (c, x, W, y) => plane0(c, x + o, W, y); plane1(0x494d5e, s * 11.1, 3, .005); plane1(0xf4f7ff, s * 9.6, .28, .012); plane1(0xf4f7ff, s * 2, .2, .012); plane1(0x737a90, s * 7.0, .5, .006); plane1(0x737a90, s * 8.6, .5, .006); }
+    const dash = []; for (let i = 0; i < 20; i++) for (const s of [-1, 1]) dash.push(mat4(s * 5.87 + ox(s), .014, -TILE / 2 + 6 + i * 12)); const dg = new T.PlaneGeometry(.18, 6); dg.rotateX(-Math.PI / 2); instanced(t, dg, 0xf4f7ff, dash, false);
+    const post = [], del = []; for (const [x, f] of [[-12.9, 1], [.06, -1], [MED - .06, 1], [12.9 + MED, -1]]) { box(t, 0xc3cbdc, x, .66, 0, .07, .3, TILE, .03); box(t, 0x8f98ae, x + f * .04, .66, 0, .05, .06, TILE, .02, {ink: false}); box(t, 0xf2f6ff, x, .83, 0, .13, .06, TILE, .03); for (let i = 0; i < 60; i++) post.push(mat4(x - f * .08, .33, -TILE / 2 + 2 + i * 4)); }
+    for (const x of [-13.5, 13.5 + MED]) for (let i = 0; i < 5; i++) del.push(mat4(x, .5, -TILE / 2 + 24 + i * 48));
     instanced(t, new RoundedBoxGeometry(.1, .7, .14, 1, .02), 0x8f98ae, post); instanced(t, new RoundedBoxGeometry(.13, 1.05, .13, 2, .04), 0xf4f7ff, del); instanced(t, new T.BoxGeometry(.14, .22, .14), 0x1a1b22, del.map(m => m.clone().multiply(new T.Matrix4().makeTranslation(0, .3, 0))), false);
-    const L = [[], [], [], [], [], []]; for (let i = 0; i < 95; i++) { const s = i % 2 ? 1 : -1, x = s * (17 + Math.pow(R(), 1.5) * 62), z = (R() - .5) * TILE, h = (1 + R() * 1.1) * 1.25, y = ground(x, z) - .1, r = R() * 6; L[0].push(mat4(x, y + .5 * h, z, h)); for (let q = 0; q < 3; q++) { L[1].push(mat4(x, y + (1.45 + q * 1.15) * h, z, h * (1 - q * .24), h, h * (1 - q * .24), r + q)); L[2].push(mat4(x, y + (1.78 + q * 1.15) * h, z, h * (.74 - q * .19), h * .72, h * (.74 - q * .19), r + q)); } }
+    const L = [[], [], []]; for (let i = 0; i < 95; i++) { const s = i % 2 ? 1 : -1, x = s * (17 + Math.pow(R(), 1.5) * 62), z = (R() - .5) * TILE, h = (1 + R() * 1.1) * 1.25, y = ground(x, z) - .1, r = R() * 6, X = x + ox(s); L[0].push(mat4(X, y + .5 * h, z, h)); for (let q = 0; q < 3; q++) { L[1].push(mat4(X, y + (1.45 + q * 1.15) * h, z, h * (1 - q * .24), h, h * (1 - q * .24), r + q)); L[2].push(mat4(X, y + (1.78 + q * 1.15) * h, z, h * (.74 - q * .19), h * .72, h * (.74 - q * .19), r + q)); } }
     instanced(t, new T.CylinderGeometry(.16, .22, 1.1, 8), 0x5a3a2c, L[0]); instanced(t, new T.ConeGeometry(1.35, 1.6, 9), 0x1d5a4e, L[1]); instanced(t, new T.ConeGeometry(1.28, 1.5, 9), 0xf0f5ff, L[2], false);
     if (k % 2) for (let i = 0; i < 6; i++) { const x = -34 - (i % 3) * 13, z = -30 + (i / 3 | 0) * 26 + i * 4, y = ground(x, z), g = new T.Group(); g.position.set(x, y, z); g.rotation.y = .4 + i; t.add(g); box(g, [0xe8b98a, 0xd98a72, 0xcfd6e6][i % 3], 0, 1.7, 0, 5, 3.8, 6.5, .06); mesh(g, new T.CylinderGeometry(.01, 4.4, 2.3, 4), 0xf2f6ff, 0, 4.7, 0, {r: [0, Math.PI / 4, 0], s: [1, 1, 1.15]}); for (const [a, b] of [[-1.3, 2.4], [1.3, 2.4], [1.3, 1]]) for (const q of [-1, 1]) { box(g, M(0xffc85a, {flat: 1}), a, b, q * 3.27, .9, .9, .05, .03); box(g, M(0xffc85a, {flat: 1}), q * 2.52, b, a, .05, .9, .9, .03); } }
     // gantry: a blue sign for the right side, a grey back over our lanes
-    const G = new T.Group(); G.position.z = k % 2 ? -60 : 70; t.add(G); for (const x of [-13.8, 0, 13.8]) box(G, 0x98a0b4, x, 3.4, 0, .3, 6.8, .3, .05); for (const y of [6.3, 7.3]) box(G, 0x98a0b4, 0, y, 0, 27.9, .18, .2, .04);
-    const sg = label(1024, 460, (c, W, H) => { c.fillStyle = '#1553b8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#fff'; c.lineWidth = 12; c.strokeRect(16, 16, W - 32, H - 32); c.fillStyle = '#fff'; c.font = '800 118px Inter'; c.textBaseline = 'middle'; c.fillText('Hamburg', 70, 130); c.fillText('Hannover', 70, 290); c.font = '900 100px Inter'; c.fillText('A7', 800, 130); }); const sm = new T.Mesh(new T.PlaneGeometry(8.4, 3.5), new T.MeshToonMaterial({map: sg, gradientMap: ramp})); sm.position.set(7, 6.9, .22); G.add(sm); box(G, 0x747c92, 7, 6.9, .1, 8.5, 3.6, .12, .04);
-    box(G, 0x868ea4, -7, 6.9, 0, 8.5, 3.6, .12, .04); for (const x of [-10, -7, -4]) box(G, 0x6b7389, x, 6.9, .12, .16, 3.4, .1, .02); for (const x of [-7, 7]) box(G, 0xf2f6ff, x, 8.75, .05, 8.6, .14, .3, .06);
+    const G = new T.Group(); G.position.z = k % 2 ? -60 : 70; t.add(G); for (const x of [-13.8, 2.5, 18.8]) box(G, 0x98a0b4, x, 3.4, 0, .3, 6.8, .3, .05); for (const y of [6.3, 7.3]) box(G, 0x98a0b4, 2.5, y, 0, 32.9, .18, .2, .04);
+    const sg = label(1024, 460, (c, W, H) => { c.fillStyle = '#1553b8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#fff'; c.lineWidth = 12; c.strokeRect(16, 16, W - 32, H - 32); c.fillStyle = '#fff'; c.font = '800 118px Inter'; c.textBaseline = 'middle'; c.fillText('Hamburg', 70, 130); c.fillText('Hannover', 70, 290); c.font = '900 100px Inter'; c.fillText('A7', 800, 130); }); const sm = new T.Mesh(new T.PlaneGeometry(8.4, 3.5), new T.MeshToonMaterial({map: sg, gradientMap: ramp})); sm.position.set(12, 6.9, .22); G.add(sm); box(G, 0x747c92, 12, 6.9, .1, 8.5, 3.6, .12, .04);
+    box(G, 0x868ea4, -7, 6.9, 0, 8.5, 3.6, .12, .04); for (const x of [-10, -7, -4]) box(G, 0x6b7389, x, 6.9, .12, .16, 3.4, .1, .02); for (const x of [-7, 12]) box(G, 0xf2f6ff, x, 8.75, .05, 8.6, .14, .3, .06);
   }
   return {group: w, place(z) { const b = Math.round(-z / TILE); tiles.forEach((t, i) => { const k = b - 1 + ((i - (b - 1)) % 4 + 4) % 4; t.position.z = -k * TILE; }); }};
 }

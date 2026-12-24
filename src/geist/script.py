@@ -10,8 +10,10 @@ L = [
     ("f4", "finn", "Da kommt ein Laster! Warnblinker an! Ganz an den Rand!", 2.0),
     ("f5", "finn", "Raus! Hinter die Leitplanke!", .5),
     ("o4", "oma", "Finn … du hast uns gerade das Leben gerettet.", .6),
-    ("g1", "herbert", "Finn? Ich hab's im Radio gehört! Bleibt, wo ihr seid! Ich komm euch ENTGEGEN!", .35),
-    ("f6", "finn", "Opa … NEIN!", .3),
-    ("r2", "radio", "Achtung, Autofahrer! Auf der A7 ist jetzt ein ZWEITER Falschfahrer unterwegs!", .5),
+    ("p1", "cop", "Guten Abend! Wie sind Sie denn auf die falsche Seite gekommen?", .3),
+    ("o5", "oma", "Na, das Navi hat gesagt: Bitte wenden!", .5),
+    ("p2", "cop", "Ihren Führerschein, bitte.", .45),
+    ("o6", "oma", "Den haben Sie mir doch letzte Woche schon abgenommen!", .35),
+    ("f6", "finn", "OMA?!", 1.5),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]

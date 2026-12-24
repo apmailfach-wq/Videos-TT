@@ -13,7 +13,7 @@ off, t = [], 0.
 for s, x in zip(SCENES, TIM):
     off.append(t)
     t += x["duration"]                                        # includes the pause
-env = {k: np.zeros(int(t * 30) + 40) for k in ("finn", "oma", "herbert", "radio")}
+env = {k: np.zeros(int(t * 30) + 40) for k in ("finn", "oma", "cop", "radio")}
 for s, x, o in zip(SCENES, TIM, off):
     with wave.open(x["audio"]) as f:
         a, sr = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(float), f.getframerate()
