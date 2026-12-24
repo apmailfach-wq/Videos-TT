@@ -91,8 +91,11 @@ def wheel(c, x, y, r, badge):
         c.rr(x - 7, y - r * .92 - 21, x + 7, y - r * .92 + 21, 2, (226, 40, 40), None)                        # red 12 o'clock mark
 
 
-def in_car(t, who="jonas", **k):
-    """the M4 comes straight at us at night, Dennis visible through the windscreen"""
+def in_car(t, who="jonas", passenger=None, limp=False, grab=False, still=False, **k):
+    """the M4 comes straight at us at night, driver visible through the windscreen
+
+    passenger = (name, options of person()); limp: hands off the wheel; grab: passenger holds the wheel; still: car stands"""
+    real, t = t, 0.0 if still else t
     ins, out = _m4()
     im = bg_night(1010).copy()
     c = cv(im)
@@ -106,7 +109,7 @@ def in_car(t, who="jonas", **k):
             x = 540 + s * (70 + 690 * u)
             c.poly([(x - 1 - 9 * u, 1006 + 150 * u), (x + 1 + 9 * u, 1006 + 150 * u), (x + 1 + 9 * u, 1010 + 250 * u), (x - 1 - 9 * u, 1010 + 250 * u)], (70, 75, 90), None)
     rnd = random.Random(2)
-    for i in range(22):                                                             # tunnel of light streaks out of the vanishing point
+    for i in range(0 if still else 22):                                             # tunnel of light streaks out of the vanishing point
         an = rnd.uniform(-2.95, -.19)
         u = ((rnd.random() + t * rnd.uniform(1.1, 1.9)) % 1) ** 1.8
         r0, r1 = 210 + 900 * u, 210 + 900 * u + 30 + 260 * u
@@ -117,11 +120,26 @@ def in_car(t, who="jonas", **k):
     im.paste(ins, (0, round(hop * SS)), ins)
     glow(im, 650, 960, 230, 220, (86, 104, 190), 100)
     x = 650
-    person(c.at(x, 1404 + hop, .9), who, t=t, legs=False, la=(39, 25), ra=(39, 25), **k)
+    if passenger:
+        glow(im, 400, 960, 200, 210, (86, 104, 190), 90)
+        person(c.at(395, 1404 + hop, .9), passenger[0], t=real, legs=False, la=(12, 6), ra=(12, 6), **passenger[1])
+        belt = curve([(395 - 74, 1066 + hop), (395 - 30, 1120 + hop), (395 + 40, 1200)])
+        c.line(belt, INK, 23)
+        c.line(belt, (196, 34, 40), 15)
+    a = (14, 4) if limp else (39, 25)
+    person(c.at(x, (1424 if limp else 1404) + hop, .9), who, t=real, legs=False, la=a, ra=a, **k)
     c.line(curve([(x + 74, 1066 + hop), (x + 30, 1120 + hop), (x - 40, 1200)]), INK, 23)
     c.line(curve([(x + 74, 1066 + hop), (x + 30, 1120 + hop), (x - 40, 1200)]), (196, 34, 40), 15)
     wheel(c.at(x, 1252 + hop, .72), 0, 0, 200, True)
-    for s in (-1, 1):
+    if grab:
+        arm = curve([(452, 1096 + hop), (512, 1142 + hop), (572, 1112 + hop)])
+        c.line(arm, INK, 52)
+        c.line(arm, (44, 48, 62), 40)
+    if grab:
+        c.ell(588, 1104 + hop, 31, 27, SKIN, INK, 6)
+        for o in (-8, 5):
+            c.line([(588 + o, 1090 + hop), (590 + o, 1106 + hop)], (206, 160, 120), 3)
+    for s in () if limp else (-1, 1):
         c.ell(x + s * 124, 1146 + hop, 29, 26, SKIN, INK, 6)
         for o in (-9, 3):
             c.line([(x + s * 124 + o, 1132 + hop), (x + s * 124 + o + s * 2, 1148 + hop)], (206, 160, 120), 3)
@@ -131,7 +149,7 @@ def in_car(t, who="jonas", **k):
         glow(im, 540 + s * 335, 1332 + hop, 250 * f, 130 * f, (214, 228, 255), 150)
         glow(im, 540 + s * 330, 1332 + hop, 80 * f, 46 * f, (255, 255, 255), 200)
         light(im, [(540 + s * 290, 1690), (540 + s * 380, 1690), (540 + s * 620, 1960), (540 + s * 90, 1960)], (214, 226, 255), 52, 40)
-    u = (t * 2.3) % 1                                                               # street lamps sweep over glass and bonnet
+    u = .9 if still else (t * 2.3) % 1                                                               # street lamps sweep over glass and bonnet
     if u < .5:
         y = lerp(790, 1330, u / .5)
         light(im, [(250, y), (830, y), (880, y + 44), (200, y + 44)], (255, 232, 176), 54, 18)

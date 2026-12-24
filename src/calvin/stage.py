@@ -321,7 +321,7 @@ def _pov_base():
     return im
 
 
-def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0, lane=0.0, dim=1.0, sign=True):
+def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0, lane=0.0, dim=1.0, sign=True, show=None, zmin=5.4):
     """driver's view; dist = metres to the lorry (None: empty road)"""
     im = _pov_base().copy()
     c = cv(im)
@@ -372,7 +372,7 @@ def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0,
             c.line([(VX + r0 * math.cos(a), HZ + r0 * math.sin(a) * .8), (VX + r1 * math.cos(a), HZ + r1 * math.sin(a) * .8)],
                    (16 + q, 20 + q, 36 + q), 2 + 3 * u)
     if dist:
-        z = max(5.4, dist / 3.2)
+        z = max(zmin, dist / 3.2)
         x, y = P(z, lane)
         wd, h = 1180 / z, 3500 / z
         near = clamp01(1.4 - dist / 150)
@@ -402,7 +402,7 @@ def pov(t, v, dist=None, blink=False, rec=True, shake=2.0, dash=True, phase=0.0,
                 glow(im, x - wd * .82, y - h * .27, r * 6, r * 5, (255, 170, 20), 230)
                 c.ell(x - wd * .82, y - h * .27, r, r * .7, (255, 206, 90), None)
     if dash:
-        cockpit(c, im, v, t)
+        cockpit(c, im, v if show is None else show, t)
         if rec:
             c.rr(846, 1200, 1016, 1440, 22, (6, 10, 22), (44, 50, 70), 7)
             if int(t * 2) % 2 == 0:
