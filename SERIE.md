@@ -24,7 +24,7 @@ Erst lacht man, dann wird man wütend, dann tut sie einem leid, und am Ende komm
 
 | Figur | So ist sie | Aussehen | Typischer Satz |
 |---|---|---|---|
-| **Oma Hilde** | lieb, stur, ahnungslos, nie böse. Hält immer die anderen für das Problem. | graue Wellen mit Dutt und Haarnadel, große runde Brille, lila Pulli, Perlenkette | „Können die denn alle nicht fahren?“ |
+| **Oma Hilde** | lieb, stur, ahnungslos, nie böse. Hält immer die anderen für das Problem. | graue Wellen mit Dutt und Haarnadel, große runde Brille, Falten (ab Folge 3), lila Pulli, Perlenkette | „Können die denn alle nicht fahren?“ |
 | **Finn**, Enkel | der Vernünftige. Sieht die Gefahr zuerst, schämt sich, rettet alle. | rote Haare, schwarze Cap, Sommersprossen, grüne Augen, dunkle Jacke | „OMA?!“ |
 | **Opa Herbert** | ruhig, trocken, liebt Hilde. Bekommt die letzte Pointe. | grauer Schnurrbart, graue Haare | „Hilde … welcher Idiot …?“ |
 | **Der Dackel** | sagt nichts, schaut nur. Gut für kleine Lacher. | braun, sitzt vorne im Auto | – |
@@ -98,18 +98,20 @@ Ziel: **35 bis 40 Sekunden**.
 
 ## 6. Nächste Folgen, fertig ausgedacht
 
-### Folge 3 – „Opa sucht den Idioten“ ⭐ als Nächstes
-*Löst alles auf, was in Folge 2 offen blieb.*
+### Folge 3 – „Opa sucht den Idioten“ ⭐ als Nächstes (Drehbuch Fassung 2, wartet auf Freigabe)
+*Teil 2 der Rettungsgasse, löst alles auf. Ziel: 38–40 Sekunden.*
 
-- **Titel im Bild:** OPA SUCHT DEN IDIOTEN AUS DER RETTUNGSGASSE
-- **Hook:** Opa mit Kopfverband pinnt ein Plakat „GESUCHT“ an die Wand. „Den IDIOTEN find ich!“ Hinter ihm: Oma und Finn, kreidebleich.
-- **Lachen:** Oma: „Vielleicht … war der Mann ja sehr nett?“ Opa: „Woher weißt du, dass es ein Mann war?“
-- **Spannung:** Es klingelt. Der Polizist: „Das lag an der Unfallstelle.“ Langsam geht seine Hand auf.
-- **Schock:** Der Autoschlüssel mit dem Herz: **OMA**. Stille. Opa sieht den Schlüssel an. Dann Hilde.
-- **Gefühl:** Oma weint: „Ich hab nicht gewusst, dass du es bist.“ Opa schiebt ihr wortlos das Geschenk hin.
-- **Pointe:** Sie macht es auf. Drin liegt eine **Monatskarte für den Bus**. Opa: „Deshalb war ich unterwegs, Hilde.“
-- **Frage:** VERZEIHEN: JA ODER NEIN?
-- **Neu zu bauen:** Wohnzimmer, Plakat, Buskarte
+- **Titel im Bild:** OPA SUCHT DEN IDIOTEN … ER STEHT NEBEN IHM
+- **0–3 s Hook:** Opa mit Kopfverband knallt ein Plakat GESUCHT an die Wand, direkt neben Omas Gesicht. Die Zeichnung sieht genau aus wie sie. Opa: „DIESER Idiot hat mich fast UMGEBRACHT!“
+- **3–7 s:** Finn, flüstert: „Oma … das bist DU!“ Oma: „Quatsch! So dick ist meine Brille nicht!“
+- **7–11 s:** Opa dreht sich um. Oma trägt Finns Cap, die Brille ist hinter dem Rücken. Opa: „Kommt der dir bekannt vor, Hilde?“ Oma: „Nie gesehen!“ Der Dackel schaut zum Plakat, zu Oma und bellt.
+- **11–15 s:** Es klingelt. Polizist mit Karton: „Das lag noch an der Unfallstelle.“ Oben das Geschenk.
+- **15–19 s Schock:** Opa hebt das Geschenk hoch. Darunter: der Schlüssel mit dem Herz OMA. Musik aus, kurze Rückblende.
+- **19–24 s:** Oma, weint: „Das war ich, Herbert. Ich wusste nicht, dass du da liegst.“
+- **24–31 s Wendung:** Opa: „Ich weiß. Das hast du an meinem Bett geflüstert. Jede Nacht.“ Er holt einen Filzstift aus der Tasche. „Das Plakat hab ICH gemalt.“
+- **31–38 s Pointe:** Sie öffnet das Geschenk: Monatskarte für den Bus. Oma: „Darf ich den auch mal fahren?“ Alle: „NEIN!“
+- **Frage:** HÄTTEST DU IHR VERZIEHEN? JA / NEIN
+- **Neu zu bauen:** Wohnzimmer, Plakat, Karton, Buskarte
 
 ### Folge 4 – „Oma fährt Bus“
 *Beginnt mit der Monatskarte aus Folge 3.*

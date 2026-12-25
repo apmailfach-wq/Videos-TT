@@ -122,6 +122,16 @@ export function lorry(cabC, boxC = 0xe9ebf0, text = 'NACHTFRACHT') {
 
 // ------------------------------------------------------------ people (face = -z, origin = hip)
 const SKC = 0xf6cfab, SK = M(SKC, {soft: 1}), SKD = M(0xeeb48f, {soft: 1});
+// Oma's wrinkles, one side: radius, strength, points (x, y) on the face
+const WRINKLES = [
+  [3.6, .5, [.034, -.036], [.05, -.052], [.06, -.074], [.061, -.092]],             // nose to mouth
+  [2.8, .42, [.052, -.104], [.056, -.116], [.054, -.128]],                          // corner of the mouth
+  [2.6, .36, [.036, -.044], [.06, -.05], [.088, -.043]],                            // under the glasses
+  [2.4, .32, [.078, -.066], [.09, -.082], [.093, -.1]],                             // cheek
+  [2.6, .42, [.134, .03], [.146, .038], [.156, .041]], [2.6, .42, [.135, .016], [.148, .016], [.158, .013]], [2.4, .38, [.132, .002], [.144, -.006], [.153, -.014]],      // crow's feet
+  [2.8, .4, [0, .108], [.03, .111], [.066, .105]], [2.6, .36, [0, .123], [.03, .126], [.058, .121]],       // forehead
+  [2.4, .34, [0, -.134], [.014, -.133], [.026, -.137]],                             // chin
+];
 // skin with soft blush and flat freckles painted on, nothing sticks out
 const face = who => new T.MeshToonMaterial({gradientMap: soft, map: label(2048, 1024, (c, w, h) => {
   c.fillStyle = '#' + SKC.toString(16); c.fillRect(0, 0, w, h);
@@ -130,6 +140,10 @@ const face = who => new T.MeshToonMaterial({gradientMap: soft, map: label(2048, 
     const [x, y] = at(s * .104, -.05, -.118), g = c.createRadialGradient(0, 0, 0, 0, 0, 92); g.addColorStop(0, 'rgba(236,120,104,.46)'); g.addColorStop(.45, 'rgba(236,120,104,.27)'); g.addColorStop(1, 'rgba(236,120,104,0)');
     c.save(); c.translate(x, y); c.scale(1.15, .85); c.fillStyle = g; c.fillRect(-92, -92, 184, 184); c.restore();
     if (who === 'finn') for (const [a, b, r] of [[.066, -.028, 4.6], [.08, -.04, 3.8], [.09, -.024, 4.4], [.104, -.038, 3.6], [.074, -.052, 3.4]]) { const [p, q] = at(s * a, b, -Math.sqrt(.0289 - a * a - b * b)); c.fillStyle = 'rgba(178,104,62,.6)'; c.beginPath(); c.arc(p, q, r, 0, 7); c.fill(); }
+    if (who === 'oma') for (const [r, al, ...P] of WRINKLES) {                       // tapered crease with a light edge below it
+      const C = new T.CatmullRomCurve3(P.map(([x, y]) => V(x, y, 0))), N = 40;
+      for (const [dy, col, f] of [[.0032, `rgba(255,236,214,${al * .55})`, 1.1], [0, `rgba(176,104,78,${al})`, 1]]) for (let i = 0; i <= N; i++) { const q = C.getPoint(i / N), y = q.y - dy, [X, Y] = at(s * q.x, y, -Math.sqrt(Math.max(1e-5, .0289 - q.x * q.x - y * y))); c.fillStyle = col; c.beginPath(); c.arc(X, Y, Math.max(.4, r * f * Math.pow(Math.sin((.06 + .9 * i / N) * Math.PI), .7)), 0, 7); c.fill(); }
+    }
   }
 })});
 export const clock = {t: 0};
