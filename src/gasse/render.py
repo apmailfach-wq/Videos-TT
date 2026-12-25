@@ -214,8 +214,8 @@ def sound(s):
     ring(o, s0("g4") + .3, 2.)
     s.put("whoosh", s1("g4") + .15, .5)
     s.put("whoosh", s1("g4") + .5, .4)
-    for i, f in enumerate((587.3, 698.5, 880., 698.5)):              # a little music box for the present
-        pluck(o, s1("g4") + 1.0 + .26 * i, 2 * f, .13)
+    for d, g in ((1.58, .3), (1.88, .16), (1.97, .08)):             # the key hits the road
+        clink(o, s1("g4") + d, g)
     s.put("boom", s0("g5"), .5)
     sad(o, s0("g5") + .6, FL)
     for b in BEATS:
@@ -235,6 +235,11 @@ def sound(s):
 def beep(o, t, d, g):
     x = np.arange(int(d * film.SR)) / film.SR
     add(o, t, np.sin(2 * np.pi * 988 * x) * np.minimum(1, np.minimum(x / .004, (d - x) / .01)) * g)
+
+
+def clink(o, t, g):
+    x = np.arange(int(.5 * film.SR)) / film.SR
+    add(o, t, sum(np.sin(2 * np.pi * f * x + i) * np.exp(-x * d) * a for i, (f, a, d) in enumerate(((2310, .5, 14), (3470, .8, 18), (5120, .6, 24), (7350, .4, 34)))) * np.minimum(1, x / .001) * g * .5)
 
 
 def martin(o, a, b):
