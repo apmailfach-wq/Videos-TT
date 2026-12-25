@@ -1,6 +1,6 @@
 """Put captions, clock, heart monitor and sound on the 3D frames of build/gasse/frames -> rettungsgasse-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames2, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -30,8 +30,8 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames"))
-SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120)}
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames2"))
+SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
@@ -155,6 +155,7 @@ def finish(i):
         k = .5 + .5 * eb((t - a) / .22, 1.8)
         chip(im, 540, 235, "WÜRDEST DU", YEL, INK, 84, k, tilt=-1.5)
         chip(im, 540, 395, "ES IHM SAGEN?", YEL, INK, 84, k, tilt=-1.5)
+    cy = 1530 if w("a1", "Da") <= t < s0("g3") or w("a2", "Er") - .08 <= t < s1("a2") + .1 else 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
@@ -166,8 +167,8 @@ def finish(i):
             x = 540 - f.getlength(" ".join(ws)) / 2
             d = ImageDraw.Draw(im)
             for j, q in enumerate(ws):
-                d.text((x, 1406), q, font=f, fill=INK, anchor="lm", stroke_width=13, stroke_fill=INK)
-                d.text((x, 1400), q, font=f, fill=col if j == act else WHITE, anchor="lm", stroke_width=9, stroke_fill=INK)
+                d.text((x, cy + 6), q, font=f, fill=INK, anchor="lm", stroke_width=13, stroke_fill=INK)
+                d.text((x, cy), q, font=f, fill=col if j == act else WHITE, anchor="lm", stroke_width=9, stroke_fill=INK)
                 x += f.getlength(q + " ")
             break
     return im.tobytes()
@@ -194,13 +195,13 @@ def sound(s):
     s.put("boom", .02, .6)
     for t in (3.6, 5.1, 7.4, 8.9):                                   # angry people in the queue
         horn(o, t, .5, 370, .05)
-    for t in (s1("g2") + .35, s1("g2") + .85, s0("g3") - .3, s1("g3") + .05):
+    for t in (s1("g2") + .35, s1("g2") + .85, s1("a1") + .02, s0("a2") - .1):
         horn(o, t, .42, 233, .16)
-    play(o, 1.3, s0("f2") - .4)
+    play(o, 1.3, w("g2", "eben"))
     s.rise(st, .5)
-    pulse(o, s0("f2") - .1, HUSH)
+    pulse(o, s0("a1") - .1, HUSH)
     s.put("screech", MK["BR"] + .5, .14)
-    for t in (9.9, st - .1):
+    for t in (s0("a1") - .05, s0("a2") - .04, st - .1):
         s.put("boom", t, .5)
     o *= np.interp(n, [HUSH - .12, HUSH + .05], [1, 0])[:, None].astype(np.float32)      # the laughter is over
     s.put("boom", HUSH, 1.)
@@ -241,7 +242,7 @@ def martin(o, a, b):
     f = np.where((x / .62).astype(int) % 2, 585., 440.)
     ph = 2 * np.pi * np.cumsum(f) / film.SR
     y = sum(np.sin(ph * h) / h ** 1.2 for h in range(1, 7))
-    g = np.interp(x + a, [0, 1.2, 1.6, s0("f2") - 1.6, s0("f2") - 1.3, s0("f2"), s0("f2") + .1, b - .4, b], [.13, .13, .03, .045, .15, .15, .075, .075, 0])
+    g = np.interp(x + a, [0, 1.2, 1.6, w("g2", "eben") - .1, w("g2", "eben"), s0("a1") - .15, s0("a1"), s0("f2"), s0("f2") + .1, b - .4, b], [.13, .13, .03, .04, .1, .15, .06, .06, .065, .065, 0])
     add(o, a, y * g)
 
 

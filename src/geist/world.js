@@ -143,7 +143,7 @@ const MOUTH = () => new T.ShaderMaterial({uniforms: {m: {value: 0}}, vertexShade
 const stroke = (g, P, r, m, f) => { const c = new T.CatmullRomCurve3(P), t = new T.TubeGeometry(c, 20, r, 10), a = t.attributes.position; for (let i = 0; i <= 20; i++) { const p = c.getPointAt(i / 20), k = f(i / 20); for (let e = 0; e <= 10; e++) { const n = i * 11 + e; a.setXYZ(n, p.x + (a.getX(n) - p.x) * k, p.y + (a.getY(n) - p.y) * k, p.z + (a.getZ(n) - p.z) * k); } } t.computeVertexNormals(); return mesh(g, t, m, 0, 0, 0, {ink: false}); };
 const skull = () => { const g = new T.SphereGeometry(.17, 56, 40), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) / .17, d = Math.max(0, -y), k = Math.max(0, 1 - Math.abs(y + .15) * 2.2); a.setX(i, a.getX(i) * (1 - .2 * d * d + .015 * k)); if (a.getZ(i) > 0) a.setZ(i, a.getZ(i) * (1 - .1 * d)); } g.computeVertexNormals(); return g; };
 export function person(who) {
-  const g = new T.Group(), h = new T.Group(), u = g.userData; u.head = h; h.position.set(0, .7, 0); g.add(h); u.who = who;
+  const g = new T.Group(), h = new T.Group(), u = g.userData, blond = who === 'driver'; u.head = h; h.position.set(0, .7, 0); g.add(h); u.who = who; if (blond) who = 'medic';
   const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4, cop: 0x1d3563, medic: 0xc2242c, sick: 0xbfd9ea}[who];
   const body = new T.LatheGeometry([[0, -.06], [.17, -.05], [.2, .04], [.195, .2], [.2, .34], [.165, .44], [.08, .49], [0, .5]].map(a => new T.Vector2(...a)), 28);
   u.body = mesh(g, body, top, 0, 0, 0, {s: [1.08, 1, .8]});
@@ -163,7 +163,7 @@ export function person(who) {
     const lid = mesh(e, new T.SphereGeometry(.0558, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), SK, 0, 0, 0, {ink: false}); const edge = mesh(lid, new T.TorusGeometry(.0558, .0022, 6, 30), 0x4a2c24, 0, 0, 0, {r: [Math.PI / 2, 0, 0], ink: false});
     return {e, iris, lid, edge};
   });
-  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc, sick: 0xcfc6bc, medic: 0x4a3226, cop: 0x5b3a26}[who], browC = {oma: 0xb9bcc8, finn: 0xa8401a, opa: 0xa9988a, sick: 0xa9988a, medic: 0x3a261c, cop: 0x4c3020}[who];
+  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc, sick: 0xcfc6bc, medic: 0x4a3226, cop: 0x5b3a26}[who], browC = {oma: 0xb9bcc8, finn: 0xa8401a, opa: 0xa9988a, sick: 0xa9988a, medic: 0x3a261c, cop: 0x4c3020}[blond ? 'opa' : who];
   u.brows = [-1, 1].map(s => (() => { // one soft hair stroke that follows the forehead
     const b = new T.Group(), Y = .086, P = [0, .25, .5, .75, 1].map(k => { const x = .03 + k * .066, y = Y + .011 * Math.sin((k * .85 + .1) * Math.PI) - .003 * k, q = y / 1.09; return V(s * (x - .062), y - Y, -Math.sqrt(.0289 - q * q - x * x) * .97 - .003); });
     b.position.set(s * .062, Y, 0); h.add(b); const g2 = new T.TubeGeometry(new T.CatmullRomCurve3(P), 20, .0088, 8), a = g2.attributes.position, c = new T.CatmullRomCurve3(P);
@@ -182,7 +182,7 @@ export function person(who) {
     for (const s of [-1, 1]) { mesh(h, new T.TorusGeometry(.063, .0085, 10, 36), 0x2c1d22, s * .066, .026, -.183, {r: [0, -s * .22, 0]}); rod(h, 0x2c1d22, [s * .126, .035, -.165], [s * .176, .03, -.02], .006); ball(h, 0xfaf6ea, s * .178, -.062, 0, .016); }
     rod(h, 0x2c1d22, [-.012, .034, -.196], [.012, .034, -.196], .007);
   } else if (who === 'finn' || who === 'medic') {
-    const tone = who === 'medic' ? [0x4a3226, 0x563c2e, 0x432c21, 0x5f4433] : [0xc9501f, 0xd9602a, 0xb94619, 0xe06c33];
+    const tone = blond ? [0xd9a94e, 0xe6bb66, 0xc4933c, 0xefca7c] : who === 'medic' ? [0x4a3226, 0x563c2e, 0x432c21, 0x5f4433] : [0xc9501f, 0xd9602a, 0xb94619, 0xe06c33];
     mesh(h, new T.SphereGeometry(.176, 40, 24, 0, Math.PI * 2, 0, 1.75), M(tone[2], {soft: 1}), 0, .0, .016, {r: [.42, 0, 0]});
     // locks lie on the skull: a = angle around the head (0 = nose), y = height
     const on = (a, y, d) => { const q = y / 1.09, r = Math.sqrt(Math.max(.0001, .0289 - q * q)) + d; return V(Math.sin(a) * r, y, -Math.cos(a) * r * .97); };
