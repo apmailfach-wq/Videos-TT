@@ -211,6 +211,8 @@ def sound(s):
         thump(o, t, .3)
         thump(o, t + .2, .19)
         t += .86 if t < s0("m1") else 1.05
+    for i, f in enumerate((587.3, 698.5, 880., 784., 698.5)):         # a little music box for the present
+        pluck(o, s1("f3") + .25 + .2 * i, 2 * f, .11)
     ring(o, s0("g4") + .3, 2.)
     s.put("whoosh", s1("g4") + .15, .5)
     s.put("whoosh", s1("g4") + .5, .4)

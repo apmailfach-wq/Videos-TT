@@ -7,7 +7,7 @@ L = [
     ("f2", "finn", "Hinter uns ist ein Rettungswagen! Lass ihn durch!", .1),
     ("g3", "oma", "Jetzt drängelt der auch noch! Der kann warten.", .08),
     ("a2", "medic", "Leitstelle sagt: Er atmet nicht mehr!", 1.75),
-    ("f3", "finn", "Oma … das ist Opas Auto.", .5),
+    ("f3", "finn", "Oma … das ist Opas Auto.", 1.55),
     ("g4", "oma", "Herbert?", 2.2),
     ("g5", "oma", "HERBERT!", .3),
     ("m1", "medic", "Kein Puls!", .45),
