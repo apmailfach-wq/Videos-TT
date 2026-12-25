@@ -22,15 +22,14 @@ from stage import BLK, R, TOTAL, YEL, H, W, eb, at as w, s0, s1  # noqa: E402
 import film  # noqa: E402
 
 FPS = 30
-FR = R.BUILD / "frames5"
+FR = R.BUILD / "frames6"
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "cop": (140, 200, 255), "radio": (255, 214, 90)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
 # (from, to, text, fill, colour): short facts, all in the zone TikTok leaves free
-CHIPS = [(0, s0("o1"), "FALSCHFAHRER!", RED, WHITE),
-         (w("r1", "Ein"), s0("o2"), "GRAUER BMW", (240, 240, 246), INK),
+CHIPS = [(w("r1", "Ein"), s0("o2"), "GRAUER BMW", (240, 240, 246), INK),
          (w("f3", "Bloß"), s0("f4"), "NIEMALS WENDEN!", RED, WHITE),
          (w("f4", "Warn"), w("f4", "Ganz"), "1. WARNBLINKER AN", YEL, INK),
          (w("f4", "Ganz"), s0("f5") - .1, "2. DICHT AN DIE LEITPLANKE", YEL, INK),
@@ -54,6 +53,22 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
     im.paste(g, (int(x - g.width / 2), int(y - g.height / 2)), g)
 
 
+def title(im, t):
+    """hook: two big lines, complete from the very first frame (cover picture)"""
+    k = 1 + .10 * math.exp(-((t - .74) / .1) ** 2) + .05 * math.exp(-((t - w("f1", "Warum")) / .09) ** 2)
+    if t > s0("o1") - .16:
+        k *= max(.05, (s0("o1") - t) / .16)
+    f = R.font(BLK, 300)
+    g = Image.new("RGBA", (1900, 760), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    d.text((950, 200), "OMA ALS", font=f, fill=WHITE, anchor="mm", stroke_width=30, stroke_fill=INK)
+    f = R.font(BLK, int(200 * 1560 / R.font(BLK, 200).getlength("GEISTERFAHRER!")))
+    d.rounded_rectangle([90, 385, 1810, 385 + 270], 44, fill=RED, outline=INK, width=20)
+    d.text((950, 520), "GEISTERFAHRER!", font=f, fill=(255, 222, 40), anchor="mm", stroke_width=10, stroke_fill=INK)
+    g = g.rotate(2, Image.BICUBIC).resize((int(950 * k), int(380 * k)), Image.LANCZOS)
+    im.paste(g, (int(525 - g.width / 2), int(290 - g.height / 2)), g)
+
+
 def finish(i):
     t = i / FPS
     im = Image.open(FR / f"{i:05d}.jpg").convert("RGB")
@@ -64,9 +79,11 @@ def finish(i):
     if h.get("tag"):
         q, x, y = h["tag"]
         chip(im, min(860, max(130, x)), max(420, y - 50), q, RED, WHITE, 54, 1 + .06 * math.sin(t * 9), tip=True)
-    if h.get("near") is not None and t < MK["PASS"]:
+    if h.get("near") is not None and s0("o1") <= t < MK["PASS"]:
         lk = t >= MK["lorry"]
         chip(im, 540, 190, f"{'LASTER' if lk else 'GEGENVERKEHR'}  {h['near']:.0f} m", RED if h["near"] < 60 or lk else INK, YEL, 50, tilt=1)
+    if t < s0("o1"):
+        title(im, t)
     for a, z, q, fill, col in CHIPS:
         if a <= t < z:
             chip(im, 540, 310, q, fill, col, 62, .5 + .5 * eb((t - a) / .22, 1.8), tilt=-1.5)
@@ -74,7 +91,7 @@ def finish(i):
     col = SPEAK[R.SCENES[k]["who"]] if True else YEL
     cy = 1545 if h.get("tag") else 1400                             # aerial views: keep the car free
     for c in CAPS:
-        if c["start"] <= t < c["end"] and not s0("p1") - .6 < t < s0("p1"):       # time jump without old words
+        if c["start"] <= t < c["end"] and t >= w("f1", "Warum") - .05 and not s0("p1") - .6 < t < s0("p1"):       # time jump without old words
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             f = R.font(BLK, 86)
             ws = [x["text"].upper() for x in c["words"]]
@@ -115,7 +132,10 @@ def sound(s):
             s.put("whoosh", t - .25, .4)
             if i % 2 == 0:
                 horn(s.out, t - .9, .75, 415, .05)
-    s.put("boom", .02, .6)
+    horn(s.out, 0, .85, 415, .2)
+    s.put("screech", .12, .5)
+    s.put("whoosh", .5, 1.)
+    s.put("boom", .02, .8)
     s.put("boom", w("f2", "BMW"), 1.)
     s.put("pop", s0("r1"), .6)
     s.put("screech", w("o3", "schnell"), .35)

@@ -36,10 +36,10 @@ let ourS = 0, avoid = true;
 function placeTraffic(t, S0, x0, us2) {              // S0: metres driven by the wrong-way vehicle
   let near = 1e9; const lt = t > s0('f4') - .8 && t < PASS + 2.2, ld = lorryD(t);
   traffic.forEach((q, i) => {
-    const d = mod(i * SLOT + 20 - S0 - VO * t, SPAN) - 60; let x = q.dodge ? LANE.fast : LANE.slow;
-    if (q.dodge && avoid) { x = mix(LANE.fast, LANE.slow - .1, sm((78 - d) / 42)); if (d > 0) near = Math.min(near, d); q.g.rotation.y = Math.PI - Math.sin(c01((78 - d) / 42) * Math.PI) * .16; q.g.rotation.z = Math.sin(c01((78 - d) / 42) * Math.PI * 2) * -.04; } else q.g.rotation.set(0, Math.PI, 0);
+    const hk = i === 2 && t < 1.6, d = hk ? 21 - 21 * Math.pow(t / .8, 1.7) : mod(i * SLOT + 20 - S0 - VO * t, SPAN) - 60; let x = q.dodge ? LANE.fast : LANE.slow;
+    if (hk) { const k = c01((13.5 - d) / 9.5); x = mix(LANE.fast, LANE.slow + .5, sm(k)); near = Math.max(1, d); q.g.rotation.y = Math.PI - Math.sin(k * Math.PI) * .42; q.g.rotation.z = Math.sin(k * Math.PI * 2) * -.09; } else if (q.dodge && avoid) { x = mix(LANE.fast, LANE.slow - .1, sm((78 - d) / 42)); if (d > 0) near = Math.min(near, d); q.g.rotation.y = Math.PI - Math.sin(c01((78 - d) / 42) * Math.PI) * .16; q.g.rotation.z = Math.sin(c01((78 - d) / 42) * Math.PI * 2) * -.04; } else q.g.rotation.set(0, Math.PI, 0);
     q.g.position.set(x, 0, -S0 - d); q.g.visible = !(lt && !us2 && d < ld + 60 && d > ld - 160);
-    const f = q.dodge && avoid && d > 5 && Math.sin(t * 24) > 0; q.g.userData.lamps.forEach(l => l.scale.setScalar((q.L ? 3 : 2.2) * (f ? 2.1 : 1)));   // flashing at us
+    const f = q.dodge && avoid && d > 5 && Math.sin(t * 24) > 0; q.g.userData.lamps.forEach(l => l.scale.setScalar((q.L ? 3 : 2.2) * (i === 2 && t < .5 ? 2.6 : f ? 2.1 : 1)));   // flashing at us
     q.g.userData.wheels.forEach(a => a.rotation.x = t * 40);
   });
   big.forEach((g, i) => { g.visible = lt && !us2; g.position.set(i ? LANE.slow : LANE.fast, 0, -S0 - ld - i * 5); });
@@ -75,8 +75,8 @@ const roadV = {light: [-6, 9, 6]};
 const show = on => { cab.userData.charm.visible = on; cab.userData.panel.forEach(p => p.visible = on); };
 const point = t => { const k = Math.sin(t * 16) * .012; return {hands: [[-.27, .5 + k, -.56], [.2, .05, -.25]], grip: ['point', .4]}; };
 
-const pov = (o = {}) => inside(t => { poseCar(t, {finn: {...(o.point ? point(t) : {}), ...(o.finn ? o.finn(t) : {})}}); view.light = roadV.light; show(true); oma.userData.head.visible = finn.userData.head.visible = false; const z = o.zoom ? o.zoom(t) : 0; look(us, [.0, 1.27, .42 - z * .3], [-.02 + (o.pan ? o.pan(t) : 0), 1.09, -1.5], 70 - z * 14, turn(t) * .09 + (o.roll ? o.roll(t) : 0), .12 + (o.shake ? o.shake(t) : 0), t); });
-const face = (who, o) => inside(t => { show(false); poseCar(t, {[who]: o.pose(t), [who === 'oma' ? 'finn' : 'oma']: {}}); const s = who === 'oma' ? -1 : 1, z = o.z ? o.z(t) : 0; look(us, [s * -.17, 1.2 - z * .01, -.72 + z * .22], [s * .43, 1.13 + z * .06, .1], 46 - z * 9, 0, .05 + (o.shake || 0), t); });
+const pov = (o = {}) => inside(t => { poseCar(t, {finn: {...(o.point ? point(t) : {}), ...(o.finn ? o.finn(t) : {})}}); view.light = roadV.light; show(true); cab.userData.charm.visible = o.charm !== 0; oma.userData.head.visible = finn.userData.head.visible = false; const z = o.zoom ? o.zoom(t) : 0; look(us, [.0, 1.27, .42 - z * .3], [-.02 + (o.pan ? o.pan(t) : 0), 1.09, -1.5], 70 - z * 14, turn(t) * .09 + (o.roll ? o.roll(t) : 0), .12 + (o.shake ? o.shake(t) : 0), t); });
+const face = (who, o) => inside(t => { show(false); poseCar(t, {[who]: o.pose(t), [who === 'oma' ? 'finn' : 'oma']: {}}); const s = who === 'oma' ? -1 : 1, z = o.z ? o.z(t) : 0; look(us, [s * -.17, 1.2 - z * .01, -.72 + z * .22], [s * .43, 1.13 + z * .06 + (o.up || 0), .1], 46 - z * 9, 0, .05 + (o.shake || 0), t); });
 const duo = o => inside(t => { show(false); poseCar(t, {oma: o.oma(t), finn: o.finn(t)}); look(us, [o.x || 0, 1.42, -1.62 + (o.z ? o.z(t) : 0)], [0, 1.05, 0], 64, 0, .06 + (o.shake || 0), t); });
 const aerial = (h, back, ahead) => outside(t => { const k = c01((t - s0('r1')) / 5); look(us, [mix(3, 1.2, k), h(k), back(k)], [mix(1.6, .8, k), 0, ahead(k)], 50, 0, 0, t); view.tag = ['WIR', us.localToWorld(tag.set(0, 1.5, 0)).clone()]; });
 
@@ -97,8 +97,8 @@ function police(t, o) {
   cop.position.set(C.x - .05, C.y + .02, C.z - 1.75); cop.rotation.y = Math.PI; pose(cop, {stand: 1, lid: Math.max(blink(t, .7), .16), mouth: mC(t), smile: -.4, brow: -.5, hands: [[-.27, -.08, -.03], [.27, -.08, -.03]], ...o.cop}); view.light = o.cam === 'cop' ? [6, 7, 5] : [-9, 8, -7]; return C;
 }
 const SHOTS = [
-  [0, w('f1', 'Warum') - .12, pov({point: 1, shake: t => .3 * Math.exp(-t * 2)})],
-  [w('f1', 'Warum') - .12, w('f1', 'Autos'), face('finn', {pose: t => ({yaw: mix(.0, .75, sm((t - w('f1', 'Warum')) / .35)), look: [mix(.6, -.9, sm((t - w('f1', 'Warum')) / .25)), 0], wide: 1})})],
+  [0, w('f1', 'Warum') - .12, pov({point: 1, shake: t => 1.5 * Math.exp(-Math.pow((t - .72) / .2, 2)), roll: t => .06 * Math.exp(-Math.pow((t - .72) / .2, 2)), charm: 0, zoom: t => 1.1 * (1 - sm((t - .35) / .4))})],
+  [w('f1', 'Warum') - .12, w('f1', 'Autos'), face('finn', {up: .06, pose: t => ({yaw: mix(.3, .6, sm((t - w('f1', 'Warum')) / .35)), look: [mix(.2, -.9, sm((t - w('f1', 'Warum')) / .25)), 0], wide: 1})})],
   [w('f1', 'Autos'), s0('o1'), pov({point: 1, zoom: t => sm((t - w('f1', 'Autos')) / 1.2) * .5})],
   [s0('o1'), w('o1', 'Können'), face('oma', {pose: t => ({brow: -1, smile: -.5, yaw: -.12 + Math.sin(t * 5) * .08, pitch: -.05, look: [.1, 0]})})],
   [w('o1', 'Können'), s0('r1'), duo({z: t => -.1 * (t - w('o1', 'Können')), oma: t => ({brow: -1, yaw: -.4 * sm((t - w('o1', 'alle')) / .3), roll: Math.sin(t * 9) * .03, look: [.4, 0], hands: t > w('o1', 'die') ? [[-.17, .47, -.42], [-.02 + Math.sin(t * 15) * .03, .62, -.4]] : undefined, grip: [1.1, .1]}), finn: t => ({yaw: .5, look: [-.8, 0], hands: [[-.13, .56, -.17], [.13, .56, -.17]], grip: [.4, .4], roll: .05})})],
