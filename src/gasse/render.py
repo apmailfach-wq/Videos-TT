@@ -1,6 +1,6 @@
 """Put captions, clock, heart monitor and sound on the 3D frames of build/gasse/frames -> rettungsgasse-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames2, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames3, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -30,7 +30,7 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames2"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames3"))
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
@@ -148,7 +148,7 @@ def finish(i):
     im = ImageChops.multiply(grade(im, t), vig())
     if t < s0("f1"):
         title(im, t)
-    elif t < HUSH:
+    elif t < HUSH and not MK["BR"] + .1 <= t < s0("f3") - .1:       # there the mirror shows the ambulance
         clock(im, t)
     if t >= s1("h1") + .9:
         a = s1("h1") + .9

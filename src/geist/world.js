@@ -75,7 +75,7 @@ export function bmw(s = 'OMA 1') {
   box(g, 0x3c3f49, 0, 1.0, -1.4, .5, .03, 1.1, .015, {ink: false, r: [-.07, 0, 0]});
   cyl(g, 0xf4f6fa, 0, .885, -2.24, .055, .03, {r: [Math.PI / 2 - .5, 0, 0]}); cyl(g, 0x2a78d4, 0, .888, -2.25, .036, .035, {r: [Math.PI / 2 - .5, 0, 0], ink: false});
   [0x49a4e6, 0x20308c, 0xe02b31].forEach((c, i) => box(g, M(c, {flat: 1}), .27 + i * .025, .52, -2.45, .02, .06, .01, .002, {ink: false}));
-  plate(g, s, .4, -2.42); plate(g, s, .58, 2.42, true);
+  plate(g, s, .345, -2.47); plate(g, s, .58, 2.42, true);
   g.userData.lamps = [-1, 1].map(s => glow(g, 0xfff0c8, s * .64, .75, -2.5, 1.0, .8));
   g.userData.hazard = [[-.86, .72, -2.45], [.86, .72, -2.45], [-.86, .8, 2.45], [.86, .8, 2.45]].map(a => glow(g, 0xff9a18, ...a, 1.7, 1));
   g.userData.tail = [-1, 1].map(s => glow(g, 0xff2010, s * .68, .82, 2.42, .8, .7));
