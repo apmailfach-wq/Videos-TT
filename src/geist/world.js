@@ -163,7 +163,9 @@ export function person(who) {
   u.body = mesh(g, body, top, 0, 0, 0, {s: [1.08, 1, .8]});
   cyl(g, SK, 0, .51, 0, .058, .12);
   if (who === 'finn') { const L = (dr, c, p0, len) => { const m = mesh(g, new T.LatheGeometry([[.175, -.05], [.2, .04], [.195, .2], [.2, .34], [.165, .44], [.1, .485]].map(([r, y]) => new T.Vector2(r + dr, y)), 12, Math.PI + p0, len), new T.MeshToonMaterial({color: c, gradientMap: ramp, side: T.DoubleSide}), 0, 0, 0, {s: [1.08, 1, .8], ink: false}); (u.front ??= []).push(m); }; L(.004, 0xf4f6fa, -.36, .72); L(.008, 0x1d2230, -.44, .1); L(.008, 0x1d2230, .34, .1); mesh(g, new T.TorusGeometry(.085, .028, 10, 24), 0x262c3c, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); }
-  if (who === 'oma') { mesh(g, new T.TorusGeometry(.08, .03, 10, 24), 0xa65bab, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); for (let i = 0; i < 9; i++) { const a = (i - 4) * .3; ball(g, 0xfaf6ea, Math.sin(a) * .1, .43 - Math.cos(a) * .035, -.09 - Math.cos(a) * .05, .014, .014, .014, {ink: false}); } }
+  if (who === 'oma') { mesh(g, new T.TorusGeometry(.08, .03, 10, 24), 0xa65bab, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); // string of pearls all the way round the neck, resting on collar and jumper
+    const N = 38, rad = y => { const P = [[.2, .34], [.165, .44], [.08, .49]], k = y < .44 ? 0 : 1, q = (y - P[k][1]) / (P[k + 1][1] - P[k][1]); return P[k][0] + (P[k + 1][0] - P[k][0]) * q; };
+    for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, f = (1 + Math.cos(a)) / 2, y = .474 - .074 * Math.pow(f, 1.5), r = rad(y), d = Math.max(0, .031 ** 2 - (y - .475) ** 2), c = .08 + Math.sqrt(d); ball(g, 0xfaf6ea, Math.sin(a) * (Math.max(r * 1.08, c) + .006), y + .004, -Math.cos(a) * (Math.max(r * .8, c) + .006), .0118, .0118, .0118, {ink: false}); } }
   if (who === 'cop') { for (const s of [-1, 1]) box(g, 0x9fc4ea, s * .05, .465, -.105, .09, .05, .05, .015, {r: [.5, 0, s * .55]}); box(g, 0x10182c, 0, .43, -.14, .04, .09, .02, .01, {r: [-.45, 0, 0], ink: false}); }
   if (who === 'opa') for (const s of [-1, 1]) box(g, 0xeef2fa, s * .055, .47, -.1, .1, .05, .06, .015, {r: [.5, 0, s * .55]});
   // head
