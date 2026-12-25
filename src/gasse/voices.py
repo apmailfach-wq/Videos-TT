@@ -1,0 +1,17 @@
+"""Cut the takes in audio/ into lines and write build/gasse/timings.json."""
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+spec = importlib.util.spec_from_file_location("cut", HERE.parent / "calvin" / "voices.py")
+V = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(V)
+V.B = V.B.parent / "gasse"
+(V.B / "takes").mkdir(parents=True, exist_ok=True)
+for f in (HERE / "audio").glob("*.mp3"):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, V.B / "takes" / f.name], check=True)
+V.TAKES = {"oma": "g1 g2 g3 g4 g5 g6", "finn": "f1 f2 f3", "medic": "m1 m2", "opa": "h1"}
+V.main()

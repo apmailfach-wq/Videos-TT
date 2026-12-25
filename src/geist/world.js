@@ -38,7 +38,7 @@ const glowTex = label(128, 128, (g) => { const r = g.createRadialGradient(64, 64
 export function glow(p, color, x, y, z, s, op = 1) { const g = new T.Sprite(new T.SpriteMaterial({map: glowTex, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false})); g.position.set(x, y, z); g.scale.setScalar(s); p.add(g); return g; }
 
 // ------------------------------------------------------------ vehicles (front = -z)
-function side(pts, width, taper = 0, bevel = .07) {
+export function side(pts, width, taper = 0, bevel = .07) {
   const s = new T.Shape(); s.moveTo(...pts[0]); const c = [...pts.slice(1), pts[0]];
   for (const p of c) p.length > 2 ? s.quadraticCurveTo(...p) : s.lineTo(...p);
   const g = new T.ExtrudeGeometry(s, {depth: width - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 8});
@@ -46,14 +46,14 @@ function side(pts, width, taper = 0, bevel = .07) {
   if (taper) { g.computeBoundingBox(); const {min, max} = g.boundingBox, a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setX(i, a.getX(i) * (1 - taper * (a.getY(i) - min.y) / (max.y - min.y))); g.computeVertexNormals(); }
   return g;
 }
-function wheel(p, x, y, z, r, w, rim = 0xaeb6c4) {
+export function wheel(p, x, y, z, r, w, rim = 0xaeb6c4) {
   const g = new T.Group(); g.position.set(x, y, z); p.add(g);
   cyl(g, 0x17171c, 0, 0, 0, r, w, {r: [0, 0, Math.PI / 2]}); cyl(g, rim, Math.sign(x) * .015, 0, 0, r * .66, w, {r: [0, 0, Math.PI / 2]});
   for (let i = 0; i < 5; i++) box(g, 0x2a2c34, Math.sign(x) * (w / 2 + .018), 0, 0, .02, r * 1.2, .035, .005, {r: [i * Math.PI / 5, 0, 0], ink: false});
   (p.userData.wheels ??= []).push(g); return g;
 }
 const plateTex = s => label(256, 60, (g, w, h) => { g.fillStyle = '#f4f4ee'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b46a8'; g.fillRect(0, 0, 28, h); g.fillStyle = '#111'; g.font = '900 46px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 142, 33); });
-function plate(p, s, y, z, back) { const m = new T.Mesh(new T.PlaneGeometry(.52, .12), new T.MeshBasicMaterial({map: plateTex(s)})); m.position.set(0, y, z); if (!back) m.rotation.y = Math.PI; p.add(m); }
+export function plate(p, s, y, z, back) { const m = new T.Mesh(new T.PlaneGeometry(.52, .12), new T.MeshBasicMaterial({map: plateTex(s)})); m.position.set(0, y, z); if (!back) m.rotation.y = Math.PI; p.add(m); }
 export function bmw(s = 'OMA 1') {
   const g = new T.Group(), P = M(0x50545f), D = 0x15161c, GL = M(0x24324c);
   mesh(g, side([[-2.3, .42], [-2.36, .8, -2.2, .95], [-1.5, 1.0], [.75, .98], [2.0, .86, 2.32, .66], [2.36, .3], [-2.3, .28]], 1.9), P);
@@ -81,7 +81,7 @@ export function bmw(s = 'OMA 1') {
   g.userData.tail = [-1, 1].map(s => glow(g, 0xff2010, s * .68, .82, 2.42, .8, .7));
   return g;
 }
-export function car(color, kind = 0) {
+export function car(color, kind = 0, sign) {
   const g = new T.Group(), P = M(color), GL = M(0x2b3d5c), D = 0x16171d, roof = [1.5, 1.62, 1.95][kind], back = [-1.75, -2.0, -2.1][kind];
   mesh(g, side([[-2.12, .4], [-2.15, .95, -2.0, .98], [.95, .98], [1.95, .88, 2.1, .72], [2.12, .3], [-2.12, .3]], 1.78), P);
   mesh(g, side([[back, .95], [back + .15, roof - .06, back + .4, roof], [.1, roof, .3, roof - .05], [1.1, .95]], 1.6, .18, .05), GL);
@@ -92,7 +92,7 @@ export function car(color, kind = 0) {
     box(g, D, s * .98, 1.02, -.75, .16, .13, .1, .04);
     wheel(g, s * .8, .34, -1.3, .34, .22); wheel(g, s * .8, .34, 1.3, .34, .22);
   }
-  box(g, D, 0, .5, -2.13, 1.1, .16, .08, .04); box(g, D, 0, .32, 0, 1.6, .1, 3.9, .03, {ink: false}); plate(g, ['HH AK 7', 'KS LM 42', 'M TT 88'][kind], .36, -2.19);
+  box(g, D, 0, .5, -2.13, 1.1, .16, .08, .04); box(g, D, 0, .32, 0, 1.6, .1, 3.9, .03, {ink: false}); plate(g, sign ?? ['HH AK 7', 'KS LM 42', 'M TT 88'][kind], .36, -2.19); if (sign) plate(g, sign, .56, 2.215, true);
   g.userData.lamps = [-1, 1].map(s => glow(g, 0xfff2cc, s * .62, .7, -2.3, 2.4, .95));
   return g;
 }
@@ -144,7 +144,7 @@ const stroke = (g, P, r, m, f) => { const c = new T.CatmullRomCurve3(P), t = new
 const skull = () => { const g = new T.SphereGeometry(.17, 56, 40), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) / .17, d = Math.max(0, -y), k = Math.max(0, 1 - Math.abs(y + .15) * 2.2); a.setX(i, a.getX(i) * (1 - .2 * d * d + .015 * k)); if (a.getZ(i) > 0) a.setZ(i, a.getZ(i) * (1 - .1 * d)); } g.computeVertexNormals(); return g; };
 export function person(who) {
   const g = new T.Group(), h = new T.Group(), u = g.userData; u.head = h; h.position.set(0, .7, 0); g.add(h); u.who = who;
-  const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4, cop: 0x1d3563}[who];
+  const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4, cop: 0x1d3563, medic: 0xc2242c, sick: 0xbfd9ea}[who];
   const body = new T.LatheGeometry([[0, -.06], [.17, -.05], [.2, .04], [.195, .2], [.2, .34], [.165, .44], [.08, .49], [0, .5]].map(a => new T.Vector2(...a)), 28);
   u.body = mesh(g, body, top, 0, 0, 0, {s: [1.08, 1, .8]});
   cyl(g, SK, 0, .51, 0, .058, .12);
@@ -159,11 +159,11 @@ export function person(who) {
   u.eyes = [-1, 1].map(s => {
     const e = new T.Group(); e.position.set(s * .06, .03, -.1395); e.rotation.y = -s * .3; e.scale.set(1, 1.12, .62); h.add(e);
     ball(e, M(0xffffff, {glow: .35}), 0, 0, 0, .05);
-    const iris = new T.Group(); e.add(iris); ball(iris, {oma: 0x3f86cf, cop: 0x8a5a30}[who] ?? 0x3f9a55, 0, 0, -.038, .025, .025, .013, {ink: false}); ball(iris, 0x0c0c12, 0, 0, -.0435, .0135, .0135, .009, {ink: false}); ball(iris, M(0xffffff, {flat: 1}), -.008, .01, -.0495, .0055, .0055, .004, {ink: false});
+    const iris = new T.Group(); e.add(iris); ball(iris, {oma: 0x3f86cf, cop: 0x8a5a30, medic: 0x5f7f9a}[who] ?? 0x3f9a55, 0, 0, -.038, .025, .025, .013, {ink: false}); ball(iris, 0x0c0c12, 0, 0, -.0435, .0135, .0135, .009, {ink: false}); ball(iris, M(0xffffff, {flat: 1}), -.008, .01, -.0495, .0055, .0055, .004, {ink: false});
     const lid = mesh(e, new T.SphereGeometry(.0558, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), SK, 0, 0, 0, {ink: false}); const edge = mesh(lid, new T.TorusGeometry(.0558, .0022, 6, 30), 0x4a2c24, 0, 0, 0, {r: [Math.PI / 2, 0, 0], ink: false});
     return {e, iris, lid, edge};
   });
-  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc, cop: 0x5b3a26}[who], browC = {oma: 0xb9bcc8, finn: 0xa8401a, opa: 0xa9988a, cop: 0x4c3020}[who];
+  const hair = {oma: 0xe6e7ee, finn: 0xd9541e, opa: 0xcfc6bc, sick: 0xcfc6bc, medic: 0x4a3226, cop: 0x5b3a26}[who], browC = {oma: 0xb9bcc8, finn: 0xa8401a, opa: 0xa9988a, sick: 0xa9988a, medic: 0x3a261c, cop: 0x4c3020}[who];
   u.brows = [-1, 1].map(s => (() => { // one soft hair stroke that follows the forehead
     const b = new T.Group(), Y = .086, P = [0, .25, .5, .75, 1].map(k => { const x = .03 + k * .066, y = Y + .011 * Math.sin((k * .85 + .1) * Math.PI) - .003 * k, q = y / 1.09; return V(s * (x - .062), y - Y, -Math.sqrt(.0289 - q * q - x * x) * .97 - .003); });
     b.position.set(s * .062, Y, 0); h.add(b); const g2 = new T.TubeGeometry(new T.CatmullRomCurve3(P), 20, .0088, 8), a = g2.attributes.position, c = new T.CatmullRomCurve3(P);
@@ -181,17 +181,18 @@ export function person(who) {
     ball(h, hair, 0, .2, .075, .085, .07, .085); mesh(h, new T.TorusGeometry(.05, .02, 10, 24), 0xd3d5e0, 0, .235, .07, {r: [1.75, 0, 0]}); rod(h, 0xb4622a, [-.13, .19, .02], [.13, .255, .06], .008); ball(h, 0xe23a55, .135, .257, .06, .018);
     for (const s of [-1, 1]) { mesh(h, new T.TorusGeometry(.063, .0085, 10, 36), 0x2c1d22, s * .066, .026, -.183, {r: [0, -s * .22, 0]}); rod(h, 0x2c1d22, [s * .126, .035, -.165], [s * .176, .03, -.02], .006); ball(h, 0xfaf6ea, s * .178, -.062, 0, .016); }
     rod(h, 0x2c1d22, [-.012, .034, -.196], [.012, .034, -.196], .007);
-  } else if (who === 'finn') {
-    const tone = [0xc9501f, 0xd9602a, 0xb94619, 0xe06c33];
-    mesh(h, new T.SphereGeometry(.176, 40, 24, 0, Math.PI * 2, 0, 1.75), M(0xb94619, {soft: 1}), 0, .0, .016, {r: [.42, 0, 0]});
+  } else if (who === 'finn' || who === 'medic') {
+    const tone = who === 'medic' ? [0x4a3226, 0x563c2e, 0x432c21, 0x5f4433] : [0xc9501f, 0xd9602a, 0xb94619, 0xe06c33];
+    mesh(h, new T.SphereGeometry(.176, 40, 24, 0, Math.PI * 2, 0, 1.75), M(tone[2], {soft: 1}), 0, .0, .016, {r: [.42, 0, 0]});
     // locks lie on the skull: a = angle around the head (0 = nose), y = height
     const on = (a, y, d) => { const q = y / 1.09, r = Math.sqrt(Math.max(.0001, .0289 - q * q)) + d; return V(Math.sin(a) * r, y, -Math.cos(a) * r * .97); };
     const lock = (a, y0, a1, y1, r, c, d = .004) => stroke(h, [0, .3, .6, .85, 1].map(k => on(a + (a1 - a) * k * k, y0 + (y1 - y0) * k, d + Math.sin(k * Math.PI) * .006 - k * .003)), r, M(tone[c % 4], {soft: 1}), k => Math.pow(1 - k, .55) * .95 + .05);
     [[-.72, -.62, .112], [-.5, -.34, .117], [-.3, -.1, .112], [-.1, .12, .118], [.1, .34, .113], [.3, .54, .116], [.52, .76, .11], [.72, .92, .104]].forEach(([a, b, y], i) => lock(a, .162, b, y, .0225, i));      // fringe, swept to one side
     for (const s of [-1, 1]) [[.95, 1.0, .068], [1.1, 1.13, .03], [1.24, 1.24, -.012], [1.38, 1.36, -.03], [1.75, 1.78, .0], [1.95, 1.98, -.04], [2.15, 2.18, -.055]].forEach(([a, b, y], i) => lock(s * a, .135, s * b, y, .021, i + (s > 0), .003));      // temples, in front of and behind the ear
-    const cap = new T.Group(); cap.position.set(0, .048, .014); cap.rotation.x = .36; h.add(cap); mesh(cap, new T.SphereGeometry(.194, 44, 22, 0, Math.PI * 2, 0, 1.36), 0x1b1d26, 0, 0, 0); mesh(cap, new T.TorusGeometry(.1905, .0055, 8, 60), 0x2b2f3d, 0, .041, 0, {r: [Math.PI / 2, 0, 0], ink: false});
+    if (who === 'medic') { for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const a = -1.5 + i * .375; stroke(h, [0, .5, 1].map(k => { const e = .93 + j * .36 - k * .4, R = .178 + .01 * Math.sin(k * 3); return V(Math.sin(a + k * .15) * Math.cos(e) * R, Math.sin(e) * R * 1.07 + .004, -Math.cos(a + k * .15) * Math.cos(e) * R + .012); }), .03, M(tone[(i + j) % 4], {soft: 1}), k => 1 - .8 * k * k); } }
+    else { const cap = new T.Group(); cap.position.set(0, .048, .014); cap.rotation.x = .36; h.add(cap); mesh(cap, new T.SphereGeometry(.194, 44, 22, 0, Math.PI * 2, 0, 1.36), 0x1b1d26, 0, 0, 0); mesh(cap, new T.TorusGeometry(.1905, .0055, 8, 60), 0x2b2f3d, 0, .041, 0, {r: [Math.PI / 2, 0, 0], ink: false});
     ball(cap, M(0xc9501f, {soft: 1}), 0, .066, -.176, .05, .034, .017, {r: [.36, 0, 0], ink: false}); mesh(cap, new T.TorusGeometry(.05, .0075, 8, 28, Math.PI), 0x2b2f3d, 0, .05, -.185, {r: [.36, 0, 0]});
-    ball(cap, 0x1b1d26, 0, .03, .25, .11, .012, .1, {r: [.1, 0, 0]}); ball(cap, 0xd9541e, 0, .194, 0, .014, .009, .014);
+    ball(cap, 0x1b1d26, 0, .03, .25, .11, .012, .1, {r: [.1, 0, 0]}); ball(cap, 0xd9541e, 0, .194, 0, .014, .009, .014); }
   } else if (who === 'cop') {
     mesh(h, new T.SphereGeometry(.178, 32, 20, 0, Math.PI * 2, 0, 1.6), hair, 0, .0, .022, {r: [.4, 0, 0]}); for (const s of [-1, 1]) ball(h, hair, s * .164, .03, -.03, .016, .06, .035);
     mesh(h, new T.CylinderGeometry(.187, .18, .062, 40), 0x14264c, 0, .128, .0, {r: [.1, 0, 0]}); mesh(h, new T.CylinderGeometry(.1885, .1885, .012, 40), 0xd9dee8, 0, .152, .002, {r: [.1, 0, 0], ink: false}); mesh(h, new T.SphereGeometry(.232, 40, 18, 0, Math.PI * 2, 0, 1.6), 0xfafcff, 0, .165, .01, {s: [1, .33, 1], r: [.1, 0, 0]});
@@ -206,13 +207,13 @@ export function person(who) {
     g.add(a.hand); cyl(a.hand, top, 0, .035, 0, .06, .05); ball(a.hand, SK, 0, -.025, 0, .042, .05, .03);
     a.fing = [-1.5, -.5, .5, 1.5].map(i => { const f = new T.Group(); f.position.set(i * .019, -.06, 0); a.hand.add(f); mesh(f, new T.CapsuleGeometry(.0115, .045, 4, 10), SK, 0, -.025, 0); return f; }); a.th = mesh(a.hand, new T.CapsuleGeometry(.013, .035, 4, 10), SK, s * -.045, -.03, -.01, {r: [0, 0, s * -.7]}); return a; });
   // legs
-  const legC = {oma: SK, finn: 0x26304a, opa: 0x3a4246, cop: 0x18233f}[who]; u.legs = [-1, 1].map(s => ({s, a: cyl(g, legC, 0, 0, 0, .075, 1), b: cyl(g, legC, 0, 0, 0, .062, 1), k: ball(g, legC, 0, 0, 0, .072), f: box(g, who === 'finn' ? 0xf2f4f8 : 0x5a3324, 0, 0, 0, .13, .1, .27, .05)}));
+  const legC = {oma: SK, finn: 0x26304a, opa: 0x3a4246, sick: 0xbfd9ea, medic: 0xa81e26, cop: 0x18233f}[who]; u.legs = [-1, 1].map(s => ({s, a: cyl(g, legC, 0, 0, 0, .075, 1), b: cyl(g, legC, 0, 0, 0, .062, 1), k: ball(g, legC, 0, 0, 0, .072), f: box(g, who === 'finn' ? 0xf2f4f8 : 0x5a3324, 0, 0, 0, .13, .1, .27, .05)}));
   if (who === 'oma') u.skirt = mesh(g, new T.CylinderGeometry(.19, .27, .42, 28), 0x4c3d63, 0, -.2, 0);
   u.vest = new T.Group(); g.add(u.vest); u.vest.visible = false;
   mesh(u.vest, new T.LatheGeometry([[.215, .02], [.215, .2], [.212, .33], [.17, .445]].map(a => new T.Vector2(...a)), 28), new T.MeshToonMaterial({color: 0xd8ff2a, gradientMap: ramp, side: T.DoubleSide, emissive: 0xa8cc10, emissiveIntensity: .35}), 0, 0, 0, {s: [1.09, 1, .84], ink: false});
   for (const y of [.1, .22]) mesh(u.vest, new T.CylinderGeometry(.2185, .2185, .035, 28, 1, true), M(0xf4f6fa, {glow: .4}), 0, y, 0, {s: [1.09, 1, .84], ink: false});
-  if (who === 'cop') {
-    u.vest.visible = true; const tx = label(1024, 300, (c, w, h) => { c.fillStyle = '#eef2f8'; c.fillRect(0, 0, w, h); c.fillStyle = '#12306e'; c.font = '900 235px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('POLIZEI', w / 2, h / 2 + 10); });
+  if (who === 'cop' || who === 'medic') {
+    u.vest.visible = true; const tx = label(1024, 300, (c, w, h) => { c.fillStyle = '#eef2f8'; c.fillRect(0, 0, w, h); c.fillStyle = who === 'medic' ? '#c2141c' : '#12306e'; c.font = `900 ${who === 'medic' ? 215 : 235}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(who === 'medic' ? 'RETTUNG' : 'POLIZEI', w / 2, h / 2 + 10); });
     for (const [a, W] of [[Math.PI, 1.55], [0, 1.7]]) { const g2 = new T.CylinderGeometry(.2215, .2215, .105, 32, 1, true, a - W / 2, W); mesh(u.vest, g2, new T.MeshBasicMaterial({map: tx, side: T.DoubleSide}), 0, .285, 0, {s: [1.09, 1, .84], ink: false, shadow: false}); }
     box(u.vest, 0x15161c, .135, .4, -.135, .05, .09, .035, .01); rod(u.vest, 0x15161c, [.15, .43, -.135], [.15, .5, -.12], .005, {ink: false});
     mesh(g, new T.CylinderGeometry(.205, .205, .045, 32), 0x14151c, 0, -.03, 0, {s: [1.05, 1, .84]}); box(g, 0xc9ced8, 0, -.03, -.175, .05, .035, .01, .004);
@@ -224,7 +225,7 @@ const a0 = u => u.arms[1];
 const mix = (a, b, k) => a + (b - a) * k;
 export function pose(p, o) {
   const u = p.userData, h = u.head; o = {yaw: 0, pitch: 0, roll: 0, lid: 0, look: [0, 0], mouth: 0, smile: 0, brow: 0, browUp: 0, ...o};
-  const t = clock.t, q = {oma: 1, finn: 4.2, cop: 7.7}[u.who] ?? 0, n = (f, a) => Math.sin(t * f + q * 3) * .6 * a + Math.sin(t * f * 1.73 + q * 5) * .4 * a;      // nobody holds still: breath, sway, nods, darting eyes
+  const t = clock.t, q = {oma: 1, finn: 4.2, cop: 7.7, medic: 9.1, opa: 12.3, sick: 12.3}[u.who] ?? 0, n = (f, a) => Math.sin(t * f + q * 3) * .6 * a + Math.sin(t * f * 1.73 + q * 5) * .4 * a;      // nobody holds still: breath, sway, nods, darting eyes
   o.yaw += n(1.1, .045); o.roll += n(.8, .03); o.pitch += n(1.4, .02) - o.mouth * .05; o.browUp += o.mouth * .22 + n(.7, .08); o.lid = Math.max(o.lid, .13 - (o.wide || 0) * .1);
   const sc = Math.floor(t * 1.7 + q), hs = k => (Math.sin(sc * 91.7 + k * 13.1 + q) * 43758.5 % 1) * .09; o.look = [o.look[0] + hs(1), o.look[1] + hs(2) * .6];
   const br = Math.sin(t * 1.9 + q); u.body.scale.set(1.08 * (1 + br * .006), 1, .8 * (1 + br * .016)); u.up = br * .003; h.position.y = .7 + u.up; if (o.stand) p.rotation.z = n(.6, .012);
