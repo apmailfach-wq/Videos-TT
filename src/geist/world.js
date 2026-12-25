@@ -132,6 +132,14 @@ const WRINKLES = [
   [2.8, .4, [0, .108], [.03, .111], [.066, .105]], [2.6, .36, [0, .123], [.03, .126], [.058, .121]],       // forehead
   [2.4, .34, [0, -.134], [.014, -.133], [.026, -.137]],                             // chin
 ];
+const WRINKLES_OPA = [
+  [3.8, .52, [.05, -.04], [.068, -.056], [.079, -.08], [.078, -.1]],                // beside the moustache
+  [3, .46, [.032, -.03], [.058, -.04], [.09, -.031]], [2.4, .32, [.05, -.05], [.07, -.053], [.092, -.044]],      // bags under the eyes
+  [2.8, .44, [.118, .046], [.134, .056], [.146, .06]], [2.8, .44, [.12, .028], [.136, .029], [.15, .027]], [2.6, .4, [.117, .01], [.132, .002], [.144, -.006]],      // crow's feet
+  [2.6, .36, [.1, -.062], [.11, -.08], [.109, -.1]],                                // cheek
+  [2.8, .4, [0, .073], [.004, .061], [.006, .05]],                                  // between the brows
+  [2.4, .36, [0, -.137], [.014, -.136], [.026, -.14]],                              // chin
+];
 // skin with soft blush and flat freckles painted on, nothing sticks out
 const face = who => new T.MeshToonMaterial({gradientMap: soft, map: label(2048, 1024, (c, w, h) => {
   c.fillStyle = '#' + SKC.toString(16); c.fillRect(0, 0, w, h);
@@ -140,7 +148,7 @@ const face = who => new T.MeshToonMaterial({gradientMap: soft, map: label(2048, 
     const [x, y] = at(s * .104, -.05, -.118), g = c.createRadialGradient(0, 0, 0, 0, 0, 92); g.addColorStop(0, 'rgba(236,120,104,.46)'); g.addColorStop(.45, 'rgba(236,120,104,.27)'); g.addColorStop(1, 'rgba(236,120,104,0)');
     c.save(); c.translate(x, y); c.scale(1.15, .85); c.fillStyle = g; c.fillRect(-92, -92, 184, 184); c.restore();
     if (who === 'finn') for (const [a, b, r] of [[.066, -.028, 4.6], [.08, -.04, 3.8], [.09, -.024, 4.4], [.104, -.038, 3.6], [.074, -.052, 3.4]]) { const [p, q] = at(s * a, b, -Math.sqrt(.0289 - a * a - b * b)); c.fillStyle = 'rgba(178,104,62,.6)'; c.beginPath(); c.arc(p, q, r, 0, 7); c.fill(); }
-    if (who === 'oma') for (const [r, al, ...P] of WRINKLES) {                       // tapered crease with a light edge below it
+    for (const [r, al, ...P] of who === 'oma' ? WRINKLES : who === 'opa' || who === 'sick' ? WRINKLES_OPA : []) {                       // tapered crease with a light edge below it
       const C = new T.CatmullRomCurve3(P.map(([x, y]) => V(x, y, 0))), N = 40;
       for (const [dy, col, f] of [[.0032, `rgba(255,236,214,${al * .55})`, 1.1], [0, `rgba(176,104,78,${al})`, 1]]) for (let i = 0; i <= N; i++) { const q = C.getPoint(i / N), y = q.y - dy, [X, Y] = at(s * q.x, y, -Math.sqrt(Math.max(1e-5, .0289 - q.x * q.x - y * y))); c.fillStyle = col; c.beginPath(); c.arc(X, Y, Math.max(.4, r * f * Math.pow(Math.sin((.06 + .9 * i / N) * Math.PI), .7)), 0, 7); c.fill(); }
     }
@@ -194,9 +202,9 @@ export function person(who) {
     mesh(h, new T.SphereGeometry(.185, 32, 20, 0, Math.PI * 2, 0, 1.75), hair, 0, .012, .03, {r: [.42, 0, 0]});
     for (let i = 0; i < 13; i++) { const a = -1.35 + i * .225; ball(h, i % 2 ? hair : 0xd3d5e0, Math.sin(a) * .15, .1 + Math.cos(a) * .055, -.085 + Math.abs(a) * .035, .036, .062, .03, {r: [.7, 0, -a * .9]}); }
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ball(h, i % 2 ? hair : 0xd3d5e0, s * (.17 + .006 * i), .065 - i * .042, .0 + i * .008, .034, .034, .034);
-    ball(h, hair, 0, .2, .075, .085, .07, .085); mesh(h, new T.TorusGeometry(.05, .02, 10, 24), 0xd3d5e0, 0, .235, .07, {r: [1.75, 0, 0]}); rod(h, 0xb4622a, [-.13, .19, .02], [.13, .255, .06], .008); ball(h, 0xe23a55, .135, .257, .06, .018);
+    const n0 = h.children.length; ball(h, hair, 0, .2, .075, .085, .07, .085); mesh(h, new T.TorusGeometry(.05, .02, 10, 24), 0xd3d5e0, 0, .235, .07, {r: [1.75, 0, 0]}); rod(h, 0xb4622a, [-.13, .19, .02], [.13, .255, .06], .008); ball(h, 0xe23a55, .135, .257, .06, .018); u.bun = h.children.slice(n0);
     for (const s of [-1, 1]) { mesh(h, new T.TorusGeometry(.063, .0085, 10, 36), 0x2c1d22, s * .066, .026, -.183, {r: [0, -s * .22, 0]}); rod(h, 0x2c1d22, [s * .126, .035, -.165], [s * .176, .03, -.02], .006); ball(h, 0xfaf6ea, s * .178, -.062, 0, .016); }
-    rod(h, 0x2c1d22, [-.012, .034, -.196], [.012, .034, -.196], .007);
+    rod(h, 0x2c1d22, [-.012, .034, -.196], [.012, .034, -.196], .007); u.glasses = h.children.slice(n0 + u.bun.length).filter((_, i) => i !== 2 && i !== 5);      // without the earrings
   } else if (who === 'finn' || who === 'medic') {
     const tone = blond ? [0xd9a94e, 0xe6bb66, 0xc4933c, 0xefca7c] : who === 'medic' ? [0x4a3226, 0x563c2e, 0x432c21, 0x5f4433] : [0xc9501f, 0xd9602a, 0xb94619, 0xe06c33];
     mesh(h, new T.SphereGeometry(.176, 40, 24, 0, Math.PI * 2, 0, 1.75), M(tone[2], {soft: 1}), 0, .0, .016, {r: [.42, 0, 0]});
@@ -206,7 +214,7 @@ export function person(who) {
     [[-.72, -.62, .112], [-.5, -.34, .117], [-.3, -.1, .112], [-.1, .12, .118], [.1, .34, .113], [.3, .54, .116], [.52, .76, .11], [.72, .92, .104]].forEach(([a, b, y], i) => lock(a, .162, b, y, .0225, i));      // fringe, swept to one side
     for (const s of [-1, 1]) [[.95, 1.0, .068], [1.1, 1.13, .03], [1.24, 1.24, -.012], [1.38, 1.36, -.03], [1.75, 1.78, .0], [1.95, 1.98, -.04], [2.15, 2.18, -.055]].forEach(([a, b, y], i) => lock(s * a, .135, s * b, y, .021, i + (s > 0), .003));      // temples, in front of and behind the ear
     if (who === 'medic') { for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) { const a = -1.5 + i * .375; stroke(h, [0, .5, 1].map(k => { const e = .93 + j * .36 - k * .4, R = .178 + .01 * Math.sin(k * 3); return V(Math.sin(a + k * .15) * Math.cos(e) * R, Math.sin(e) * R * 1.07 + .004, -Math.cos(a + k * .15) * Math.cos(e) * R + .012); }), .03, M(tone[(i + j) % 4], {soft: 1}), k => 1 - .8 * k * k); } }
-    else { const cap = new T.Group(); cap.position.set(0, .048, .014); cap.rotation.x = .36; h.add(cap); mesh(cap, new T.SphereGeometry(.194, 44, 22, 0, Math.PI * 2, 0, 1.36), 0x1b1d26, 0, 0, 0); mesh(cap, new T.TorusGeometry(.1905, .0055, 8, 60), 0x2b2f3d, 0, .041, 0, {r: [Math.PI / 2, 0, 0], ink: false});
+    else { const cap = new T.Group(); u.cap = cap; cap.position.set(0, .048, .014); cap.rotation.x = .36; h.add(cap); mesh(cap, new T.SphereGeometry(.194, 44, 22, 0, Math.PI * 2, 0, 1.36), 0x1b1d26, 0, 0, 0); mesh(cap, new T.TorusGeometry(.1905, .0055, 8, 60), 0x2b2f3d, 0, .041, 0, {r: [Math.PI / 2, 0, 0], ink: false});
     ball(cap, M(0xc9501f, {soft: 1}), 0, .066, -.176, .05, .034, .017, {r: [.36, 0, 0], ink: false}); mesh(cap, new T.TorusGeometry(.05, .0075, 8, 28, Math.PI), 0x2b2f3d, 0, .05, -.185, {r: [.36, 0, 0]});
     ball(cap, 0x1b1d26, 0, .03, .25, .11, .012, .1, {r: [.1, 0, 0]}); ball(cap, 0xd9541e, 0, .194, 0, .014, .009, .014); }
   } else if (who === 'cop') {

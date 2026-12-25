@@ -4,7 +4,7 @@ Alles, was wir für neue Folgen brauchen: Figuren, Ablauf, Ideen, Zahlen, Techni
 Stand: 25. Dezember 2026
 
 **So startest du eine neue Folge.** Schreib einfach:
-> Lies SERIE.md und mach Folge 3.
+> Lies SERIE.md und mach Folge 4.
 
 Oder mit eigener Idee:
 > Lies SERIE.md. Neue Folge: Oma … Schreib mir zuerst das Drehbuch.
@@ -48,11 +48,14 @@ Pointe: Den Führerschein hat ihr die Polizei schon **letzte Woche** abgenommen.
 Oma fährt durch die Rettungsgasse und hält den Rettungswagen auf. Vorne liegt Opa.
 Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 
+**Folge 3 – Opa sucht den Idioten** (38 s, `opa-video.mp4`)
+Opa hängt ein Plakat GESUCHT auf, darauf ist Oma. Die Polizei bringt Geschenk und Schlüssel, Oma gesteht.
+Pointe: Opa wusste es längst und hat das Plakat selbst gemalt. Im Geschenk: eine Monatskarte für den Bus. „Darf ich den auch mal fahren?“ – „NEIN!“
+
 **Noch offen, damit können wir weitererzählen:**
-- Opa weiß nicht, dass es Hilde war.
-- Omas **Autoschlüssel** mit dem Herz „OMA“ ist an der Unfallstelle runtergefallen.
-- Das **Geschenk** „Für meine liebe Hilde“ hat noch niemand geöffnet.
+- Oma hat jetzt die **Monatskarte** und will den Bus selbst fahren.
 - Oma hat keinen Führerschein und fährt trotzdem.
+- Der Polizist hat das Geständnis mitgehört.
 
 ---
 
@@ -86,6 +89,7 @@ Ziel: **35 bis 40 Sekunden**.
 | Folge | Länge | Stand | Aufrufe | Ø Wiedergabe | Ganz geschaut | Likes | Komm. | Geteilt | Gespeichert | Neue Follower |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
+| 3 Opa sucht den Idioten | 38,0 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
 1. **Der Schock kommt etwas spät.** Im Schnitt wird 20,6 Sekunden geschaut, „Das ist Opas Auto“ kommt erst ab Sekunde 19,5. Viele sind da vermutlich schon weg. Deshalb nächstes Mal: Schock bei 15–18 s, Video 35–40 s.
@@ -98,22 +102,7 @@ Ziel: **35 bis 40 Sekunden**.
 
 ## 6. Nächste Folgen, fertig ausgedacht
 
-### Folge 3 – „Opa sucht den Idioten“ ⭐ als Nächstes (Drehbuch Fassung 2, wartet auf Freigabe)
-*Teil 2 der Rettungsgasse, löst alles auf. Ziel: 38–40 Sekunden.*
-
-- **Titel im Bild:** OPA SUCHT DEN IDIOTEN … ER STEHT NEBEN IHM
-- **0–3 s Hook:** Opa mit Kopfverband knallt ein Plakat GESUCHT an die Wand, direkt neben Omas Gesicht. Die Zeichnung sieht genau aus wie sie. Opa: „DIESER Idiot hat mich fast UMGEBRACHT!“
-- **3–7 s:** Finn, flüstert: „Oma … das bist DU!“ Oma: „Quatsch! So dick ist meine Brille nicht!“
-- **7–11 s:** Opa dreht sich um. Oma trägt Finns Cap, die Brille ist hinter dem Rücken. Opa: „Kommt der dir bekannt vor, Hilde?“ Oma: „Nie gesehen!“ Der Dackel schaut zum Plakat, zu Oma und bellt.
-- **11–15 s:** Es klingelt. Polizist mit Karton: „Das lag noch an der Unfallstelle.“ Oben das Geschenk.
-- **15–19 s Schock:** Opa hebt das Geschenk hoch. Darunter: der Schlüssel mit dem Herz OMA. Musik aus, kurze Rückblende.
-- **19–24 s:** Oma, weint: „Das war ich, Herbert. Ich wusste nicht, dass du da liegst.“
-- **24–31 s Wendung:** Opa: „Ich weiß. Das hast du an meinem Bett geflüstert. Jede Nacht.“ Er holt einen Filzstift aus der Tasche. „Das Plakat hab ICH gemalt.“
-- **31–38 s Pointe:** Sie öffnet das Geschenk: Monatskarte für den Bus. Oma: „Darf ich den auch mal fahren?“ Alle: „NEIN!“
-- **Frage:** HÄTTEST DU IHR VERZIEHEN? JA / NEIN
-- **Neu zu bauen:** Wohnzimmer, Plakat, Karton, Buskarte
-
-### Folge 4 – „Oma fährt Bus“
+### Folge 4 – „Oma fährt Bus“ ⭐ als Nächstes
 *Beginnt mit der Monatskarte aus Folge 3.*
 
 - **Titel im Bild:** DER BUSFAHRER IST OHNMÄCHTIG!
@@ -232,6 +221,11 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/gasse/extra.js` – Rettungswagen, Dackel, Opas Auto, Geschenk, Schlüssel, Trage, Krankenzimmer, Herzmonitor
 - `src/gasse/` – Vorlage für neue Folgen: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
 
+- `src/opa/` – Folge 3: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
+- `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
+- Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
+- Innenräume: Kamera schaut nach +z, dann ist +x im Bild **links**
+
 **Neue Folge bauen**
 1. `src/gasse` nach `src/<folge>` kopieren. Den Namen `gasse` in `voices.py`, `data.py`, `render.py` und den Namen der Ausgabedatei ändern. `shoot.mjs` sucht fehlende Module in `../geist`; `extra.js` liegt in der Kopie.
 2. Drehbuch in `script.py`, dem Nutzer zeigen, erst dann Stimmen aufnehmen.
@@ -240,7 +234,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 5. Rendern: `THREE_DIR` auf das npm-Paket three 0.188.0 setzen (`vorschau.sh` installiert es nach `build/three`), dann 4× parallel `node shoot.mjs <0..3> 4 30 ../../build/<folge>/frames4`, danach `python3 render.py`.
 6. Prüfen: `src/serie/pruefen.sh <video>.mp4`, Bildübersicht wirklich ansehen, Sprache mit Whisper gegenlesen.
 
-Für kleine Änderungen nur die `.json` der betroffenen Bilder in `frames4` löschen (Bild = Sekunde × 30) und Schritt 5 wiederholen. Der Ordner `build/` wird nicht gesichert.
+`shoot.mjs` überspringt vorhandene Bilder („0 frames“ heißt: nichts neu gerechnet). Für kleine Änderungen nur die `.json` der betroffenen Bilder in `frames4` löschen (Bild = Sekunde × 30) und Schritt 5 wiederholen. Der Ordner `build/` wird nicht gesichert.
 
 **Stimmen (ElevenLabs, Modell eleven_v4, Flow `4tCSPXrhGlbCNuoLB0Ow`)**
 
@@ -252,4 +246,4 @@ Für kleine Änderungen nur die `.json` der betroffenen Bilder in `frames4` lös
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 350. Musik und Geräusche werden selbst programmiert.
