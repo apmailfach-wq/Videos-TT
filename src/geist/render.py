@@ -22,7 +22,7 @@ from stage import BLK, R, TOTAL, YEL, H, W, eb, at as w, s0, s1  # noqa: E402
 import film  # noqa: E402
 
 FPS = 30
-FR = R.BUILD / "frames3"
+FR = R.BUILD / "frames5"
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "cop": (140, 200, 255), "radio": (255, 214, 90)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
@@ -37,6 +37,7 @@ CHIPS = [(0, s0("o1"), "FALSCHFAHRER!", RED, WHITE),
          (s0("f5") - .1, s0("o4") - .2, "3. HINTER DIE LEITPLANKE", YEL, INK),
          (s0("o4") - .2, s0("p1") - .4, "4. 110 ANRUFEN", YEL, INK),
          (s0("p1") - .35, w("p1", "Wie"), "10 MINUTEN SPÄTER", (240, 240, 246), INK),
+         (w("p1", "Wie"), s0("o5"), "AUTOBAHNPOLIZEI", (24, 70, 170), WHITE),
          (s0("f6") + .5, 1e9, "WELCHE STRAFE FÜR OMA?", YEL, INK)]
 
 
