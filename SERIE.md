@@ -48,7 +48,7 @@ Pointe: Den Führerschein hat ihr die Polizei schon **letzte Woche** abgenommen.
 Oma fährt durch die Rettungsgasse und hält den Rettungswagen auf. Vorne liegt Opa.
 Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 
-**Folge 3 – Opa sucht den Idioten** (38 s, `opa-video.mp4`)
+**Folge 3 – Opa sucht den Idioten** (36 s, `opa-video.mp4`)
 Opa hängt ein Plakat GESUCHT auf, darauf ist Oma. Die Polizei bringt Geschenk und Schlüssel, Oma gesteht.
 Pointe: Opa wusste es längst und hat das Plakat selbst gemalt. Im Geschenk: eine Monatskarte für den Bus. „Darf ich den auch mal fahren?“ – „NEIN!“
 
@@ -89,12 +89,14 @@ Ziel: **35 bis 40 Sekunden**.
 | Folge | Länge | Stand | Aufrufe | Ø Wiedergabe | Ganz geschaut | Likes | Komm. | Geteilt | Gespeichert | Neue Follower |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
-| 3 Opa sucht den Idioten | 38,0 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
+| 3 Opa sucht den Idioten | 35,6 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
 1. **Der Schock kommt etwas spät.** Im Schnitt wird 20,6 Sekunden geschaut, „Das ist Opas Auto“ kommt erst ab Sekunde 19,5. Viele sind da vermutlich schon weg. Deshalb nächstes Mal: Schock bei 15–18 s, Video 35–40 s.
 2. **Gespeichert wird viermal so oft wie geteilt** (81 zu 19). Zum Teilen braucht es einen Grund: „Das ist genau MEINE Oma.“
 3. **36 Kommentare sind ausbaufähig.** Die Frage am Ende noch einfacher machen, als Entscheidung: A oder B.
+
+**Ab Folge 3 fest eingeplant (Wunsch vom Nutzer):** Hook mit drei Schnitten in den ersten 2 Sekunden. Harter Schnitt direkt nach der Pointe, kein Ausklang; die Frage steht schon auf der Pointe, und das Ende springt nahtlos an den Anfang.
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 

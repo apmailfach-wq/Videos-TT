@@ -1,6 +1,6 @@
-"""Put title, captions, flashback, music and sound on the 3D frames of build/opa/frames2 -> opa-video.mp4
+"""Put title, captions, flashback, music and sound on the 3D frames of build/opa/frames3 -> opa-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/opa/frames2, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/opa/frames3, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -30,15 +30,15 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames2"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames3"))
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "opa": (255, 206, 120), "cop": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-HUSH, FLASH, FACE, OPEN, BELL, WOOF = (MK[k] for k in ("HUSH", "FLASH", "FACE", "OPEN", "BELL", "WOOF"))
+HUSH, FLASH, FACE, OPEN, BELL, WOOF, CUT1, CUT2 = (MK[k] for k in ("HUSH", "FLASH", "FACE", "OPEN", "BELL", "WOOF", "CUT1", "CUT2"))
 CALM = w("h3", "Das")                                                 # Opa forgives, the colours come back
-END = s1("n1") + .55
+END = s0("n1") + .12                                                  # question on the last shout, then a hard cut back to the slam
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -106,14 +106,14 @@ def finish(i):
     if t < s0("f1"):
         title(im, t)
     if t >= END:
-        for d, y, q, c, f in ((0, 215, "HÄTTEST DU IHR", YEL, INK), (.08, 365, "VERZIEHEN?", YEL, INK), (.6, 520, "JA ODER NEIN", RED, WHITE)):
+        for d, y, q, c, f in ((0, 215, "HÄTTEST DU IHR", YEL, INK), (.08, 365, "VERZIEHEN?", YEL, INK), (.16, 520, "JA ODER NEIN", RED, WHITE)):
             if t >= END + d:
                 chip(im, 540, y, q, c, f, 80, .5 + .5 * eb((t - END - d) / .22, 1.8), tilt=-1.5)
     cy = 1560 if s0("p1") - .1 <= t < s1("p1") + .3 else 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
-        if c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .3):
+        if c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + (.6 if R.SCENES[k]["key"] == "n1" else .12)):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
             tw = R.font(BLK, 86).getlength(" ".join(ws))
@@ -144,11 +144,16 @@ def sound(s):
     o = s.out
     s.put("boom", .07, 1.)
     thump(o, .08, .5)
+    noise(o, .1, .12, .3)                                               # the slap on the wall
+    for a, g in ((CUT1, .75), (CUT2, .9)):                              # poster, Oma, Opa: one hit per cut
+        s.put("boom", a, g)
+        s.put("whoosh", a - .08, .35)
     s.put("whoosh", s1("h1") + .05, .5)
+    s.put("whoosh", s0("g2") - .5, .6)                                  # Oma grabs the cap
     sneak(o, 1.0, BELL - .05)
     for t in (s1("h1") + .47, s1("h1") + .82, s1("h1") + 1.07):          # Finn's head: poster, Oma, poster
         s.put("whoosh", t - .1, .22)
-    s.put("pop", s0("g2") - .06, .6)
+    s.put("pop", s0("g2") - .14, .6)
     bark(o, WOOF, .5)
     bell(o, BELL, .3)
     s.put("door", s0("p1") - .4, .6)
@@ -179,10 +184,8 @@ def sound(s):
     for k, g in (("nf", 1.5), ("nc", 1.5)):                             # Finn and the policeman shout too
         o_add = film.pcm(R.BUILD / "lines" / f"{k}.wav")
         add(o, s0("n1") + (.03 if k == "nf" else .06), o_add * g)
-    play(o, s1("n1") + .5, TOTAL - .75)
-    s.put("ping", END + .6, .5)
-    pluck(o, TOTAL - .5, 196., .2)
-    pluck(o, TOTAL - .5, 784., .1)
+    s.put("ping", END + .1, .4)
+    s.rise(TOTAL, .3, .8)                                               # pulls into the slam when the video starts again
 
 
 def sneak(o, a, b):
