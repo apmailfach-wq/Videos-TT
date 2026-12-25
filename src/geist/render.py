@@ -22,7 +22,7 @@ from stage import BLK, R, TOTAL, YEL, H, W, eb, at as w, s0, s1  # noqa: E402
 import film  # noqa: E402
 
 FPS = 30
-FR = R.BUILD / "frames2"
+FR = R.BUILD / "frames3"
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "cop": (140, 200, 255), "radio": (255, 214, 90)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()

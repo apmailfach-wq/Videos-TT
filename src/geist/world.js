@@ -121,6 +121,16 @@ export function lorry(cabC, boxC = 0xe9ebf0, text = 'NACHTFRACHT') {
 
 // ------------------------------------------------------------ people (face = -z, origin = hip)
 const SK = 0xf8d2ac, SKD = 0xeda883;
+// skin with soft blush and flat freckles painted on, nothing sticks out
+const face = who => new T.MeshToonMaterial({gradientMap: ramp, map: label(2048, 1024, (c, w, h) => {
+  c.fillStyle = '#' + SK.toString(16); c.fillRect(0, 0, w, h);
+  const at = (x, y, z) => { const l = Math.hypot(x, y, z); return [((Math.atan2(z, -x) / 2 / Math.PI + 1) % 1) * w, Math.acos(y / l) / Math.PI * h]; };
+  for (const s of [-1, 1]) {
+    const [x, y] = at(s * .104, -.05, -.118), g = c.createRadialGradient(0, 0, 0, 0, 0, 92); g.addColorStop(0, 'rgba(236,120,104,.46)'); g.addColorStop(.45, 'rgba(236,120,104,.27)'); g.addColorStop(1, 'rgba(236,120,104,0)');
+    c.save(); c.translate(x, y); c.scale(1.15, .85); c.fillStyle = g; c.fillRect(-92, -92, 184, 184); c.restore();
+    if (who === 'finn') for (const [a, b, r] of [[.066, -.028, 4.6], [.08, -.04, 3.8], [.09, -.024, 4.4], [.104, -.038, 3.6], [.074, -.052, 3.4]]) { const [p, q] = at(s * a, b, -Math.sqrt(.0289 - a * a - b * b)); c.fillStyle = 'rgba(178,104,62,.6)'; c.beginPath(); c.arc(p, q, r, 0, 7); c.fill(); }
+  }
+})});
 export function person(who) {
   const g = new T.Group(), h = new T.Group(), u = g.userData; u.head = h; h.position.set(0, .7, 0); g.add(h); u.who = who;
   const top = {oma: 0x8a3f8f, finn: 0x323a4e, opa: 0x2f73c4, cop: 0x1d3563}[who];
@@ -132,7 +142,7 @@ export function person(who) {
   if (who === 'cop') { for (const s of [-1, 1]) box(g, 0x9fc4ea, s * .05, .465, -.105, .09, .05, .05, .015, {r: [.5, 0, s * .55]}); box(g, 0x10182c, 0, .36, -.163, .045, .2, .02, .01, {r: [-.1, 0, 0], ink: false}); for (const s of [-1, 1]) { box(g, 0x16294e, s * .1, .3, -.158, .085, .08, .02, .01, {r: [0, -s * .5, 0]}); box(g, 0xd8dee8, s * .1, .37, -.15, .05, .02, .02, .005, {r: [0, -s * .5, 0], ink: false}); } }
   if (who === 'opa') for (const s of [-1, 1]) box(g, 0xeef2fa, s * .055, .47, -.1, .1, .05, .06, .015, {r: [.5, 0, s * .55]});
   // head
-  mesh(h, new T.SphereGeometry(.17, 40, 30), SK, 0, 0, 0, {s: [1, 1.06, .97]});
+  mesh(h, new T.SphereGeometry(.17, 56, 40), face(who), 0, 0, 0, {s: [1, 1.06, .97]});
   for (const s of [-1, 1]) { ball(h, SK, s * .172, -.01, .005, .026, .042, .03); ball(h, SKD, s * .182, -.01, -.008, .012, .024, .02, {ink: false}); }
   ball(h, SKD, 0, -.022, -.176, .027, .024, .024);
   u.eyes = [-1, 1].map(s => {
@@ -148,7 +158,6 @@ export function person(who) {
   u.open = ball(u.mouth, 0x5a1420, 0, 0, 0, .035, .02, .014); u.tongue = ball(u.mouth, 0xe5707a, 0, -.01, -.007, .02, .01, .01, {ink: false}); u.teeth = box(u.mouth, 0xffffff, 0, .012, -.009, .044, .009, .012, .004, {ink: false});
   const arc = new T.TorusGeometry(.04, .0052, 8, 20, 2.0); arc.rotateZ(-Math.PI / 2 - 1.0);
   u.smile = mesh(u.mouth, arc, 0x3a1518, 0, .034, -.018, {ink: false}); u.frown = mesh(u.mouth, arc, 0x3a1518, 0, -.03, -.018, {r: [0, 0, Math.PI], ink: false});
-  for (const s of [-1, 1]) { ball(h, M(0xf09a86), s * .112, -.045, -.108, .028, .02, .02, {ink: false}); if (who !== 'oma' && who !== 'cop') for (const [a, b] of [[.095, -.025], [.115, -.01], [.128, -.03]]) ball(h, 0xc27c4c, s * a, b, -.136 + (a - .095) * .9, .004, .004, .006, {ink: false}); }
   const R = rnd(7);
   if (who === 'oma') {
     mesh(h, new T.SphereGeometry(.185, 32, 20, 0, Math.PI * 2, 0, 1.75), hair, 0, .012, .03, {r: [.42, 0, 0]});
