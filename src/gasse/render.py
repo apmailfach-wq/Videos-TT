@@ -1,6 +1,6 @@
 """Put captions, clock, heart monitor and sound on the 3D frames of build/gasse/frames -> rettungsgasse-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames3, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/gasse/frames4, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -30,16 +30,16 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames3"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames4"))
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
 FL, HOSP, HUSH = MK["FL"], MK["HOSP"], w("f3", "das")
-BEATS = [FL + .3, FL + 1.1, FL + 2.05]                               # the heart gets slower ...
-FLAT, DARK = FL + 2.5, FL + 3.35                                      # ... stops, black ...
-BACK = [HOSP - .72, HOSP - .02] + [HOSP + .72 + .85 * i for i in range(12)]      # ... and comes back
+BEATS = [FL + .2, FL + .68, FL + 1.22]                               # the heart gets slower ...
+FLAT, DARK = FL + 1.45, FL + 2.0                                      # ... stops, black ...
+BACK = [HOSP - .5, HOSP + .2] + [HOSP + .9 + .7 * i for i in range(12)]      # ... and comes back
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -150,8 +150,8 @@ def finish(i):
         title(im, t)
     elif t < HUSH and not MK["BR"] + .1 <= t < s0("f3") - .1:       # there the mirror shows the ambulance
         clock(im, t)
-    if t >= s1("h1") + .9:
-        a = s1("h1") + .9
+    if t >= s1("h1") + .5:
+        a = s1("h1") + .5
         k = .5 + .5 * eb((t - a) / .22, 1.8)
         chip(im, 540, 235, "WÜRDEST DU", YEL, INK, 84, k, tilt=-1.5)
         chip(im, 540, 395, "ES IHM SAGEN?", YEL, INK, 84, k, tilt=-1.5)
@@ -193,14 +193,14 @@ def sound(s):
     martin(o, 0, st + .5)
     s.put("whoosh", 1.12, .7)
     s.put("boom", .02, .6)
-    for t in (3.6, 5.1, 7.4, 8.9):                                   # angry people in the queue
+    for t in (3.2, 4.7, 6.1):                                   # angry people in the queue
         horn(o, t, .5, 370, .05)
     for t in (s1("g2") + .35, s1("g2") + .85, s1("a1") + .02, s0("a2") - .1):
         horn(o, t, .42, 233, .16)
     play(o, 1.3, w("g2", "eben"))
     s.rise(st, .5)
     pulse(o, s0("a1") - .1, HUSH)
-    s.put("screech", MK["BR"] + .5, .14)
+    s.put("screech", MK["BR"] + .3, .14)
     for t in (s0("a1") - .05, s0("a2") - .04, st - .1):
         s.put("boom", t, .5)
     o *= np.interp(n, [HUSH - .12, HUSH + .05], [1, 0])[:, None].astype(np.float32)      # the laughter is over
@@ -212,9 +212,10 @@ def sound(s):
         thump(o, t + .2, .19)
         t += .86 if t < s0("m1") else 1.05
     ring(o, s0("g4") + .3, 2.)
-    s.put("whoosh", s1("g4") + .3, .5)
-    s.put("whoosh", s1("g4") + .75, .45)
-    thump(o, s1("g4") + 2.0, .8)
+    s.put("whoosh", s1("g4") + .15, .5)
+    s.put("whoosh", s1("g4") + .5, .4)
+    for i, f in enumerate((587.3, 698.5, 880., 698.5)):              # a little music box for the present
+        pluck(o, s1("g4") + 1.0 + .26 * i, 2 * f, .13)
     s.put("boom", s0("g5"), .5)
     sad(o, s0("g5") + .6, FL)
     for b in BEATS:
@@ -225,10 +226,10 @@ def sound(s):
             beep(o, b, .1, .2 if i < 3 else .045)
     warm(o, HOSP - .1, s0("h1") + 2.2)
     s.put("boom", w("h1", "stand"), .25)
-    s.put("ping", s1("h1") + .9, .5)
-    pluck(o, s1("h1") + .35, 233.1, .16)
-    pluck(o, s1("h1") + .85, 220., .16)
-    pluck(o, s1("h1") + 2.4, 155.6, .22)
+    s.put("ping", s1("h1") + .5, .5)
+    pluck(o, s1("h1") + .2, 233.1, .16)
+    pluck(o, s1("h1") + .55, 220., .16)
+    pluck(o, s1("h1") + 1.8, 155.6, .22)
 
 
 def beep(o, t, d, g):

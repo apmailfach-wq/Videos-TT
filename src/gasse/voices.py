@@ -14,4 +14,5 @@ V.B = V.B.parent / "gasse"
 for f in (HERE / "audio").glob("*.mp3"):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, V.B / "takes" / f.name], check=True)
 V.TAKES = {"oma": "g1 g2 g3 g4 g5 g6", "finn": "f1 f2 f3", "medic": "m1 m2", "medic2": "a2", "fahrer": "a1", "opa": "h1"}
+V.TEMPO = 1.2                                                 # brisk, same pitch
 V.main()

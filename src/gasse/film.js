@@ -11,7 +11,7 @@ const hemi = new T.HemisphereLight(0xc4c4ff, 0xe8b8a8, 1.55), sun = new T.Direct
 const road = W.motorway(), sky = W.sky(); S.add(road.group, sky);
 const us = new T.Group(), ext = W.bmw('OMA 1'), cab = W.cabin(); us.add(ext, cab); S.add(us);
 const oma = W.person('oma'), finn = W.person('finn'), opa = W.person('opa'), sick = W.person('sick'), med = [W.person('medic'), W.person('driver')]; S.add(opa, sick, ...med);
-const amb = X.ambulance(), wreck = X.wreck(), bag = X.bag(), str = X.stretcher(), room = X.room(); S.add(amb, wreck, wreck.userData.tri, bag, str, room);
+const amb = X.ambulance(), wreck = X.wreck(), bag = X.gift(), str = X.stretcher(), room = X.room(); S.add(amb, wreck, wreck.userData.tri, bag, str, room);
 sick.userData.legs.forEach(q => [q.a, q.b, q.k, q.f].forEach(m => m.visible = false));
 W.ball(opa.userData.head, new T.MeshToonMaterial({color: 0xd6f2ff, transparent: true, opacity: .62}), 0, -.075, -.165, .06, .058, .05);
 { const h = sick.userData.head, b = new T.Mesh(new T.CylinderGeometry(.178, .176, .055, 36, 1, true), W.M(0xffffff)); b.position.set(0, .095, .0); b.rotation.x = .16; h.add(b); }                       // bandage
@@ -40,7 +40,7 @@ const flakes = new T.Points(sg, new T.PointsMaterial({map: flakeT, color: 0xffff
 const mod = (a, b) => ((a % b) + b) % b;
 
 // ---- motion: everybody drives towards -z, the free lane lies between left and right queue
-const GX = 10.85, V0 = 11, BR = s1('a2') + .75, STOP = BR + 1.75, run = t => t < BR ? V0 * t : V0 * BR + V0 * (Math.min(t, STOP) - BR) * (1 - Math.min(t - BR, STOP - BR) / (STOP - BR) / 2), END = run(STOP), speed = t => 3.6 * V0 * (t < BR ? 1 : c01(1 - (t - BR) / (STOP - BR)));
+const GX = 10.85, V0 = 11, BR = s1('a2') + .5, STOP = BR + 1.2, run = t => t < BR ? V0 * t : V0 * BR + V0 * (Math.min(t, STOP) - BR) * (1 - Math.min(t - BR, STOP - BR) / (STOP - BR) / 2), END = run(STOP), speed = t => 3.6 * V0 * (t < BR ? 1 : c01(1 - (t - BR) / (STOP - BR)));
 const gap = t => t < 1.3 ? 8.2 - .5 * t : t < STOP ? mix(15, 6.9, sm(t / s0('f2'))) + Math.sin(t * 1.7) * .25 : 6.9;
 const AC = V(8.6, 0, -END - 15);                                                     // the crashed car
 function world(t) {
@@ -56,8 +56,8 @@ const blink = (t, p) => { const k = (t + p) % 3.1; return k < .14 ? Math.sin(k /
 function crew(t) {
   const u = amb.userData, a = Math.sin(t * 2.6) * .16, wh = q => { const an = a + (q > 0 ? .3 : Math.PI - .3), r = .17; return [Math.cos(an) * r, .4 + Math.sin(an) * r * .73, -.42 - Math.sin(an) * r * .68]; }, q = t > s0('a2') - .3; amb.add(...med); med.forEach(m => { m.visible = true; }); u.wheel.rotation.z = a; u.wipers.forEach(w => w.rotation.z = -.95 + .95 * Math.sin(t * 5)); X.radio(u, t, t > w('a2', 'Er') - .1); u.mic.visible = q;
   const [B, A] = med, bob = Math.sin(t * 15) * .004; A.position.set(-.42, 1.18 + bob, -1.3); B.position.set(.42, 1.18 - bob, -1.3); A.rotation.set(0, 0, 0); B.rotation.set(0, 0, 0); const sh = c01((t - s0('a1')) / .15) * c01((s1('a1') + .2 - t) / .2), hit = t > s0('a1') && t < s1('a1');
-  pose(A, {mouth: Math.min(1.25, mD(t) * 1.3), lid: blink(t, .7), smile: -1, brow: -1.9, browUp: 0, wide: .35 * sh, pitch: -.04 + .05 * sh, yaw: q ? .5 * c01((t - w('a2', 'nicht')) * 4) : 0, look: [0, -.2], hands: [wh(-1), hit ? [.12, .36 + .05 * Math.max(0, Math.sin(t * 16)), -.4] : wh(1)], grip: [1.1, hit ? .1 : 1.1]});
-  pose(B, {mouth: mM(t), lid: blink(t, 2.1), smile: -1, brow: q ? 1 : -.4, browUp: q ? 1 : .3, wide: q ? .9 : .2, yaw: q ? .45 * sm((t - s0('a2')) * 4) : -.15, look: [q ? .3 : -.2, -.1], hands: [q ? [-.02, .5, -.29] : [-.2, .32, -.4], [.24, .2, -.42]], grip: [q ? .9 : .3, .5]}); u.mic.position.set(.42 - .02, 1.18 + .54, -1.3 - .3);
+  pose(A, {mouth: Math.min(1.25, mD(t) * 1.3), lid: hit ? 0 : blink(t, .7), smile: -1, brow: -1.9, browUp: 0, wide: .35 * sh, pitch: -.04 + .05 * sh, yaw: q ? .5 * c01((t - w('a2', 'nicht')) * 4) : 0, look: [0, -.2], hands: [wh(-1), hit ? [.12, .36 + .05 * Math.max(0, Math.sin(t * 16)), -.4] : wh(1)], grip: [1.1, hit ? .1 : 1.1]});
+  pose(B, {mouth: mM(t), lid: q ? 0 : blink(t, 2.1), smile: -1, brow: q ? 1 : -.4, browUp: q ? 1 : .3, wide: q ? .9 : .2, yaw: q ? .45 * sm((t - s0('a2')) * 4) : -.15, look: [q ? .3 : -.2, -.1], hands: [q ? [-.02, .5, -.29] : [-.2, .32, -.4], [.24, .2, -.42]], grip: [q ? .9 : .3, .5]}); u.mic.position.set(.42 - .02, 1.18 + .54, -1.3 - .3);
 }
 const point = t => ({hands: [[-.27, .5, -.56], [.2, .05, -.25]], grip: ['point', .4]});
 function poseCar(t, o = {}) {
@@ -79,7 +79,7 @@ const face = (who, o) => inside(t => { show(false); poseCar(t, {[who]: o.pose(t)
 const duo = o => inside(t => { show(false); poseCar(t, {oma: wh => o.oma(t, wh), finn: o.finn(t)}); look(us, [o.x || 0, 1.42, -1.62 + (o.z?.(t) ?? 0)], [0, 1.05, 0], 64, 0, .06 + (o.shake || 0), t); });
 const queen = (t, wh) => ({hands: [wh(-1), [.37 + Math.sin(t * 9) * .02, .66, -.2]], grip: [1.1, .12], twist: [0, Math.sin(t * 9) * .7]});
 
-const crewCam = f => outside(t => { us.visible = false; amb.userData.glass.visible = false; amb.userData.beams.forEach(b => b.visible = false); amb.userData.wipers.forEach(w => w.visible = false); bluePt.position.y -= .2; bluePt.position.z -= 2.2; bluePt.intensity *= .42; view.light = [-4, 7, -7]; view.site = true; f(t); });
+const crewCam = f => outside(t => { us.visible = false; amb.userData.glass.visible = false; amb.userData.beams.forEach(b => b.visible = false); amb.userData.wipers.forEach(w => w.visible = false); bluePt.position.y -= .2; bluePt.position.z -= 2.2; bluePt.intensity *= .2; view.light = [-4, 7, -7]; view.site = true; f(t); });
 const behind = z => outside(t => { const u = amb.userData; med.forEach(m => m.visible = false); u.mic.visible = false; u.wipers.forEach(b => b.visible = false); u.beams.forEach(b => b.visible = false); u.glass.visible = false; u.lamps.forEach(b => b.visible = false); u.blue.forEach(b => b.visible = false); u.hood.visible = false; view.light = [-6, 9, 6]; const k = z(t); look(amb, [mix(-.02, .05, k), mix(2.1, 2.02, k), mix(-1.12, -1.3, k)], [mix(0, .05, k), mix(1.26, 1.24, k), -3], mix(66, 60, k), 0, .5, t); });
 
 // ---- at the crash site
@@ -95,12 +95,12 @@ function site(t, o = {}) {
 // ---- hospital
 const RX = 400;
 function ward(t, o = {}) {
-  road.group.visible = sky.visible = flakes.visible = us.visible = false; [...queue, ...other.map(g => ({g}))].forEach(q => q.g.visible = false); amb.visible = wreck.visible = wreck.userData.tri.visible = false; room.visible = sick.visible = oma.visible = finn.visible = true; room.position.set(RX, 0, 0); X.ecg(room.userData, t); view.light = [3, 6, -5]; view.ward = true; S.add(oma, finn);
+  road.group.visible = sky.visible = flakes.visible = us.visible = false; [...queue, ...other.map(g => ({g}))].forEach(q => q.g.visible = false); amb.visible = wreck.visible = wreck.userData.tri.visible = false; room.visible = sick.visible = oma.visible = finn.visible = true; room.position.set(RX, 0, 0); X.ecg(room.userData, t); bag.visible = true; bag.position.set(RX - .12, .9, -.55); bag.rotation.set(0, .25, 0); bag.scale.setScalar(.72); view.light = [3, 6, -5]; view.ward = true; S.add(oma, finn);
   sick.position.set(RX, .72, .42); pose(sick, {mouth: mP(t), lid: 1, smile: 0, hands: [[-.3, -.02, -.3], [.34, .05, -.34]], grip: [.2, .3], ...o.sick}); sick.rotation.set(.62, 0, 0);
   oma.position.set(RX + .98, .66, .12); oma.rotation.set(0, 1.0, 0); pose(oma, {lid: blink(t, 0), mouth: mO(t), smile: -.5, brow: 1, browUp: .7, tear: .8, hands: [[-.24, .16, -.42], [.02, .2, -.46]], grip: [.6, .6], ...o.oma});
   finn.position.set(RX + 1.62, .98, .42); finn.rotation.set(0, .85, 0); finn.userData.front.forEach(m => m.visible = true); pose(finn, {stand: 1, lid: blink(t, 1.3), mouth: mF(t), smile: -.5, brow: 1, browUp: .6, hands: [[-.165, .19, -.5], [.27, -.06, -.04]], ...o.finn});
 }
-const P = (x, y, z) => V(RX + x, y, z), FL = s1('g6') + .85, HOSP = s0('h1') - 1.9;
+const P = (x, y, z) => V(RX + x, y, z), FL = s1('g6') + .42, HOSP = s0('h1') - 1.35;
 const slow = (t, a, r) => a + (t - a) * r;
 const SHOTS = [
   [0, 1.3, outside(t => { const k = t / 1.3; look(us, [mix(-1.7, -1.4, k), mix(2.5, 2.2, k), mix(-9.2, -6.6, k)], [mix(.2, .1, k), 1.75, 1], 46, .03, .4, t); })],
@@ -108,7 +108,7 @@ const SHOTS = [
   [s0('f1'), s0('g2'), face('finn', {shake: .2, z: t => .35 * out((t - s0('f1')) / .4) + .5 * out((t - w('f1', 'RETT')) / .25), pose: t => ({yaw: .5, look: [-.5, 0], wide: 1.2, browUp: 1.1})})],
   [s0('g2'), w('g2', 'Dann') + .1, face('oma', {pose: t => ({smile: 1, browUp: .9, yaw: -.35, look: [.5, 0], roll: .1})})],
   [w('g2', 'Dann') + .1, w('g2', 'eben'), pov({finn: t => point(t), zoom: t => .5 * sm((t - w('g2', 'Dann')) / 2)})],
-  [w('g2', 'eben'), s0('a1') - .05, outside(t => { const k = c01((t - w('g2', 'eben')) / 1.5); look(amb, [mix(-1.5, -1.0, k), mix(2.75, 2.35, k), mix(-9.2, -7.9, k)], [.1, 1.5, -2], 46, 0, .5, t); view.light = [-6, 9, 6]; })],
+  [w('g2', 'eben'), s0('a1') - .05, outside(t => { const k = c01((t - w('g2', 'eben')) / 1.2); look(amb, [mix(-1.5, -1.0, k), mix(2.75, 2.35, k), mix(-9.2, -7.9, k)], [.1, 1.5, -2], 46, 0, .5, t); view.light = [-6, 9, 6]; })],
   [s0('a1') - .05, w('a1', 'Da'), crewCam(t => { const k = out((t - s0('a1')) / .5), z = out((t - w('a1', 'Oma')) / .22); look(amb, [mix(0, -.3, z), 1.98, mix(-4.7, -4.05, k) + 1.35 * z], [mix(0, -.38, z), mix(1.72, 1.8, z), -1.2], 48, .02, .6, t); })],
   [w('a1', 'Da'), s0('f2') - .05, behind(t => 0)],
   [s0('f2') - .05, s0('g3'), duo({x: .1, shake: .2, z: t => .12 * sm((t - s0('f2')) / 1.5), oma: (t, wh) => ({smile: .8, look: [-.2, 0], yaw: .1}), finn: t => ({yaw: t < w('f2', 'Lass') ? 1.35 : .55, look: [-.5, 0], wide: 1, browUp: 1, hands: t < w('f2', 'Lass') ? [[-.13, .1, -.3], [.3, .5, .12]] : [[-.42, .42, -.32], [.16, .08, -.3]], grip: [.2, t < w('f2', 'Lass') ? 'point' : .3]})})],
@@ -116,21 +116,21 @@ const SHOTS = [
   [w('g3', 'Der'), s0('a2') - .04, face('oma', {z: t => .85, pose: t => ({brow: -.6, smile: 1, lid: .38, yaw: -.12, look: [.1, 0], pitch: .06})})],
   [s0('a2') - .04, w('a2', 'Er') - .08, crewCam(t => { const k = sm((t - s0('a2')) / 1.2); look(amb, [mix(.12, .2, k), 1.98, mix(-3.0, -2.7, k)], [.3, 1.84, -1.2], 46, -.03, .25, t); })],
   [w('a2', 'Er') - .08, s1('a2') + .1, behind(t => sm((t - w('a2', 'Er')) / 1.1))],
-  [s1('a2') + .1, BR + .1, outside(t => { const k = c01((t - s1('a2')) / .9); look(us, [mix(.4, .1, k), 13, 17], [0, 0, mix(-9, -13, k)], 50, 0, .1, t); view.light = [-6, 9, 6]; })],
-  [BR + .1, s0('f3') - .1, pov({oma: t => ({}), zoom: t => 1.25 * sm((t - BR) / 1.7), pan: t => -.12})],
+  [s1('a2') + .1, BR + .1, outside(t => { const k = c01((t - s1('a2')) / .6); look(us, [mix(.4, .1, k), 13, 17], [0, 0, mix(-9, -13, k)], 50, 0, .1, t); view.light = [-6, 9, 6]; })],
+  [BR + .1, s0('f3') - .1, pov({oma: t => ({}), zoom: t => 1.25 * sm((t - BR) / 1.15), pan: t => -.12})],
   [s0('f3') - .1, w('f3', 'das'), face('finn', {z: t => .5 + .5 * (t - s0('f3')), pose: t => ({yaw: .05, look: [0, 0], wide: 1.4, browUp: 1.3, pitch: -.03})})],
   [w('f3', 'das'), s1('f3') + .15, outside(t => { const k = sm((t - w('f3', 'das')) / 1.4); us.visible = false; const q = V(0, .56, 2.2).applyAxisAngle(V(0, 1, 0), .8).add(AC); at(V(q.x + mix(2.2, 1.0, k), mix(1.15, .72, k), q.z + mix(2.3, 1.05, k)), V(q.x, mix(.75, .58, k), q.z), 40, .1, t); view.light = [7, 8, 6]; })],
-  [s1('f3') + .15, s1('g4') + .15, face('oma', {z: t => .3 + .55 * sm((t - s1('f3')) / 1.6), pose: t => { const k = sm((t - s1('f3') - .2) / .5); return {smile: mix(.7, -1, k), browUp: mix(.2, 1.3, k), brow: k, wide: 1.2 * k, yaw: 0, look: [0, 0], lid: 0}; }})],
-  [s1('g4') + .15, s1('g4') + 1.4, t => { const k = (t - s1('g4') - .15) / 1.25; site(t, {oma: {wide: 1.3, yaw: 0, look: [0, 0]}, finn: {yaw: .5, look: [-.4, 0]}}); const C = oma.position; finn.visible = false; med.forEach((m, i) => { m.position.set(C.x + (i ? .62 : -.68), Y + Math.abs(Math.sin(k * 5 + i)) * .05, C.z + mix(1.9, -1.35, k) + i * .55 - .2); m.rotation.set(-.12, 0, Math.sin(k * 5 + i) * .05); const q = Math.sin(k * 5 + i * 2) * .3; pose(m, {stand: 1, smile: -1, brow: .3, look: [0, 0], hands: [[-.24, .12, -.2 - q], [.24, .12, -.2 + q]], grip: [1, 1]}); }); at(V(C.x + .05, C.y + .6, C.z - 2.1 + .2 * k), V(C.x, C.y + .52, C.z), 50, .1, t); }],
-  [s1('g4') + 1.4, s0('g5') - .08, t => { const k = (t - s1('g4') - 1.4) / .9, f = Math.min(1, k * 1.5); site(t); med.forEach(m => m.visible = false); bag.visible = true; const C = V(oma.position.x + .15, 0, oma.position.z - .3), y = f < 1 ? .95 * (1 - f * f) : .05 * Math.abs(Math.sin((k - .667) * 9)) * (1 - k); bag.position.set(C.x, y + .03, C.z); bag.rotation.set(-1.45 * f, .3 + f * .5, 0); at(V(C.x + .5, .32, C.z - 1.35), V(C.x + .02, .3, C.z), 46, .1, t); }],
+  [s1('f3') + .15, s1('g4') + .1, face('oma', {z: t => .3 + .55 * sm((t - s1('f3')) / 1.2), pose: t => { const k = sm((t - s1('f3') - .15) / .4); return {smile: mix(.7, -1, k), browUp: mix(.2, 1.3, k), brow: k, wide: 1.2 * k, yaw: 0, look: [0, 0], lid: 0}; }})],
+  [s1('g4') + .1, s1('g4') + 1.0, t => { const k = (t - s1('g4') - .1) / .9; site(t, {oma: {wide: 1.3, yaw: 0, look: [0, 0]}, finn: {yaw: .5, look: [-.4, 0]}}); const C = oma.position; finn.visible = false; med.forEach((m, i) => { m.position.set(C.x + (i ? .62 : -.68), Y + Math.abs(Math.sin(k * 5 + i)) * .05, C.z + mix(1.9, -1.35, k) + i * .55 - .2); m.rotation.set(-.12, 0, Math.sin(k * 5 + i) * .05); const q = Math.sin(k * 5 + i * 2) * .3; pose(m, {stand: 1, smile: -1, brow: .3, look: [0, 0], hands: [[-.24, .12, -.2 - q], [.24, .12, -.2 + q]], grip: [1, 1]}); }); at(V(C.x + .05, C.y + .6, C.z - 2.1 + .2 * k), V(C.x, C.y + .52, C.z), 50, .1, t); }],
+  [s1('g4') + 1.0, s0('g5') - .08, t => { const k = sm((t - s1('g4') - 1.0) / 1.2); site(t); med.forEach(m => m.visible = false); bag.visible = true; const C = V(oma.position.x + .05, 0, oma.position.z - .72); bag.position.copy(C); bag.scale.setScalar(1); bag.rotation.set(0, .16, .03); at(V(C.x - .1, mix(.95, .8, k), C.z - mix(1.35, 1.0, k)), V(C.x, .3, C.z), 44, .1, t); }],
   [s0('g5') - .08, s1('g5') + .1, t => { const k = out((t - s0('g5')) / .5); site(t, {oma: {wide: 1.4, yaw: 0, tear: .5, pitch: .05, hands: [[-.25, .5, -.42], [.1, .42, -.45]], grip: [0, 0]}, finn: {yaw: .5, look: [-.5, 0], lid: .3, tear: .3, hands: [[-.62, .28, -.12], [-.3, .2, -.3]], grip: [.9, .9]}}); finn.position.x = oma.position.x + .52; finn.rotation.y = .35; const C = oma.position; at(V(C.x + .15, C.y + .58, C.z - mix(2.1, 1.35, k)), V(C.x + .15, C.y + .55, C.z), 48, .9, t); }],
-  [s1('g5') + .1, s0('m2') - .1, t => { const k = (t - s1('g5')) / 1.7; site(t, {cpr: 1}); at(V(OP.x - 1.75 + .25 * k, 1.35, OP.z - .55), V(OP.x + .1, .78, OP.z + .52), 50, .35, t); }],
+  [s1('g5') + .1, s0('m2') - .1, t => { const k = (t - s1('g5')) / 1.3; site(t, {cpr: 1}); at(V(OP.x - 1.75 + .25 * k, 1.35, OP.z - .55), V(OP.x + .1, .78, OP.z + .52), 50, .35, t); }],
   [s0('m2') - .1, w('m2', 'hier'), t => { const k = (t - s0('m2')) / 2; site(t, {cpr: 1, a: {pitch: .02, yaw: .1, look: [.15, 0], brow: .9, browUp: .5}}); const a = med[0].position; at(V(a.x - 1.25 + .15 * k, a.y + .78, a.z - .5), V(a.x, a.y + .62, a.z), 40, .15, t); }],
-  [w('m2', 'hier'), FL, t => { const k = sm((t - w('m2', 'hier')) / 4.6); site(t, {oma: {yaw: 0, look: [0, -.2], wide: .5, pitch: -.12, roll: .06 + Math.sin(t * 29) * .004, tear: c01((t - s0('m2') - 1.6) / 3), lid: Math.max(blink(t, 0), t > s1('g6') + .2 ? sm((t - s1('g6') - .2) / .4) : .15), hands: [[-.09, .16, -.2], [.09, .18, -.2]], grip: [.7, .7]}}); finn.visible = false; med.forEach(m => m.visible = false); const C = oma.position; at(V(C.x + .12, C.y + .66, C.z - mix(1.55, .82, k)), V(C.x, C.y + mix(.6, .68, k), C.z), 46, .12, t); }],
+  [w('m2', 'hier'), FL, t => { const k = sm((t - w('m2', 'hier')) / 3.6); site(t, {oma: {yaw: 0, look: [0, -.2], wide: .5, pitch: -.12, roll: .06 + Math.sin(t * 29) * .004, tear: c01((t - s0('m2') - 1.3) / 2.4), lid: Math.max(blink(t, 0), t > s1('g6') + .05 ? sm((t - s1('g6') - .05) / .3) : .15), hands: [[-.09, .16, -.2], [.09, .18, -.2]], grip: [.7, .7]}}); finn.visible = false; med.forEach(m => m.visible = false); const C = oma.position; at(V(C.x + .12, C.y + .66, C.z - mix(1.55, .82, k)), V(C.x, C.y + mix(.6, .68, k), C.z), 46, .12, t); }],
   [FL, HOSP, t => { ward(t); at(P(0, 1.5, -2), P(0, 1, .5), 40); }],
-  [HOSP, s0('h1') - .25, t => { const k = sm((t - HOSP) / 1.8); ward(t, {oma: {pitch: -.18, lid: .55}, finn: {look: [-.2, -.4], pitch: -.12}}); at(P(mix(-.95, -.7, k), mix(1.95, 1.85, k), mix(-3.0, -2.6, k)), P(.62, 1.25, .55), 50, 0, t); }],
+  [HOSP, s0('h1') - .25, t => { const k = sm((t - HOSP) / 1.2); ward(t, {oma: {pitch: -.18, lid: .55}, finn: {look: [-.2, -.4], pitch: -.12}}); at(P(mix(-.95, -.7, k), mix(1.95, 1.85, k), mix(-3.0, -2.6, k)), P(.62, 1.25, .55), 50, 0, t); }],
   [s0('h1') - .25, w('h1', 'stand'), t => { const k = out((t - s0('h1') + .1) / .5), g = sm((t - w('h1', 'welcher')) / .3); ward(t, {sick: {lid: mix(1, mix(.45, .3, g), k), brow: -g * .9, yaw: -.35 * k - .1, look: [.55 * k, 0], pitch: -.35, smile: -g}}); at(P(.42, 1.66, -.42), P(.0, 1.28, .84), 40 - 5 * g, 0, t); }],
-  [w('h1', 'stand'), 1e9, t => { const a = sm((t - s1('h1') - .25) / .35), b = sm((t - s1('h1') - .75) / .35), c = sm((t - s1('h1') - 2.3) / .3); ward(t, {oma: {wide: 1.2 * (1 - c * .3), brow: .6, browUp: 1.2, tear: 1, smile: -1, pitch: .02, yaw: mix(.15, -.75, b) + c * .75, look: [mix(-.1, .5, b) * (1 - c), 0], lid: 0}, finn: {wide: 1.2, browUp: 1.2, smile: -1, yaw: mix(-.05, .7, a) - c * .75, look: [mix(0, -.6, a) * (1 - c), mix(0, -.15, a)], lid: 0}}); at(P(.3, 1.6, mix(-1.5, -1.35, c)), P(1.24, 1.45, .4), 48, 0, t); }],
+  [w('h1', 'stand'), 1e9, t => { const a = sm((t - s1('h1') - .15) / .3), b = sm((t - s1('h1') - .5) / .3), c = sm((t - s1('h1') - 1.75) / .3); ward(t, {oma: {wide: 1.2 * (1 - c * .3), brow: .6, browUp: 1.2, tear: 1, smile: -1, pitch: .02, yaw: mix(.15, -.75, b) + c * .75, look: [mix(-.1, .5, b) * (1 - c), 0], lid: 0}, finn: {wide: 1.2, browUp: 1.2, smile: -1, yaw: mix(-.05, .7, a) - c * .75, look: [mix(0, -.6, a) * (1 - c), mix(0, -.15, a)], lid: 0}}); at(P(.3, 1.6, mix(-1.5, -1.35, c)), P(1.24, 1.45, .4), 48, 0, t); }],
 ];
 window.SHOTS = SHOTS.map(s => s.slice(0, 2)); window.MARKS = {BR, STOP, FL, HOSP};
 window.frame = t => {
