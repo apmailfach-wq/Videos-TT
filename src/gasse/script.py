@@ -5,7 +5,7 @@ L = [
     ("g2", "oma", "Na und? Dann rette ich uns eben vor dem Stau!", .3),
     ("a1", "fahrer", "Mach Platz, Oma! Da vorne STIRBT einer!", .08),
     ("f2", "finn", "Hinter uns ist ein Rettungswagen! Lass ihn durch!", .1),
-    ("g3", "oma", "Jetzt drängelt der auch noch! Der kann warten.", .08),
+    ("g3", "oma", "Jetzt drängelt der auch noch! Ich fahr doch schon!", .08),
     ("a2", "medic", "Leitstelle sagt: Er atmet nicht mehr!", 1.75),
     ("f3", "finn", "Oma … das ist Opas Auto.", 1.55),
     ("g4", "oma", "Herbert?", 2.2),
