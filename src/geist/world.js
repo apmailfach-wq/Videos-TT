@@ -133,6 +133,13 @@ const face = who => new T.MeshToonMaterial({gradientMap: soft, map: label(2048, 
   }
 })});
 export const clock = {t: 0};
+// inside of the mouth: dark throat, upper teeth, tongue lying flat and low at the back
+const MOUTH = () => new T.ShaderMaterial({uniforms: {m: {value: 0}}, vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec2 p; uniform float m; void main() { vec3 c = mix(vec3(.035, .004, .008), vec3(.13, .018, .026), smoothstep(.2, 1., length(p)));
+    float k = smoothstep(.3, .75, m), e = -.98 + .44 * k - .38 * p.x * p.x, a = smoothstep(.16, -.1, p.y - e) * k; vec3 g = mix(vec3(.2, .04, .05), vec3(.42, .115, .125), smoothstep(.05, -.45, p.y - e)); g *= 1. - .22 * smoothstep(.09, .0, abs(p.x)); c = mix(c, g, a);
+    float t = smoothstep(.18, .34, m), y = .6 + .1 * p.x * p.x; c = mix(c, vec3(.86, .82, .76) * mix(.62, 1., smoothstep(y, y + .3, p.y)), smoothstep(y - .03, y + .03, p.y) * t * smoothstep(.8, .7, abs(p.x)));
+    gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
+  }`.replace('; #include', ';\n #include')});
 const stroke = (g, P, r, m, f) => { const c = new T.CatmullRomCurve3(P), t = new T.TubeGeometry(c, 20, r, 10), a = t.attributes.position; for (let i = 0; i <= 20; i++) { const p = c.getPointAt(i / 20), k = f(i / 20); for (let e = 0; e <= 10; e++) { const n = i * 11 + e; a.setXYZ(n, p.x + (a.getX(n) - p.x) * k, p.y + (a.getY(n) - p.y) * k, p.z + (a.getZ(n) - p.z) * k); } } t.computeVertexNormals(); return mesh(g, t, m, 0, 0, 0, {ink: false}); };
 const skull = () => { const g = new T.SphereGeometry(.17, 56, 40), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) / .17, d = Math.max(0, -y), k = Math.max(0, 1 - Math.abs(y + .15) * 2.2); a.setX(i, a.getX(i) * (1 - .2 * d * d + .015 * k)); if (a.getZ(i) > 0) a.setZ(i, a.getZ(i) * (1 - .1 * d)); } g.computeVertexNormals(); return g; };
 export function person(who) {
@@ -162,9 +169,10 @@ export function person(who) {
     b.position.set(s * .062, Y, 0); h.add(b); const g2 = new T.TubeGeometry(new T.CatmullRomCurve3(P), 20, .0088, 8), a = g2.attributes.position, c = new T.CatmullRomCurve3(P);
     for (let r = 0; r <= 20; r++) { const k = r / 20, m = c.getPointAt(k), f = Math.min(1, .3 + k * 2.6) * (1 - .8 * k * k) * .86; for (let e = 0; e <= 8; e++) { const n = r * 9 + e; a.setXYZ(n, m.x + (a.getX(n) - m.x) * f, m.y + (a.getY(n) - m.y) * f, m.z + (a.getZ(n) - m.z) * f); } } g2.computeVertexNormals(); mesh(b, g2, M(browC, {soft: 1}), 0, 0, 0, {ink: false}); return b; })());
   u.mouth = new T.Group(); u.mouth.position.set(0, -.088, -.136); u.mouth.rotation.x = .45; h.add(u.mouth);
-  u.open = ball(u.mouth, 0x5a1420, 0, 0, 0, .035, .02, .014, .014, {ink: false}); u.lips = mesh(u.mouth, new T.TorusGeometry(1, .13, 10, 36), M({oma: 0xc9606a}[who] ?? 0xd98a78, {soft: 1}), 0, 0, -.004, {ink: false}); u.tongue = ball(u.mouth, 0xe5707a, 0, -.01, -.007, .02, .01, .01, {ink: false}); u.teeth = box(u.mouth, 0xffffff, 0, .012, -.009, .044, .009, .012, .004, {ink: false});
-  const arc = new T.TorusGeometry(.04, .0052, 8, 20, 2.0); arc.rotateZ(-Math.PI / 2 - 1.0);
-  u.smile = mesh(u.mouth, arc, 0x3a1518, 0, .034, -.018, {ink: false}); u.frown = mesh(u.mouth, arc, 0x3a1518, 0, -.03, -.018, {r: [0, 0, Math.PI], ink: false});
+  u.open = ball(u.mouth, MOUTH(), 0, 0, 0, .035, .02, .014, .014, {ink: false}); u.lips = mesh(u.mouth, new T.TorusGeometry(1, .1, 10, 40), M({oma: 0xc0656a}[who] ?? 0xcf8371, {soft: 1}), 0, 0, -.004, {ink: false});
+  u.tear = [-1, 1].map(s => { const b = ball(h, new T.MeshBasicMaterial({color: 0xe4f6ff, transparent: true, opacity: .9}), 0, 0, 0, .0085, .013, .006, {ink: false}); b.userData.s = s; b.visible = false; return b; });
+  const line = () => stroke(u.mouth, Array.from({length: 9}, (_, i) => { const a = -.92 + i * .23; return V(.043 * Math.sin(a), -.04 * Math.cos(a), 0); }), .0036, M(0x6b2a28, {soft: 1}), k => .25 + .75 * Math.pow(Math.sin(k * Math.PI), .6));
+  u.smile = line(); u.smile.position.set(0, .034, -.018); u.frown = line(); u.frown.position.set(0, -.031, -.029); u.frown.rotation.z = Math.PI;
   const R = rnd(7);
   if (who === 'oma') {
     mesh(h, new T.SphereGeometry(.185, 32, 20, 0, Math.PI * 2, 0, 1.75), hair, 0, .012, .03, {r: [.42, 0, 0]});
@@ -223,8 +231,8 @@ export function pose(p, o) {
   h.rotation.set(o.pitch, o.yaw, o.roll, 'YXZ');
   u.eyes.forEach((e, i) => { e.iris.visible = o.lid < .62; o.look[0] = Math.max(-.72, Math.min(.72, o.look[0])); e.iris.position.set(o.look[0] * .021, o.look[1] * .02, Math.max(0, o.lid - .35) * .03); e.iris.rotation.set(o.look[1] * .3, -o.look[0] * .35, 0); e.edge.visible = o.lid > .2; e.lid.rotation.x = mix(.95, -1.35, o.lid); const k = 1 + (o.wide || 0) * .14; e.e.scale.set(.83 * k, .86 * k, .6); });
   u.brows.forEach((b, i) => { const s = i ? 1 : -1; b.position.y = .085 + Math.min(1.2, o.browUp) * .008; b.position.z = -.002 * Math.max(0, o.browUp); b.rotation.z = s * o.brow * -.2; });
-  const m = o.mouth, on = m > .1; u.open.visible = u.tongue.visible = u.lips.visible = on; u.teeth.visible = on && m > .22;
-  u.open.scale.set(.034 + .008 * m + .008 * Math.max(0, o.smile), .008 + .042 * m, .015); u.lips.scale.set(u.open.scale.x * .98, u.open.scale.y * .98, .03); u.tongue.position.y = -.004 - .024 * m; u.tongue.scale.set(.021, .006 + .013 * m, .01); u.teeth.position.y = .002 + .029 * m;
+  const m = o.mouth, on = m > .1; u.open.visible = u.lips.visible = on; u.open.material.uniforms.m.value = m; u.tear.forEach(b => { const k = o.tear || 0, s = b.userData.s, y = -.028 - .075 * k, x = s * (.078 + .012 * k), q = y / 1.09; b.visible = k > .01; b.position.set(x, y, -Math.sqrt(.0289 - q * q - x * x) * .97 - .002); });
+  u.open.scale.set(.034 + .008 * m + .008 * Math.max(0, o.smile), .007 + .033 * m, .015); u.lips.scale.set(u.open.scale.x * .98, u.open.scale.y * .98, .03); 
   u.smile.visible = !on && o.smile >= 0; u.frown.visible = !on && o.smile < 0;
   u.arms.forEach((a, i) => {
     const S = V(a.s * .205, .39 + u.up * 1.5, 0), H = V(...(o.hands?.[i] ?? [a.s * .25, -.08, -.05])), d = H.clone().sub(S), L = .27, l = Math.min(d.length(), L * 1.985); H.copy(S).addScaledVector(d.normalize(), l);
