@@ -249,7 +249,7 @@ def finish(i):
         if li:
             live(im, t, t >= HUSH)
         clock(im, t, li)
-        for a, b, q, c, y in ((RUN + .9, RUN + 1.62, "VERRIEGELT!", RED, 1400), (HIT + .9, DOOR + .1, "OFFEN!", (30, 170, 84), 1400), (s0("k5") - .04, s0("k5") + 1.1, "SEIN FUSS KLEMMT!", YEL, 520)):
+        for a, b, q, c, y in ((RUN + .9, RUN + 1.62, "VERRIEGELT!", RED, 1400), (HIT + .9, DOOR + .1, "OFFEN!", (30, 170, 84), 1400), (s0("k5") - .04, s0("k5") + 1.1, "SEIN FUSS KLEMMT!", YEL, 1535)):
             if a <= t < b:
                 chip(im, 500, y, q, c, INK if c == YEL else WHITE, 70 if c == YEL else 96, .6 + .4 * eb((t - a) / .15, 1.8))
     elif PHONE <= t < LAY:
