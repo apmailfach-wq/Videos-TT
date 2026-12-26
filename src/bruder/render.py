@@ -418,10 +418,10 @@ def sound(s):
     for q in np.arange(s1("g1") + .2, w("o2", "JEMAND") + .1, .436):      # Oma shakes the handle
         s.put("door", q, .4)
         clack(o, q, .3)
-    shatter(o, HIT - .55, .3)
-    clack(o, HIT - .55, .6)
+    shatter(o, HIT - .55, .2)
+    clack(o, HIT - .55, .3)
     thump(o, HIT - .55, .5)
-    shatter(o, HIT, .8)
+    shatter(o, HIT, .55)
     s.put("boom", HIT, .5)
     for q, g in ((.05, .3), (.95, .5), (1.4, .6), (1.95, .75)):         # the jammed metal gives way step by step
         s.put("door", HIT + .34 + q, g)
