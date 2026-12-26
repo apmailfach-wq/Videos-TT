@@ -161,7 +161,7 @@ def mix(sfx):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-c:a", "pcm_f32le", str(B / f"{n}.wav")],
                        input=x.astype(np.float32).tobytes(), check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(B / "voice.wav"), "-i", str(B / "sfx.wav"), "-filter_complex",
-                    "[0:a]asplit[v][k];[1:a]volume=0.75[s];[s][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];"
+                    "[0:a]asplit[v][k];[1:a]volume=" + os.environ.get("MUSIC", "0.75") + "[s];[s][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];"
                     "[v][d]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=0:attack=2:release=60", "-ar", str(SR), str(B / "mix.wav")], check=True)
 
 
