@@ -13,11 +13,11 @@ SR, TEMPO = 48000, 1.2
 NEW = {  # line: take, words with start and end in the take
     "o2": ("oma", [("Da", .08, .24), ("ist", .36, .48), ("JEMAND", .56, .88), ("DRIN", .96, 1.56)]),
     "g4": ("oma", [("ZIEH", 2.96, 3.32), ("Junge", 3.36, 3.92), ("ZIEH", 4.08, 4.76)]),
-    "g5": ("oma", [("Das …", 6.43, 6.55), ("hat", 6.96, 7.12), ("jetzt", 7.2, 7.52), ("Sitzheizung", 7.6, 8.7)]),
+    "g6": ("oma2", [("Und", .16, .32), ("IHR?", .48, 1.24), ("Ihr", 2., 2.08), ("habt", 2.16, 2.48), ("alle", 2.56, 2.8), ("nur", 2.88, 3.12), ("ZUGESCHAUT", 3.16, 4.05)]),
     "k4": ("gaffer", [("Dennis", .08, .66)]),
     "k5": ("gaffer", [("Ich", 3.04, 3.2), ("lass", 3.28, 3.44), ("dich", 3.52, 3.76), ("NICHT", 3.84, 4.16), ("los", 4.24, 4.9)]),
-    "d1": ("dennis", [("Wo", .6, .68), ("ist …", .7, .96), ("mein", 1.44, 1.68), ("AUTO", 1.92, 2.6)]),
-    "d2": ("dennis", [("Luca …", 4.32, 4.8), ("hast", 5.49, 5.68), ("du", 5.72, 5.8), ("mich", 5.84, 6.), ("GEFILMT", 6.12, 6.86)]),
+    "k6": ("gaffer2", [("Nie", 1.2, 1.28), ("wieder", 1.36, 2.1)]),
+    "d3": ("dennis2", [("Du", .24, .32), ("hast", .4, .64), ("mich …", .72, 1.28), ("nicht", 1.41, 1.68), ("losgelassen", 1.76, 2.7)]),
 }
 NEW["h1"] = NEW["g4"]
 OLD = json.load(open(H / "audio" / "words.json"))
@@ -43,7 +43,7 @@ for s in SCENES:
     else:
         take, ws = NEW[k]
         x = pcm(H / "audio" / f"{take}.mp3")
-        a, b = max(0, ws[0][1] - .07), min(len(x) / SR, ws[-1][2] + .16)
+        a, b = max(0, .35 if k == "k6" else ws[0][1] - .07), min(len(x) / SR, ws[-1][2] + .16)
         y = x[int(a * SR):int(b * SR)]
         e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same"))
         i = np.flatnonzero(e > e.max() * .03)

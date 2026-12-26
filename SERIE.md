@@ -54,9 +54,9 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Er filmt. Und weiß nicht, wen.** (43 s, `bruder-video.mp4`)
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (45 s, `bruder-video.mp4`)
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „24 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Mama schreibt in den Livestream: „Luca … Das ist DENNIS! Dein BRUDER!“ Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
-Dennis: „Wo ist … mein AUTO?“ – Oma: „Das … hat jetzt Sitzheizung.“ – Dennis: „Luca … hast du mich GEFILMT?“ Frage: WÜRDEST DU IHM VERZEIHEN?
+Dennis: „Du hast mich … nicht losgelassen.“ – Luca: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
@@ -68,7 +68,7 @@ Grund: Nach Folge 3 weiß Opa schon Bescheid, es fehlen Gefahr und Autobahn, Wit
 - Oma hat jetzt die **Monatskarte** und will den Bus selbst fahren.
 - Oma hat keinen Führerschein und fährt trotzdem.
 - Der Polizist hat das Geständnis mitgehört.
-- **Luca (der Gaffer) ist Dennis' Bruder.** Verzeiht Dennis ihm? Mama hat alles live gesehen.
+- **Luca (der Gaffer) ist Dennis' Bruder.** Die beiden haben sich versöhnt. Mama hat alles live gesehen.
 - Dennis hat kein Auto mehr. Oma hat ihm das Leben gerettet.
 
 ---
@@ -106,7 +106,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Er filmt. Und weiß nicht, wen. | 43,4 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 44,5 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -120,7 +120,8 @@ Ziel: **35 bis 40 Sekunden**.
 - Mit dem Höhepunkt anfangen, dann zurückspulen („24 Sekunden vorher“).
 - Eine sichtbare Uhr läuft in Echtzeit bis zum Knall.
 - Der Schock trifft die Figur persönlich (Bruder, nicht Fremder).
-- Nach dem Knall kurz offen lassen, ob alle leben. Erst ein Lacher, dann der letzte Stich, darauf die Frage.
+- Nach dem Knall kurz offen lassen, ob alle leben. Dann ein echter Gefühlsmoment und ein letzter Satz, der den Zuschauer selbst trifft.
+- **Kein Witz direkt nach einem ernsten Höhepunkt.** Die Fassung mit „Sitzheizung“ und „Hast du mich GEFILMT?“ fand der Nutzer an der Stelle unpassend.
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 
@@ -283,4 +284,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Gaffer | `0i5UT3fATBWphA0jBZug` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 480 (270 erste Fassung, 210 neue Sätze), das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 570 (270 erste Fassung, 210 zweite, 93 neuer Schluss), das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.

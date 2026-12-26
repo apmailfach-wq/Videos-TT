@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, WAKE, END, POV = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY WAKE END POV".split())
+BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, WAKE, PICK, END, POV = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY WAKE PICK END POV".split())
 BACK = START + .75                                                    # the clock starts here
 SEC = round(BOOM - START)
 
@@ -112,6 +112,7 @@ def panel(im, box, r, a, col=(12, 12, 20)):
     im.paste(col, (0, 0), m)
 
 
+ALIVE = [("lena_04", "SIE LEBEN!!", (255, 120, 150)), ("timo.hh", "OMA!!!", (90, 180, 255)), ("kev99", "Ich heule", (120, 220, 130)), ("Mama", "Danke. DANKE.", (255, 150, 175))]
 LATE = [("lena_04", "LEBEN SIE NOCH??", (255, 120, 150)), ("timo.hh", "LUCA???", (90, 180, 255)), ("kev99", "Oh Gott", (120, 220, 130)), ("Mama", "BITTE ANTWORTET!!", (255, 150, 175)), ("mara_x", "Bitte lebt!", (190, 140, 255)), ("nico.b", "Ruft den Notarzt!", (110, 215, 215))]
 CHAT = [("lena_04", "Krass!!", (255, 120, 150)), ("timo.hh", "Geh näher ran!", (90, 180, 255)), ("kev99", "Hahaha", (120, 220, 130)), ("jojo", "Wo ist das??", (255, 170, 70)), ("mara_x", "Film weiter!", (190, 140, 255)), ("nico.b", "Oh mein Gott", (110, 215, 215))]
 
@@ -129,7 +130,7 @@ def live(im, t, shock, ground=False):
     d.ellipse([74, 156, 172, 254], fill=(255, 200, 40), outline=WHITE, width=5)
     d.text((123, 206), "L", font=R.font(BLK, 58), fill=INK, anchor="mm")
     d.text((190, 188), "luca.live", font=R.font(BLK, 40), fill=WHITE, anchor="lm")
-    n = 48211 + int((t - PHONE) * 900) if ground else 5000 + int(max(0, t - POV) * 37)
+    n = 48211 + int((t - PHONE) * 900) if t >= PHONE else 5000 + int(max(0, t - POV) * 37)
     d.text((190, 232), f"{n:,}".replace(",", ".") + " Zuschauer", font=R.font(SEMI, 30), fill=(225, 225, 235), anchor="lm")
     p = .5 + .5 * math.sin(t * 7)
     d.rounded_rectangle([720, 164, 936, 246], 20, fill=(232, 33, 58))
@@ -142,16 +143,16 @@ def live(im, t, shock, ground=False):
             k = (q * .6 + i / 7) % 1
             heart(d, 885 + 34 * math.sin(k * 9 + i * 2), 1330 - 520 * k, 15 + 13 * min(1, k * 5) * (1 - k * .4), ((255, 60, 100), (255, 200, 60), (255, 255, 255))[i % 3])
     a = t - MAMA if shock else -1
-    fade = 1 if a < 0 else max(0, 1 - a / .3)
+    fade = max(0, 1 - max(0, t - w("g6", "Ihr") + .1) / .4) if t >= PICK else 1 if a < 0 else max(0, 1 - a / .3)
     base = 1290 if not shock else 1390
-    f = (t - PHONE) / .4 + 1 if ground else q / .62 if not shock else (q - HUSH) / .5 + 3
+    f = min((t - PICK) / .4, 3.99) if t >= PICK else (t - PHONE) / .4 + 1 if ground else q / .62 if not shock else (q - HUSH) / .5 + 3
     if fade > 0:
         o = im.copy()
         for i in range(4):
             j = int(f) - i
             if j < 0:
                 continue
-            u, tx, col = (LATE if ground else CHAT)[j % 6]
+            u, tx, col = (ALIVE if t >= PICK else LATE if ground else CHAT)[j % 6 if t < PICK else j % 4]
             y = base - (i + (min(1, (f % 1) * 4) - 1)) * 92 - max(0, a) * 260
             tw = max(R.font(BLK, 32).getlength(u), R.font(BLK, 42).getlength(tx))
             panel(o, [64, y - 42, 64 + 100 + tw, y + 42], 26, .5)
@@ -208,7 +209,7 @@ def grade(im, t):
         v = 1
     if v > .01:
         im = im.point([int(q * 255) for c in (np.clip(x * b, 0, 1) ** g for b, g in ((1 + .06 * v, 1), (1 - .04 * v, 1 + .05 * v), (1 - .2 * v, 1 + .1 * v))) for q in c])
-    k = float(np.interp(t, [MAMA, MAMA + .3, DROP + .2, RUN, PHONE - .01, PHONE, LAY + .5, WAKE, s0("d2") - .2, s0("d2") + .8], [0, 1, 1, 0, 0, .7, .7, 0, 0, .5]))
+    k = float(np.interp(t, [MAMA, MAMA + .3, DROP + .2, RUN, PHONE - .01, PHONE, LAY + .5, WAKE, PICK - .01, PICK], [0, 1, 1, 0, 0, .7, .7, 0, 0, .45]))
     if k > .01:
         im = Image.blend(im, im.convert("L").convert("RGB"), .42 * k)
         f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.4, .33, .18)]
@@ -239,11 +240,15 @@ def finish(i):
     elif PHONE <= t < LAY:
         live(im, t, False, True)
         cracks(im)
+    elif t >= PICK:
+        if t < END:
+            live(im, t, False, True)
+        cracks(im)
     if t >= END:                                                       # one glance is enough to read it, one word to answer it
         a = t - END
         k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 225, "WÜRDEST DU IHM", YEL, INK, 92, k, tilt=-1.5)
-        chip(im, 500, 385, "VERZEIHEN?", YEL, INK, 124, k, tilt=-1.5)
+        chip(im, 500, 225, "HÄTTEST DU", YEL, INK, 112, k, tilt=-1.5)
+        chip(im, 500, 385, "GEHOLFEN?", YEL, INK, 124, k, tilt=-1.5)
         for x, q, c, d0 in ((330, "JA", (30, 170, 84), .3), (670, "NEIN", RED, .5)):
             if a >= d0:
                 p = 1 + .06 * max(0, math.sin((a - d0) * 7 - (0 if q == "JA" else math.pi)))
@@ -410,28 +415,20 @@ def sound(s):
         thump(o, t + .21, .21)
         t += 1.
     sad(o, LAY - .2, WAKE + .1)
-    warm(o, WAKE, s1("d1") + .15)
-    # the car: a beat for the joke
-    a = s1("d1") + .3
-    for q, f in ((0, 196.), (.3, 185.), (.6, 174.6)):
-        pluck(o, a + q, f, .2)
-    t = w("g5", "Sitz") + .8
-    pluck(o, t, 261.6, .2)
-    pluck(o, t + .16, 392., .2)
-    # and then the question that hurts
-    a = s1("g5") + .42
-    s.put("boom", a, .5)
-    wind(o, a, TOTAL)
-    sad(o, w("d2", "hast") - .2, TOTAL)
-    s.put("boom", w("d2", "GEFILMT") + .55, .9)
-    t = w("d2", "GEFILMT") + .6
+    warm(o, WAKE, PICK - .15)
+    # the phone is lifted from the asphalt, then nothing but fire and her voice
+    clack(o, PICK + .28, .25)
+    s.put("whoosh", PICK + .3, .25)
+    wind(o, PICK, TOTAL)
+    s.put("boom", w("g6", "ZUGE") + .75, 1.)
+    t = END
     while t < TOTAL - .3:
-        thump(o, t, .36)
-        thump(o, t + .2, .22)
+        thump(o, t, .4)
+        thump(o, t + .2, .25)
         t += .8
-    s.put("ping", END, .4)
+    ring(o, END, TOTAL - END - .05)
     for q in (.3, .5):
-        s.put("pop", END + q, .5)
+        s.put("pop", END + q, .4)
 
 
 def fire(o, a, b, g=1.):
