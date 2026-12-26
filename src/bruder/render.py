@@ -112,8 +112,8 @@ def panel(im, box, r, a, col=(12, 12, 20)):
     im.paste(col, (0, 0), m)
 
 
-ALIVE = [("lena_04", "SIE LEBEN!!", (255, 120, 150)), ("timo.hh", "OMA!!!", (90, 180, 255)), ("kev99", "Ich heule", (120, 220, 130)), ("Mama", "Danke. DANKE.", (255, 150, 175))]
-LATE = [("lena_04", "LEBEN SIE NOCH??", (255, 120, 150)), ("timo.hh", "LUCA???", (90, 180, 255)), ("kev99", "Oh Gott", (120, 220, 130)), ("Mama", "BITTE ANTWORTET!!", (255, 150, 175)), ("mara_x", "Bitte lebt!", (190, 140, 255)), ("nico.b", "Ruft den Notarzt!", (110, 215, 215))]
+ALIVE = [("lena_04", "SIE LEBEN!!", (255, 120, 150)), ("timo.hh", "OMA!!!", (90, 180, 255)), ("kev99", "Ich heule", (120, 220, 130)), ("jojo", "Danke, Oma!", (255, 150, 175))]
+LATE = [("lena_04", "LEBEN SIE NOCH??", (255, 120, 150)), ("timo.hh", "LUCA???", (90, 180, 255)), ("kev99", "Oh Gott", (120, 220, 130)), ("jojo", "BITTE ANTWORTET!!", (255, 150, 175)), ("mara_x", "Bitte lebt!", (190, 140, 255)), ("nico.b", "Ruft den Notarzt!", (110, 215, 215))]
 CHAT = [("lena_04", "Krass!!", (255, 120, 150)), ("timo.hh", "Geh näher ran!", (90, 180, 255)), ("kev99", "Hahaha", (120, 220, 130)), ("jojo", "Wo ist das??", (255, 170, 70)), ("mara_x", "Film weiter!", (190, 140, 255)), ("nico.b", "Oh mein Gott", (110, 215, 215))]
 
 
@@ -139,7 +139,7 @@ def live(im, t, shock, ground=False):
     stop = MAMA if shock else 1e9
     q = min(t, stop)
     if not ground and (not shock or t < MAMA + .1):
-        for i in range(7):                                             # hearts rise at the right edge until she writes
+        for i in range(7):                                             # hearts rise at the right edge until the alert
             k = (q * .6 + i / 7) % 1
             heart(d, 885 + 34 * math.sin(k * 9 + i * 2), 1330 - 520 * k, 15 + 13 * min(1, k * 5) * (1 - k * .4), ((255, 60, 100), (255, 200, 60), (255, 255, 255))[i % 3])
     a = t - MAMA if shock else -1
@@ -167,10 +167,10 @@ def live(im, t, shock, ground=False):
         g = Image.new("RGBA", (920, 600), (0, 0, 0, 0))
         e = ImageDraw.Draw(g)
         e.rounded_rectangle([8, 8, 912, 592], 50, fill=(250, 250, 253, 255), outline=INK, width=9)
-        e.ellipse([44, 36, 154, 146], fill=(255, 150, 175), outline=INK, width=6)
-        heart(e, 99, 88, 32, WHITE)
-        e.text((184, 92), "Mama", font=R.font(BLK, 72), fill=(200, 30, 80), anchor="lm")
-        for t0, y, x, size, col in ((.25, 218, "Luca \u2026", 82, INK), (REV - MAMA, 345, "Das ist DENNIS!", 92, INK), (REV - MAMA + .95, 487, "Dein BRUDER!", 118, (214, 20, 40))):
+        e.rounded_rectangle([44, 36, 194, 146], 30, fill=(226, 24, 44), outline=INK, width=6)
+        e.text((119, 90), "SOS", font=R.font(BLK, 58), fill=WHITE, anchor="mm")
+        e.text((222, 92), "UNFALL ERKANNT", font=R.font(BLK, 70), fill=(214, 20, 40), anchor="lm")
+        for t0, y, x, size, col in ((.25, 222, "DENNIS (Bruder)", 96, INK), (REV - MAMA, 350, "Du bist sein Notfallkontakt.", 60, INK), (REV - MAMA + .95, 487, "3 METER ENTFERNT", 80, (214, 20, 40))):
             if a > t0:
                 e.text((50, y), x, font=R.font(BLK, int(size * (.8 + .2 * eb((a - t0) / .18, 2)))), fill=col, anchor="lm")
         g = g.resize((int(920 * k), int(600 * k)), Image.LANCZOS)
@@ -249,6 +249,9 @@ def finish(i):
         if li:
             live(im, t, t >= HUSH)
         clock(im, t, li)
+        for a, b, q, c, y in ((RUN + .9, RUN + 1.62, "VERRIEGELT!", RED, 1400), (HIT + .9, DOOR + .1, "OFFEN!", (30, 170, 84), 1400), (s0("k5") - .04, s0("k5") + 1.1, "SEIN FUSS KLEMMT!", YEL, 520)):
+            if a <= t < b:
+                chip(im, 500, y, q, c, INK if c == YEL else WHITE, 70 if c == YEL else 96, .6 + .4 * eb((t - a) / .15, 1.8))
     elif PHONE <= t < LAY:
         live(im, t, False, True)
         cracks(im)
@@ -379,9 +382,10 @@ def sound(s):
     fire(o, s1("k1") + .06, s0("k2") - .1, 1.4)
     pulse(o, s1("k1") + .06, HUSH)
     s.rise(MAMA, .45, 2.6)
-    # her comment: only the clock and his heart are left
+    # the crash alert: only the clock and his heart are left
     o *= np.interp(n, [MAMA - .03, MAMA + .03], [1, 0])[:, None].astype(np.float32)
-    s.put("ping", MAMA, 1.)
+    x = np.arange(int(1.05 * sr)) / sr                                 # alarm tone of the phone
+    add(o, MAMA, np.sin(2 * np.pi * np.where((x * 5.7).astype(int) % 2, 1280, 960) * x) * .16 * np.minimum(1, np.minimum(x / .01, (1.05 - x) / .05)))
     for q, g in ((REV, .8), (REV + .95, 1.)):
         s.put("ping", q, .7)
         s.put("boom", q + .02, g)
@@ -414,7 +418,7 @@ def sound(s):
     s.rise(BOOM, .7, 4.2)
     for q in np.arange(RUN, RUN + .7, .19):
         thump(o, q, .25)
-    clack(o, RUN + .98, .3)                                            # he grabs the stone, first blow, second blow
+    clack(o, RUN + 1.88, .3)                                            # he grabs the stone, first blow, second blow
     for q in np.arange(s1("g1") + .2, w("o2", "JEMAND") + .1, .436):      # Oma shakes the handle
         s.put("door", q, .4)
         clack(o, q, .3)
@@ -423,11 +427,12 @@ def sound(s):
     thump(o, HIT - .55, .5)
     shatter(o, HIT, .55)
     s.put("boom", HIT, .5)
-    for q, g in ((.05, .3), (.95, .5), (1.4, .6), (1.95, .75)):         # the jammed metal gives way step by step
-        s.put("door", HIT + .34 + q, g)
-        clack(o, HIT + .36 + q, g * .6)
-    creak(o, HIT + 1.2, .5, .1)
-    creak(o, HIT + 2.15, .42, .14)
+    for q in (.12, .57):                                               # locked
+        s.put("door", RUN + .72 + q, .6)
+        clack(o, RUN + .72 + q, .5)
+    clack(o, HIT + .9, .8)                                             # the knob
+    s.put("pop", HIT + .9, .5)
+    creak(o, DOOR + .02, .5, .1)
     s.put("door", DOOR, .9)
     s.put("boom", DOOR, .7)
     for q in np.arange(FLEE, s0("k5"), .11):
