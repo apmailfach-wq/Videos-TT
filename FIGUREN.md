@@ -21,6 +21,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | **Sanitäter** | dunkelbraun | graublaue Augen | rot, gelbe Warnweste „RETTUNG“ | Funkgerät |
 | **Fahrer** (Rettungswagen) | blond | graublaue Augen | wie der Sanitäter | Funkgerät |
 | **Polizist** | braun | braune Augen | dunkelblau, hellblauer Kragen, gelbe Warnweste „POLIZEI“ | weiße Mütze mit Stern, Funkgerät |
+| **Gaffer** (Livestreamer) | hellbraun | graublaue Augen | türkiser Pulli, dunkle Hose, schwarzer Gürtel, weiße Schuhe | gelbe Bommelmütze, Handy |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
 **Autos:** Oma dunkelgrauer BMW **OMA 1** · Opa blaues Auto **OPA 1** · Dennis rotes Auto **HH DE 77**
@@ -37,6 +38,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | Opa | ruhig und trocken, am Ende empört | |
 | Finn | erschrocken, besorgt, schämt sich für Oma | |
 | Dennis | erst überheblich mit halb geschlossenen Augen, dann geschockt | |
+| Gaffer | aufgedreht und eitel, strahlt ins Handy; beim Schock still und beschämt, hilft dann als Erster | absichtlich grausam sein |
 | **Sanitäter, Fahrer, Polizist** | **Profis: ruhig, ernst, konzentriert** | **weinen** oder in Panik geraten (Tränen sind im Code gesperrt) |
 
 **Körper, gilt für alle**
@@ -58,6 +60,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Opa | `xTKpeAf5MDgnOmAFEywI` | hellorange (255, 206, 120) | `[weak, hoarse]`, `[grumpy]`, `[outraged, shouting]` |
 | Finn | `5E7eLPuxPjnAWDRiuU0r` | hellgrün (150, 240, 160) | `[shocked, shouting]`, `[whispering, horrified]` |
 | Dennis | `GpMEuRGYD0oLjmn4ptQZ` | hellgrün (150, 240, 160) | `[laughing out loud, mocking]`, `[annoyed, dismissive]` |
+| Gaffer | `0i5UT3fATBWphA0jBZug` | gelb (255, 222, 40) | `[hyped streamer, excited]`, `[annoyed, dismissive]`, `[desperate, shouting]` |
 | Fahrer | dieselbe wie Dennis, **9 % tiefer** | hellblau (120, 205, 255) | `[shouting, furious]` |
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
@@ -65,7 +68,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 - Zwischen zwei Sätzen `[long pause]`, damit man sie schneiden kann.
 - Betonte Wörter in GROSSBUCHSTABEN.
 - Dennis und Polizist klingen gleich. Kommen beide in einer Folge vor, bekommt der Polizist die tiefere Fassung wie der Fahrer.
-- Dennis und Finn haben dieselbe Untertitelfarbe. Kommen beide vor, bekommt Dennis Gelb (255, 222, 40).
+- Dennis und Finn haben dieselbe Untertitelfarbe. Kommen beide vor, bekommt Dennis Gelb (255, 222, 40), außer der Gaffer spielt mit, der hat schon Gelb.
 
 ---
 
@@ -114,7 +117,7 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 ## 7. Für Claude: so bleiben die Figuren gleich
 
-- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`. Nie in einer Folge neu bauen oder umfärben.
+- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
 - Ruhiger, ernster Mund: `calm: 1`. Tränen: `cry` 0 bis 1.
 - `V.TEMPO = 1.2` in `voices.py`. Tiefere Stimme vom Fahrer: siehe `src/platz/voices.py`.

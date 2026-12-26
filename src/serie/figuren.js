@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic'};
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // close the open hair shell at the back of the head, from the side it looked like a black hole behind the ear
@@ -25,4 +25,30 @@ function dress(dennis) {
   { const u = dennis.userData, C = {0xc2242c: 0xe09a2e, 0xa81e26: 0x2c3a5c, 0x4a3226: 0x1d1a20, 0x563c2e: 0x2a262e, 0x432c21: 0x151318, 0x5f4433: 0x332e38, 0x3a261c: 0x1d1a20}, c = {}; u.vest.visible = false; dennis.traverse(m => { const h = m.isMesh && m.material.color?.getHex(); if (C[h] !== undefined) { c[h] ??= m.material.clone(); c[h].color.setHex(C[h]); m.material = c[h]; } });
     const h = u.head; W.mesh(h, new T.TorusGeometry(.232, .02, 10, 40, Math.PI), 0xf4f6fa, 0, .0, .02, {s: [1, 1.03, 1], ink: false, shadow: false}); for (const s of [-1, 1]) { ball(h, 0xf4f6fa, s * .222, -.02, .02, .042, .078, .07); ball(h, 0xe0283a, s * .252, -.02, .02, .02, .052, .046, {ink: false}); }
     W.mesh(dennis, new T.TorusGeometry(.085, .03, 10, 24), 0xbd7a1c, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); }
+}
+// new clothes and hair colour for people built on the medic body: {top, legs, hair: [4 tones], brow, shoes}
+function recolour(p, k) {
+  const C = {0xc2242c: k.top, 0xa81e26: k.legs, 0x3a261c: k.brow, 0x5a3324: k.shoes ?? 0x2a2c36}, c = {}; [0x4a3226, 0x563c2e, 0x432c21, 0x5f4433].forEach((h, i) => C[h] = k.hair[i]); p.userData.vest.visible = false;
+  p.traverse(m => { const h = m.isMesh && m.material.color?.getHex(); if (h !== false && C[h] !== undefined) { c[h] ??= m.material.clone(); c[h].color.setHex(C[h]); m.material = c[h]; } });
+  W.mesh(p, new T.TorusGeometry(.085, .03, 10, 24), k.collar ?? k.top, 0, .475, 0, {r: [Math.PI / 2, 0, 0]});
+}
+function beanie(p, col, cuff, bobble) {
+  const h = p.userData.head; h.children.forEach(m => { if (!m.isMesh || m.geometry.type !== 'TubeGeometry') return; m.geometry.computeBoundingBox(); if (m.geometry.boundingBox.max.y > .19) m.visible = false; });
+  const g = new T.Group(); g.position.set(0, .06, .016); g.rotation.x = .3; h.add(g); W.mesh(g, new T.SphereGeometry(.196, 44, 22, 0, Math.PI * 2, 0, 1.45), col, 0, 0, 0, {s: [1, 1.02, 1]}); W.mesh(g, new T.TorusGeometry(.19, .024, 12, 60), cuff, 0, .036, 0, {r: [Math.PI / 2, 0, 0], s: [1, 1, 1.35]}); if (bobble) ball(g, cuff, 0, .225, 0, .05);
+}
+// the gawker who streams everything: turquoise jumper, yellow woolly hat, light brown hair
+function streamer(p) { recolour(p, {top: 0x18a8a4, collar: 0x128884, legs: 0x3b3f4e, hair: [0x8a5a32, 0x9a683c, 0x7c4f2a, 0xa87646], brow: 0x6a4424, shoes: 0xf2f4f8}); beanie(p, 0xffc928, 0xf2a71a, true); }
+// people in the crowd, no fixed roles
+const CROWD = [
+  {top: 0xb8433f, legs: 0x2c3140, hair: [0x4a2c1e, 0x583626, 0x40261a, 0x64402e], brow: 0x3a241a, long: 1},
+  {top: 0x34507c, legs: 0x4a4038, hair: [0xc9a25a, 0xd6b270, 0xb8914a, 0xe0c084], brow: 0x9a7a44},
+  {top: 0x5f9f8a, legs: 0x35405c, hair: [0xe0bd74, 0xeacb8c, 0xd0ab60, 0xf0d69c], brow: 0xa88a54, long: 1},
+  {top: 0x6d7a3c, legs: 0x2a2e3a, hair: [0x25201f, 0x302a28, 0x1c1818, 0x383130], brow: 0x1c1818},
+  {top: 0x7a3552, legs: 0x39424e, hair: [0x6a4a36, 0x785640, 0x5c3f2e, 0x84604a], brow: 0x4c3426},
+  {top: 0x7b4bb8, legs: 0x2c3140, hair: [0x3a2a24, 0x46332b, 0x30221d, 0x523d33], brow: 0x30221d, hat: 0x3c3f52},
+];
+export function zuschauer(i) {
+  const k = CROWD[i % CROWD.length], p = W.person('medic'); p.userData.name = 'zuschauer' + i; nape(p); recolour(p, k); if (k.hat) beanie(p, k.hat, 0x565a72, false);
+  if (k.long) { const h = p.userData.head, m = W.M(k.hair[0], {soft: 1}), n = W.M(k.hair[2], {soft: 1}); ball(h, n, 0, -.06, .085, .172, .215, .1); for (const s of [-1, 1]) { ball(h, m, s * .172, -.05, .012, .036, .16, .055); ball(h, n, s * .15, -.14, .05, .05, .12, .06); } }
+  return p;
 }
