@@ -31,7 +31,7 @@ Erst lacht man, dann wird man wütend, dann tut sie einem leid, und am Ende komm
 | **Der Dackel** | sagt nichts, schaut nur. Gut für kleine Lacher. | braun, sitzt vorne im Auto | – |
 | **Der Polizist** | höflich, kennt Oma leider schon. | Autobahnpolizei-Uniform | „Ihren Führerschein, bitte.“ |
 | **Die Sanitäter** | Profis: ernst, schnell, ruhig. Weinen nie. | rote Kleidung, gelbe Weste „RETTUNG“ | „Kein Puls!“ |
-| **Der Gaffer** | eitler Livestreamer, kein schlechter Kerl. | gelbe Bommelmütze, türkiser Pulli | „Leute, ich bin LIVE!“ |
+| **Luca, der Gaffer** | Dennis' Bruder, eitler Livestreamer, kein schlechter Kerl. | gelbe Bommelmütze, türkiser Pulli | „Leute, ich bin LIVE!“ |
 | **Dennis** | jung, schnelles Auto, große Klappe. | schwarze Haare, oranger Pulli, weiße Kopfhörer, rotes Auto HH DE 77 (3D ab Folge 3) | „Bro, entspann dich.“ |
 
 **Autos:** Oma fährt den dunkelgrauen BMW mit Kennzeichen **OMA 1**, Opa das blaue Auto mit **OPA 1**.
@@ -54,9 +54,12 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`)
-Dennis sitzt bewusstlos im qualmenden Auto, alle filmen. Ein Gaffer streamt live und schickt Oma aus dem Bild. Dann schreibt „Dennis' Mama“ in den Livestream: „Das ist mein Sohn. Bitte hilf ihm.“ Das Handy sinkt, er ruft die anderen zu Hilfe, gemeinsam tragen sie Dennis weg.
-Dennis: „Sie sind doch … die blöde Oma.“ – „Ja. Die bin ich.“ Pointe: Einer filmt weiter, der Polizist: „Lächeln. Jetzt sind SIE im Bild.“
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (43 s, `bruder-video.mp4`)
+Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „24 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Mama schreibt in den Livestream: „Luca … Das ist DENNIS! Dein BRUDER!“ Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
+Dennis: „Wo ist … mein AUTO?“ – Oma: „Das … hat jetzt Sitzheizung.“ – Dennis: „Luca … hast du mich GEFILMT?“ Frage: WÜRDEST DU IHM VERZEIHEN?
+
+**Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
+Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
 
 **Zurückgestellt – Opa sucht den Idioten** (36 s, `opa-video.mp4`, fertig, **nicht posten**)
 Grund: Nach Folge 3 weiß Opa schon Bescheid, es fehlen Gefahr und Autobahn, Witz und Frage wiederholen sich. Die Monatskarte für den Bus kennt der Zuschauer deshalb noch nicht.
@@ -65,7 +68,8 @@ Grund: Nach Folge 3 weiß Opa schon Bescheid, es fehlen Gefahr und Autobahn, Wit
 - Oma hat jetzt die **Monatskarte** und will den Bus selbst fahren.
 - Oma hat keinen Führerschein und fährt trotzdem.
 - Der Polizist hat das Geständnis mitgehört.
-- Dennis verdankt Oma sein Leben. Seine Mama hat alles live gesehen.
+- **Luca (der Gaffer) ist Dennis' Bruder.** Verzeiht Dennis ihm? Mama hat alles live gesehen.
+- Dennis hat kein Auto mehr. Oma hat ihm das Leben gerettet.
 
 ---
 
@@ -102,7 +106,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Alle filmen. Keiner hilft. | 41,3 s | noch nicht gepostet, Schock bei 13 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 43,4 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -112,13 +116,19 @@ Ziel: **35 bis 40 Sekunden**.
 
 **Ab Folge 3 fest eingeplant (Wunsch vom Nutzer):** Hook mit drei Schnitten in den ersten 2 Sekunden. Harter Schnitt direkt nach der Pointe, kein Ausklang; die Frage steht schon auf der Pointe, und das Ende springt nahtlos an den Anfang. Die Schlussfrage bleibt 2–2,5 Sekunden stehen (Folge 3: „Verzeihst du Oma? JA / NEIN“).
 
+**Ab Folge 4 (Wunsch vom Nutzer: „wie unter Hypnose bis zum Ende“):**
+- Mit dem Höhepunkt anfangen, dann zurückspulen („24 Sekunden vorher“).
+- Eine sichtbare Uhr läuft in Echtzeit bis zum Knall.
+- Der Schock trifft die Figur persönlich (Bruder, nicht Fremder).
+- Nach dem Knall kurz offen lassen, ob alle leben. Erst ein Lacher, dann der letzte Stich, darauf die Frage.
+
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 
 ---
 
 ## 6. Nächste Folgen, fertig ausgedacht
 
-### Folge 4 – „Alle filmen. Keiner hilft.“ ✅ fertig (`src/gaffer/`)
+### Folge 4 – „Alle filmen. Keiner hilft.“ ✅ ersetzt durch „Er filmt. Und weiß nicht, wen.“ (`src/bruder/`, Text in `script.py`)
 *Das Drehbuch kennt der Nutzer schon und findet es interessant. Etwa 45 s. Dennis lachte in Folge 3 über Omas Video, jetzt wird er selbst gefilmt, und sie rettet ihn.*
 
 | Zeit | Bild | Text |
@@ -246,6 +256,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 
 - `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `src/serie/mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`, `calm`). Figuren immer über `src/serie/figuren.js` holen (`make`, `pose`). `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/gaffer/` – Folge 4: Gaffer und Zuschauer (`zuschauer(i)`), Unfallauto mit Rauch, Tragen zu viert, Livestream-Oberfläche, Uhr und Bodycam-Bild (`render.py`)
+- `src/bruder/` – Folge 4, **beste Vorlage für Spannung**: `blast(a)` Explosion (läuft auch rückwärts und in Zeitlupe), `wreckfire()`, `ringfire()`, `fuse()` brennende Benzinspur, `glass()` Scherben, Nothammer, Ruß im Gesicht, `rescue()` Ziehen zu zweit, `after()` Szene nach dem Knall; in `render.py` Uhr, Rückspulen, kaputtes Handy, `bang()`, `tick()`, `shatter()`.
 - `src/opa/` – zurückgestelltes Video: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
@@ -272,4 +283,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Gaffer | `0i5UT3fATBWphA0jBZug` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 270, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 480 (270 erste Fassung, 210 neue Sätze), das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.

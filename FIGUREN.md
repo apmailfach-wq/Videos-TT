@@ -21,7 +21,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | **Sanitäter** | dunkelbraun | graublaue Augen | rot, gelbe Warnweste „RETTUNG“ | Funkgerät |
 | **Fahrer** (Rettungswagen) | blond | graublaue Augen | wie der Sanitäter | Funkgerät |
 | **Polizist** | braun | braune Augen | dunkelblau, hellblauer Kragen, gelbe Warnweste „POLIZEI“ | weiße Mütze mit Stern, Funkgerät |
-| **Gaffer** (Livestreamer) | hellbraun | graublaue Augen | türkiser Pulli, dunkle Hose, schwarzer Gürtel, weiße Schuhe | gelbe Bommelmütze, Handy |
+| **Luca**, der Gaffer (Livestreamer, Dennis' Bruder) | hellbraun | graublaue Augen | türkiser Pulli, dunkle Hose, schwarzer Gürtel, weiße Schuhe | gelbe Bommelmütze, Handy |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
 **Autos:** Oma dunkelgrauer BMW **OMA 1** · Opa blaues Auto **OPA 1** · Dennis rotes Auto **HH DE 77**
@@ -60,7 +60,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Opa | `xTKpeAf5MDgnOmAFEywI` | hellorange (255, 206, 120) | `[weak, hoarse]`, `[grumpy]`, `[outraged, shouting]` |
 | Finn | `5E7eLPuxPjnAWDRiuU0r` | hellgrün (150, 240, 160) | `[shocked, shouting]`, `[whispering, horrified]` |
 | Dennis | `GpMEuRGYD0oLjmn4ptQZ` | hellgrün (150, 240, 160) | `[laughing out loud, mocking]`, `[annoyed, dismissive]` |
-| Gaffer | `0i5UT3fATBWphA0jBZug` | gelb (255, 222, 40) | `[hyped streamer, excited]`, `[annoyed, dismissive]`, `[desperate, shouting]` |
+| Gaffer | `0i5UT3fATBWphA0jBZug` | gelb (255, 222, 40) | `[hyped streamer, excited]`, `[annoyed, dismissive]`, `[screaming, crying, desperate]`, `[whispering, shocked, voice breaking]` |
 | Fahrer | dieselbe wie Dennis, **9 % tiefer** | hellblau (120, 205, 255) | `[shouting, furious]` |
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
