@@ -5,9 +5,22 @@ const {T, ball} = W;
 const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'oma') aged(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
+// Oma: a few more fine wrinkles on the same face, nothing else changes
+const FALTEN = [
+  [3.2, .42, [.034, -.035], [.051, -.052], [.062, -.075], [.063, -.095]],      // nose to mouth, a little deeper
+  [2.6, .34, [.034, -.036], [.06, -.047], [.09, -.037]],      // under the eyes
+  [2.5, .32, [.082, -.062], [.096, -.082], [.098, -.104]],      // cheek
+  [2.8, .34, [0, .0995], [.032, .1025], [.07, .0965]],      // forehead
+];
+function aged(p) {
+  const t = p.userData.head.children.find(q => q.isMesh && q.material.map)?.material.map, cv = t?.image; if (!cv) return; const g = cv.getContext('2d'), w = cv.width, H = cv.height;
+  const dot = (x, y, r, col) => { const z = -Math.sqrt(Math.max(1e-5, .0289 - x * x - y * y)), l = Math.hypot(x, y, z); g.fillStyle = col; g.beginPath(); g.arc(((Math.atan2(z, -x) / 2 / Math.PI + 1) % 1) * w, Math.acos(y / l) / Math.PI * H, r, 0, 7); g.fill(); };
+  for (const s of [-1, 1]) for (const [r, al, ...P] of FALTEN) { const L = new T.CatmullRomCurve3(P.map(([x, y]) => new T.Vector3(x, y, 0))); for (const [dy, col, f] of [[.0032, `rgba(255,236,214,${al * .5})`, 1.1], [0, `rgba(170,100,76,${al})`, 1]]) for (let i = 0; i <= 44; i++) { const q = L.getPoint(i / 44); dot(s * q.x, q.y - dy, Math.max(.4, r * f * Math.sin((.06 + .9 * i / 44) * Math.PI) ** .7), col); } }
+  t.needsUpdate = true;
+}
 // close the open hair shell at the back of the head, from the side it looked like a black hole behind the ear
 function nape(p) {
   const h = p.userData.head, m = h.children.find(q => q.isMesh && q.geometry.type === 'SphereGeometry' && q.geometry.parameters.thetaLength < 2 && q.geometry.parameters.radius > .17); if (!m) return;

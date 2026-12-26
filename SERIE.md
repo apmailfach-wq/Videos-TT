@@ -54,9 +54,9 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Er filmt. Und weiß nicht, wen.** (54 s, `bruder-video.mp4`)
-Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „24 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Mama schreibt in den Livestream: „Luca … Das ist DENNIS! Dein BRUDER!“ Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
-Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Letzter Winter“) zeigt die lachenden Brüder. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (56 s, `bruder-video.mp4`)
+Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Mama schreibt in den Livestream: „Luca … Das ist DENNIS! Dein BRUDER!“ Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
+Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
@@ -106,7 +106,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Er filmt. Und weiß nicht, wen. | 53,9 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 56,3 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -259,7 +259,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 
 - `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `src/serie/mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`, `calm`). Figuren immer über `src/serie/figuren.js` holen (`make`, `pose`). `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/gaffer/` – Folge 4: Gaffer und Zuschauer (`zuschauer(i)`), Unfallauto mit Rauch, Tragen zu viert, Livestream-Oberfläche, Uhr und Bodycam-Bild (`render.py`)
-- `src/bruder/` – Folge 4, **beste Vorlage für Spannung**: `blast(a)` Explosion (läuft auch rückwärts und in Zeitlupe), `wreckfire()`, `ringfire()`, `fuse()` brennende Benzinspur, `glass()` Scherben, Nothammer, Ruß im Gesicht, `rescue()` Ziehen zu zweit, `after()` Szene nach dem Knall; in `render.py` Uhr, Rückspulen, kaputtes Handy, `bang()`, `tick()`, `shatter()`.
+- `src/bruder/` – Folge 4, **beste Vorlage für Spannung**: `blast(a)` Explosion (läuft auch rückwärts und in Zeitlupe), `wreckfire()`, `ringfire()`, `fuse()` brennende Benzinspur, `glass()` Scherben, `stone`/`pane()` Stein und Scheibe (ganz, gesprungen, weg), `sledge()` Kinder auf dem Schlitten, Ruß im Gesicht, `rescue()` Ziehen zu zweit, `after()` Szene nach dem Knall; in `render.py` Uhr, Rückspulen, kaputtes Handy, `bang()`, `tick()`, `shatter()`.
 - `src/opa/` – zurückgestelltes Video: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)

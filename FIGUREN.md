@@ -14,7 +14,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 
 | Figur | Haare | Gesicht | Kleidung | Immer dabei |
 |---|---|---|---|---|
-| **Oma Hilde** | hellgraue Wellen, Dutt | blaue Augen, graue Brauen, Falten, rosa Lippen | lila Rollkragenpulli, dunkellila Rock, braune Schuhe | große runde dunkle Brille, Perlenkette, Perlenohrringe, Haarnadel mit roter Kugel |
+| **Oma Hilde** | hellgraue Wellen, Dutt | blaue Augen, graue Brauen, feine Falten (nicht mehr dazu, der Nutzer will sie genau so), rosa Lippen | lila Rollkragenpulli, dunkellila Rock, braune Schuhe | große runde dunkle Brille, Perlenkette, Perlenohrringe, Haarnadel mit roter Kugel |
 | **Opa Herbert** | grau, voll | grüne Augen, Falten, grauer Schnurrbart | blauer Pulli, weißer Kragen, dunkelgraue Hose | Schnurrbart |
 | **Finn** (Enkel) | rot | grüne Augen, Sommersprossen | dunkle Jacke, weißes Shirt, dunkelblaue Hose, weiße Schuhe | schwarze Cap, Schirm nach hinten |
 | **Dennis** | schwarz | graublaue Augen | oranger Rollkragenpulli, dunkelblaue Hose, schwarzer Gürtel | weiße Kopfhörer mit roten Seiten |

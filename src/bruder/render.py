@@ -183,7 +183,7 @@ def memory(im, t):
     r = np.maximum(np.abs(x / (W / 8) - .5), np.abs(y / (H / 8) - .5)) * 2
     m = Image.fromarray((np.clip((r - .8) / .2, 0, 1) ** 1.5 * 215).astype(np.uint8)).resize((W, H), Image.BICUBIC)
     im.paste((255, 250, 238), (0, 0), m)
-    ImageDraw.Draw(im).text((500, 1400), "LETZTER WINTER", font=R.font(BLK, 84), fill=WHITE, anchor="mm", stroke_width=11, stroke_fill=INK)
+    ImageDraw.Draw(im).text((500, 1400), "ALS KINDER", font=R.font(BLK, 84), fill=WHITE, anchor="mm", stroke_width=11, stroke_fill=INK)
 
 
 def cracks(im):
@@ -414,6 +414,13 @@ def sound(s):
     s.rise(BOOM, .7, 4.2)
     for q in np.arange(RUN, RUN + .7, .19):
         thump(o, q, .25)
+    clack(o, RUN + .98, .3)                                            # he grabs the stone, first blow, second blow
+    for q in np.arange(s1("g1") + .2, w("o2", "JEMAND") + .1, .436):      # Oma shakes the handle
+        s.put("door", q, .4)
+        clack(o, q, .3)
+    shatter(o, HIT - .55, .3)
+    clack(o, HIT - .55, .6)
+    thump(o, HIT - .55, .5)
     shatter(o, HIT, .8)
     s.put("boom", HIT, .5)
     for q, g in ((.05, .3), (.95, .5), (1.4, .6), (1.95, .75)):         # the jammed metal gives way step by step
@@ -438,6 +445,13 @@ def sound(s):
         s.put("ping", PHONE + q, .16)
     n2 = np.arange(len(o)) / sr                                        # the world goes quiet while they fear for him
     o *= np.interp(n2, [NO, NO + .8, MEM, MEM + .1, GRIP + .3, WAKE + .4], [1, .5, .5, .12, .12, 1])[:, None].astype(np.float32)
+    a, b = int(MEM * sr), int((HAND - .02) * sr)                        # the sledge hisses through the snow
+    x = np.arange(b - a) / sr
+    y = np.diff(np.random.default_rng(8).normal(size=b - a + 1)) * .03 * (.75 + .25 * np.sin(x * 19)) * np.minimum(1, np.minimum(x / .15, (x[-1] - x) / .4))
+    y[(x > .62) & (x < 1.)] *= .15
+    add(o, MEM, y)
+    thump(o, MEM + 1., .3)
+    s.put("whoosh", MEM + .55, .3)
     t, d = PHONE + .3, .95
     while t < MEM - .5:                                                # his heart gets slower and stops
         g = min(1, max(.35, (MEM - t) / 2.5))
