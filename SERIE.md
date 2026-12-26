@@ -54,7 +54,7 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Er filmt. Und weiß nicht, wen.** (51 s, `bruder-video.mp4`)
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (54 s, `bruder-video.mp4`)
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „24 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Mama schreibt in den Livestream: „Luca … Das ist DENNIS! Dein BRUDER!“ Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Letzter Winter“) zeigt die lachenden Brüder. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
 
@@ -106,7 +106,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Er filmt. Und weiß nicht, wen. | 50,7 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 53,9 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -123,6 +123,7 @@ Ziel: **35 bis 40 Sekunden**.
 - Nach dem Knall kurz offen lassen, ob alle leben. Dann ein echter Gefühlsmoment und ein letzter Satz, der den Zuschauer selbst trifft.
 - **Kein Witz direkt nach einem ernsten Höhepunkt.** Die Fassung mit „Sitzheizung“ und „Hast du mich GEFILMT?“ fand der Nutzer an der Stelle unpassend.
 - **Erst bangen, dann erlösen.** Nach dem Knall ein paar Sekunden Angst (Herzschlag wird langsamer, Stille, Erinnerung), bevor jemand aufwacht. Umarmungen immer mit beiden Armen von beiden Seiten: `hug()` in `src/bruder/film.js`.
+- **Hände müssen wirklich anfassen.** Der Nutzer will es so realistisch wie möglich: Finger am Griff, Körpergewicht beim Ziehen, Türen drehen am Scharnier, Augen öffnen langsam mit Blinzeln. Hilfen in `src/bruder/film.js`: `haul()`/`swing()` (Tür), `clamp()`/`regrip()` (Arme greifen).
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 
