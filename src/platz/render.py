@@ -152,13 +152,14 @@ def finish(i):
         clock(im, t)
     if t >= END:
         k = .5 + .5 * eb((t - END) / .22, 1.8)
-        chip(im, 540, 235, "HAT SIE ES", YEL, INK, 78, k, tilt=-1.5)
-        chip(im, 540, 395, "WIEDERGUTGEMACHT?", YEL, INK, 78, k, tilt=-1.5)
+        chip(im, 500, 185, "HAT SIE ES", YEL, INK, 62, k, tilt=-1.5)
+        chip(im, 500, 300, "WIEDERGUTGEMACHT?", YEL, INK, 62, k, tilt=-1.5)
+        chip(im, 500, 425, "JA ODER NEIN?", RED, WHITE, 66, k, tilt=-1.5)
     cy = 1530 if phone else 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
-        if c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
+        if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
             tw = R.font(BLK, 86).getlength(" ".join(ws))
@@ -225,6 +226,7 @@ def sound(s):
         s.put("whoosh", ZIP + .05 + .17 * i, .35)
     s.put("whoosh", RACE + .75, .9)
     s.put("boom", RACE + .1, .7)
+    o *= np.interp(n, [s0("g6") - .02, s0("g6") + .03, s1("g6") - .1, s1("g6") + .15], [1, .4, .4, 1])[:, None].astype(np.float32)   # her shout must cut through
     alarm(o, s0("m2") - .05, FL, .035)
     sad(o, s0("g7") - .1, FL)
     beep(o, FLAT, DARK - FLAT, .17)
