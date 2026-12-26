@@ -14,7 +14,7 @@ V.B = V.B.parent / "platz"
 for f in (HERE / "audio").glob("*.mp3"):                       # driver and Dennis share a voice: the driver gets a deeper one
     deep = ["-af", "aresample=44100,asetrate=40100,aresample=44100,atempo=1.0998"] if f.stem == "fahrer" else []
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, *deep, V.B / "takes" / f.name], check=True)
-V.TAKES = {"oma": "g1 g2 g3 g4 g5 g6 g7 g8", "medic": "m1 m2", "schock": "m3 m4", "fahrer": "a1", "dennis": "d1 d2 d3", "opa": "h1 h2"}
+V.TAKES = {"oma": "g1 g2 g3 g4 g5 g6 g7 g8", "medic": "m1 m3 m2 m4", "fahrer": "a1", "dennis": "d1 d2 d3", "opa": "h1 h2"}
 V.TEMPO = 1.2                                                 # same as Rettungsgasse
 V.main()
 

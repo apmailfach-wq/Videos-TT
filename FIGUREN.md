@@ -60,7 +60,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Dennis | `GpMEuRGYD0oLjmn4ptQZ` | hellgrün (150, 240, 160) | `[laughing out loud, mocking]`, `[annoyed, dismissive]` |
 | Fahrer | dieselbe wie Dennis, **9 % tiefer** | hellblau (120, 205, 255) | `[shouting, furious]` |
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
-| Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[paramedic, urgent, focused, professional]`, nicht `[desperate]` oder `[voice breaking]` |
+| Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
 
 - Zwischen zwei Sätzen `[long pause]`, damit man sie schneiden kann.
 - Betonte Wörter in GROSSBUCHSTABEN.
