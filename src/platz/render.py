@@ -1,6 +1,6 @@
-"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames3 -> platz-video.mp4
+"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames4 -> platz-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames3, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames4, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -31,7 +31,7 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames3"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames4"))
 SPEAK = {"oma": (255, 176, 240), "dennis": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
@@ -39,8 +39,8 @@ NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
 FL, HOSP, HUSH, MOVE, ZIP, RACE = (MK[k] for k in ("FL", "HOSP", "HUSH", "MOVE", "ZIP", "RACE"))
 FLAT, DARK = FL, FL + 1.0                                             # no heartbeat, black ...
-BACK = [HOSP - .6, HOSP + .1] + [HOSP + .8 + .7 * i for i in range(12)]      # ... and it comes back
-END = s1("h2") + .3
+BACK = [HOSP - .6, HOSP + .1] + [HOSP + .8 + .7 * i for i in range(14)]      # ... and it comes back
+END = s1("h2") + .22
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -148,13 +148,17 @@ def finish(i):
     phone = w("d1", "Guckt") - .08 <= t < s0("g3") - .04                # there the phone fills the picture
     if t < s0("g1"):
         title(im, t)
-    elif (t < HUSH and not phone) or s0("g6") - .1 <= t < s0("g7") - .1:
+    elif (t < s1("d2") + .1 and not phone) or s0("g6") - .1 <= t < s0("g7") - .1:
         clock(im, t)
-    if t >= END:
-        k = .5 + .5 * eb((t - END) / .22, 1.8)
-        chip(im, 500, 185, "HAT SIE ES", YEL, INK, 62, k, tilt=-1.5)
-        chip(im, 500, 300, "WIEDERGUTGEMACHT?", YEL, INK, 62, k, tilt=-1.5)
-        chip(im, 500, 425, "JA ODER NEIN?", RED, WHITE, 66, k, tilt=-1.5)
+    if t >= END:                                                       # one glance is enough to read it, one word to answer it
+        a = t - END
+        k = .6 + .4 * eb(a / .2, 1.8)
+        chip(im, 500, 205, "VERZEIHST DU", YEL, INK, 92, k, tilt=-1.5)
+        chip(im, 500, 350, "OMA?", YEL, INK, 122, k, tilt=-1.5)
+        for x, q, c, d0 in ((330, "JA", (30, 170, 84), .4), (670, "NEIN", RED, .62)):
+            if a >= d0:
+                p = 1 + .06 * max(0, math.sin((a - d0) * 7 - (0 if q == "JA" else math.pi)))
+                chip(im, x, 1490, q, c, WHITE, 104, (.6 + .4 * eb((a - d0) / .2, 1.8)) * p)
     cy = 1530 if phone else 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -237,8 +241,9 @@ def sound(s):
     s.put("boom", s0("h2") - .02, .9)
     s.put("ping", END, .5)
     pluck(o, END + .02, 233.1, .2)
-    pluck(o, END + .3, 220., .2)
-    pluck(o, END + .58, 155.6, .28)
+    for q in (.4, .62):
+        s.put("pop", END + q, .55)
+    play(o, END + .7, TOTAL)                                           # still cheeky when the film cuts back to the start
 
 
 def alarm(o, a, b, g):

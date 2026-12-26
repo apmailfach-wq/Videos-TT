@@ -15,6 +15,6 @@ L = [
     ("g7", "oma", "Herbert … diesmal hab ich dir Platz gemacht.", 3.2),
     ("h1", "opa", "Hilde … welcher Idiot stand da schon wieder?", .15),
     ("g8", "oma", "Diesmal nicht ich!", .55),
-    ("h2", "opa", "DIESMAL?!", 1.3),
+    ("h2", "opa", "DIESMAL?!", 2.75),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]

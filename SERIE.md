@@ -48,7 +48,7 @@ Pointe: Den Führerschein hat ihr die Polizei schon **letzte Woche** abgenommen.
 Oma fährt durch die Rettungsgasse und hält den Rettungswagen auf. Vorne liegt Opa.
 Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 
-**Folge 3 – Oma braucht die Rettungsgasse** (45 s, `platz-video.mp4`)
+**Folge 3 – Oma braucht die Rettungsgasse** (46 s, `platz-video.mp4`)
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
@@ -84,7 +84,8 @@ Ziel: **35 bis 40 Sekunden**.
 - [ ] Hat jeder Gegenstand einen Grund? Erkennt man ihn sofort?
 - [ ] Würde ein echter Mensch das so sagen und tun?
 - [ ] Passt Omas Satz zu ihr (ahnungslos, nicht gemein)?
-- [ ] Ist die Frage am Ende mit einem Wort zu beantworten?
+- [ ] Ist die Frage am Ende mit einem Wort zu beantworten, höchstens 3–4 Wörter lang und **mindestens 2 Sekunden** zu sehen?
+- [ ] Zeigt jedes Gesicht ein klares Gefühl (Mund, Brauen, Augen, Tränen)?
 - [ ] Kein Blut, niemand stirbt, Gefahr wird nicht als cool gezeigt.
 
 ---
@@ -94,7 +95,7 @@ Ziel: **35 bis 40 Sekunden**.
 | Folge | Länge | Stand | Aufrufe | Ø Wiedergabe | Ganz geschaut | Likes | Komm. | Geteilt | Gespeichert | Neue Follower |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
-| 3 Oma braucht die Rettungsgasse | 44,7 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
+| 3 Oma braucht die Rettungsgasse | 46,2 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
 | 4 Opa sucht den Idioten | 35,6 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -102,7 +103,7 @@ Ziel: **35 bis 40 Sekunden**.
 2. **Gespeichert wird viermal so oft wie geteilt** (81 zu 19). Zum Teilen braucht es einen Grund: „Das ist genau MEINE Oma.“
 3. **36 Kommentare sind ausbaufähig.** Die Frage am Ende noch einfacher machen, als Entscheidung: A oder B.
 
-**Ab Folge 3 fest eingeplant (Wunsch vom Nutzer):** Hook mit drei Schnitten in den ersten 2 Sekunden. Harter Schnitt direkt nach der Pointe, kein Ausklang; die Frage steht schon auf der Pointe, und das Ende springt nahtlos an den Anfang.
+**Ab Folge 3 fest eingeplant (Wunsch vom Nutzer):** Hook mit drei Schnitten in den ersten 2 Sekunden. Harter Schnitt direkt nach der Pointe, kein Ausklang; die Frage steht schon auf der Pointe, und das Ende springt nahtlos an den Anfang. Die Schlussfrage bleibt 2–2,5 Sekunden stehen (Folge 3: „Verzeihst du Oma? JA / NEIN“).
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 
@@ -229,7 +230,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/gasse/extra.js` – Rettungswagen, Dackel, Opas Auto, Geschenk, Schlüssel, Trage, Krankenzimmer, Herzmonitor
 - `src/gasse/` – Vorlage für neue Folgen: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
 
-- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
+- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`), für neue Folgen mitnehmen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/opa/` – Folge 4: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
