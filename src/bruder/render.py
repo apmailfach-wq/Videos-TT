@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, NO, MEM, HAND, GRIP, HUG, WAKE, PICK, END, POV = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY NO MEM HAND GRIP HUG WAKE PICK END POV".split())
+BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, NO, MEM, HAND, GRIP, HUG, WAKE, PICK, END, POV, PUMP = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY NO MEM HAND GRIP HUG WAKE PICK END POV PUMP".split())
 BACK = START + .75                                                    # the clock starts here
 SEC = round(BOOM - START)
 
@@ -458,12 +458,19 @@ def sound(s):
     thump(o, MEM + 1., .3)
     s.put("whoosh", MEM + .55, .3)
     t, d = PHONE + .3, .95
-    while t < MEM - .5:                                                # his heart gets slower and stops
-        g = min(1, max(.35, (MEM - t) / 2.5))
+    while t < LAY - .3:                                                # his heart gets slower and stops
+        g = min(1, max(.35, (LAY + .5 - t) / 2))
         thump(o, t, .42 * g)
         thump(o, t + .21, .27 * g)
         t += d
         d *= 1.12
+    t = LAY + .5 / PUMP                                                # every push on the chest
+    while t < NO - .05:
+        thump(o, t - .04, .5)
+        clack(o, t - .02, .05)
+        t += 1 / PUMP
+    for q, g in ((.8, .9), (.86, .7), (.93, .5)):                      # three bodies hit the road
+        thump(o, BOOM + q, g)
     sad(o, LAY - .2, HAND + .05)
     ring(o, HAND, GRIP - HAND + .2)
     t, d = GRIP, .8                                                    # one beat, then another

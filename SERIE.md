@@ -54,8 +54,8 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Er filmt. Und weiß nicht, wen.** (56 s, `bruder-video.mp4`)
-Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, Luca wirft sich über seinen Bruder.
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (58 s, `bruder-video.mp4`)
+Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, die Druckwelle reißt alle drei zu Boden. Luca macht Herzdruckmassage.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
@@ -106,7 +106,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Er filmt. Und weiß nicht, wen. | 56,3 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 58,3 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -124,7 +124,7 @@ Ziel: **35 bis 40 Sekunden**.
 - **Kein Witz direkt nach einem ernsten Höhepunkt.** Die Fassung mit „Sitzheizung“ und „Hast du mich GEFILMT?“ fand der Nutzer an der Stelle unpassend.
 - **Erst bangen, dann erlösen.** Nach dem Knall ein paar Sekunden Angst (Herzschlag wird langsamer, Stille, Erinnerung), bevor jemand aufwacht. Umarmungen immer mit beiden Armen von beiden Seiten: `hug()` in `src/bruder/film.js`.
 - **Jede Handlung braucht einen Grund.** Der Nutzer fragt nach: Warum die Scheibe, wenn die Tür aufgeht? Warum schaut Mama zu? Vor dem Bauen jede Szene mit „Warum macht er das?“ prüfen, keine Zufälle.
-- **Nichts sinkt in den Boden, Hände bleiben am Griff.** `plant()` stellt Füße fest auf die Straße, `grasp()` schließt Hände um einen Punkt, `yank()` Oma am Türgriff (alles `src/bruder/film.js`). `kreuz.py` meldet auch das (`low`, `miss`).
+- **Nichts sinkt in den Boden, Hände bleiben am Griff.** `plant()` stellt Füße fest auf die Straße, `grasp()` schließt Hände um einen Punkt, `yank()` Oma am Türgriff (alles `src/bruder/film.js`). Dort auch `tumble()` Sturz durch die Druckwelle und `cpr()` Herzdruckmassage (Hände übereinander, Brustmitte, 110 pro Minute). `kreuz.py` meldet auch das (`low`, `miss`).
 - **Arme nie kreuzen.** `hands[0]` ist die linke, `hands[1]` die rechte Hand, vom Körper aus gesehen. `frame()` in `src/bruder/film.js` meldet gekreuzte Arme, Auswertung: `python3 src/serie/kreuz.py <Bilderordner>` (muss nur die Bilderzahl zeigen).
 - **Hände müssen wirklich anfassen.** Der Nutzer will es so realistisch wie möglich: Finger am Griff, Körpergewicht beim Ziehen, Türen drehen am Scharnier, Augen öffnen langsam mit Blinzeln. Hilfen in `src/bruder/film.js`: `haul()`/`swing()` (Tür), `clamp()`/`regrip()` (Arme greifen).
 

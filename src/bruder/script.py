@@ -7,7 +7,7 @@ L = [
     ("k2", "gaffer", "Oma, du stehst im Bild!", 5.7),
     ("k4", "gaffer", "Dennis …?", 7.15),
     ("k5", "gaffer", "Ich lass dich NICHT los!", .15),
-    ("g4", "oma", "ZIEH, Junge! ZIEH!", 13.92),
+    ("g4", "oma", "ZIEH, Junge! ZIEH!", 15.92),
     ("d3", "dennis", "Du hast mich … nicht losgelassen.", .35),
     ("k6", "gaffer", "Nie wieder.", 3.15),
     ("g6", "oma", "Und IHR? Ihr habt alle nur ZUGESCHAUT.", 2.6),
