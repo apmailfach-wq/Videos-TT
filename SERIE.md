@@ -123,6 +123,7 @@ Ziel: **35 bis 40 Sekunden**.
 - Nach dem Knall kurz offen lassen, ob alle leben. Dann ein echter Gefühlsmoment und ein letzter Satz, der den Zuschauer selbst trifft.
 - **Kein Witz direkt nach einem ernsten Höhepunkt.** Die Fassung mit „Sitzheizung“ und „Hast du mich GEFILMT?“ fand der Nutzer an der Stelle unpassend.
 - **Erst bangen, dann erlösen.** Nach dem Knall ein paar Sekunden Angst (Herzschlag wird langsamer, Stille, Erinnerung), bevor jemand aufwacht. Umarmungen immer mit beiden Armen von beiden Seiten: `hug()` in `src/bruder/film.js`.
+- **Arme nie kreuzen.** `hands[0]` ist die linke, `hands[1]` die rechte Hand, vom Körper aus gesehen. `frame()` in `src/bruder/film.js` meldet gekreuzte Arme, Auswertung: `python3 src/serie/kreuz.py <Bilderordner>` (muss nur die Bilderzahl zeigen).
 - **Hände müssen wirklich anfassen.** Der Nutzer will es so realistisch wie möglich: Finger am Griff, Körpergewicht beim Ziehen, Türen drehen am Scharnier, Augen öffnen langsam mit Blinzeln. Hilfen in `src/bruder/film.js`: `haul()`/`swing()` (Tür), `clamp()`/`regrip()` (Arme greifen).
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
