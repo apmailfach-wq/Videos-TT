@@ -1,5 +1,5 @@
 // Stronger faces on top of world.js pose(): shouting and crying mouths, brows that read at phone size, running tears, wet eyes.
-// Extra keys: mw/mh mouth size, curve (-1 laugh .. 1 cry), cry 0..1, pupil size, quiver 0..1
+// Extra keys: mw/mh mouth size, curve (-1 laugh .. 1 cry), cry 0..1, pupil size, quiver 0..1, calm 1 = serious straight mouth
 import * as W from './world.js';
 const {T, M, ball} = W, V = (...a) => new T.Vector3(...a), H = 1.09;
 const skin = (s, k, d = 0) => { const x = s * (.074 + .02 * k - .012 * k * k), y = -.03 - .1 * k, q = y / H; return V(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); };
@@ -39,7 +39,7 @@ export function pose(p, o) {
   // mouth: bigger, corners up when laughing and down when crying
   const lim = (v, a) => v < a * .7 ? v : a * .7 + a * .3 * Math.tanh((v - a * .7) / (a * .3)), X = u.open.scale.x, Y = u.open.scale.y, sx = lim(X * 1.2 * (o.mw || 1), .06) / X, sy = lim(Y * 1.3 * (o.mh || 1), .05) / Y; for (const k of ['open', 'lips']) { u[k].scale.x *= sx * (k === 'open' ? .93 : 1); u[k].scale.y *= sy * (k === 'open' ? .9 : 1); const a = u[k].geometry.attributes.position, b = m[k]; for (let i = 0; i < a.count; i++) a.array[i * 3 + 1] = b[i * 3 + 1] - (c > 0 ? c * .3 : c * .6) * (b[i * 3] ** 2 - .35); a.needsUpdate = true; }
   u.mouth.position.set(qv * .0022, -.088 + .006 * Math.min(1, o.mouth || 0) + qv * .0012, -.136); u.mouth.rotation.z = qv * .05;
-  const w = 1.25 + .2 * cry; u.frown.scale.set(w, w, 1); u.frown.position.y = -.031 * w + .004; const g = o.grin || 1.25; u.smile.scale.set(g, 1.25, 1); u.smile.position.y = .034 * 1.25;
+  const w = 1.25 + .2 * cry; u.frown.scale.set(w, w, 1); u.frown.position.y = -.031 * w + .004; if (o.calm) { u.frown.scale.set(.85, .35, 1); u.frown.position.y = -.006; } const g = o.grin || 1.25; u.smile.scale.set(g, 1.25, 1); u.smile.position.y = .034 * 1.25;
   // brows
   const br = Math.max(-2, Math.min(2, o.brow || 0)), oma = u.who === 'oma', U = Math.max(0, Math.min(1.3, o.browUp || 0)); u.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = s * br * (oma ? -.13 : -.19); b.position.y = (oma ? .1035 : u.who === 'opa' ? .078 : .084) + .005 * U; b.position.z = oma ? .0095 + .003 * U : -.0015; b.scale.set(oma ? 1.02 : 1.08, oma ? .95 : 1.1, 1); });
   // eyes

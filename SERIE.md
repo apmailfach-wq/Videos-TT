@@ -1,6 +1,7 @@
 # OMA HILDE – die Serien-Datei
 
-Alles, was wir für neue Folgen brauchen: Figuren, Ablauf, Ideen, Zahlen, Technik.
+Alles, was wir für neue Folgen brauchen: Ablauf, Ideen, Zahlen, Technik.
+**Aussehen, Stimmen und Tempo stehen fest in `FIGUREN.md`.**
 Stand: 26. Dezember 2026
 
 **So startest du eine neue Folge.** Schreib einfach:
@@ -29,7 +30,7 @@ Erst lacht man, dann wird man wütend, dann tut sie einem leid, und am Ende komm
 | **Opa Herbert** | ruhig, trocken, liebt Hilde. Bekommt die letzte Pointe. | grauer Schnurrbart, graue Haare | „Hilde … welcher Idiot …?“ |
 | **Der Dackel** | sagt nichts, schaut nur. Gut für kleine Lacher. | braun, sitzt vorne im Auto | – |
 | **Der Polizist** | höflich, kennt Oma leider schon. | Autobahnpolizei-Uniform | „Ihren Führerschein, bitte.“ |
-| **Die Sanitäter** | ernst, schnell, menschlich. | rote Kleidung, gelbe Weste „RETTUNG“ | „Kein Puls!“ |
+| **Die Sanitäter** | Profis: ernst, schnell, ruhig. Weinen nie. | rote Kleidung, gelbe Weste „RETTUNG“ | „Kein Puls!“ |
 | **Dennis** | jung, schnelles Auto, große Klappe. | schwarze Haare, oranger Pulli, weiße Kopfhörer, rotes Auto HH DE 77 (3D ab Folge 3) | „Bro, entspann dich.“ |
 
 **Autos:** Oma fährt den dunkelgrauen BMW mit Kennzeichen **OMA 1**, Opa das blaue Auto mit **OPA 1**.
@@ -230,7 +231,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/gasse/extra.js` – Rettungswagen, Dackel, Opas Auto, Geschenk, Schlüssel, Trage, Krankenzimmer, Herzmonitor
 - `src/gasse/` – Vorlage für neue Folgen: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
 
-- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`), für neue Folgen mitnehmen. `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
+- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `src/serie/mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`, `calm`). Figuren immer über `src/serie/figuren.js` holen (`make`, `pose`). `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/opa/` – Folge 4: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
