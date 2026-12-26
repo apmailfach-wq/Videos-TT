@@ -322,6 +322,14 @@ def tick(o, t, g):
     add(o, t, (np.sin(2 * np.pi * 2100 * x) + .6 * np.sin(2 * np.pi * 3300 * x)) * np.exp(-x / .008) * g)
 
 
+def creak(o, t, d, g):
+    """bending sheet metal"""
+    x = np.arange(int(d * film.SR)) / film.SR
+    f = 210 + 260 * (x / d) ** 2 + 22 * np.sin(2 * np.pi * 9 * x)
+    ph = 2 * np.pi * np.cumsum(f) / film.SR
+    add(o, t, np.tanh(3 * np.sin(ph) + 1.6 * np.sin(2.76 * ph)) * (.55 + .45 * np.sin(2 * np.pi * 31 * x)) * np.minimum(1, np.minimum(x / .05, (d - x) / .06)) * g)
+
+
 def shatter(o, t, g):
     r = np.random.default_rng(9)
     x = np.arange(int(.5 * film.SR)) / film.SR
@@ -408,6 +416,11 @@ def sound(s):
         thump(o, q, .25)
     shatter(o, HIT, .8)
     s.put("boom", HIT, .5)
+    for q, g in ((.05, .3), (.95, .5), (1.4, .6), (1.95, .75)):         # the jammed metal gives way step by step
+        s.put("door", HIT + .34 + q, g)
+        clack(o, HIT + .36 + q, g * .6)
+    creak(o, HIT + 1.2, .5, .1)
+    creak(o, HIT + 2.15, .42, .14)
     s.put("door", DOOR, .9)
     s.put("boom", DOOR, .7)
     for q in np.arange(FLEE, s0("k5"), .11):

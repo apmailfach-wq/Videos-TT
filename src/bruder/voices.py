@@ -17,7 +17,7 @@ NEW = {  # line: take, words with start and end in the take
     "k4": ("gaffer", [("Dennis", .08, .66)]),
     "k5": ("gaffer", [("Ich", 3.04, 3.2), ("lass", 3.28, 3.44), ("dich", 3.52, 3.76), ("NICHT", 3.84, 4.16), ("los", 4.24, 4.9)]),
     "k6": ("gaffer2", [("Nie", 1.2, 1.28), ("wieder", 1.36, 2.1)]),
-    "d3": ("dennis2", [("Du", .24, .32), ("hast", .4, .64), ("mich …", .72, 1.28), ("nicht", 1.41, 1.68), ("losgelassen", 1.76, 2.7)]),
+    "d3": ("dennis3", [("Du", .12, .28), ("hast", .3, .54), ("mich …", .56, .95), ("nicht", 1.38, 1.66), ("losgelassen", 1.7, 2.52)]),
 }
 NEW["h1"] = NEW["g4"]
 OLD = json.load(open(H / "audio" / "words.json"))
