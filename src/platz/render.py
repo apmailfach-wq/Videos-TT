@@ -1,6 +1,6 @@
-"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames5 -> platz-video.mp4
+"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames6 -> platz-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames5, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames6, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -31,7 +31,7 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames5"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames6"))
 SPEAK = {"oma": (255, 176, 240), "dennis": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
