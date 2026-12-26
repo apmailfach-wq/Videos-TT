@@ -5,7 +5,7 @@ Alles, was wir für neue Folgen brauchen: Ablauf, Ideen, Zahlen, Technik.
 Stand: 26. Dezember 2026
 
 **So startest du eine neue Folge.** Schreib einfach:
-> Lies SERIE.md und mach Folge 5.
+> Lies SERIE.md und mach Folge 4.
 
 Oder mit eigener Idee:
 > Lies SERIE.md. Neue Folge: Oma … Schreib mir zuerst das Drehbuch.
@@ -53,9 +53,8 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Opa sucht den Idioten** (36 s, `opa-video.mp4`)
-Opa hängt ein Plakat GESUCHT auf, darauf ist Oma. Die Polizei bringt Geschenk und Schlüssel, Oma gesteht.
-Pointe: Opa wusste es längst und hat das Plakat selbst gemalt. Im Geschenk: eine Monatskarte für den Bus. „Darf ich den auch mal fahren?“ – „NEIN!“
+**Zurückgestellt – Opa sucht den Idioten** (36 s, `opa-video.mp4`, fertig, **nicht posten**)
+Grund: Nach Folge 3 weiß Opa schon Bescheid, es fehlen Gefahr und Autobahn, Witz und Frage wiederholen sich. Die Monatskarte für den Bus kennt der Zuschauer deshalb noch nicht.
 
 **Noch offen, damit können wir weitererzählen:**
 - Oma hat jetzt die **Monatskarte** und will den Bus selbst fahren.
@@ -97,7 +96,7 @@ Ziel: **35 bis 40 Sekunden**.
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
-| 4 Opa sucht den Idioten | 35,6 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
+| Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
 1. **Der Schock kommt etwas spät.** Im Schnitt wird 20,6 Sekunden geschaut, „Das ist Opas Auto“ kommt erst ab Sekunde 19,5. Viele sind da vermutlich schon weg. Deshalb nächstes Mal: Schock bei 15–18 s, Video 35–40 s.
@@ -112,8 +111,28 @@ Ziel: **35 bis 40 Sekunden**.
 
 ## 6. Nächste Folgen, fertig ausgedacht
 
-### Folge 5 – „Oma fährt Bus“ ⭐ als Nächstes
-*Beginnt mit der Monatskarte aus Folge 4.*
+### Folge 4 – „Alle filmen. Keiner hilft.“ ⭐ als Nächstes
+*Das Drehbuch kennt der Nutzer schon und findet es interessant. Etwa 45 s. Dennis lachte in Folge 3 über Omas Video, jetzt wird er selbst gefilmt, und sie rettet ihn.*
+
+| Zeit | Bild | Text |
+|---|---|---|
+| 0–3 s | Dennis' rotes Auto qualmt, er ist eingeklemmt. Ringsum nur Handys. Titel: ALLE FILMEN. KEINER HILFT. | Oma: „Warum hilft denn KEINER?!“ |
+| 3–9 s | Ein Gaffer drängt sich vor, die Uhr läuft. | Gaffer: „Leute, ich bin LIVE! 5.000 Zuschauer!“ |
+| 9–15 s | Oma rennt zum Auto, er steht im Weg. | Oma: „Weg da!“ Gaffer: „Oma, du stehst im Bild!“ |
+| 15–19 s | **Schock:** Kommentar im Livestream von „Dennis' Mama“, nur als Text im Bild. Musik aus. | „Das ist mein Sohn. Bitte hilf ihm.“ |
+| 19–27 s | Das Handy sinkt. Er hilft, dann alle. Sie ziehen Dennis heraus. | Gaffer: „Handys WEG! Helft mit!“ |
+| 27–36 s | Oma hält Dennis' Hand, er öffnet die Augen. | Dennis: „Sie sind doch … die blöde Oma.“ Oma: „Ja. Die bin ich.“ |
+| 36–45 s | Einer filmt immer noch. Der Polizist tippt ihm auf die Schulter. | Polizist: „Lächeln. Jetzt sind SIE im Bild.“ |
+
+- **Frage:** HANDY WEG FÜR GAFFER? JA / NEIN (mindestens 2 s, harter Schnitt)
+- **Logik:** Herausziehen nur, weil das Auto qualmt und zu brennen droht, das muss man sehen. Kein Blut.
+- **Fakt:** Hilflose Menschen zu filmen, kann nach § 201a StGB bis zu 2 Jahre Haft oder eine Geldstrafe bringen.
+- **Vorhanden:** `src/platz/` (Autobahn, rotes Auto HH DE 77, Rettungswagen, Handy mit Bild), `wreck()` und `smoke()` in `src/gasse/extra.js`, Figuren aus `figuren.js`
+- **Neu zu bauen:** Gaffer (feste neue Figur, auch in `FIGUREN.md` und `figuren.js` eintragen), Zuschauer mit Handys, Livestream-Oberfläche
+- **Stimmen:** Dennis und Polizist haben dieselbe Stimme, der Polizist bekommt die tiefere Fassung. Für den Gaffer eine eigene Stimme suchen. Grob 500 bis 600 Credits.
+
+### Folge 5 – „Oma fährt Bus“
+*Die Monatskarte vorher kurz erklären, sie kam nur im zurückgestellten Video vor.*
 
 - **Titel im Bild:** DER BUSFAHRER IST OHNMÄCHTIG!
 - **Hook:** Voller Bus, der Fahrer kippt zur Seite. Alle schreien. Oma steht auf: „Na endlich, ich darf wieder fahren!“
@@ -122,19 +141,6 @@ Ziel: **35 bis 40 Sekunden**.
 - **Pointe:** Der Fahrgast in der letzten Reihe steht auf. Es ist der Polizist: „Guten Tag, Hilde. Ihren Führerschein, bitte.“
 - **Frage:** STRAFE ODER ORDEN?
 - **Neu zu bauen:** Bus innen und außen, Schulkinder, Zebrastreifen
-
-### Folge 6 – „Der Gaffer“
-*Gleiches Muster wie Folge 2, aber mit einer neuen Figur.*
-
-- **Titel im Bild:** ER FILMT, STATT ZU HELFEN
-- **Hook:** Unfall, Rauch. Dennis hält sein Handy hoch: „Leute, ich bin LIVE!“
-- **Wut:** Oma ruft: „Hilf doch mal mit!“ Dennis: „Gleich, ich hab grad 5.000 Zuschauer!“
-- **Schock:** Ein Kommentar erscheint im Livestream, von **Mama**: „Dennis … das ist Papas Auto.“
-- **Gefühl:** Das Handy fällt, das Live läuft weiter und filmt nur noch den Himmel. Man hört ihn: „Papa? PAPA!“
-- **Ende:** Der Vater lebt. Oma hatte seine Hand gehalten, die ganze Zeit.
-- **Frage:** HANDY WEG ODER FÜHRERSCHEIN WEG?
-- **Fakt:** Hilflose Menschen zu filmen, kann nach § 201a StGB bis zu 2 Jahre Haft oder eine Geldstrafe bringen.
-- **Neu zu bauen:** Livestream-Oberfläche (Dennis und das Handy mit Bild gibt es ab Folge 3)
 
 ### Folge 7 – „Der falsche Enkel“
 *Zum Teilen gemacht: Das schicken Leute an ihre eigene Oma.*
@@ -145,7 +151,7 @@ Ziel: **35 bis 40 Sekunden**.
 - **Schock:** Der Abholer reißt die Tasche auf. Drin: Kuchen und ein Zettel: „Hinter dir.“
 - **Pointe:** Der Polizist: „Guten Abend.“ Oma: „DEN hab ICH angerufen, junger Mann.“
 - **Frage:** WEM MUSST DU DAS SCHICKEN?
-- **Neu zu bauen:** Haustür, Telefon, Betrüger (Wohnzimmer gibt es ab Folge 4)
+- **Neu zu bauen:** Haustür, Telefon, Betrüger (Wohnzimmer gibt es in `src/opa/`)
 
 ### Folge 8 – „Opa gegen den Drängler“
 *Erst wütend auf den Drängler, dann schämt man sich.*
@@ -229,16 +235,16 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 **Dateien**
 - `src/geist/world.js` – gemeinsame Welt: Figuren `person()`, `pose()`, `bmw()`, `car()`, `police()`, `lorry()`, `cabin()`, `motorway()`, `sky()`
 - `src/gasse/extra.js` – Rettungswagen, Dackel, Opas Auto, Geschenk, Schlüssel, Trage, Krankenzimmer, Herzmonitor
-- `src/gasse/` – Vorlage für neue Folgen: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
+- `src/gasse/` – Folge 2: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
 
 - `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `src/serie/mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`, `calm`). Figuren immer über `src/serie/figuren.js` holen (`make`, `pose`). `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
-- `src/opa/` – Folge 4: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
+- `src/opa/` – zurückgestelltes Video: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
 - Innenräume: Kamera schaut nach +z, dann ist +x im Bild **links**
 
 **Neue Folge bauen**
-1. `src/gasse` nach `src/<folge>` kopieren. Den Namen `gasse` in `voices.py`, `data.py`, `render.py` und den Namen der Ausgabedatei ändern. `shoot.mjs` sucht fehlende Module in `../geist`; `extra.js` liegt in der Kopie.
+1. `src/platz` nach `src/<folge>` kopieren. Den Namen `platz` in `voices.py`, `data.py`, `render.py` und den Namen der Ausgabedatei ändern. `shoot.mjs` sucht fehlende Module in `../geist`; auch in `../gasse` und `../serie`.
 2. Drehbuch in `script.py`, dem Nutzer zeigen, erst dann Stimmen aufnehmen.
 3. `python3 voices.py && python3 data.py` (Tempo 1.2).
 4. Vorschau: `src/serie/vorschau.sh <folge> 0.5,3,8 [Spalten] [Breite]`
@@ -257,4 +263,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.

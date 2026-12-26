@@ -2,6 +2,6 @@
 
 - TikTok-Serie „Oma Hilde“: zuerst `SERIE.md` lesen (Figuren, Ablauf, Ideen, Zahlen, Technik). Nach jeder Folge dort Abschnitt 3 und 5 ergänzen.
 - Aussehen, Stimmen, Stimm- und Videotempo der Figuren sind fest: `FIGUREN.md`. Figuren im Code nur über `src/serie/figuren.js` holen.
-- Vorlage für neue Folgen ist `src/gasse/`. Ältere Videos: `README.md`.
+- Vorlage für neue Folgen ist `src/platz/`. Ältere Videos: `README.md`.
 - Auf Deutsch antworten, kurz. Erst das Drehbuch zeigen, dann Stimmen aufnehmen; sparsam mit ElevenLabs-Credits.
 - Jedes Video vor dem Schicken prüfen und die Bilder ansehen: Alles muss natürlich aussehen und logisch sein.
