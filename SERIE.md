@@ -48,8 +48,8 @@ Pointe: Den Führerschein hat ihr die Polizei schon **letzte Woche** abgenommen.
 Oma fährt durch die Rettungsgasse und hält den Rettungswagen auf. Vorne liegt Opa.
 Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 
-**Folge 3 – Oma braucht die Rettungsgasse** (46 s, `platz-video.mp4`)
-Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei.
+**Folge 3 – Oma braucht die Rettungsgasse** (51 s, `platz-video.mp4`)
+Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
 **Folge 4 – Opa sucht den Idioten** (36 s, `opa-video.mp4`)
@@ -95,7 +95,7 @@ Ziel: **35 bis 40 Sekunden**.
 | Folge | Länge | Stand | Aufrufe | Ø Wiedergabe | Ganz geschaut | Likes | Komm. | Geteilt | Gespeichert | Neue Follower |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
-| 3 Oma braucht die Rettungsgasse | 46,2 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
+| 3 Oma braucht die Rettungsgasse | 50,6 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
 | 4 Opa sucht den Idioten | 35,6 s | noch nicht gepostet, Schock bei 15 s | | | | | | | | |
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
@@ -230,7 +230,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/gasse/extra.js` – Rettungswagen, Dackel, Opas Auto, Geschenk, Schlüssel, Trage, Krankenzimmer, Herzmonitor
 - `src/gasse/` – Vorlage für neue Folgen: `script.py` (Text), `voices.py`, `data.py`, `film.js` (Einstellungen), `render.py` (Untertitel, Musik, Geräusche)
 
-- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`), für neue Folgen mitnehmen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
+- `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`), für neue Folgen mitnehmen. `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/opa/` – Folge 4: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
@@ -256,4 +256,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 540, Folge 4 rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 600, Folge 4 rund 350. Musik und Geräusche werden selbst programmiert.

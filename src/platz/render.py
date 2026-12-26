@@ -1,6 +1,6 @@
-"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames4 -> platz-video.mp4
+"""Put captions, clock, heart monitor and sound on the 3D frames of build/platz/frames5 -> platz-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames4, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/platz/frames5, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -31,13 +31,13 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames4"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames5"))
 SPEAK = {"oma": (255, 176, 240), "dennis": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-FL, HOSP, HUSH, MOVE, ZIP, RACE = (MK[k] for k in ("FL", "HOSP", "HUSH", "MOVE", "ZIP", "RACE"))
+FL, HOSP, HUSH, MOVE, ZIP, RACE, ZAP1, ZAP2 = (MK[k] for k in ("FL", "HOSP", "HUSH", "MOVE", "ZIP", "RACE", "ZAP1", "ZAP2"))
 FLAT, DARK = FL, FL + 1.0                                             # no heartbeat, black ...
 BACK = [HOSP - .6, HOSP + .1] + [HOSP + .8 + .7 * i for i in range(14)]      # ... and it comes back
 END = s1("h2") + .22
@@ -73,7 +73,7 @@ def title(im, t):
 
 def clock(im, t):
     """how long Opa's heart has been standing still"""
-    v = np.interp(t, [s0("g1"), HUSH, s0("g6"), FL], [41, 115, 120, 143])
+    v = np.interp(t, [s0("g1"), HUSH, s0("g6"), FL], [41, 115, 120, 155])
     late = t > HUSH
     b = 1 + .05 * max(0, math.sin(t * 9))
     chip(im, 540, 205, "OPA OHNE PULS", RED, WHITE, 46, 1)
@@ -128,7 +128,7 @@ def grade(im, t):
         im = im.point([int(v * 255) for c in (np.clip(x * b, 0, 1) for b in (1., .95, .86)) for v in c])
         a = min(1, (t - HOSP) / .35)
         return ImageChops.multiply(im, Image.new("RGB", (W, H), (int(255 * a),) * 3)) if a < 1 else im
-    k = float(np.interp(t, [HUSH - .2, HUSH + .4, MOVE, s0("g6"), s0("m2") - .1, s0("m2") + .3], [0, 1, 1, 0, 0, .9]))
+    k = float(np.interp(t, [HUSH - .2, HUSH + .4, MOVE, s0("g6"), s0("m3") - .1, s0("m3") + .3], [0, 1, 1, 0, 0, .8]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .42 * k)
@@ -145,10 +145,14 @@ def finish(i):
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 195) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .28)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(im, t), vig())
+    for z in (ZAP1, ZAP2):                                             # one white flash per shock
+        a = t - z
+        if -.01 <= a < .2:
+            im = Image.blend(im, Image.new("RGB", (W, H), (226, 242, 255)), .82 * (1 - max(0, a) / .2) ** 1.5)
     phone = w("d1", "Guckt") - .08 <= t < s0("g3") - .04                # there the phone fills the picture
     if t < s0("g1"):
         title(im, t)
-    elif (t < s1("d2") + .1 and not phone) or s0("g6") - .1 <= t < s0("g7") - .1:
+    elif (t < s1("d2") + .1 and not phone) or s0("g6") - .1 <= t < s0("g7") - .1 or s0("m4") - .1 <= t < FL:
         clock(im, t)
     if t >= END:                                                       # one glance is enough to read it, one word to answer it
         a = t - END
@@ -223,16 +227,25 @@ def sound(s):
     s.put("screech", MOVE + .05, .1)
     s.rise(s0("g6"), .4, 1.)
     s.put("boom", s0("g6"), 1.)
-    epic(o, s0("g6"), s0("m2") - .05)                                   # goose bumps
-    pulse(o, s0("g6"), s0("m2") - .05)
-    martin(o, ZIP, s0("m2") + .1, True)
+    epic(o, s0("g6"), s0("m3") - .05)                                   # goose bumps
+    pulse(o, s0("g6"), s0("m3") - .05)
+    martin(o, ZIP, s0("m3") + .1, True)
     for i in range(4):
         s.put("whoosh", ZIP + .05 + .17 * i, .35)
     s.put("whoosh", RACE + .75, .9)
     s.put("boom", RACE + .1, .7)
     o *= np.interp(n, [s0("g6") - .02, s0("g6") + .03, s1("g6") - .1, s1("g6") + .15], [1, .4, .4, 1])[:, None].astype(np.float32)   # her shout must cut through
-    alarm(o, s0("m2") - .05, FL, .035)
-    sad(o, s0("g7") - .1, FL)
+    alarm(o, s0("m3") - .05, ZAP2 - .1, .035)
+    s.put("boom", s0("m3") - .06, .5)
+    for z, a, g in ((ZAP1, s0("m3"), 1.), (ZAP2, s0("m4"), 1.25)):
+        charge(o, a - .25, z - .03)
+        zap(o, z, g)
+        s.put("boom", z, g)
+    sad(o, s0("m2") - .1, s0("m4") - .1)
+    t = s0("m4") - .1
+    while t < ZAP2 - .3:                                               # his last chance: the pulse races
+        thump(o, t, .42)
+        t += .3
     beep(o, FLAT, DARK - FLAT, .17)
     for i, b in enumerate(BACK):
         if b < TOTAL - .2:
@@ -244,6 +257,28 @@ def sound(s):
     for q in (.4, .62):
         s.put("pop", END + q, .55)
     play(o, END + .7, TOTAL)                                           # still cheeky when the film cuts back to the start
+
+
+def charge(o, a, b):
+    """defibrillator loads: a whine that climbs, then two beeps"""
+    n = b - a
+    x = np.arange(int(n * film.SR)) / film.SR
+    f = 320 * (7.5 ** (x / n))
+    ph = 2 * np.pi * np.cumsum(f) / film.SR
+    add(o, a, (np.sin(ph) + .35 * np.sin(2 * ph)) * np.minimum(1, np.minimum(x / .1, (n - x) / .02)) * (.02 + .045 * x / n))
+    for q in (.42, .28):
+        beep(o, b - q, .08, .08)
+
+
+def zap(o, t, g):
+    """electric crack, mains hum, body falls back on the stretcher"""
+    r = np.random.default_rng(5)
+    x = np.arange(int(.42 * film.SR)) / film.SR
+    c = r.uniform(-1, 1, len(x)) * (np.exp(-x / .03) + .4 * (r.uniform(0, 1, len(x) // 240 + 1).repeat(240)[:len(x)] > .55) * np.exp(-x / .13))
+    h = np.sign(np.sin(2 * np.pi * 100 * x)) * np.exp(-x / .12) * .5
+    add(o, t, (c + h) * .5 * g)
+    thump(o, t + .3, .9 * g)
+    thump(o, t + .36, .5 * g)
 
 
 def alarm(o, a, b, g):
