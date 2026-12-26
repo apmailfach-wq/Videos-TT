@@ -1,6 +1,6 @@
-"""Put title, captions, flashback, music and sound on the 3D frames of build/opa/frames3 -> opa-video.mp4
+"""Put title, captions, flashback, music and sound on the 3D frames of build/opa/frames4 -> opa-video.mp4
 
-python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/opa/frames3, then python3 render.py
+python3 voices.py && python3 data.py, then four times: node shoot.mjs <0..3> 4 30 ../../build/opa/frames4, then python3 render.py
 THREE_DIR must point to the npm package "three".
 """
 import json
@@ -16,6 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 os.environ["VOICE_DIR"] = "opa"
+os.environ["MUSIC"] = "1.0"                                          # see FIGUREN.md
 os.environ["SCRIPT_DIR"] = str(HERE)
 sys.path[:0] = [str(HERE.parent / "calvin")]
 from stage import BLK, R, TOTAL, YEL, H, W, eb, at as w, s0  # noqa: E402
@@ -30,7 +31,7 @@ def s1(k):
     return _D["off"][k] + _D["dur"][k]
 
 
-FR = Path(os.environ.get("FRAMES", R.BUILD / "frames3"))
+FR = Path(os.environ.get("FRAMES", R.BUILD / "frames4"))
 SPEAK = {"oma": (255, 176, 240), "finn": (150, 240, 160), "opa": (255, 206, 120), "cop": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()

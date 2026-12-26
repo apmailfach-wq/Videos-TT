@@ -17,7 +17,7 @@ V.B = V.B.parent / "opa"
 for f in (HERE / "audio").glob("*.mp3"):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, V.B / "takes" / f.name], check=True)
 V.TAKES = {"opa": "h1 h2 h3 h4 n1", "oma": "g1 g2 g3 g4", "finn": "f1 nf", "cop": "p1 nc"}
-V.TEMPO = 1.15
+V.TEMPO = 1.2                                                 # same for all episodes, see FIGUREN.md
 V.SCENES = SCENES + CHORUS
 V.main()
 T = json.load(open(V.B / "timings.json"))

@@ -119,4 +119,6 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 - Ruhiger, ernster Mund: `calm: 1`. Tränen: `cry` 0 bis 1.
 - `V.TEMPO = 1.2` in `voices.py`. Tiefere Stimme vom Fahrer: siehe `src/platz/voices.py`.
 - Nach jeder Änderung an einer Figur das Bild neu machen und ansehen: `THREE_DIR=… node src/serie/figuren-bild.mjs figuren.png`
-- Folge 1, 2 und 4 wurden vor dieser Datei gebaut und haben noch die alten Gesichter und Hände (Folge 1 auch langsamere Stimmen, Folge 4 Tempo 1,15).
+- Folge 3 und 4 sind auf diesem Stand. Folge 1 und 2 wurden vorher gebaut und haben noch die alten Gesichter und Hände (Folge 1 auch langsamere Stimmen).
+- Finn ohne Cap: `userData.cap.visible = false`, die Haare darunter erscheinen von selbst.
+- Fertige Handhaltungen in `src/opa/film.js`: `CLASP()` Hände vor dem Bauch, `HIPS` Fäuste in die Hüften, `SIDES` Kiste an den Seiten halten. In `src/platz/film.js`: `FOLD()` gefaltet, `hold` Händchen halten.

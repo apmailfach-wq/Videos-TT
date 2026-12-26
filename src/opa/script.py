@@ -10,7 +10,7 @@ L = [
     ("h3", "opa", "Ich weiß. Das hast du an meinem Bett geflüstert. Jede Nacht.", .5),
     ("h4", "opa", "Das Plakat hab ICH gemalt!", 3.1),
     ("g4", "oma", "Darf ich den auch mal fahren?", .12),
-    ("n1", "opa", "NEIN!", .75),
+    ("n1", "opa", "NEIN!", 1.75),
 ]
 X = [("nf", "finn", "NEIN!", 0.), ("nc", "cop", "NEIN!", 0.)]                 # shouted together with n1
 SCENES, CHORUS = ([dict(key=k, who=w, text=t, gap=g) for k, w, t, g in q] for q in (L, X))
