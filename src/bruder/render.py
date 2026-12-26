@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, WAKE, PICK, END, POV = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY WAKE PICK END POV".split())
+BLAST0, REW, START, HUSH, MAMA, REV, SEE, DROP, RUN, HIT, DOOR, FLEE, FREE, BOOM, PHONE, LAY, NO, MEM, HAND, GRIP, HUG, WAKE, PICK, END, POV = (MK[k] for k in "BLAST0 REW START HUSH MAMA REV SEE DROP RUN HIT DOOR FLEE FREE BOOM PHONE LAY NO MEM HAND GRIP HUG WAKE PICK END POV".split())
 BACK = START + .75                                                    # the clock starts here
 SEC = round(BOOM - START)
 
@@ -177,6 +177,15 @@ def live(im, t, shock, ground=False):
         im.paste(g, (int(505 - g.width / 2), int(1265 - g.height / 2)), g)
 
 
+def memory(im, t):
+    """edges fade to white like an old photo"""
+    y, x = np.mgrid[0:H // 8, 0:W // 8]
+    r = np.maximum(np.abs(x / (W / 8) - .5), np.abs(y / (H / 8) - .5)) * 2
+    m = Image.fromarray((np.clip((r - .8) / .2, 0, 1) ** 1.5 * 215).astype(np.uint8)).resize((W, H), Image.BICUBIC)
+    im.paste((255, 250, 238), (0, 0), m)
+    ImageDraw.Draw(im).text((500, 1400), "LETZTER WINTER", font=R.font(BLK, 84), fill=WHITE, anchor="mm", stroke_width=11, stroke_fill=INK)
+
+
 def cracks(im):
     """the phone lies on its back with a broken screen"""
     m = Image.new("L", (W, H), 0)
@@ -204,16 +213,19 @@ def cracks(im):
 def grade(im, t):
     """cold when she writes, hotter towards the bang, white flash"""
     x = np.arange(256) / 255
-    v = float(np.interp(t, [HIT, BOOM, BOOM + .01, PHONE - .01, PHONE, LAY, WAKE, WAKE + .5], [0, .9, 1, 1, 0, .2, .2, .6]))
+    v = float(np.interp(t, [HIT, BOOM, BOOM + .01, PHONE - .01, PHONE, LAY, MEM - .01, MEM, HAND - .01, HAND, GRIP, WAKE], [0, .9, 1, 1, 0, .2, .2, .3, .3, 0, 0, .6]))
     if t < BLAST0:
         v = 1
     if v > .01:
         im = im.point([int(q * 255) for c in (np.clip(x * b, 0, 1) ** g for b, g in ((1 + .06 * v, 1), (1 - .04 * v, 1 + .05 * v), (1 - .2 * v, 1 + .1 * v))) for q in c])
-    k = float(np.interp(t, [MAMA, MAMA + .3, DROP + .2, RUN, PHONE - .01, PHONE, LAY + .5, WAKE, PICK - .01, PICK], [0, 1, 1, 0, 0, .7, .7, 0, 0, .45]))
+    k = float(np.interp(t, [MAMA, MAMA + .3, DROP + .2, RUN, PHONE - .01, PHONE, LAY + .5, NO, NO + .8, MEM - .01, MEM, HAND - .01, HAND, GRIP + .3, GRIP + 1., PICK - .01, PICK], [0, 1, 1, 0, 0, .7, .7, .7, 1, 1, 0, 0, 1, 1, 0, 0, .45]))
     if k > .01:
         im = Image.blend(im, im.convert("L").convert("RGB"), .42 * k)
         f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.4, .33, .18)]
         im = im.point([int(v * 255) for c in f for v in c])
+    for b in (MEM, HAND):                                              # soft flash into the memory and back
+        if b - .1 <= t < b + .3:
+            im = Image.blend(im, Image.new("RGB", im.size, (255, 250, 238)), .85 * (1 - (t - b) / .3 if t >= b else 1 + (t - b) / .1))
     for b in (BLAST0, BOOM):
         a = t - b
         if -.001 <= a < .35 and not (b == BLAST0 and t > REW):
@@ -240,6 +252,8 @@ def finish(i):
     elif PHONE <= t < LAY:
         live(im, t, False, True)
         cracks(im)
+    elif MEM <= t < HAND:
+        memory(im, t)
     elif t >= PICK:
         if t < END:
             live(im, t, False, True)
@@ -409,13 +423,25 @@ def sound(s):
     fire(o, PHONE, TOTAL, .55)
     for q in (.1, .45, .85, 1.25):
         s.put("ping", PHONE + q, .16)
-    t = PHONE + .3
-    while t < WAKE:
-        thump(o, t, .34)
-        thump(o, t + .21, .21)
-        t += 1.
-    sad(o, LAY - .2, WAKE + .1)
-    warm(o, WAKE, PICK - .15)
+    n2 = np.arange(len(o)) / sr                                        # the world goes quiet while they fear for him
+    o *= np.interp(n2, [NO, NO + .8, MEM, MEM + .1, GRIP + .3, WAKE + .4], [1, .5, .5, .12, .12, 1])[:, None].astype(np.float32)
+    t, d = PHONE + .3, .95
+    while t < MEM - .5:                                                # his heart gets slower and stops
+        g = min(1, max(.35, (MEM - t) / 2.5))
+        thump(o, t, .42 * g)
+        thump(o, t + .21, .27 * g)
+        t += d
+        d *= 1.12
+    sad(o, LAY - .2, HAND + .05)
+    ring(o, HAND, GRIP - HAND + .2)
+    t, d = GRIP, .8                                                    # one beat, then another
+    while t < WAKE + 1.4:
+        thump(o, t, .62)
+        thump(o, t + .19, .4)
+        t += d
+    warm(o, GRIP + .25, PICK - .15)
+    s.put("whoosh", HUG + .02, .35)
+    thump(o, HUG + .5, .45)
     # the phone is lifted from the asphalt, then nothing but fire and her voice
     clack(o, PICK + .28, .25)
     s.put("whoosh", PICK + .3, .25)

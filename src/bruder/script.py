@@ -7,9 +7,9 @@ L = [
     ("k2", "gaffer", "Oma, du stehst im Bild!", 5.7),
     ("k4", "gaffer", "Dennis …?", 4.0),
     ("k5", "gaffer", "Ich lass dich NICHT los!", .15),
-    ("g4", "oma", "ZIEH, Junge! ZIEH!", 6.75),
+    ("g4", "oma", "ZIEH, Junge! ZIEH!", 11.57),
     ("d3", "dennis", "Du hast mich … nicht losgelassen.", .35),
-    ("k6", "gaffer", "Nie wieder.", 1.75),
+    ("k6", "gaffer", "Nie wieder.", 3.15),
     ("g6", "oma", "Und IHR? Ihr habt alle nur ZUGESCHAUT.", 2.6),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]
