@@ -169,7 +169,7 @@ function sDuel(t){const k=q('E1'),f=q('E1','F'),a=q('E1','A'),r=q('E2'),ra=q('E2
 function sName(t){const k=q('E3'),d=q('E3','Der'),n=q('E3','Name'),g=q('E3','Folge');studio(t);
   T('WIE HEISST DEIN',W/2,360,72,'#fff',{st:C.ink,lw:18});T('SAUGROBOTER?',W/2,475,112,C.yel,{st:C.ink,lw:24,max:1000});
   glow(W/2,960,520,'rgba(25,211,189,.45)');robot(W/2+Math.sin(t*2.2)*26,985,1.45*back((t-k+.05)/.35),t,1);
-  const i=Math.floor((t-k)/.72)%NAMES.length,u=((t-k)/.72)%1,nm=NAMES[i].slice(0,Math.ceil(NAMES[i].length*cl(u*2)));
+  const nt=Math.max(0,t-k)/.72,i=Math.floor(nt)%NAMES.length,u=nt%1,nm=NAMES[i].slice(0,Math.ceil(NAMES[i].length*cl(u*2)));
   at(W/2,725,()=>{sv(()=>{shadow(40,16);R(-400,-85,800,170,26,'#fff')});R(-400,-85,800,46,[26,26,0,0],C.red);T('HALLO, ICH HEISSE',0,-61,27,'#fff',{sh:0});T(nm+(t*3%1<.5?'|':' '),0,26,74,C.ink,{sh:0,max:740})},back((t-k-.1)/.3),Math.sin(t*2)*.02);
   if(t>d)pill('🏆 Lustigster Name = nächste Folge',W/2,1130,37,C.yel,'#111a2e',(t-d)/.3);
   if(t>n)for(let j=0;j<12;j++){const w=((t-n)*.7+rnd(j))%1;sv(()=>{c.globalAlpha=1-w;E(['💬','😂','❤️','🏆'][j%4],j%2?70+rnd(j)*90:920+rnd(j)*100,1180-w*760,82)})}
