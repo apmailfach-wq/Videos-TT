@@ -5,7 +5,7 @@ Alles, was wir für neue Folgen brauchen: Ablauf, Ideen, Zahlen, Technik.
 Stand: 26. Dezember 2026
 
 **So startest du eine neue Folge.** Schreib einfach:
-> Lies SERIE.md und mach Folge 4.
+> Lies SERIE.md und mach Folge 5.
 
 Oder mit eigener Idee:
 > Lies SERIE.md. Neue Folge: Oma … Schreib mir zuerst das Drehbuch.
@@ -160,16 +160,30 @@ Ziel: **35 bis 40 Sekunden**.
 - **Neu zu bauen:** Gaffer (feste neue Figur, auch in `FIGUREN.md` und `figuren.js` eintragen), Zuschauer mit Handys, Livestream-Oberfläche
 - **Stimmen:** Dennis und Polizist haben dieselbe Stimme, der Polizist bekommt die tiefere Fassung. Für den Gaffer eine eigene Stimme suchen. Grob 500 bis 600 Credits.
 
-### Folge 5 – „Oma fährt Bus“ ⭐ als Nächstes
-*Die Monatskarte vorher kurz erklären, sie kam nur im zurückgestellten Video vor.*
+### Folge 5 – „Keiner fährt diesen Bus“ ⭐ als Nächstes (Drehbuch, **noch nicht freigegeben**)
+*Etwa 43 s. Kein Zurückspulen wie in Folge 4: Die Gefahr ist schon im ersten Bild da. Statt einer Uhr läuft ein Meterzähler bis zum Stauende.*
 
-- **Titel im Bild:** DER BUSFAHRER IST OHNMÄCHTIG!
-- **Hook:** Voller Bus, der Fahrer kippt zur Seite. Alle schreien. Oma steht auf: „Na endlich, ich darf wieder fahren!“
-- **Spannung:** Finn: „Du hast KEINEN FÜHRERSCHEIN!“ Oma: „Hast DU einen?“ Vorne: rote Ampel, Zebrastreifen, Schulkinder.
-- **Schock:** Sie tritt die Bremse. Zeitlupe. Der Bus steht eine Handbreit vor den Kindern. Stille, dann Applaus.
-- **Pointe:** Der Fahrgast in der letzten Reihe steht auf. Es ist der Polizist: „Guten Tag, Hilde. Ihren Führerschein, bitte.“
-- **Frage:** STRAFE ODER ORDEN?
-- **Neu zu bauen:** Bus innen und außen, Schulkinder, Zebrastreifen
+| Zeit | Bild | Text |
+|---|---|---|
+| 0–2 s | Bus auf der verschneiten A7, der Fahrer kippt aufs Lenkrad. Oma in der ersten Reihe lässt ihr Handy fallen. Titel: KEINER FÄHRT DIESEN BUS. | Dennis: „Der Fahrer ist BEWUSSTLOS!“ |
+| 2–5 s | Der Bus schlingert, alle fallen durcheinander. Oma greift ins Lenkrad. Zähler: STAUENDE IN 550 m. | Oma: „Ich hab ihn!“ |
+| 5–8 s | Dennis starrt sie an. | Dennis: „Du hast KEINEN Führerschein!“ Oma: „Und ER kein Bewusstsein!“ |
+| 8–11 s | Nah: Der schwere Schuh des Fahrers drückt aufs Gas. Der Bus wird schneller. | Dennis: „Sein Fuß steht auf dem GAS!“ |
+| 11–15 s | **Schock:** Omas Handy liegt am Boden, der Anruf läuft noch: OPA HERBERT. Musik aus. | Opa: „Hilde? Ich komm später. Ich steh im Stau. Ganz hinten.“ |
+| 15–17 s | Oma hebt langsam den Blick. Vorne, das letzte Auto mit Warnblinker: Opas Auto. | Oma: „Herbert …“ |
+| 17–22 s | Luca hat das Handy schon zum Filmen oben, sieht Dennis an und lässt es fallen. Die Brüder zerren den Fahrer vom Pedal. 150 m. | Luca: „ZIEH, Dennis!“ |
+| 22–26 s | Oma steht mit beiden Füßen auf der Bremse, der Bus rutscht. 40, 20, 10. Opa sieht die Scheinwerfer im Spiegel. Oma reißt das Lenkrad zum Standstreifen. Schnee, alles weiß. | Oma: „HERBERT!“ |
+| 26–30 s | Stille. 0 m. Das Handy hat einen Sprung, die Leitung rauscht nur. | Oma: „Herbert? … Sag doch was.“ |
+| 30–36 s | Schnee rutscht von der Scheibe: Der Bus steht eine Handbreit neben Opas Auto. Die Bustür zischt auf, Opa steht da mit Omas Handschuhen. Er zieht sie ihr über die zitternden Hände, sie fällt ihm in die Arme. | Opa: „Du hast deine Handschuhe vergessen.“ |
+| 36–40 s | Der Fahrer wird wach versorgt. Der Polizist steht in der Tür, Oma sucht in der Tasche und zeigt stolz ihre Karte. | Polizist: „Ihren Führerschein, bitte.“ Oma: „Ich hab nur die Monatskarte.“ |
+| 40–43 s | Der Polizist schaut die Karte an, dann in die Kamera. Harter Schnitt. | Frage im Bild |
+
+- **Frage (auch anpinnen):** WAS VERDIENT OMA? A Strafe, B Orden, C Führerschein zurück
+- **Logik:** Dennis fährt Bus, weil sein Auto explodiert ist, Luca begleitet ihn. Oma hat keinen Führerschein, also Monatskarte. Opa ist auf derselben Strecke, weil er sie an der Haltestelle abholt und die vergessenen Handschuhe bringt. Oma telefoniert schon vor dem Unfall mit ihm. Bremsen geht erst, wenn der Fuß vom Gas ist. Der Polizist kommt wegen des Unfalls.
+- **Aus Folge 4:** Luca lässt das Handy fallen („Nie wieder“), die Brüder ziehen diesmal gemeinsam.
+- **Vorhanden:** Autobahn, Autoschlange, Opas Auto, alle Figuren außer dem Fahrer.
+- **Neu zu bauen:** Bus innen und außen, Busfahrer (stumm), Pedale, Schneewolke, Handschuhe, Monatskarte.
+- **Vor dem Posten prüfen:** Fahren ohne Führerschein im Notfall (rechtfertigender Notstand, § 34 StGB).
 
 ### Folge 7 – „Der falsche Enkel“
 *Zum Teilen gemacht: Das schicken Leute an ihre eigene Oma.*
