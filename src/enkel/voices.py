@@ -25,6 +25,7 @@ T = {  # line: take, words with start and end in the take
     "h1": ("opa", [("Hilde,", .224, .92), ("wer", 1.2, 1.36), ("war", 1.44, 1.68), ("das?", 1.76, 2.3)]),
     "p1": ("cop", [("Guten", .16, .4), ("Abend.", .48, 1.2)]),
 }
+CUTS = {"b1": (1.66, 1.86), "b3": (12.07, 12.25), "b4": (16.15, 16.35), "h1": (.88, 1.15)}      # silence taken out of the take
 PHONE = {"b4": (0, 99), "g6": (0, .72)}                                # heard through the receiver (s after the start of the line)
 
 
@@ -52,6 +53,12 @@ for s in SCENES:
     k = s["key"]
     take, ws = T[k]
     x = pcm(H / "audio" / f"{take}.mp3")
+    if k in CUTS:
+        c0, c1 = CUTS[k]
+        i, j, n = int(c0 * SR), int(c1 * SR), 480
+        f = np.linspace(0, 1, n)
+        x = np.concatenate([x[:i], x[i:i + n] * (1 - f) + x[j:j + n] * f, x[j + n:]])
+        ws = [(q, u - (c1 - c0) * (u >= c1), v - (c1 - c0) * (u >= c1)) for q, u, v in ws]
     a, b = max(0, ws[0][1] - .07), min(len(x) / SR, ws[-1][2] + .16)
     y = x[int(a * SR):int(b * SR)]
     e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same"))

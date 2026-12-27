@@ -196,8 +196,8 @@ def sound(s):
     sad(o, s0("g2") - .1, WHO)
     thump(o, TIN + .26, .4)                                            # tin on the table, then the lid
     clack(o, TIN + .28, .3)
-    clack(o, TIN + .6, .35)
-    clack(o, TIN + 1.02, .22)
+    clack(o, TIN + .45, .35)
+    clack(o, TIN + .84, .22)
     s.put("whoosh", w("b4", "KEINEM") - .15, .2)
     s.put("door", WHO, .6)
     wind(o, WHO, w("h1", "war"))

@@ -59,7 +59,7 @@ Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ 
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, die Druckwelle reißt alle drei zu Boden. Luca macht Herzdruckmassage.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: STRAFE FÜR GAFFER? A Geldstrafe, B Führerschein weg, C Gefängnis
 
-**Folge 5 – Der falsche Enkel** (43,6 s, `enkel-video.mp4`)
+**Folge 5 – Der falsche Enkel** (40,8 s, `enkel-video.mp4`)
 Ein Betrüger ruft Oma an, spielt Finn und will 20.000 Euro. Oma weint, öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. Eine Stunde später reißt ihr der Mann die Tasche weg. Am Auto reißt er sie auf: ein Stück Kuchen und ein Zettel „HINTER DIR.“ Hinter ihm steht der Polizist mit dem Dackel. Rückblende: Finn saß beim Anruf die ganze Zeit neben Oma und wählte die 110.
 Pointe: In Handschellen klingelt sein Handy, Oma ist dran: „Enkel? Ich bin's. Ich brauch 20.000 Euro!“ Frage: HATTE DEINE OMA SO EINEN ANRUF? JA / NEIN
 
@@ -113,7 +113,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | noch keine Zahlen, Explosion bei 1,5 s, Schock bei 13 s | | | | | | | | |
-| 5 Der falsche Enkel | 43,6 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Auflösung bei 31 s | | | | | | | | |
+| 5 Der falsche Enkel | 40,8 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 23,4 s, Auflösung bei 29 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
