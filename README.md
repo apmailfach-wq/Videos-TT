@@ -97,3 +97,8 @@ NODE_PATH=$(npm root -g) node render.js ep-2026-12-27 preview 5 30    # Standbil
 Quellen (Stand 27.12.2026): ADAC und t-online (Tankrabatt, Preisdeckel) · biallo.de und regionalheute.de (Mindestlohn, Deutschlandticket,
 Zuzahlung) · drohnen.de, om-online.de, mandati.de (Feuerwerk) · Polizeipräsidium Südhessen via hessenschau.de (Saugroboter).
 120 € brutto = 0,70 € × 40 h × 52 / 12. Keine Rechtsberatung. Landesgrenzen: isellsoap/deutschlandGeoJSON.
+
+### V2: `news-2026-12-27-v2.mp4` (60 fps, ca. 95 s)
+Offener Hook („Wer ist da drin?“) mit Auflösung am Ende, Kamera-Punches, Bloom, Reaktionen, Kommentar-Duell (F/A) und Namensfrage; das Ende führt zurück zum Anfang.
+Quelle: `src/news/ep-2026-12-27-v2/`. Vor dem Rendern prüfen: `node render.js <ep> check <Dauer>`; einzelne Viertel neu rendern: `SEG=0,2 node render.js <ep>`.
+Hinweis: `ep-2026-12-27/` (V1) nutzt dieselbe `engine.js`.

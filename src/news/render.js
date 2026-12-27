@@ -9,7 +9,7 @@ const shot=async(p,t,q=.95)=>Buffer.from((await p.evaluate(([t,q])=>{frame(t);re
   if(process.argv[3]==='preview'){const[b,p]=await page();fs.mkdirSync(B+'/stills',{recursive:true});for(const t of process.argv.slice(4)){const s=Date.now();fs.writeFileSync(`${B}/stills/${(+t).toFixed(2).padStart(6,'0')}.jpg`,await shot(p,+t));console.log(t,Date.now()-s,'ms')}return b.close()}
   if(process.argv[3]==='check'){const dur=+process.argv[4];const bad=(await Promise.all([0,1,2,3].map(async k=>{const[b,p]=await page();const r=await p.evaluate(([k,dur])=>{const e=[];for(let t=k/20;t<dur;t+=.2)try{frame(t);main.getImageData(0,0,1,1)}catch(x){e.push(t.toFixed(2)+' '+x.message)}return e},[k,dur]);await b.close();return r}))).flat();console.log(bad.length?bad.join('\n'):'all frames ok');process.exit(bad.length?1:0)}
   const dur=JSON.parse(fs.readFileSync(B+'/data.js','utf8').slice(12)).dur,n=Math.floor(dur*FPS);
-  await Promise.all([...Array(N).keys()].map(async k=>{const[b,p]=await page(),a=Math.floor(n*k/N),z=Math.floor(n*(k+1)/N);
+  await Promise.all([...Array(N).keys()].filter(k=>!process.env.SEG||process.env.SEG.split(',').includes(''+k)).map(async k=>{const[b,p]=await page(),a=Math.floor(n*k/N),z=Math.floor(n*(k+1)/N);
     const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-c:v','mjpeg','-r',FPS,'-i','-','-c:v','libx264','-preset','medium','-crf','20','-threads','1','-pix_fmt','yuv420p','-color_range','tv',`${B}/p${k}.mp4`],{stdio:['pipe','inherit','inherit']});
     for(let i=a;i<z;i++){if(!ff.stdin.write(await shot(p,i/FPS)))await new Promise(r=>ff.stdin.once('drain',r));if((i-a)%400===0)console.log(k,i-a,'/',z-a)}
     ff.stdin.end();await new Promise(r=>ff.on('close',r));await b.close()}));

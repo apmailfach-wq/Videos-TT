@@ -59,7 +59,7 @@ const car=(x,y,s,t,o={})=>at(x,y,()=>{O(0,4,275,'rgba(0,0,0,.45)',20);const b=o.
 // ---------------- hosts ----------------
 const HOST={rafael:{skin:['#e9b48c','#c48257'],hair:'#1d1512',top:['#22e0c8','#0a7f78'],dark:'#066059'},klaus:{skin:['#f6cdaa','#d99770'],hair:'#8b6a4a',top:['#ff9d4d','#cf4e14'],dark:'#9c3a0d'}};
 function host(who,x,y,s,t,o={}){const h=HOST[who],K=who==='klaus',env=DATA.env[who],fi=t*30,i0=Math.floor(fi),m=cl(lerp(env[i0]||0,env[i0+1]||0,fi-i0)*1.15);
-  const sp=o.talk||0,ph=K?0:2.3,bob=Math.sin(t*2.1+ph)*4+m*-9,tilt=Math.sin(t*1.3+ph)*.03+(o.tilt||0)+sp*Math.sin(t*5.2)*.028,bl=(t*.31+ph)%1<.035||(t*.23+ph*2)%1<.03?0.08:1;
+  const sp=o.talk||0,ph=K?0:2.3,bob=Math.sin(t*2.1+ph)*4+m*-9,tilt=Math.sin(t*1.3+ph)*.03+(o.tilt||0)+sp*Math.sin(t*5.2)*.028,bl=t>1&&(t*.31+ph)%1<.035||t>1&&(t*.23+ph*2)%1<.03?0.08:1;
   const mood=o.mood||'';
   at(x,y+bob*.4,()=>{
     if(sp>0)glow(0,-60,420,K?'rgba(255,138,60,.55)':'rgba(25,211,189,.5)',sp*.8);
