@@ -105,9 +105,12 @@ Ziel: **35 bis 40 Sekunden**.
 | Folge | Länge | Stand | Aufrufe | Ø Wiedergabe | Ganz geschaut | Likes | Komm. | Geteilt | Gespeichert | Neue Follower |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
-| 3 Oma braucht die Rettungsgasse | 49,4 s | noch nicht gepostet, Schock bei 17,5–20 s | | | | | | | | |
+| 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
+| 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
 | 4 Er filmt. Und weiß nicht, wen. | 58,3 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
+
+**Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
 
 **Meine Deutung (eine Folge ist noch kein Beweis):**
 1. **Der Schock kommt etwas spät.** Im Schnitt wird 20,6 Sekunden geschaut, „Das ist Opas Auto“ kommt erst ab Sekunde 19,5. Viele sind da vermutlich schon weg. Deshalb nächstes Mal: Schock bei 15–18 s, Video 35–40 s.
