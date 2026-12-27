@@ -70,7 +70,7 @@ def title(im, t):
 
 def grade(im, t):
     """after the crash: colder and paler, a little warmer again once he opens his eyes"""
-    k = float(np.interp(t, [BLITZ, BLITZ + .01, OPEN, OPEN + 1.2], [0, .75, .75, .3]))
+    k = float(np.interp(t, [BLITZ, BLITZ + .01, OPEN, OPEN + 1.2], [0, .62, .62, .25]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -120,7 +120,7 @@ def finish(i):
     if t >= PHOTO:                                                     # one glance is enough to read it, one letter to answer it
         a = t - PHOTO - .55
         if a > 0:
-            chip(im, 540, 355, "WER IST SCHULD?", YEL, INK, 100, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+            chip(im, 520, 355, "WER IST SCHULD?", YEL, INK, 92, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         for i, (q, c) in enumerate((("A  OPA", (32, 104, 214)), ("B  OMA", (178, 52, 160)), ("C  RADFAHRER", (22, 140, 74)))):
             e = a - .35 - .25 * i
             if e > 0:
@@ -129,7 +129,7 @@ def finish(i):
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
-    for c in CAPS:
+    for c in CAPS if not BLITZ <= t < WALK else []:
         if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
@@ -365,7 +365,7 @@ def main():
     out = R.ROOT / "ampel-video.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(R.BUILD / "mix.wav"),
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium",
-                          "-crf", "18", "-pix_fmt", "yuv420p", "-af", "volume=0.4dB,alimiter=limit=0.76:level=false", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
+                          "-crf", "18", "-pix_fmt", "yuv420p", "-af", "volume=0.8dB,alimiter=limit=0.72:level=false", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for b in pool.imap(finish, range(NF), chunksize=6):
             p.stdin.write(b)
