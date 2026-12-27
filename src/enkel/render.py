@@ -37,7 +37,7 @@ RED, GREEN, BLUEC, INK, WHITE = (214, 32, 44), (30, 150, 76), (30, 100, 215), (1
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END".split())
+CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE".split())
 
 
 def title(im, t):
@@ -66,6 +66,10 @@ def grade(im, t):
         im = Image.blend(im, im.convert("L").convert("RGB"), .3 * k)
         f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.32, .25, .1)]
         im = im.point([int(v * 255) for c in f for v in c])
+    k = float(np.interp(t, [LISTEND - .02, LISTEND, s0("b6") - .07, s0("b6") - .05], [0, .6, .6, 0]))              # Erna: colder
+    k = max(k, float(np.interp(t, [FACE + .5, FACE + .9, FLASH - .1, FLASH], [0, .7, .7, 0])))                          # Oma above him: quiet and dark
+    if k > .01:
+        im = Image.blend(im, im.convert("L").convert("RGB"), .28 * k).point([int(v * (1 - k * a)) for a in (.2, .13, .04) for v in range(256)])
     a = t - FLASH
     if -.1 < a < .3:
         im = Image.blend(im, Image.new("RGB", im.size, (255, 250, 238)), .85 * (1 - a / .3 if a >= 0 else 1 + a / .1))
@@ -89,7 +93,8 @@ def finish(i):
         d.rectangle([0, 956, W, 964], fill=WHITE)
     if t < s0("g1") - .08:
         title(im, t)
-    pop(im, t, w("b3", "20"), w("b3", "Euro") + .32, 500, 290, "20.000 €", RED, YEL, 130, 2)
+    pop(im, t, LISTEND + .05, s0("b6") - .06, 500, 260, "ERNA: 8.000 € WEG", RED, WHITE, 82, 1.5)
+    pop(im, t, PLATE + .08, SQUINT + .02, 500, 330, "ZWEI TELLER?!", YEL, INK, 100, -2)
     pop(im, t, HOUR + .05, OPEN + .02, 500, 290, "EINE STUNDE SPÄTER", YEL, INK, 78, 1.5)
     pop(im, t, FLASH + .12, STEP, 500, 290, "BEIM ANRUF …", YEL, INK, 92, -1.5)
     pop(im, t, RING, PICK + .02, 500, 290, "OMA RUFT AN", GREEN, WHITE, 100, 2.2 * math.sin(t * 60))
@@ -154,6 +159,13 @@ def phone(o, a, b, g):
         k += 1
 
 
+def scratch(o, t, d, g):
+    """felt pen on paper"""
+    x = np.arange(int(d * film.SR)) / film.SR
+    y = np.diff(np.random.default_rng(6).normal(size=len(x) + 1))
+    add(o, t, y * (.45 + .55 * np.abs(np.sin(9 * x))) * np.minimum(1, np.minimum(x / .02, (d - x) / .04)) * g)
+
+
 def siren(o, t, d, g):
     """short 'whoop' of the police car"""
     x = np.arange(int(d * film.SR)) / film.SR
@@ -189,10 +201,13 @@ def sound(s):
     s.put("boom", w("b1", "UNFALL") - .02, .6)
     s.put("whoosh", s0("b2") - .1, .25)
     s.put("pop", LAUGH, .4)
-    beat(o, s0("b3"), s0("g2"), .3, .5)
+    beat(o, s0("b3"), LISTEND - .1, .3, .5)
     s.put("boom", w("b3", "20") - .02, .8)
-    s.put("ping", w("b3", "20") + .05, .4)
-    s.put("boom", w("b3", "GEF") - .02, .8)
+    scratch(o, s0("b3") + .36, .55, .11)
+    s.put("boom", LISTEND, .6)
+    sad(o, LISTEND, s0("b6") + .05)
+    clack(o, LISTEND + .3, .16)
+    s.put("boom", w("b6", "GEF") - .02, .8)
     sad(o, s0("g2") - .1, WHO)
     thump(o, TIN + .26, .4)                                            # tin on the table, then the lid
     clack(o, TIN + .28, .3)
@@ -209,6 +224,9 @@ def sound(s):
     bell(o, BELL, .3)
     s.put("door", OPEN, .6)
     drone(o, OPEN, w("b5", "Her"), .06)
+    s.put("boom", PLATE, .55)
+    s.put("ping", PLATE + .08, .4)
+    beat(o, PLATE + .3, w("b5", "Ja"), .42, .42)
     s.put("whoosh", w("b5", "Her") - .1, .6)
     s.put("boom", w("b5", "damit") - .03, .9)
     noise(o, w("b5", "damit") - .02, .2, .3)
@@ -228,7 +246,24 @@ def sound(s):
     bark(o, s1("p1") + .06, .42)
     bark(o, s1("p1") + .3, .36)
     s.put("boom", CAUGHT, .5)
-    s.rise(FLASH, .35, .7)
+    s.put("whoosh", RUN - .08, .6)
+    for i in range(9):                                                 # he runs, drums underneath
+        thump(o, RUN + i * .125, .36 if i % 2 == 0 else .24)
+        noise(o, RUN + .05 + i * .185, .08, .2)
+    siren(o, RUN + .1, .5, .08)
+    bark(o, RUN + .3, .3)
+    bark(o, RUN + .56, .26)
+    bark(o, BITE - .02, .45)
+    rip(o, BITE + .06, .32, .1)
+    drone(o, RUN, FALL + .2, .07)
+    s.put("whoosh", FALL, .6)
+    s.put("boom", FALL + .24, .75)
+    noise(o, FALL + .26, .45, .3)
+    wind(o, FACE, FLASH)
+    ring(o, FACE + .1, s0("e1") - FACE)
+    thump(o, FACE + .5, .5)                                            # the shoes
+    s.put("boom", s1("e1") + .02, .7)
+    s.rise(FLASH, .35, .6)
     s.put("whoosh", FLASH + .4, .5)
     play(o, FLASH + .5, CUFF)
     s.put("ping", FLASH + .95, .5)
@@ -241,12 +276,11 @@ def sound(s):
     s.put("whoosh", w("g6", "Ich") - .1, .3)
     play(o, w("g6", "Ich"), END)
     s.put("boom", w("g6", "20") - .02, .35)
-    clack(o, END + .12, .25)
     for i, f in enumerate((523.3, 659.3, 784., 1046.5)):               # ta-da
         pluck(o, END + .02 + .08 * i, f, .18)
     s.put("pop", END, .5)
     s.put("ping", END + .4, .4)
-    play(o, END + .5, TOTAL)
+    warm(o, END + .1, TOTAL)
     s.rise(TOTAL, .25, .8)                                             # pulls back into the first picture
 
 

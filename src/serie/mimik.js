@@ -31,7 +31,7 @@ function setup(p) {
   // brows belong on bare skin: lift the fringe a little so that the forehead shows
   if (u.who === 'oma') h.children.forEach(q => { const c = q.position; if (q.isMesh && c.y > .1 && c.z < -.035 && c.z > -.09 && Math.abs(c.x) < .149) { const k = Math.min(1, (c.y - .1) / .045); c.y += .032 * k; c.z += .012 * k; } });
   else h.children.forEach(q => { if (!q.isMesh || q.geometry.type !== 'TubeGeometry') return; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox; if (b.max.y > .15 && b.min.y > .085 && b.max.z < -.02 && Math.abs(b.min.x + b.max.x) / 2 < .14) { q.position.y += .016; q.position.z += .004; } });
-  if (u.who === 'oma') u.brows.forEach(b => b.traverse(q => { if (q.isMesh) q.material = M(0x85838f, {soft: 1}); }));
+  if (u.who === 'oma' && !u.friend) u.brows.forEach(b => b.traverse(q => { if (q.isMesh) q.material = M(0x85838f, {soft: 1}); }));
 }
 export function pose(p, o) {
   W.pose(p, o); const u = p.userData; if (!u.mimik) setup(p); setHands(u, o);

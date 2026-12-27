@@ -33,6 +33,7 @@ Erst lacht man, dann wird man wütend, dann tut sie einem leid, und am Ende komm
 | **Die Sanitäter** | Profis: ernst, schnell, ruhig. Weinen nie. | rote Kleidung, gelbe Weste „RETTUNG“ | „Kein Puls!“ |
 | **Luca, der Gaffer** | Dennis' Bruder, eitler Livestreamer, kein schlechter Kerl. | gelbe Bommelmütze, türkiser Pulli | „Leute, ich bin LIVE!“ |
 | **Der Betrüger** | ruft Omas an und spielt den Enkel. Schmierig, gierig, am Ende blamiert. | grauer Kapuzenpulli, dünner Schnurrbart, Goldkette, Auto **B ÖS 1** | „Her damit!“ |
+| **Erna** | Omas beste Freundin, wurde vom Betrüger um 8.000 € gebracht. Bisher ohne Stimme. | türkiser Pulli, blonde Locken, grüne Brosche, keine Brille | – |
 | **Dennis** | jung, schnelles Auto, große Klappe. | schwarze Haare, oranger Pulli, weiße Kopfhörer, rotes Auto HH DE 77 (3D ab Folge 3) | „Bro, entspann dich.“ |
 
 **Autos:** Oma fährt den dunkelgrauen BMW mit Kennzeichen **OMA 1**, Opa das blaue Auto mit **OPA 1**.
@@ -59,9 +60,9 @@ Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ 
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, die Druckwelle reißt alle drei zu Boden. Luca macht Herzdruckmassage.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: STRAFE FÜR GAFFER? A Geldstrafe, B Führerschein weg, C Gefängnis
 
-**Folge 5 – Der falsche Enkel** (40,8 s, `enkel-video.mp4`)
-Ein Betrüger ruft Oma an, spielt Finn und will 20.000 Euro. Oma weint, öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. Eine Stunde später reißt ihr der Mann die Tasche weg. Am Auto reißt er sie auf: ein Stück Kuchen und ein Zettel „HINTER DIR.“ Hinter ihm steht der Polizist mit dem Dackel. Rückblende: Finn saß beim Anruf die ganze Zeit neben Oma und wählte die 110.
-Pointe: In Handschellen klingelt sein Handy, Oma ist dran: „Enkel? Ich bin's. Ich brauch 20.000 Euro!“ Frage: HATTE DEINE OMA SO EINEN ANRUF? JA / NEIN
+**Folge 5 – Der falsche Enkel** (45,1 s, `enkel-video.mp4`)
+Ein Betrüger ruft Oma an, spielt Finn und will 20.000 Euro. Auf seiner Liste sind Erna (8.000 €) und Gerda schon durchgestrichen, man sieht Erna weinend vor ihrer leeren Dose. Oma öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. An der Tür stutzt der Betrüger: zwei Teller? Dann reißt er ihr die Tasche weg. Drin sind Kuchen und ein Zettel „HINTER DIR.“ Dahinter steht der Polizist. Er rennt los, der Dackel schnappt sein Hosenbein, er fliegt in den Schnee, vor ihm Omas Schuhe: „Das war für ERNA.“ Rückblende: Finn saß beim Anruf neben Oma und wählte die 110.
+Pointe: In Handschellen klingelt sein Handy: „Enkel? Ich bin's. Ich brauch 20.000 Euro!“ Letztes Bild: Erna hat ihr Geld wieder und umarmt Oma. Frage: HATTE DEINE OMA SO EINEN ANRUF? JA / NEIN
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
@@ -113,7 +114,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | noch keine Zahlen, Explosion bei 1,5 s, Schock bei 13 s | | | | | | | | |
-| 5 Der falsche Enkel | 40,8 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 23,4 s, Auflösung bei 29 s | | | | | | | | |
+| 5 Der falsche Enkel | 45,1 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 25 s, Flucht bei 29 s, „Das war für ERNA“ bei 32 s, Auflösung bei 34 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
@@ -194,7 +195,7 @@ Ziel: **35 bis 40 Sekunden**.
 - **Vor dem Posten prüfen:** Fahren ohne Führerschein im Notfall (§ 34 StGB), aktuelle Regeln zu Fahrtests für Ältere.
 
 ### Folge 5 – „Der falsche Enkel“ ✅ fertig (`src/enkel/`)
-*Etwa 42 s. Zum Teilen gemacht. Der Zuschauer glaubt, er wüsste mehr als Oma. In Wahrheit weiß Oma mehr als er. Finn wird deshalb bis zur Auflösung nicht gezeigt.*
+*Erstes Drehbuch, danach umgebaut (Liste, Erna, zwei Teller, Flucht, „Das war für ERNA“), Endfassung steht in Abschnitt 3. Zum Teilen gemacht. Der Zuschauer glaubt, er wüsste mehr als Oma. In Wahrheit weiß Oma mehr als er. Finn wird deshalb bis zur Auflösung nicht gezeigt.*
 
 | Zeit | Bild | Text | Der Zuschauer denkt |
 |---|---|---|---|
@@ -211,7 +212,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 39–42 s | Oma legt zufrieden auf. Harter Schnitt. | Frage im Bild | „Meine Oma auch!“ |
 
 - **Frage:** HATTE DEINE OMA SO EINEN ANRUF? JA / NEIN
-- **Kommentar zum Anpinnen:** „Hatte deine Oma auch so einen Anruf? JA oder NEIN 👇 Wichtig: Im echten Leben sofort auflegen, 110 anrufen den Enkel unter seiner bekannten Nummer zurückrufen und nie Geld übergeben. Schick das deiner Oma ❤️“
+- **Kommentar zum Anpinnen:** „Hatte deine Oma auch so einen Anruf? JA oder NEIN 👇 Wichtig: Im echten Leben sofort auflegen, 110 anrufen, den Enkel unter seiner bekannten Nummer zurückrufen und nie Geld übergeben. Schick das deiner Oma ❤️“
 - **Logik:** Der Betrüger lässt Oma den Namen selbst sagen (echte Masche). Er kommt selbst und gibt sich als Freund aus, deshalb nur eine neue Stimme. Oma und Finn haben sofort die Polizei gerufen, in der Stunde bis zur Abholung wartet sie schon draußen. Opa ist nicht eingeweiht, seine Frage ist echt. Omas Tränen sind gespielt, das zeigt die Rückblende.
 - **Vorhanden:** Wohnzimmer, Haustür, Tisch, Dackel (`src/opa/room.js`), Oma, Opa, Finn, Polizist.
 - **Neu zu bauen:** Betrüger (feste neue Figur und Stimme), geteiltes Bild, Telefon, Keksdose, Tasche, Zettel, Kuchen, Straße vor dem Haus mit Blaulicht.
@@ -304,7 +305,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/platz/` – Folge 3: Rettungswagen von innen (`rtw`), Dennis, Handy mit Video (`clip.jpg`), zurückweichende Autoschlange, Oma mit Warnweste. `src/serie/mimik.js` = starke Gesichter (`cry`, `curve`, `mw`/`mh`, `pupil`, `grin`, `calm`). Figuren immer über `src/serie/figuren.js` holen (`make`, `pose`). `defib()` in `film.js` = Defibrillator mit Blitzen, `charge`/`zap` in `render.py` = Ton dazu. Augenbrauen immer auf der Haut, nie auf den Haaren. `mimik.js` hat auch neue Hände: Finger beugen sich zur Handfläche, Richtung über `hdir` (Finger) und `palm` (Handfläche), `grip` 0 = offen, 1 = Faust. `FOLD()` = gefaltete Hände, `hold` = Händchen halten. Nach jeder Änderung Hände vergrößert prüfen. Musik über `MUSIC=1.0` etwas lauter als bisher (0.75)
 - `src/gaffer/` – Folge 4: Gaffer und Zuschauer (`zuschauer(i)`), Unfallauto mit Rauch, Tragen zu viert, Livestream-Oberfläche, Uhr und Bodycam-Bild (`render.py`)
 - `src/bruder/` – Folge 4, **beste Vorlage für Spannung**: `blast(a)` Explosion (läuft auch rückwärts und in Zeitlupe), `wreckfire()`, `ringfire()`, `fuse()` brennende Benzinspur, `glass()` Scherben, `stone`/`pane()` Stein und Scheibe (ganz, gesprungen, weg), `sledge()` Kinder auf dem Schlitten, Ruß im Gesicht, `rescue()` Ziehen zu zweit, `after()` Szene nach dem Knall; in `render.py` Uhr, Rückspulen, kaputtes Handy, `bang()`, `tick()`, `shatter()`.
-- `src/enkel/` – Folge 5: `props.js` mit Telefonen, Keksdose mit Geld, Papiertüte, Kuchen, Zettel, Handschellen, Sofa und Straße vor Omas Haus (`street()`: Tür, Fenster, Lichter); in `film.js` `ear()` Telefon ans Ohr (Hand folgt dem Kopf), `split()` geteiltes Bild, `window_()` Oma am Fenster, `door()` Haustür, `arrest()` Handschellen; in `voices.py` Telefonklang (`PHONE`), in `render.py` Sirene, Klingeln, Papier reißen
+- `src/enkel/` – Folge 5: `props.js` mit Telefonen, Keksdose mit Geld, Papiertüte, Kuchen, Zettel, Handschellen, Sofa und Straße vor Omas Haus (`street()`: Tür, Fenster, Lichter); in `film.js` `ear()` Telefon ans Ohr (Hand folgt dem Kopf), `split()` geteiltes Bild, `window_()` Oma am Fenster, `door()` Haustür, `arrest()` Handschellen, `victims()` Liste mit Stift, `flee()`/`bite()`/`fall()`/`shoes()` Flucht und Sturz in den Schnee, `reunion()` Umarmung im Stehen, `home()` Ernas Wohnzimmer; in `voices.py` Telefonklang (`PHONE`), in `render.py` Sirene, Klingeln, Papier reißen
 - `src/opa/` – zurückgestelltes Video: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
@@ -332,4 +333,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Betrüger | `FFxOzjvwsscARJlhbn9n` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 450, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 485, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.

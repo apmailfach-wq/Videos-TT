@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic'};
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); if (name === 'erna') friend(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -60,6 +60,12 @@ function crook(p) {
   const gold = W.M(0xffc93a, {glow: .35}); for (let i = 0; i < 25; i++) { const x = -.108 + i * .009, y = .355 + .105 * (x / .108) ** 2, r = y < .44 ? .2 - (y - .34) * .35 : .165 - (y - .44) * 1.7; ball(p, gold, x, y, -Math.sqrt(Math.max(.001, r * r - (x / 1.08) ** 2)) * .8 - .008, .0095, .0095, .0095, F); } ball(p, gold, 0, .335, -.182, .024, .026, .009);
   u.cowl = new T.Group(); p.add(u.cowl); for (const s of [-1, 1]) ball(u.cowl, 0x6a7082, s * .085, .475, .055, .06, .05, .09, {r: [0, s * .5, s * -.3]}); ball(u.cowl, 0x6a7082, 0, .455, .13, .13, .085, .06);
   u.hood = new T.Group(); h.add(u.hood); W.mesh(u.hood, new T.SphereGeometry(.222, 40, 24, 0, Math.PI * 2, 0, 1.86), C, 0, .005, .022, {r: [1.32, 0, 0], s: [.98, 1, 1.06]}); W.mesh(u.hood, new T.TorusGeometry(.213, .017, 10, 44), 0x5b6072, 0, .02, -.04, {r: [-.25, 0, 0], s: [.98, 1.06, 1]}); ball(u.hood, 0x6a7082, 0, -.19, .06, .15, .07, .13); u.hood.visible = false;
+}
+// Erna, Oma's best friend: turquoise jumper, grey skirt, short honey blond curls, no glasses, green brooch instead of pearls
+function friend(p) {
+  const u = p.userData, C = {0x8a3f8f: 0x2f9a98, 0xa65bab: 0x57b9b2, 0x4c3d63: 0x5a6478, 0xe6e7ee: 0xe2c493, 0xd3d5e0: 0xd2b07c, 0x5a3324: 0x3c4356}, c = {}; p.traverse(m => { const h = m.isMesh && m.material.color?.getHex(); if (h === 0xfaf6ea) m.visible = false; if (C[h] !== undefined) { c[h] ??= m.material.clone(); c[h].color.setHex(C[h]); m.material = c[h]; } });
+  [...u.bun, ...u.glasses].forEach(m => m.visible = false); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; ball(u.head, i % 2 ? c[0xe6e7ee] : c[0xd3d5e0], Math.sin(a) * .1, .162 + .012 * Math.cos(a * 2), .03 + Math.cos(a) * .09, .055, .045, .055); } ball(u.head, c[0xe6e7ee], 0, .186, .03, .075, .035, .075); u.brows.forEach(b => b.traverse(q => { if (q.isMesh) q.material = W.M(0xa07c4c, {soft: 1}); })); u.friend = true;
+  ball(p, 0x2f7a45, .075, .375, -.16, .026, .026, .012); ball(p, W.M(0xffd34a, {glow: .4}), .075, .375, -.171, .01, .01, .006, {ink: false});
 }
 // people in the crowd, no fixed roles
 const CROWD = [

@@ -23,6 +23,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | **Polizist** | braun | braune Augen | dunkelblau, hellblauer Kragen, gelbe Warnweste „POLIZEI“ | weiße Mütze mit Stern, Funkgerät |
 | **Luca**, der Gaffer (Livestreamer, Dennis' Bruder) | hellbraun | graublaue Augen | türkiser Pulli, dunkle Hose, schwarzer Gürtel, weiße Schuhe | gelbe Bommelmütze, Handy |
 | **Betrüger** (falscher Enkel) | dunkelblond, strähnig | graublaue Augen, dünner Schnurrbart, Kinnbart | grauer Kapuzenpulli, dunkle Hose, weiße Schuhe | Goldkette; draußen Kapuze auf (`userData.hood`), sonst unten (`userData.cowl`) |
+| **Erna** (Omas Freundin) | kurze honigblonde Locken | blaue Augen, keine Brille | türkiser Pulli, grauer Rock | grüne Brosche, keine Perlen |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
 **Autos:** Oma dunkelgrauer BMW **OMA 1** · Opa blaues Auto **OPA 1** · Dennis rotes Auto **HH DE 77** · Betrüger graublaues Auto **B ÖS 1**
@@ -120,7 +121,7 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 ## 7. Für Claude: so bleiben die Figuren gleich
 
-- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
+- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
 - Ruhiger, ernster Mund: `calm: 1`. Tränen: `cry` 0 bis 1.
 - `V.TEMPO = 1.2` in `voices.py`. Tiefere Stimme vom Fahrer: siehe `src/platz/voices.py`.
