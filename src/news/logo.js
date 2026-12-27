@@ -12,7 +12,7 @@ const r=await p.evaluate(()=>{const mk=(n,round)=>{const cv=new OffscreenCanvas(
  // banner
  sv(()=>{shadow(50,-8);c.beginPath();c.moveTo(0,735);c.quadraticCurveTo(540,685,1080,735);c.lineTo(1080,1080);c.lineTo(0,1080);c.closePath();c.fillStyle=lg(0,700,0,1080,'#12304f','#050b1a');c.fill()});
  c.beginPath();c.moveTo(0,735);c.quadraticCurveTo(540,685,1080,735);c.strokeStyle=lg(0,0,1080,0,C.org,C.teal);c.lineWidth=16;c.stroke();
- T('HEISST',540,797,92,'#fff',{sh:8});T('FÜR DICH',540,900,112,C.yel,{sh:12,max:570});
+ T('NEWS',540,795,108,'#fff',{sh:8});T('FÜR DICH',540,900,112,C.yel,{sh:12,max:570});
  c.beginPath();c.arc(540,540,522,0,TAU);c.strokeStyle=lg(0,0,1080,1080,C.org,C.yel,C.teal);c.lineWidth=36;c.stroke();return cv};
  const u=async cv=>{const x=new Uint8Array(await(await cv.convertToBlob({type:'image/png'})).arrayBuffer());let s='';for(const v of x)s+=String.fromCharCode(v);return btoa(s)};
  return Promise.all([u(mk(1080,0)),u(mk(1080,1))])});

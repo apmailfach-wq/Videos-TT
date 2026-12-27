@@ -78,7 +78,7 @@ python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
 
-## News-Format „Heißt für dich“: `news-2026-12-27.mp4`
+## News-Format „News für dich“: `news-2026-12-27.mp4`
 
 Tägliche News mit Klaus (erklärt) und Rafael (reagiert), ca. 92 s: Sprit · Geld ab 1.1. · Silvester-Recht · Absurdes · Frage an die Zuschauer.
 Stimmen: ElevenLabs v4 („Jan“ = Klaus, „Felix“ = Rafael). Musik und Effekte werden per Code erzeugt.
