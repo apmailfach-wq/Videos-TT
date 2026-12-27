@@ -102,3 +102,6 @@ Zuzahlung) · drohnen.de, om-online.de, mandati.de (Feuerwerk) · Polizeipräsid
 Offener Hook („Wer ist da drin?“) mit Auflösung am Ende, Kamera-Punches, Bloom, Reaktionen, Kommentar-Duell (F/A) und Namensfrage; das Ende führt zurück zum Anfang.
 Quelle: `src/news/ep-2026-12-27-v2/`. Vor dem Rendern prüfen: `node render.js <ep> check <Dauer>`; einzelne Viertel neu rendern: `SEG=0,2 node render.js <ep>`.
 Hinweis: `ep-2026-12-27/` (V1) nutzt dieselbe `engine.js`.
+
+### V3: `news-2026-12-27-v3.mp4` (60 fps, ca. 90 s) – aktuelle Fassung
+Nur der jeweilige Sprecher ist im Bild (`VIS` in `scenes.js`), starke Szenen laufen im ganzen Bild. Rafael hat vier kurze Einsätze, im Finale sind beide zu sehen.
