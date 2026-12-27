@@ -114,3 +114,6 @@ Ein Thema pro Video, seriöse Studio-Optik, eine Tafel pro Fakt, Quelle immer si
 
 ### Drei Themen: `news-2026-12-27-drei-themen.mp4` (60 fps, 46 s) – aktuelle Fassung
 Ruhiger Stil, drei Themen (Warnung, Geld, kurioser Schluss). Quelle `ep-2026-12-27-drei/`.
+
+### Abendfolge: `news-2026-12-27-abend.mp4` (60 fps, 46 s)
+Zuzahlung in der Apotheke, Feuerwerk-Regeln, Karaoke statt Hilferufe. Quelle `ep-2026-12-27-abend/`.

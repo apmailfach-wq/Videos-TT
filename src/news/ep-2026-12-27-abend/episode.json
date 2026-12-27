@@ -1,0 +1,112 @@
+{
+ "tempo": 1.12,
+ "tail": 0.7,
+ "music": 0.13,
+ "show": {
+  "date": "So., 27. Dezember 2026",
+  "formal": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    0,
+    6.46
+   ],
+   "gap": 0.06,
+   "text": "Liegt bei dir noch ein Rezept? Dann lös es bis Donnerstag ein. Ab Freitag wird es in der Apotheke teurer."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    6.48,
+    14.1
+   ],
+   "gap": 0.06,
+   "text": "Die Zuzahlung steigt von mindestens 5 auf mindestens 7 Euro 50. Im Höchstfall sind es 15 Euro pro Packung."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    0,
+    2.0
+   ],
+   "gap": 0.08,
+   "text": "Zählt das Datum auf dem Rezept?"
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0,
+    5.36
+   ],
+   "gap": 0.12,
+   "text": "Nein. Auf der sicheren Seite bist du, wenn du das Medikament noch in diesem Jahr abholst."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    2.4,
+    5.8
+   ],
+   "gap": 0.08,
+   "text": "Zweites Thema: Feuerwerk. Was ist erlaubt?"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    18.4,
+    27.5
+   ],
+   "gap": 0.12,
+   "text": "Verkauft wird ab Dienstag. Zünden darfst du nur an Silvester und Neujahr. Achte auf das CE-Zeichen und auf Verbotszonen in deiner Stadt."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    6.0,
+    13.9
+   ],
+   "gap": 0.25,
+   "text": "Und zum Schluss Liechtenstein, am Weihnachtsabend. Auf einem Balkon soll jemand laut um Hilfe rufen. Die Polizei rückt aus."
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    27.68,
+    29.6
+   ],
+   "gap": 0.75,
+   "text": "Es war eine Karaoke-Party."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    13.93,
+    18.64
+   ],
+   "gap": 0.1,
+   "text": "Bei welchem Lied würden deine Nachbarn die Polizei rufen? Schreib es in die Kommentare."
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}
