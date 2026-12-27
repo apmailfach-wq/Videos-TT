@@ -1,0 +1,37 @@
+{
+ "show": {"date": "27. DEZEMBER"},
+ "tempo": 1.1, "tail": 0.7,
+ "lines": [
+  {"id":"K1","who":"klaus","cut":[0.0,6.45],"gap":0.0,"text":"Ab Freitag kann Tanken richtig teuer werden. Und in Darmstadt umstellt die Polizei einen Staubsauger!"},
+  {"id":"R1","who":"rafael","cut":[0.42,1.6],"gap":0.08,"text":"Einen was?!"},
+  {"id":"K2","who":"klaus","cut":[7.6,10.05],"gap":0.12,"text":"Eins nach dem anderen. Was heißt das für dich?"},
+  {"id":"K3","who":"klaus","cut":[10.85,19.7],"gap":0.02,"text":"Erstens: Der Tankrabatt endet an Silvester. Rund 17 Cent pro Liter sind dann weg. Der neue Spritpreisdeckel greift aber erst am 6. Januar."},
+  {"id":"R2","who":"rafael","cut":[2.64,3.68],"gap":0.05,"text":"Und dazwischen?"},
+  {"id":"K4","who":"klaus","cut":[20.22,31.42],"gap":0.12,"text":"Fünf Tage ohne Rabatt und ohne Deckel. Bei 50 Litern macht allein der Rabatt rund 8,50 Euro aus. Heißt für dich: Preise vergleichen und rechtzeitig vor Silvester tanken."},
+  {"id":"K5","who":"klaus","cut":[31.95,41.42],"gap":0.0,"text":"Zweitens: dein Geld ab 1. Januar. Der Mindestlohn steigt auf 14,60 Euro. In Vollzeit sind das rund 120 Euro brutto mehr im Monat."},
+  {"id":"R3","who":"rafael","cut":[4.92,6.6],"gap":0.02,"text":"Endlich mal was Gutes!"},
+  {"id":"K6","who":"klaus","cut":[41.84,51.97],"gap":0.0,"text":"Moment. Das Deutschlandticket kostet dann 66,80 Euro. Und für Medikamente auf Rezept zahlst du in der Regel mindestens 7,50 Euro dazu, statt 5."},
+  {"id":"R4","who":"rafael","cut":[7.54,9.52],"gap":0.12,"text":"Ich hab's geahnt."},
+  {"id":"K7","who":"klaus","cut":[52.48,66.12],"gap":0.0,"text":"Drittens: Silvester! Ab Dienstag gibt's Feuerwerk zu kaufen. Zünden darfst du es aber nur am 31. Dezember und am 1. Januar. Wer früher böllert, riskiert ein Bußgeld. Theoretisch bis 50.000 Euro."},
+  {"id":"R5","who":"rafael","cut":[10.58,12.45],"gap":0.04,"text":"Und die dicken Dinger aus dem Ausland?"},
+  {"id":"K8","who":"klaus","cut":[66.6,72.05],"gap":0.12,"text":"Ohne CE-Zeichen: Finger weg! Da drohen im Extremfall bis zu 3 Jahre Haft."},
+  {"id":"K9","who":"klaus","cut":[72.48,84.6],"gap":0.02,"text":"Und zum Schluss: Darmstadt, Weihnachten, 3 Uhr nachts. Ein Anrufer sieht Lichter durch ein Haus wandern. Die Polizei umstellt das Gebäude, schaut durchs Fenster und findet einen Saugroboter!"},
+  {"id":"R6","who":"rafael","cut":[13.38,15.1],"gap":0.0,"text":"Hat er sich ergeben?"},
+  {"id":"K10","who":"klaus","cut":[84.92,87.7],"gap":0.1,"text":"Nee. Er hat einfach weitergesaugt."},
+  {"id":"K11","who":"klaus","cut":[88.2,94.6],"gap":0.0,"text":"Jetzt du: Fünf Tage ohne Rabatt und ohne Deckel. Fair oder Abzocke? Schreib's in die Kommentare!"},
+  {"id":"R7","who":"rafael","cut":[15.98,17.36],"gap":0.0,"text":"Bis zur nächsten Folge!"}
+ ],
+ "music_low": [[["K9","^"],["K9","findet"]]],
+ "sfx": [
+  ["boom","K1","^"],["alarm","K1","teuer"],["whoosh","K1","Und",-0.25],["siren","K1","umstellt",-0.2],["pop","R1","^"],
+  ["whoosh","K2","^",-0.2],["boom","K2","Was"],
+  ["whoosh","K3","^",-0.25],["ding","K3","17"],["whoosh","K3","weg",-0.1],["boom","K3","6."],
+  ["whoosh","K4","^",-0.3],["pop","K4","Tage"],["pop","K4","Tage",0.15],["pop","K4","Tage",0.3],["pop","K4","Tage",0.45],["pop","K4","Tage",0.6],["cash","K4","8,50"],["ding","K4","Heißt"],
+  ["whoosh","K5","^",-0.25],["cash","K5","14,60"],["ding","K5","120"],
+  ["whoosh","K6","^",-0.2],["boom","K6","66,80"],["whoosh","K6","Und",-0.25],["boom","K6","7,50"],
+  ["whoosh","K7","^",-0.25],["fw","K7","Silvester"],["fw","K7","Silvester",0.7],["pop","K7","Dienstag"],["fw","K7","Zünden"],["fw","K7","1."],["boom","K7","50.000"],
+  ["whoosh","R5","^",-0.2],["alarm","K8","CE-Zeichen"],["boom","K8","3"],
+  ["whoosh","K9","^",-0.25],["boom","K9","Darmstadt"],["whoosh","K9","Ein",-0.25],["siren","K9","Polizei"],["whoosh","K9","schaut",-0.2],["boom","K9","einen"],["vac","K9","einen"],["vac","K10","hat"],["ding","K10","weitergesaugt"],
+  ["whoosh","K11","^",-0.2],["pop","K11","Fair"],["pop","K11","Abzocke"],["ding","K11","Schreib"],["boom","R7","Folge"]
+ ]
+}

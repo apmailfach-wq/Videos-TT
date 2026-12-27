@@ -77,3 +77,23 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## News-Format „Heißt für dich“: `news-2026-12-27.mp4`
+
+Tägliche News mit Klaus (erklärt) und Rafael (reagiert), ca. 92 s: Sprit · Geld ab 1.1. · Silvester-Recht · Absurdes · Frage an die Zuschauer.
+Stimmen: ElevenLabs v4 („Jan“ = Klaus, „Felix“ = Rafael). Musik und Effekte werden per Code erzeugt.
+
+```bash
+pip install numpy && npm i -g playwright        # Chromium + ffmpeg vorausgesetzt
+cd src/news
+python3 assemble.py ep-2026-12-27               # Dialogschnitt, Wort-Timings, Musik/SFX -> build/
+NODE_PATH=$(npm root -g) node render.js ep-2026-12-27                 # -> build/ep-2026-12-27/out.mp4
+NODE_PATH=$(npm root -g) node render.js ep-2026-12-27 preview 5 30    # Standbilder
+```
+
+- `engine.js` – Zeichenbibliothek (Licht, Partikel, Autos, Kalender, Stempel) und die beiden Figuren
+- `ep-…/episode.json` – Text, Schnittmarken, Soundeffekte; `ep-…/scenes.js` – Szenen der Folge
+
+Quellen (Stand 27.12.2026): ADAC und t-online (Tankrabatt, Preisdeckel) · biallo.de und regionalheute.de (Mindestlohn, Deutschlandticket,
+Zuzahlung) · drohnen.de, om-online.de, mandati.de (Feuerwerk) · Polizeipräsidium Südhessen via hessenschau.de (Saugroboter).
+120 € brutto = 0,70 € × 40 h × 52 / 12. Keine Rechtsberatung. Landesgrenzen: isellsoap/deutschlandGeoJSON.
