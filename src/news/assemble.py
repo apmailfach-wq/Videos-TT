@@ -26,7 +26,7 @@ def words(name):
     return out
 
 takes, W = {}, {}
-for n in ("klaus", "rafael"):
+for n in sorted({l.get("take", l["who"]) for l in cfg["lines"]}):
     takes[n] = load(EP / f"{n}.mp3", f"highpass=f=75,atempo={TEMPO},acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2")
     takes[n] *= 0.12 / np.sqrt(np.mean(takes[n][np.abs(takes[n]) > .01] ** 2))
     W[n] = words(n)
@@ -34,9 +34,9 @@ for n in ("klaus", "rafael"):
 t, lines, chunks = 0.12, [], []
 for ln in cfg["lines"]:
     a, b = ln["cut"]
-    seg = takes[ln["who"]][int(a / TEMPO * SR):int(b / TEMPO * SR)].copy()
+    tk = ln.get("take", ln["who"]); seg = takes[tk][int(a / TEMPO * SR):int(b / TEMPO * SR)].copy()
     f = int(.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
-    ws = [w for w in W[ln["who"]] if w[2] > a + .05 and w[1] < b - .05]
+    ws = [w for w in W[tk] if w[2] > a + .05 and w[1] < b - .05]
     shown = ln["text"].split()
     assert len(shown) == len(ws), (ln["id"], shown, [w[0] for w in ws])
     lines.append({"id": ln["id"], "who": ln["who"], "start": round(t, 3), "end": round(t + len(seg) / SR, 3),
@@ -55,7 +55,7 @@ for (s, seg), ln in zip(chunks, lines):
 def cue(ref):
     lid, pat, *off = ref
     l = next(x for x in lines if x["id"] == lid)
-    base = l["start"] if pat == "^" else l["end"] if pat == "$" else next(w[1] for w in l["words"] if w[0].startswith(pat))
+    base = l["start"] if pat == "^" else l["end"] if pat == "$" else next(w[1] for w in sorted(l["words"], key=lambda w: w[0] != pat) if w[0].startswith(pat))
     return base + (off[0] if off else 0)
 
 # ---------- music: 104 bpm minor groove, everything synthesised ----------
@@ -111,14 +111,18 @@ def siren():
 def fw(): return lay((0, smooth(noise(.9, 5), 25) * 3), (.35, noise(.55, 5, 1) * (rng.random(int(.55 * SR)) > .985) * 3))
 def vac(): x = np.arange(int(2.6 * SR)) / SR; return (np.sin(2 * np.pi * 185 * x) + .5 * np.sin(2 * np.pi * 372 * x) + smooth(rng.standard_normal(len(x)), 6)) * np.minimum(1, np.minimum(x / .3, (2.6 - x) / .6))
 def alarm(): return np.concatenate([tone(880, .13, 6), np.zeros(int(.05 * SR))] * 3)
-FX = dict(whoosh=(whoosh, .5), boom=(boom, .55), ding=(ding, .13), pop=(pop, .28), cash=(cash, .2), siren=(siren, .07), fw=(fw, .22), vac=(vac, .05), alarm=(alarm, .1))
+def heart(): return lay((0, kick()), (.17, kick() * .7))
+def riser():
+    d = 1.25; x = np.arange(int(d * SR)) / SR
+    return (smooth(rng.standard_normal(len(x)), 5) + .5 * np.sin(2 * np.pi * (180 * x + 260 * x ** 3))) * (x / d) ** 2
+FX = dict(heart=(heart, .6), riser=(riser, .28), whoosh=(whoosh, .5), boom=(boom, .55), ding=(ding, .13), pop=(pop, .28), cash=(cash, .2), siren=(siren, .07), fw=(fw, .22), vac=(vac, .05), alarm=(alarm, .1))
 sfx = np.zeros(N)
 for name, *ref in cfg["sfx"]:
     f, g = FX[name]; add(sfx, cue(ref), f(), g)
 
 duck = smooth(np.abs(voice), 6000); duck = 1 - .55 * np.clip(duck / .05, 0, 1)
 fade = np.minimum(1, (DUR - np.arange(N) / SR) / .7)
-bed = (mus * .42 * duck + sfx) * fade
+bed = (mus * .5 * duck + sfx) * fade
 st = np.stack([voice + bed + .12 * np.roll(bed, 400), voice + bed - .12 * np.roll(bed, 400)], 1).astype(np.float32)
 p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "44100", str(OUT / "mix.wav")], input=st.tobytes(), check=True)

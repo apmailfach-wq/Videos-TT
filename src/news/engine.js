@@ -6,7 +6,7 @@ const io=x=>{x=cl(x);return x*x*(3-2*x)}, out=x=>1-Math.pow(1-cl(x),3), back=(x,
 const pr=(t,a,d)=>cl((t-a)/d);
 const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const lineOf=id=>DATA.lines.find(l=>l.id===id);
-const cue=(id,p='^',off=0)=>{const l=lineOf(id);const b=p==='^'?l.start:p==='$'?l.end:(l.words.find(w=>w[0].startsWith(p))||[0,NaN])[1];if(isNaN(b))throw Error('cue '+id+' '+p);return b+off};
+const cue=(id,p='^',off=0)=>{const l=lineOf(id);const b=p==='^'?l.start:p==='$'?l.end:(l.words.find(w=>w[0]===p)||l.words.find(w=>w[0].startsWith(p))||[0,NaN])[1];if(isNaN(b))throw Error('cue '+id+' '+p);return b+off};
 let c; // current 2d context
 const sv=(f)=>{c.save();f();c.restore()};
 const at=(x,y,f,s=1,r=0,sy=s)=>{c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(s,sy);f();c.restore()};
@@ -82,6 +82,7 @@ function host(who,x,y,s,t,o={}){const h=HOST[who],K=who==='klaus',env=DATA.env[w
         if(!K){c.fillStyle='rgba(40,25,20,.28)';c.beginPath();c.ellipse(0,92,92,62,0,0,TAU);c.fill()}O(-62,22,24,'rgba(255,90,80,.2)',16);O(62,22,24,'rgba(255,90,80,.2)',16)});
       if(K){c.beginPath();c.moveTo(-110,-24);c.bezierCurveTo(-138,-140,-90,-206,10,-196);c.bezierCurveTo(100,-206,136,-120,108,-24);c.bezierCurveTo(102,-70,84,-92,50,-104);c.bezierCurveTo(0,-84,-60,-92,-78,-112);c.bezierCurveTo(-92,-90,-100,-70,-110,-24);c.closePath();c.fillStyle=lg(-60,-200,60,-30,'#8d6a4c','#4a3324');c.fill()}
       else for(let i=0;i<13;i++){const a=Math.PI+i/12*Math.PI;O(Math.cos(a)*92,-78+Math.sin(a)*62,34,i%2?'#2a1e19':h.hair);if(i<9)O(-64+i*16,-112-(i%3)*10,30,i%2?h.hair:'#30231d')}
+      sv(()=>{c.globalCompositeOperation='lighter';c.strokeStyle=K?'rgba(255,190,120,.4)':'rgba(120,255,240,.4)';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-99,-40);c.bezierCurveTo(-100,30,-68,82,-14,87);c.stroke();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=12;c.beginPath();c.arc(-10,-60,112,Math.PI*1.15,Math.PI*1.5);c.stroke()});
       // eyes
       const wide=mood==='shock'?1.35:1,lk=o.look||0;
       for(const q of[-1,1])at(q*40,-26,()=>{O(0,0,22*wide**.5,'#fff',Math.max(2,24*wide*bl*(mood==='sad'?.7:1)));if(bl>.5){O(lk*8,2,11,'#22181a');O(lk*8+4,-3,4,'#fff')}});
