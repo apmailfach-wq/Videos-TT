@@ -1,0 +1,103 @@
+{
+ "tempo": 1.12,
+ "tail": 0.7,
+ "music": 0.13,
+ "show": {
+  "date": "So., 27. Dezember 2026",
+  "formal": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0,
+    6.35
+   ],
+   "gap": 0.06,
+   "text": "Legen Sie Ihr Bargeld in einen Kochtopf, die Polizei holt es ab. Wer so anruft, ist ein Betrüger."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    6.48,
+    17.95
+   ],
+   "gap": 0.05,
+   "text": "Die Masche ist neu: Angeblich können Banden Geldscheine orten. Das ist frei erfunden. Im Raum Neubrandenburg erbeuteten die Täter so in einer Woche eine sechsstellige Summe."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0,
+    1.5
+   ],
+   "gap": 0.08,
+   "text": "Und was mache ich dann?"
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    18,
+    22.95
+   ],
+   "gap": 0.12,
+   "text": "Sofort auflegen und selbst die 110 wählen. Und erzähl es deinen Eltern."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    1.75,
+    4.5
+   ],
+   "gap": 0.08,
+   "text": "Zweites Thema: Wird Tanken teurer?"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    23.03,
+    32.15
+   ],
+   "gap": 0.12,
+   "text": "Ab Freitag voraussichtlich ja. Der Tankrabatt endet, rund 17 Cent pro Liter fallen weg. Der ADAC rät, bis Mittwoch vollzutanken."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    4.72,
+    12.8
+   ],
+   "gap": 0.22,
+   "text": "Und zum Schluss Darmstadt, drei Uhr nachts. Jemand sieht Lichter in einem Haus. Die Polizei umstellt es und schaut durchs Fenster."
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    32.45,
+    34.16
+   ],
+   "gap": 0.75,
+   "text": "Es war ein Saugroboter."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    13.02,
+    15.68
+   ],
+   "gap": 0.1,
+   "text": "Wie heißt deiner? Schreib es in die Kommentare."
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}

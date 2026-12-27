@@ -111,3 +111,6 @@ Beide Moderatoren bleiben durchgehend am Studiotisch (Quelle `ep-2026-12-27-v4/`
 
 ### Ruhige Fassung: `news-2026-12-27-klar.mp4` (60 fps, 44 s) – aktueller Stil
 Ein Thema pro Video, seriöse Studio-Optik, eine Tafel pro Fakt, Quelle immer sichtbar, kein Blinken (Quelle `ep-2026-12-27-klar/`, Logo `logo/logo-klar.png`). Rafael stellt die Fragen der Zuschauer, Klaus antwortet. `short-*` und `calm.py` sind Zwischenentwürfe.
+
+### Drei Themen: `news-2026-12-27-drei-themen.mp4` (60 fps, 46 s) – aktuelle Fassung
+Ruhiger Stil, drei Themen (Warnung, Geld, kurioser Schluss). Quelle `ep-2026-12-27-drei/`.
