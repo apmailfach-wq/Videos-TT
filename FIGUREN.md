@@ -41,7 +41,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | Finn | erschrocken, besorgt, schämt sich für Oma | |
 | Dennis | erst überheblich mit halb geschlossenen Augen, dann geschockt | |
 | Gaffer | aufgedreht und eitel, strahlt ins Handy; beim Schock still und beschämt, hilft dann als Erster | absichtlich grausam sein |
-| Betrüger | zwei Gesichter: übertriebenes Heulen beim Reden (Augen nach oben, Brauen hoch), fieses Grinsen, sobald er schweigt; Augenrollen, wenn er genervt ist; ertappt mit riesigen Augen | echtes Mitleid zeigen |
+| Betrüger | zwei Gesichter: übertriebenes Heulen beim Reden (Augen nach oben, Brauen hoch), fieses Grinsen, sobald er schweigt; Augenrollen, wenn er genervt ist; ertappt mit riesigen Augen; echte Tränen nur, als seine eigene Oma anruft | echtes Mitleid zeigen |
 | **Sanitäter, Fahrer, Polizist** | **Profis: ruhig, ernst, konzentriert** | **weinen** oder in Panik geraten (Tränen sind im Code gesperrt) |
 
 **Körper, gilt für alle**

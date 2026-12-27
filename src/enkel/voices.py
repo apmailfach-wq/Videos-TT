@@ -23,13 +23,13 @@ T = {  # line: take, words with start and end in the take
     "g3": ("oma", [("Niemand.", 6.788, 7.4)]),
     "g4": ("oma", [("Geht", 9.093, 9.28), ("es", 9.36, 9.44), ("meinem", 9.52, 9.76), ("Finn", 9.92, 10.16), ("gut?", 10.24, 10.68)]),
     "g5": ("oma", [("Mein", 12.56, 12.8), ("Finn", 12.96, 13.2), ("saß", 13.28, 13.6), ("NEBEN", 13.68, 14.), ("mir,", 14.08, 14.28), ("junger", 14.32, 14.56), ("Mann.", 14.64, 15.)]),
-    "g6": ("oma", [("Enkel?", 16.587, 17.36), ("Ich", 17.44, 17.6), ("bin's.", 17.68, 18.44), ("Ich", 18.48, 18.64), ("brauch", 18.68, 18.96), ("20.000", 19.12, 20.08), ("Euro!", 20.24, 20.8)]),
     "e1": ("erna", [("Das", .19, .48), ("war", .56, .8), ("für", .88, 1.12), ("ERNA.", 1.2, 2.06)]),
     "h1": ("opa", [("Hilde,", .224, .92), ("wer", 1.2, 1.36), ("war", 1.44, 1.68), ("das?", 1.76, 2.3)]),
+    "p2": ("cop2", [("Ihre", .088, .328), ("Oma. …", .408, 1.128), ("Soll", 1.528, 1.688), ("ICH's", 1.728, 1.848), ("ihr", 1.901, 2.008), ("sagen?", 2.048, 2.71)]),
     "p1": ("cop", [("Guten", .16, .4), ("Abend.", .48, 1.2)]),
 }
 CUTS = {"b1": (1.66, 1.86), "b4": (16.15, 16.35), "h1": (.88, 1.15)}      # silence taken out of the take
-PHONE = {"b4": (0, 99), "g6": (0, .72)}                                # heard through the receiver (s after the start of the line)
+PHONE = {"b4": (0, 99)}                                # heard through the receiver (s after the start of the line)
 
 
 def pcm(p):

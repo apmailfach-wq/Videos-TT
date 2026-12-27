@@ -35,9 +35,15 @@ FR = Path(os.environ.get("FRAMES", R.BUILD / "frames"))
 SPEAK = {"oma": (255, 176, 240), "opa": (255, 206, 120), "betrueger": (255, 222, 40), "cop": (120, 205, 255)}
 RED, GREEN, BLUEC, INK, WHITE = (214, 32, 44), (30, 150, 76), (30, 100, 215), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
+_p = [x for c in CAPS if s0("p2") - .1 <= c["start"] < s1("p2") for x in c["words"]]      # "Ihre Oma." pause "Soll ICH's ihr sagen?"
+_i = next(i for i, x in enumerate(_p) if x["text"] == "Soll")
+CAPS = [c for c in CAPS if not s0("p2") - .1 <= c["start"] < s1("p2")]
+for _w, _e in ((_p[:_i], _p[_i]["start"] - .1), (_p[_i:], s1("p2") + .12)):
+    _w = [{**x, "text": x["text"].replace("…", "").strip()} for x in _w if x["text"].strip(" …")]
+    CAPS.append(dict(start=_w[0]["start"], end=_e, words=_w))
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE, GLOAT = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE GLOAT".split())
+CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE, GLOAT, SEEN = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE GLOAT SEEN".split())
 
 
 def title(im, t):
@@ -98,12 +104,11 @@ def finish(i):
     pop(im, t, PLATE + .08, SQUINT + .02, 500, 330, "ZWEI TELLER?!", YEL, INK, 100, -2)
     pop(im, t, HOUR + .05, OPEN + .02, 500, 290, "EINE STUNDE SPÄTER", YEL, INK, 78, 1.5)
     pop(im, t, FLASH + .12, STEP, 500, 290, "BEIM ANRUF …", YEL, INK, 92, -1.5)
-    pop(im, t, RING, PICK + .02, 500, 290, "OMA RUFT AN", GREEN, WHITE, 100, 2.2 * math.sin(t * 60))
     if t >= END:                                                       # readable at a glance, answered with one word
         a = t - END
         k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 235, "HATTE DEINE OMA", YEL, INK, 88, k, tilt=-1.5)
-        chip(im, 500, 390, "SO EINEN ANRUF?", YEL, INK, 88, k, tilt=-1.5)
+        chip(im, 500, 235, "WÜRDEST DU ES", YEL, INK, 88, k, tilt=-1.5)
+        chip(im, 500, 390, "SEINER OMA SAGEN?", YEL, INK, 80, k, tilt=-1.5)
         for x, q, c, d0 in ((285, "JA", GREEN, .35), (690, "NEIN", RED, .5)):
             if a >= d0:
                 chip(im, x, 1480, q, c, WHITE, 130, .6 + .4 * eb((a - d0) / .2, 1.8))
@@ -280,12 +285,10 @@ def sound(s):
     s.put("boom", CUFF, .8)
     clack(o, CUFF + .02, .4)
     clack(o, CUFF + .14, .35)
-    phone(o, RING, PICK + .12, .12)
-    s.put("whoosh", w("g6", "Ich") - .1, .3)
-    play(o, w("g6", "Ich"), END)
-    s.put("boom", w("g6", "20") - .02, .35)
-    for i, f in enumerate((523.3, 659.3, 784., 1046.5)):               # ta-da
-        pluck(o, END + .02 + .08 * i, f, .18)
+    phone(o, RING, SEEN + .1, .12)
+    s.put("boom", PICK, .7)
+    s.put("boom", SEEN + .1, .5)
+    sad(o, SEEN + .1, END + .1)
     s.put("pop", END, .5)
     s.put("ping", END + .4, .4)
     warm(o, END + .1, TOTAL)

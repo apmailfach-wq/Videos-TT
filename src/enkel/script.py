@@ -14,7 +14,7 @@ L = [
     ("b5", "betrueger", "Ja, ja. Her damit!", 4.12),
     ("p1", "cop", "Guten Abend.", 3.028802),
     ("e1", "oma", "Das war für ERNA.", 1.38),
-    ("g5", "oma", "Mein Finn saß NEBEN mir, junger Mann.", 2.0),
-    ("g6", "oma", "Enkel? Ich bin's. Ich brauch 20.000 Euro!", 3.0),
+    ("g5", "oma", "Mein Finn saß NEBEN mir, junger Mann.", 3.4),
+    ("p2", "cop", "Ihre Oma. … Soll ICH's ihr sagen?", 3.6),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]
