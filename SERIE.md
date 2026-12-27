@@ -160,7 +160,8 @@ Ziel: **35 bis 40 Sekunden**.
 - **Neu zu bauen:** Gaffer (feste neue Figur, auch in `FIGUREN.md` und `figuren.js` eintragen), Zuschauer mit Handys, Livestream-Oberfläche
 - **Stimmen:** Dennis und Polizist haben dieselbe Stimme, der Polizist bekommt die tiefere Fassung. Für den Gaffer eine eigene Stimme suchen. Grob 500 bis 600 Credits.
 
-### Folge 5 – „Keiner fährt diesen Bus“ ⭐ als Nächstes (Drehbuch, **noch nicht freigegeben**)
+### Für später – „Keiner fährt diesen Bus“ (Drehbuch, zurückgestellt)
+*Grund: Zum vierten Mal würde man bangen, ob jemand überlebt, und Omas Führerschein war schon oft Thema.*
 *Etwa 46 s. Spielt in der Stadt, nicht auf der Autobahn (Hinweis vom Nutzer: Eine Monatskarte gilt für den Stadtbus). Kein Zurückspulen wie in Folge 4: Die Gefahr ist schon im ersten Bild da. Statt einer Uhr läuft ein Meterzähler bis zur Haltestelle.*
 
 | Zeit | Bild | Text |
@@ -186,16 +187,29 @@ Ziel: **35 bis 40 Sekunden**.
 - **Neu zu bauen:** Stadtstraße am Berg mit Häusern und Laternen, Haltestelle, Bus innen und außen, Busfahrer (stumm), Pedale, Schneehaufen, Handschuhe, Monatskarte.
 - **Vor dem Posten prüfen:** Fahren ohne Führerschein im Notfall (§ 34 StGB), aktuelle Regeln zu Fahrtests für Ältere.
 
-### Folge 7 – „Der falsche Enkel“
-*Zum Teilen gemacht: Das schicken Leute an ihre eigene Oma.*
+### Folge 5 – „Der falsche Enkel“ ⭐ als Nächstes (Drehbuch, **noch nicht freigegeben**)
+*Etwa 42 s. Zum Teilen gemacht. Der Zuschauer glaubt, er wüsste mehr als Oma. In Wahrheit weiß Oma mehr als er. Finn wird deshalb bis zur Auflösung nicht gezeigt.*
 
-- **Titel im Bild:** DIESER ANRUF KOSTET OMA 20.000 €
-- **Hook:** Telefon: „Oma, ich bin’s! Ich hatte einen Unfall, ich brauche 20.000 Euro!“ Kamera schwenkt: Finn sitzt neben ihr und isst Kuchen.
-- **Spannung:** Finn schüttelt den Kopf. Oma: „Ach du Armer! Ich hol das Geld!“ Sie packt wirklich eine Tasche.
-- **Schock:** Der Abholer reißt die Tasche auf. Drin: Kuchen und ein Zettel: „Hinter dir.“
-- **Pointe:** Der Polizist: „Guten Abend.“ Oma: „DEN hab ICH angerufen, junger Mann.“
-- **Frage:** WEM MUSST DU DAS SCHICKEN?
-- **Neu zu bauen:** Haustür, Telefon, Betrüger (Wohnzimmer gibt es in `src/opa/`)
+| Zeit | Bild | Text | Der Zuschauer denkt |
+|---|---|---|---|
+| 0–3 s | Geteiltes Bild: oben Oma erschrocken am Telefon, unten der Betrüger im Auto. Er schluchzt in den Hörer und grinst dabei. Titel: DIESER ANRUF KOSTET OMA 20.000 €. | Betrüger: „Oma … ich bin's! Ich hatte einen UNFALL!“ | „Der grinst ja! So ein Schwein.“ |
+| 3–6 s | Oma steht auf, er hält den Hörer zu und lacht. | Oma: „Finn?! Bist DU das?“ Betrüger: „Ja, Oma! Ich bin Finn!“ | „Oma, du hast ihm den Namen verraten!“ |
+| 6–10 s | Oma hat Tränen in den Augen. | Betrüger: „Ich brauch 20.000 Euro. Sonst muss ich ins GEFÄNGNIS!“ Oma: „Mein armer Junge!“ | „Leg auf!“ |
+| 10–14 s | Oma nimmt die alte Keksdose vom Schrank, darauf „Für Finns Hochzeit“. | Betrüger: „Mein Freund holt es ab. Und sag es KEINEM!“ | „Nicht DAS Geld!“ |
+| 14–17 s | Opa steht in der Tür, Oma versteckt die Tasche hinter dem Rücken. | Opa: „Hilde, wer war das?“ Oma: „Niemand.“ | „Sag es ihm doch!“ |
+| 17–22 s | EINE STUNDE SPÄTER. Es klingelt. Derselbe Mann mit Kapuze. Oma hält die Tasche fest, er reißt sie ihr weg. | Oma: „Geht es meinem Finn gut?“ Betrüger: „Ja, ja. Her damit!“ | Wut, Mitleid |
+| 22–26 s | **Schock:** Am Auto reißt er die Tasche auf, Musik aus. Drin: ein Stück Kuchen und ein Zettel in Omas Schrift: „HINTER DIR.“ | – | „WAS?!“ |
+| 26–29 s | Er dreht sich langsam um. Blaulicht, der Polizist, daneben der Dackel. | Polizist: „Guten Abend.“ | Jubel |
+| 29–34 s | Rückblende zum Anruf, die Kamera schwenkt weiter: Finn saß die ganze Zeit neben Oma und aß Kuchen. Oma zwinkert, Finn wählt 110. | Oma: „Mein Finn sitzt neben mir, junger Mann.“ | „Sie wusste es von ANFANG AN!“ |
+| 34–39 s | Der Betrüger in Handschellen, sein Handy klingelt. Er geht ran. Oma steht am Fenster mit dem Telefon und winkt. | Oma: „Enkel? Ich bin's. Ich brauch 20.000 Euro.“ | Lachen, teilen |
+| 39–42 s | Oma legt zufrieden auf. Harter Schnitt. | Frage im Bild | „Meine Oma auch!“ |
+
+- **Frage:** HATTE DEINE OMA SO EINEN ANRUF? JA / NEIN
+- **Kommentar zum Anpinnen:** „Hatte deine Oma auch so einen Anruf? JA oder NEIN 👇 Wichtig: Im echten Leben sofort auflegen, 110 anrufen und nie Geld übergeben. Schick das deiner Oma ❤️“
+- **Logik:** Der Betrüger lässt Oma den Namen selbst sagen (echte Masche). Er kommt selbst und gibt sich als Freund aus, deshalb nur eine neue Stimme. Oma und Finn haben sofort die Polizei gerufen, in der Stunde bis zur Abholung wartet sie schon draußen. Opa ist nicht eingeweiht, seine Frage ist echt. Omas Tränen sind gespielt, das zeigt die Rückblende.
+- **Vorhanden:** Wohnzimmer, Haustür, Tisch, Dackel (`src/opa/room.js`), Oma, Opa, Finn, Polizist.
+- **Neu zu bauen:** Betrüger (feste neue Figur und Stimme), geteiltes Bild, Telefon, Keksdose, Tasche, Zettel, Kuchen, Straße vor dem Haus mit Blaulicht.
+- **Vor dem Posten prüfen:** aktuelle Tipps der Polizei zum Enkeltrick.
 
 ### Folge 8 – „Opa gegen den Drängler“
 *Erst wütend auf den Drängler, dann schämt man sich.*
