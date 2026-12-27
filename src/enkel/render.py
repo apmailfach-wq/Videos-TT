@@ -37,7 +37,7 @@ RED, GREEN, BLUEC, INK, WHITE = (214, 32, 44), (30, 150, 76), (30, 100, 215), (1
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE".split())
+CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE, GLOAT = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE GLOAT".split())
 
 
 def title(im, t):
@@ -93,6 +93,7 @@ def finish(i):
         d.rectangle([0, 956, W, 964], fill=WHITE)
     if t < s0("g1") - .08:
         title(im, t)
+    pop(im, t, GLOAT + .3, s0("g7") - .05, 500, 240, "JETZT HAT ER DEN NAMEN!", YEL, INK, 57, -1.5)
     pop(im, t, LISTEND + .05, s0("b6") - .06, 500, 260, "ERNA: 8.000 € WEG", RED, WHITE, 82, 1.5)
     pop(im, t, PLATE + .08, SQUINT + .02, 500, 330, "ZWEI TELLER?!", YEL, INK, 100, -2)
     pop(im, t, HOUR + .05, OPEN + .02, 500, 290, "EINE STUNDE SPÄTER", YEL, INK, 78, 1.5)
@@ -199,6 +200,13 @@ def sound(s):
     beat(o, .5, s0("b2"), .26, .62)
     s.put("whoosh", CUT - .08, .4)
     s.put("boom", w("b1", "UNFALL") - .02, .6)
+    s.put("whoosh", GLOAT - .06, .3)
+    s.put("boom", GLOAT + .3, .6)
+    clack(o, GLOAT + .32, .3)                                          # the till rings in his head
+    for i, f in enumerate((1568., 2093., 2637.)):
+        pluck(o, GLOAT + .38 + .06 * i, f, .1)
+    for i in range(4):                                                 # dirty little laugh, plucked
+        pluck(o, GLOAT + .55 + .13 * i, 110. * 2 ** (-i / 12), .16)
     s.put("whoosh", s0("b2") - .1, .25)
     s.put("pop", LAUGH, .4)
     beat(o, s0("b3"), LISTEND - .1, .3, .5)
@@ -243,8 +251,8 @@ def sound(s):
     siren(o, BLUE, .42, .16)
     siren(o, BLUE + .48, .42, .11)
     s.put("boom", COP, 1.)
-    bark(o, s1("p1") + .06, .42)
-    bark(o, s1("p1") + .3, .36)
+    bark(o, s1("p1") + .06, .27)
+    bark(o, s1("p1") + .3, .24)
     s.put("boom", CAUGHT, .5)
     s.put("whoosh", RUN - .08, .6)
     for i in range(9):                                                 # he runs, drums underneath
@@ -253,7 +261,7 @@ def sound(s):
     siren(o, RUN + .1, .5, .08)
     bark(o, RUN + .3, .3)
     bark(o, RUN + .56, .26)
-    bark(o, BITE - .02, .45)
+    bark(o, BITE - .02, .34)
     rip(o, BITE + .06, .32, .1)
     drone(o, RUN, FALL + .2, .07)
     s.put("whoosh", FALL, .6)

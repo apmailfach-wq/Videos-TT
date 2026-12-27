@@ -1,8 +1,9 @@
 """One entry per spoken line: key, speaker, text, pause after the line (s)."""
 L = [
     ("b1", "betrueger", "Oma … ich bin's! Ich hatte einen UNFALL!", .06),
-    ("g1", "oma", "Finn?! Bist DU das?", .08),
-    ("b2", "betrueger", "Ja, Oma! Ich bin Finn!", .46),
+    ("g1", "oma", "Finn?!", 1.25),
+    ("g7", "oma", "Bist DU das?", .08),
+    ("b2", "betrueger", "Ja, Oma! Ich bin Finn!", .6),
     ("b3", "betrueger", "Ich brauch 20.000 Euro.", 1.22),
     ("b6", "betrueger", "Sonst muss ich ins GEFÄNGNIS!", .1),
     ("g2", "oma", "Mein armer Junge!", .87),
