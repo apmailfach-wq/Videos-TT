@@ -36,8 +36,8 @@ def pcm(p):
 def receiver(y):
     F = np.fft.rfft(y)
     q = np.fft.rfftfreq(len(y), 1 / SR)
-    z = np.fft.irfft(F / (1 + (380 / np.maximum(q, 1)) ** 6) / (1 + (q / 3200) ** 8), len(y))
-    return np.tanh(z * 2.6) / 2.6 * 1.5
+    z = np.fft.irfft(F / (1 + (260 / np.maximum(q, 1)) ** 4) / (1 + (q / 4200) ** 6), len(y))
+    return np.tanh(z * 1.8) / 1.8 * 1.1 + y * .35
 
 
 def save(k, y):

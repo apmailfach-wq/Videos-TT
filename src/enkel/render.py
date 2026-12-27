@@ -182,7 +182,7 @@ def drone(o, a, b, g):
 
 def sound(s):
     o = s.out
-    s.put("boom", 0, 1.)
+    s.put("boom", .03, .75)
     drone(o, 0, TIN, .06)
     beat(o, .5, s0("b2"), .26, .62)
     s.put("whoosh", CUT - .08, .4)
@@ -217,7 +217,7 @@ def sound(s):
     play(o, HOODT, HUSH - .22)                                         # he is already celebrating
     thump(o, HOODT + .23, .35)
     s.rise(HUSH, .4, .9)
-    rip(o, HUSH - .4, .42, .8)
+    rip(o, HUSH - .4, .42, .2)
     s.put("boom", HUSH, .9)
     ring(o, HUSH + .1, BLUE - HUSH - .1)
     s.put("boom", NOTE + .3, .9)
@@ -235,12 +235,12 @@ def sound(s):
     s.put("pop", WINK + .12, .5)
     s.put("ping", WINK + .5, .35)
     s.put("boom", CUFF, .8)
-    clack(o, CUFF + .02, .8)
-    clack(o, CUFF + .14, .7)
+    clack(o, CUFF + .02, .4)
+    clack(o, CUFF + .14, .35)
     phone(o, RING, PICK + .12, .12)
     s.put("whoosh", w("g6", "Ich") - .1, .3)
     play(o, w("g6", "Ich"), END)
-    s.put("boom", w("g6", "20") - .02, .6)
+    s.put("boom", w("g6", "20") - .02, .35)
     clack(o, END + .12, .25)
     for i, f in enumerate((523.3, 659.3, 784., 1046.5)):               # ta-da
         pluck(o, END + .02 + .08 * i, f, .18)
