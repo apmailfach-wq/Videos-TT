@@ -108,8 +108,8 @@ def finish(i):
     if t >= END:                                                       # readable at a glance, answered with one word
         a = t - END
         k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 235, "WÜRDEST DU ES", YEL, INK, 88, k, tilt=-1.5)
-        chip(im, 500, 390, "SEINER OMA SAGEN?", YEL, INK, 80, k, tilt=-1.5)
+        chip(im, 500, 235, "WÜRDE DEINE OMA", YEL, INK, 86, k, tilt=-1.5)
+        chip(im, 500, 390, "DARAUF REINFALLEN?", YEL, INK, 76, k, tilt=-1.5)
         for x, q, c, d0 in ((330, "NEIN", RED, .35), (715, "JA", GREEN, .5)):
             if a >= d0:
                 chip(im, x, 1580, q, c, WHITE, 92, .6 + .4 * eb((a - d0) / .2, 1.8))
