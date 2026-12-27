@@ -64,9 +64,10 @@ Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder�
 Ein Betrüger ruft Oma an. Sie fragt „Finn?!“, er grinst schadenfroh in die Kamera (JETZT HAT ER DEN NAMEN!), spielt den heulenden Finn und will 20.000 Euro. Auf seiner Liste sind Erna (8.000 €) und Gerda schon durchgestrichen, man sieht Ernas volle Dose, dann fliegt das Geld heraus und sie weint vor der leeren Dose. Oma öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. An der Tür stutzt der Betrüger: zwei Teller? Dann reißt er ihr die Tasche weg. Drin sind Kuchen und ein Zettel „HINTER DIR.“ Dahinter steht der Polizist. Er rennt los, der Dackel schnappt sein Hosenbein, er fliegt in den Schnee, vor ihm Omas Schuhe: „Das war für ERNA.“ Rückblende: Finn saß beim Anruf neben Oma und wählte die 110. Erna hat ihr Geld wieder und umarmt Oma.
 Pointe: In Handschellen klingelt sein Handy: „Meine Oma ❤️“. Der Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ Zum ersten Mal weint er wirklich. Letztes Bild: das klingelnde Handy, grüner Knopf JA, roter Knopf NEIN (springt beim Neustart in den ersten Anruf). Frage: WÜRDE DEINE OMA DARAUF REINFALLEN? JA / NEIN
 
-**Folge 6 – Opa fährt über Rot** (38,0 s, `ampel-video.mp4`)
-Opa fährt, Oma sitzt daneben. Die Ampel ist rot, hinter ihnen steht ein Rettungswagen mit Blaulicht, links und rechts Autos, neben der Ampel ein Blitzer. Oma: „Diesmal steh ICH nicht im Weg!“ – Opa: „Nein. Diesmal ICH.“ Er hat 50 Jahre ohne einen Punkt. Im Rückspiegel sieht er statt des Rettungswagens sich selbst auf der Trage („Da drin … lag ich.“). Er rollt langsam über die Linie, Oma stoppt ihn für einen Radfahrer, der sich bedankt, sie winkt zurück. Er fährt rechts ran, BLITZ, der Rettungswagen kommt durch. Oma hält Opas zitternde Hand: „Jetzt hat DER da drin auch eine Chance.“
-Pointe: 2 Wochen später kommt das Foto: Opa entsetzt, Oma strahlt und winkt. „Du hast GEWINKT?!“ – „Ich brauch doch ein neues PASSFOTO!“ Letztes Bild: das Blitzerfoto im Goldrahmen an der Wand. Frage: MUSS OPA ZAHLEN? JA / NEIN
+**Folge 6 – Opa fährt über Rot** (32,6 s, `ampel-video.mp4`)
+Opa fährt, Oma sitzt daneben. Die Ampel ist rot, hinter ihnen steht ein Rettungswagen mit Blaulicht, links und rechts Autos, neben der Ampel ein Blitzer. Oben läuft eine Uhr: OPA BLOCKIERT. Oma: „Diesmal steh ICH nicht im Weg!“ – Opa: „50 Jahre ohne einen Punkt, Hilde!“ Der Fahrer über den Außenlautsprecher: „Da drin liegt ein KIND!“ Stille. Im Rückspiegel sieht Opa sich selbst auf der Trage („Da drin … lag ich.“). Er rollt langsam über die Linie, Oma stoppt ihn für einen Radfahrer und winkt zurück. Er fährt rechts ran, BLITZ, der Rettungswagen kommt durch.
+Pointe: 2 Wochen später das Foto: Opa entsetzt, Oma winkt. „Du hast GEWINKT?!“ – „Ich brauch doch ein neues PASSFOTO!“ Letztes Bild: Blitzerfoto im Rahmen. Frage: WAR OPA ZU LANGSAM? JA / NEIN
+**Gelernt (Kritik vom Nutzer):** Ein Schluss mit Kinderbild „DANKE OPA“ war „völliger Quatsch“: Opa hat blockiert, lange gezögert und nur getan, was er musste. Keine Belohnung und kein Heldenlob für Selbstverständliches, keine Szenen, die es in echt nicht gibt. Der Ärger des Zuschauers gehört in die Schlussfrage. Obergrenze Länge: 45 s. `audio/opa2.mp3` („Dafür nehm ich JEDEN Punkt.“) ist aufgenommen, aber nicht benutzt.
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
@@ -121,7 +122,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 3 Oma braucht die Rettungsgasse | 50,6 s | Angabe vom Nutzer, 27.12. | 26.000 | | | | | | | |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | nach einem Abend; Explosion bei 1,5 s, Schock bei 13 s | 300 | | | | | | | |
 | 5 Der falsche Enkel | 47,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
-| 6 Opa fährt über Rot | 38,0 s | noch nicht gepostet, Schock (Rückspiegel) bei 11,5–16,4 s, BLITZ bei 23,5 s, Pointe bei 33,5 s | | | | | | | | |
+| 6 Opa fährt über Rot | 32,6 s | noch nicht gepostet, Schock („KIND“) bei 8 s, Rückspiegel bei 10–14 s, BLITZ bei 20 s, „Gewinkt“ bei 27 s, Frage ab 30 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Folge 4 lief sehr schlecht (300 am ersten Abend).** Woran es lag, wissen wir ohne die Absprungkurve nicht. Vermutung: Oma ist nicht die Hauptfigur, es fehlt ihr Fehler, über den man streitet. Deshalb Folge 6 (Wunsch vom Nutzer): nicht auf der Autobahn, Oma und Opa im Mittelpunkt, eine Zwickmühle, die jeder Autofahrer kennt. Erst nach 24–48 Stunden urteilen, Folge 2 kam auch erst nach 13 Stunden in Fahrt.
@@ -345,4 +346,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Betrüger | `FFxOzjvwsscARJlhbn9n` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 390, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 505 (390 erste Fassung, 113 drei neue Sätze), das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.

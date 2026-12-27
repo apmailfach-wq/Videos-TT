@@ -16,20 +16,18 @@ T = {  # line: take, words with start and end in the take
     "g3": ("oma", [("Langsam …", 6.321, 7.281)]),
     "g4": ("oma", [("STOPP!", 8.481, 9.161)]),
     "g5": ("oma", [("Jetzt!", 10.481, 10.921)]),
-    "g6": ("oma", [("Jetzt", 12.161, 12.401), ("hat", 12.481, 12.721), ("DER", 12.841, 12.961), ("da", 13.041, 13.121), ("drin", 13.201, 13.521), ("auch", 13.601, 13.761), ("eine", 13.841, 14.001), ("Chance.", 14.161, 14.681)]),
     "g7": ("oma", [("Ich", 15.841, 16.001), ("brauch", 16.081, 16.321), ("doch", 16.401, 16.481), ("ein", 16.561, 16.641), ("neues", 16.721, 17.041), ("PASSFOTO!", 17.201, 18.05)]),
     "h1": ("opa", [("Es", .08, .24), ("ist", .36, .48), ("ROT!", .56, 1.)]),
-    "h2": ("opa", [("Nein.", 2.08, 2.76), ("Diesmal", 3.04, 3.52), ("ICH.", 3.6, 3.96)]),
     "h3": ("opa", [("Fünfzig", 4.88, 5.44), ("Jahre", 5.52, 5.92), ("ohne", 6., 6.24), ("einen", 6.28, 6.56), ("Punkt,", 6.6, 6.907), ("Hilde!", 6.933, 7.32)]),
     "h4": ("opa", [("Da", 8.16, 8.32), ("drin …", 8.4, 9.28), ("lag", 9.44, 9.68), ("ich.", 9.84, 10.307)]),
     "h5": ("opa", [("Du", 11.12, 11.28), ("hast", 11.32, 11.6), ("GEWINKT?!", 11.68, 12.72)]),
-    "a1": ("fahrer", [("Da", .08, .24), ("vorne!", .28, .88), ("Mach", 1.04, 1.28), ("PLATZ!", 1.36, 2.08)]),
+    "a2": ("fahrer2", [("Da", .08, .16), ("drin", .24, .4), ("liegt", .48, .64), ("ein", .72, .88), ("KIND!", .96, 1.48)]),
 }
-CUTS, PHONE = {}, {}
+CUTS, PHONE = {}, {"a2": (0, 9)}      # a2 comes out of the loudspeaker on the ambulance
 
 
 def pcm(p):
-    deep = ["-af", "aresample=44100,asetrate=40100,aresample=44100,atempo=1.0998"] if p.stem == "fahrer" else []      # the driver: 9 % deeper
+    deep = ["-af", "aresample=44100,asetrate=40100,aresample=44100,atempo=1.0998"] if p.stem.startswith("fahrer") else []      # the driver: 9 % deeper
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), *deep, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 

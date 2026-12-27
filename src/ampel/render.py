@@ -93,11 +93,15 @@ def finish(i):
     for a, b, q in ((PAST, DECIDE, "DAMALS"), (HOME, s0("h5") - .1, "2 WOCHEN SPÄTER")):
         if a <= t < b:
             chip(im, 500, 250, q, YEL, INK, 84, .7 + .3 * eb((t - a) / .18, 1.7), tilt=-1.5)
+    if s0("g2") - .4 <= t < CALM and not PAST <= t < DECIDE:          # how long he has been in the way; stops when the ambulance is through
+        v = int(min(t, PASS + .9))
+        done = t >= PASS + .9
+        chip(im, 500, 195, f"OPA BLOCKIERT: {v // 60}:{v % 60:02d}", (30, 170, 84) if done else RED, WHITE, 70, 1 + (.05 * math.exp(-(t % 1) / .12) if not done else 0))
     if t >= END:                                                       # one glance is enough to read it, one word to answer it
         a = t - END
         k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 200, "MUSS OPA", YEL, INK, 112, k, tilt=-1.5)
-        chip(im, 500, 355, "ZAHLEN?", YEL, INK, 132, k, tilt=-1.5)
+        chip(im, 500, 200, "WAR OPA", YEL, INK, 112, k, tilt=-1.5)
+        chip(im, 500, 355, "ZU LANGSAM?", YEL, INK, 112, k, tilt=-1.5)
         for x, q, c, d0 in ((320, "JA", RED, .35), (670, "NEIN", (30, 170, 84), .55)):
             if a >= d0:
                 p = 1 + .06 * max(0, math.sin((a - d0) * 7 - (0 if q == "JA" else math.pi)))
@@ -137,22 +141,23 @@ def sound(s):
     o, sr = s.out, film.SR
     n = np.arange(len(o)) / sr
     s.put("boom", .02, 1.)
-    martin(o, 0, MEM)
-    pulse(o, 0, MEM - .05)
-    for t in (w("h1", "ROT") - .05, s0("g2") - .06, s0("a1") - .1, s0("h3") - .06):
+    KIND = w("a2", "KIND")
+    martin(o, 0, KIND)
+    pulse(o, 0, KIND - .05)
+    for t in (w("h1", "ROT") - .05, s0("g2") - .06, s0("h3") - .06):
         s.put("boom", t, .45)
-    for t in (w("a1", "Mach") - .3, w("a1", "Mach") - .05):
-        horn(o, t, .3, 233, .1)
-    s.rise(MEM, .45, 2.0)
-    o *= np.interp(n, [MEM - .1, MEM + .05], [1, 0])[:, None].astype(np.float32)          # shock: everything stops
-    s.put("boom", MEM + .75, .9)
-    wind(o, MEM, DECIDE)
-    t = MEM + .3
+    s.put("ping", w("h3", "Punkt") - .1, .3)
+    s.put("pop", s0("a2") - .14, .4)
+    o *= np.interp(n, [KIND - .06, KIND + .1], [1, 0])[:, None].astype(np.float32)          # shock: everything stops
+    s.put("boom", KIND, 1.)
+    s.put("boom", MEM + .75, .8)
+    wind(o, KIND, DECIDE)
+    t = KIND + .45
     while t < DECIDE:
         thump(o, t, .3)
         thump(o, t + .2, .19)
         t += .92
-    ring(o, MEM + .1, 1.2)
+    ring(o, KIND + .1, 1.5)
     sad(o, MEM + .75, DECIDE + .1)
     s.put("boom", DECIDE, .8)
     martin(o, DECIDE, CALM + .3, True)
@@ -203,7 +208,7 @@ def martin(o, a, b, near=False):
         f = f * np.interp(x + a, [PASS + .7, PASS + 1.0], [1.02, .95])
     ph = 2 * np.pi * np.cumsum(f) / film.SR
     y = sum(np.sin(ph * h) / h ** 1.2 for h in range(1, 7))
-    T, G = zip((0, .07), (s1("h1"), .07), (s1("h1") + .08, .14), (s0("g2") - .1, .14), (s0("g2"), .045), (s1("h2"), .045), (s1("h2") + .1, .12), (s0("a1") - .05, .12), (s0("a1") + .02, .05), (s1("h3"), .05), (s1("h3") + .1, .14), (b, .14)) if not near else zip((a, .02), (CREEP, .05), (HALT, .05), (GO, .07), (PASS, .1), (PASS + .85, .2), (PASS + 1.2, .11), (b, 0))
+    T, G = zip((0, .07), (s1("h1"), .07), (s1("h1") + .08, .14), (s0("g2") - .1, .14), (s0("g2"), .045), (s1("h3"), .045), (s1("h3") + .08, .1), (s0("a2") - .02, .1), (s0("a2") + .04, .035), (b, .035)) if not near else zip((a, .02), (CREEP, .05), (HALT, .05), (GO, .07), (PASS, .1), (PASS + .85, .2), (PASS + 1.2, .11), (b, 0))
     add(o, a, y * np.interp(x + a, T, G))
 
 
@@ -323,7 +328,7 @@ def main():
     out = R.ROOT / "ampel-video.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(R.BUILD / "mix.wav"),
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium",
-                          "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
+                          "-crf", "18", "-pix_fmt", "yuv420p", "-af", "volume=0.4dB,alimiter=limit=0.76:level=false", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for b in pool.imap(finish, range(NF), chunksize=6):
             p.stdin.write(b)
