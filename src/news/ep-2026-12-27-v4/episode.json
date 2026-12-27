@@ -1,0 +1,599 @@
+{
+ "show": {
+  "date": "27. DEZEMBER"
+ },
+ "tempo": 1.13,
+ "tail": 0.45,
+ "lines": [
+  {
+   "id": "H1",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0.04,
+    5.05
+   ],
+   "gap": 0,
+   "text": "3 Uhr nachts. Die Polizei umstellt ein Haus. Und du errätst nie, wer da drin ist!"
+  },
+  {
+   "id": "H2",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    0.12,
+    1.62
+   ],
+   "gap": 0,
+   "text": "Hä? Wer denn?!"
+  },
+  {
+   "id": "H3",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    5.88,
+    9.6
+   ],
+   "gap": 0.05,
+   "text": "Kommt am Schluss! Erst das, was dich ab Freitag Geld kostet."
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    10.85,
+    19.7
+   ],
+   "gap": 0.02,
+   "text": "Erstens: Der Tankrabatt endet an Silvester. Rund 17 Cent pro Liter sind dann weg. Der neue Spritpreisdeckel greift aber erst am 6. Januar."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    2.64,
+    3.68
+   ],
+   "gap": 0.05,
+   "text": "Und dazwischen?"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    20.22,
+    31.42
+   ],
+   "gap": 0.06,
+   "text": "Fünf Tage ohne Rabatt und ohne Deckel. Bei 50 Litern macht allein der Rabatt rund 8,50 Euro aus. Heißt für dich: Preise vergleichen und rechtzeitig vor Silvester tanken."
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    31.95,
+    41.42
+   ],
+   "gap": 0.0,
+   "text": "Zweitens: dein Geld ab 1. Januar. Der Mindestlohn steigt auf 14,60 Euro. In Vollzeit sind das rund 120 Euro brutto mehr im Monat."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    4.92,
+    6.6
+   ],
+   "gap": 0.02,
+   "text": "Endlich mal was Gutes!"
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    41.84,
+    51.97
+   ],
+   "gap": 0.0,
+   "text": "Moment. Das Deutschlandticket kostet dann 66,80 Euro. Und für Medikamente auf Rezept zahlst du in der Regel mindestens 7,50 Euro dazu, statt 5."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    7.54,
+    9.52
+   ],
+   "gap": 0.06,
+   "text": "Ich hab's geahnt."
+  },
+  {
+   "id": "K7",
+   "who": "klaus",
+   "cut": [
+    52.48,
+    66.12
+   ],
+   "gap": 0.0,
+   "text": "Drittens: Silvester! Ab Dienstag gibt's Feuerwerk zu kaufen. Zünden darfst du es aber nur am 31. Dezember und am 1. Januar. Wer früher böllert, riskiert ein Bußgeld. Theoretisch bis 50.000 Euro."
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    10.58,
+    12.45
+   ],
+   "gap": 0.04,
+   "text": "Und die dicken Dinger aus dem Ausland?"
+  },
+  {
+   "id": "K8",
+   "who": "klaus",
+   "cut": [
+    66.6,
+    72.05
+   ],
+   "gap": 0.06,
+   "text": "Ohne CE-Zeichen: Finger weg! Da drohen im Extremfall bis zu 3 Jahre Haft."
+  },
+  {
+   "id": "R6b",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    2.36,
+    3.92
+   ],
+   "gap": 0.05,
+   "text": "Und wer war jetzt in dem Haus?!"
+  },
+  {
+   "id": "K9",
+   "who": "klaus",
+   "cut": [
+    72.48,
+    84.6
+   ],
+   "gap": 0.02,
+   "text": "Und zum Schluss: Darmstadt, Weihnachten, 3 Uhr nachts. Ein Anrufer sieht Lichter durch ein Haus wandern. Die Polizei umstellt das Gebäude, schaut durchs Fenster und findet einen Saugroboter!"
+  },
+  {
+   "id": "R6",
+   "who": "rafael",
+   "cut": [
+    13.38,
+    15.1
+   ],
+   "gap": 0.0,
+   "text": "Hat er sich ergeben?"
+  },
+  {
+   "id": "K10",
+   "who": "klaus",
+   "cut": [
+    84.92,
+    87.7
+   ],
+   "gap": 0.06,
+   "text": "Nee. Er hat einfach weitergesaugt."
+  },
+  {
+   "id": "E1",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    10.35,
+    16.4
+   ],
+   "gap": 0.0,
+   "text": "Jetzt du! Fünf Tage ohne Rabatt und ohne Deckel. Schreib F für fair, oder A für Abzocke!"
+  },
+  {
+   "id": "E2",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    5.06,
+    7.05
+   ],
+   "gap": 0.06,
+   "text": "Ich sag ganz klar: A!"
+  },
+  {
+   "id": "E3",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    8.12,
+    12.48
+   ],
+   "gap": 0,
+   "text": "Und wie heißt euer Saugroboter? Der lustigste Name kommt in die nächste Folge!"
+  }
+ ],
+ "music_low": [
+  [
+   [
+    "H1",
+    "^"
+   ],
+   [
+    "H3",
+    "^"
+   ]
+  ],
+  [
+   [
+    "R6b",
+    "^"
+   ],
+   [
+    "K9",
+    "einen"
+   ]
+  ]
+ ],
+ "sfx": [
+  [
+   "boom",
+   "H1",
+   "^"
+  ],
+  [
+   "heart",
+   "H1",
+   "^",
+   0.3
+  ],
+  [
+   "heart",
+   "H1",
+   "Die"
+  ],
+  [
+   "siren",
+   "H1",
+   "Polizei"
+  ],
+  [
+   "heart",
+   "H1",
+   "Und",
+   -0.1
+  ],
+  [
+   "riser",
+   "H1",
+   "du",
+   0.05
+  ],
+  [
+   "boom",
+   "H1",
+   "ist"
+  ],
+  [
+   "pop",
+   "H2",
+   "^"
+  ],
+  [
+   "whoosh",
+   "H3",
+   "^",
+   -0.42
+  ],
+  [
+   "ding",
+   "H3",
+   "Schluss"
+  ],
+  [
+   "cash",
+   "H3",
+   "Geld"
+  ],
+  [
+   "boom",
+   "H3",
+   "Erst"
+  ],
+  [
+   "whoosh",
+   "K3",
+   "^",
+   -0.25
+  ],
+  [
+   "ding",
+   "K3",
+   "17"
+  ],
+  [
+   "whoosh",
+   "K3",
+   "weg",
+   -0.1
+  ],
+  [
+   "boom",
+   "K3",
+   "6."
+  ],
+  [
+   "whoosh",
+   "K4",
+   "^",
+   -0.3
+  ],
+  [
+   "pop",
+   "K4",
+   "Tage"
+  ],
+  [
+   "pop",
+   "K4",
+   "Tage",
+   0.15
+  ],
+  [
+   "pop",
+   "K4",
+   "Tage",
+   0.3
+  ],
+  [
+   "pop",
+   "K4",
+   "Tage",
+   0.45
+  ],
+  [
+   "pop",
+   "K4",
+   "Tage",
+   0.6
+  ],
+  [
+   "cash",
+   "K4",
+   "8,50"
+  ],
+  [
+   "ding",
+   "K4",
+   "Heißt"
+  ],
+  [
+   "whoosh",
+   "K5",
+   "^",
+   -0.25
+  ],
+  [
+   "cash",
+   "K5",
+   "14,60"
+  ],
+  [
+   "ding",
+   "K5",
+   "120"
+  ],
+  [
+   "whoosh",
+   "K6",
+   "^",
+   -0.2
+  ],
+  [
+   "boom",
+   "K6",
+   "66,80"
+  ],
+  [
+   "whoosh",
+   "K6",
+   "Und",
+   -0.25
+  ],
+  [
+   "boom",
+   "K6",
+   "7,50"
+  ],
+  [
+   "whoosh",
+   "K7",
+   "^",
+   -0.25
+  ],
+  [
+   "fw",
+   "K7",
+   "Silvester"
+  ],
+  [
+   "fw",
+   "K7",
+   "Silvester",
+   0.7
+  ],
+  [
+   "pop",
+   "K7",
+   "Dienstag"
+  ],
+  [
+   "fw",
+   "K7",
+   "Zünden"
+  ],
+  [
+   "fw",
+   "K7",
+   "1."
+  ],
+  [
+   "boom",
+   "K7",
+   "50.000"
+  ],
+  [
+   "whoosh",
+   "R5",
+   "^",
+   -0.2
+  ],
+  [
+   "alarm",
+   "K8",
+   "CE-Zeichen"
+  ],
+  [
+   "boom",
+   "K8",
+   "3"
+  ],
+  [
+   "whoosh",
+   "K9",
+   "^",
+   -0.25
+  ],
+  [
+   "boom",
+   "K9",
+   "Darmstadt"
+  ],
+  [
+   "whoosh",
+   "K9",
+   "Ein",
+   -0.25
+  ],
+  [
+   "siren",
+   "K9",
+   "Polizei"
+  ],
+  [
+   "whoosh",
+   "K9",
+   "schaut",
+   -0.2
+  ],
+  [
+   "vac",
+   "K10",
+   "hat"
+  ],
+  [
+   "ding",
+   "K10",
+   "weitergesaugt"
+  ],
+  [
+   "boom",
+   "R6b",
+   "^"
+  ],
+  [
+   "heart",
+   "R6b",
+   "jetzt"
+  ],
+  [
+   "riser",
+   "K9",
+   "schaut",
+   -0.35
+  ],
+  [
+   "boom",
+   "K9",
+   "einen"
+  ],
+  [
+   "vac",
+   "K9",
+   "einen"
+  ],
+  [
+   "pop",
+   "R3",
+   "^"
+  ],
+  [
+   "pop",
+   "R4",
+   "^"
+  ],
+  [
+   "whoosh",
+   "E1",
+   "^",
+   -0.42
+  ],
+  [
+   "boom",
+   "E1",
+   "Fünf"
+  ],
+  [
+   "boom",
+   "E1",
+   "F"
+  ],
+  [
+   "boom",
+   "E1",
+   "A"
+  ],
+  [
+   "ding",
+   "E2",
+   "A!"
+  ],
+  [
+   "pop",
+   "E2",
+   "^"
+  ],
+  [
+   "whoosh",
+   "E3",
+   "^",
+   -0.1
+  ],
+  [
+   "vac",
+   "E3",
+   "euer"
+  ],
+  [
+   "pop",
+   "E3",
+   "Der"
+  ],
+  [
+   "pop",
+   "E3",
+   "Name"
+  ],
+  [
+   "ding",
+   "E3",
+   "Folge"
+  ],
+  [
+   "whoosh",
+   "E3",
+   "$",
+   0.15
+  ]
+ ]
+}
