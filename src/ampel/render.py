@@ -32,12 +32,12 @@ def s1(k):
 
 
 FR = Path(os.environ.get("FRAMES", R.BUILD / "frames"))
-SPEAK = {"oma": (255, 176, 240), "dennis": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255)}
+SPEAK = {"oma": (255, 176, 240), "dennis": (150, 240, 160), "medic": (255, 160, 150), "opa": (255, 206, 120), "fahrer": (120, 205, 255), "rad": (150, 240, 160)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-MEM, LAG, PAST, DECIDE, CREEP, HALT, BIKE, GO, BLITZ, PASS, CALM, HOME, END = (MK[k] for k in ("MEM", "LAG", "PAST", "DECIDE", "CREEP", "HALT", "BIKE", "GO", "BLITZ", "PASS", "CALM", "HOME", "END"))
+GREEN, START, GO, SLOW, BLITZ, WHEEL, PHONE, WALK, KNEEL, HAND, RUN, RADIO, HEART, OPEN, PHOTO, LORRY, FAKT = (MK[k] for k in ("GREEN", "START", "GO", "SLOW", "BLITZ", "WHEEL", "PHONE", "WALK", "KNEEL", "HAND", "RUN", "RADIO", "HEART", "OPEN", "PHOTO", "LORRY", "FAKT"))
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -69,14 +69,35 @@ def title(im, t):
 
 
 def grade(im, t):
-    """the memory: cold and pale"""
-    k = float(np.interp(t, [MEM + .6, MEM + 1.05, LAG, LAG + .01, PAST - .01, PAST, DECIDE - .01, DECIDE, DECIDE + .8], [0, .9, .9, .45, .45, 1, 1, .5, 0]))
+    """after the crash: colder and paler, a little warmer again once he opens his eyes"""
+    k = float(np.interp(t, [BLITZ, BLITZ + .01, OPEN, OPEN + 1.2], [0, .75, .75, .3]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
     x = np.arange(256) / 255
-    f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.38, .3, .14)]
+    f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.36, .28, .14)]
     return im.point([int(v * 255) for c in f for v in c])
+
+
+PX, PY, PW, PH = 40, 150, 1000, 1560                                    # the photo on black
+
+
+def photo(im, a):
+    """print of the speed camera: grey, white border, data strip"""
+    g = im.convert("L").crop((40, 90, 1040, 1650)).point(lambda v: max(0, min(255, int(((v / 255) ** .72) * 285 - 14)))).convert("RGB")
+    d = ImageDraw.Draw(g)
+    d.rectangle([0, 0, PW, 96], fill=(10, 10, 14))
+    f = R.font(BLK, 50)
+    d.text((30, 50), "ROTLICHT", font=f, fill=(255, 70, 60), anchor="lm")
+    d.text((PW / 2, 50), "OPA 1", font=f, fill=WHITE, anchor="mm")
+    d.text((PW - 30, 50), "18:42 UHR", font=f, fill=WHITE, anchor="rm")
+    k = .55 + .45 * eb(a / .22, 1.4)
+    b = Image.new("RGB", (PW + 36, PH + 36), (250, 250, 246))
+    b.paste(g, (18, 18))
+    b = b.resize((int(b.width * k), int(b.height * k)), Image.LANCZOS)
+    o = Image.new("RGB", (W, H), (14, 13, 20))
+    o.paste(b, (int(W / 2 - b.width / 2), int(PY + PH / 2 - b.height / 2)))
+    return o
 
 
 def finish(i):
@@ -84,28 +105,27 @@ def finish(i):
     im = Image.open(FR / f"{i:05d}.jpg").convert("RGB")
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 195) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .28)).resize((W, H), Image.BILINEAR))
-    im = ImageChops.multiply(grade(im, t), vig())
-    a = t - BLITZ                                                      # the speed camera
-    if 0 <= a < .3:
-        im = Image.blend(im, Image.new("RGB", (W, H), (255, 246, 240)), .92 * (1 - a / .3) ** 1.6)
+    im = ImageChops.multiply(grade(im, t), vig()) if t < PHOTO else photo(im, t - PHOTO)
+    a = t - BLITZ                                                      # the speed camera: everything white, then silence
+    if 0 <= a < 1:
+        im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), 1. if a < .24 else (1 - (a - .24) / .76) ** 1.8)
+    if t >= PHOTO and t - PHOTO < .25:
+        im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), .9 * (1 - (t - PHOTO) / .25))
     if t < w("h1", "ROT") - .06:
         title(im, t)
-    for a, b, q in ((PAST, DECIDE, "DAMALS"), (HOME, s0("h5") - .1, "2 WOCHEN SPÄTER")):
-        if a <= t < b:
-            chip(im, 500, 250, q, YEL, INK, 84, .7 + .3 * eb((t - a) / .18, 1.7), tilt=-1.5)
-    if s0("g2") - .4 <= t < CALM and not PAST <= t < DECIDE:          # how long he has been in the way; stops when the ambulance is through
-        v = int(min(t, PASS + .9))
-        done = t >= PASS + .9
-        chip(im, 500, 195, f"OPA BLOCKIERT: {v // 60}:{v % 60:02d}", (30, 170, 84) if done else RED, WHITE, 70, 1 + (.05 * math.exp(-(t % 1) / .12) if not done else 0))
-    if t >= END:                                                       # one glance is enough to read it, one word to answer it
-        a = t - END
-        k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 200, "WAR OPA", YEL, INK, 112, k, tilt=-1.5)
-        chip(im, 500, 355, "ZU LANGSAM?", YEL, INK, 112, k, tilt=-1.5)
-        for x, q, c, d0 in ((320, "JA", RED, .35), (670, "NEIN", (30, 170, 84), .55)):
-            if a >= d0:
-                p = 1 + .06 * max(0, math.sin((a - d0) * 7 - (0 if q == "JA" else math.pi)))
-                chip(im, x, 1490, q, c, WHITE, 104, (.6 + .4 * eb((a - d0) / .2, 1.8)) * p)
+    if s0("h2") - .05 <= t < SLOW:                                     # how long he has been in the way, runs faster than real time
+        v = int(np.interp(t, [s0("h2") - .05, SLOW], [3, 107]))
+        chip(im, 330, 180, "OPA BLOCKIERT", RED, WHITE, 62)
+        chip(im, 800, 180, f"{v // 60}:{v % 60:02d}", YEL, INK, 96, 1 + .04 * math.exp(-(t % .5) / .1))
+    if t >= PHOTO:                                                     # one glance is enough to read it, one letter to answer it
+        a = t - PHOTO - .55
+        if a > 0:
+            chip(im, 540, 355, "WER IST SCHULD?", YEL, INK, 100, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+        for i, (q, c) in enumerate((("A  OPA", (32, 104, 214)), ("B  OMA", (178, 52, 160)), ("C  RADFAHRER", (22, 140, 74)))):
+            e = a - .35 - .25 * i
+            if e > 0:
+                p = 1 + .05 * max(0, math.sin((t - PHOTO) * 6 - i * 2.1))
+                chip(im, (290, 760, 520)[i], (1330, 1330, 1500)[i], q, c, WHITE, 88, (.6 + .4 * eb(e / .2, 1.8)) * p)
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -141,56 +161,89 @@ def sound(s):
     o, sr = s.out, film.SR
     n = np.arange(len(o)) / sr
     s.put("boom", .02, 1.)
-    KIND = w("a2", "KIND")
-    martin(o, 0, KIND)
-    pulse(o, 0, KIND - .05)
-    for t in (w("h1", "ROT") - .05, s0("g2") - .06, s0("h3") - .06):
+    martin(o, 0, BLITZ)
+    pulse(o, 0, SLOW)
+    for q, f, g in ((.55, 392., .05), (1.45, 330., .05), (3.6, 349., .035), (9.05, 392., .05), (12.9, 330., .04), (16.55, 370., .05)):      # the others hoot
+        horn(o, q, .42, f, g)
+    for t in (w("h1", "ROT") - .05, s0("h2") - .06, s0("f1") - .1, s0("h3") - .06):
         s.put("boom", t, .45)
-    s.put("ping", w("h3", "Punkt") - .1, .3)
-    s.put("pop", s0("a2") - .14, .4)
-    o *= np.interp(n, [KIND - .06, KIND + .1], [1, 0])[:, None].astype(np.float32)          # shock: everything stops
-    s.put("boom", KIND, 1.)
-    s.put("boom", MEM + .75, .8)
-    wind(o, KIND, DECIDE)
-    t = KIND + .45
-    while t < DECIDE:
-        thump(o, t, .3)
-        thump(o, t + .2, .19)
-        t += .92
-    ring(o, KIND + .1, 1.5)
-    sad(o, MEM + .75, DECIDE + .1)
-    s.put("boom", DECIDE, .8)
-    martin(o, DECIDE, CALM + .3, True)
-    pulse(o, DECIDE + .1, HALT)                                        # he does it
-    s.put("screech", HALT - .05, .12)
-    s.put("boom", HALT, .9)
-    o *= np.interp(n, [HALT + .1, HALT + .2, BIKE - .3, BIKE], [1, .5, .5, 1])[:, None].astype(np.float32)
-    for t in (BIKE - .12, BIKE + .08):
-        bell(o, t, .16)
-    s.put("whoosh", BIKE - .25, .5)
-    pulse(o, GO - .3, BLITZ)
-    s.put("accel", GO, .35)
-    s.rise(BLITZ, .4, 1.)
-    snap(o, BLITZ, 1.)
-    s.put("boom", BLITZ, .8)
-    s.put("whoosh", PASS + .75, 1.)
-    s.put("boom", PASS + .8, .5)
-    warm(o, CALM - .1, HOME - .1)
-    s.put("ping", HOME, .4)
-    play(o, HOME + .1, s0("h5") - .1)
-    s.put("boom", s0("h5") - .08, .8)
-    play(o, s0("g7") - .05, END - .05)
-    s.put("ping", END, .5)
-    pluck(o, END + .02, 233.1, .2)
-    for q in (.35, .55):
-        s.put("pop", END + q, .55)
-    play(o, END + .7, TOTAL)                                           # still cheeky when the film cuts back to the start
+    for q in (4.2, 5.75, 6.1, 9.0):                                    # they rush past
+        s.put("whoosh", q, .35)
+    s.put("ping", w("h2", "GEG") - .08, .2)
+    s.put("whoosh", LORRY - .25, 1.)
+    horn(o, LORRY - .45, 1.2, 233., .17)
+    for q in ("fahr", "Mann"):
+        thump(o, w("f1", q) - .02, .5)
+    s.put("ping", w("h3", "BLI") + .06, .5)
+    beat(o, s1("h3") + .55, s0("g3") - .06, .075)                      # what he hears
+    s.put("pop", GREEN, .5)
+    s.put("accel", GO - .02, .6)
+    s.put("screech", GO + .02, .3)
+    s.put("boom", GO, .8)
+    s.rise(BLITZ, .8, 1.)
+    o *= np.interp(n, [SLOW, SLOW + .12, BLITZ - .02, BLITZ], [1, .42, .5, 0])[:, None].astype(np.float32)      # slow motion: far away, then nothing
+    for q in (0, .3, .55, .78):
+        thump(o, SLOW + .05 + q, .4)
+    snap(o, BLITZ, 1.3)
+    s.put("boom", BLITZ, 1.)
+    ring(o, BLITZ + .1, 2.2)
+    t, k = BLITZ + .55, 0
+    while t < PHONE:                                                   # the wheel ticks slower and slower
+        tick(o, t, .13 * .97 ** k)
+        k += 1
+        t += .055 * 1.055 ** k
+    beat(o, PHONE - .35, WALK + .15, .1, True)                         # still playing on the road
+    beat(o, WALK + .15, KNEEL, .03, True)
+    wind(o, BLITZ + .5, PHOTO)
+    for i in range(4):                                                 # his steps on the wet road
+        thump(o, WALK + .15 + i * .39, .22)
+        s.put("pop", WALK + .15 + i * .39, .08)
+    sad(o, KNEEL, RUN + .3)
+    s.put("boom", RUN, .5)
+    for i in range(6):
+        thump(o, RUN + .05 + i * .16, .2)
+    s.put("ping", RADIO + .02, .45)
+    s.put("boom", RADIO, .6)
+    t = HEART + .05
+    while t < OPEN - .1:                                               # only his heart
+        thump(o, t, .5)
+        thump(o, t + .2, .32)
+        t += .95
+    warm(o, OPEN + .1, PHOTO - .02)
+    s.put("boom", PHOTO, 1.)
+    snap(o, PHOTO, 1.)
+    s.put("ping", PHOTO + .55, .5)
+    for i in range(3):
+        s.put("pop", PHOTO + .9 + .25 * i, .6)
+    pulse(o, PHOTO + .5, TOTAL + .4)
 
 
-def bell(o, t, g):
-    """bicycle bell"""
-    x = np.arange(int(.6 * film.SR)) / film.SR
-    add(o, t, (np.sin(2 * np.pi * 2210 * x) + .6 * np.sin(2 * np.pi * 3370 * x) + .3 * np.sin(2 * np.pi * 5120 * x)) * np.exp(-x / .13) * np.minimum(1, x / .001) * g)
+def beat(o, a, b, g, tinny=False):
+    """the music in his headphones: small beat with a melody; tinny when it comes out of the shell on the road"""
+    n = int((b - a) * film.SR)
+    y = np.zeros(n + film.SR)
+    mel, st = (0, 7, 12, 7, 3, 10, 15, 10, 5, 12, 17, 12, 3, 10, 7, 5), .1316
+    r = np.random.default_rng(8)
+    for i in range(int((b - a) / st)):
+        x = np.arange(int(.22 * film.SR)) / film.SR
+        v = np.sign(np.sin(2 * np.pi * 440 * 2 ** (mel[i % 16] / 12) * x)) * np.exp(-x / .07) * .45
+        if i % 4 == 0:
+            v = v + np.sin(2 * np.pi * (52 * x + 6 * (1 - np.exp(-x / .03)))) * np.exp(-x / .1) * 1.4
+        if i % 2:
+            v = v + r.normal(size=len(x)) * np.exp(-x / .016) * .35
+        j = int(i * st * film.SR)
+        y[j:j + len(x)] += v
+    y = y[:n]
+    F, q = np.fft.rfft(y), np.fft.rfftfreq(n, 1 / film.SR)
+    lo, hi = (900, 5200) if tinny else (90, 7000)
+    y = np.fft.irfft(F / (1 + (lo / np.maximum(q, 1)) ** 4) / (1 + (q / hi) ** 4), n)
+    x = np.arange(n) / film.SR
+    add(o, a, y * g * (1.9 if tinny else 1) * np.minimum(1, np.minimum(x / .08, (b - a - x) / .12)))
+
+
+def tick(o, t, g):
+    x = np.arange(int(.03 * film.SR)) / film.SR
+    add(o, t, np.sin(2 * np.pi * 3600 * x) * np.exp(-x / .004) * g)
 
 
 def snap(o, t, g):
@@ -200,33 +253,17 @@ def snap(o, t, g):
     add(o, t, (r.uniform(-1, 1, len(x)) * np.exp(-x / .025) * .7 + np.sin(2 * np.pi * (2600 + 2400 * x) * x) * np.exp(-x / .16) * .06) * np.minimum(1, x / .001) * g)
 
 
-def martin(o, a, b, near=False):
+def martin(o, a, b):
     """German ambulance horn a' - d''; it steps back whenever somebody speaks"""
     x = np.arange(int((b - a) * film.SR)) / film.SR
-    f = np.where((x / .62).astype(int) % 2, 585., 440.)
-    if near:                                                           # it passes: the pitch falls
-        f = f * np.interp(x + a, [PASS + .7, PASS + 1.0], [1.02, .95])
-    ph = 2 * np.pi * np.cumsum(f) / film.SR
+    ph = 2 * np.pi * np.cumsum(np.where((x / .62).astype(int) % 2, 585., 440.)) / film.SR
     y = sum(np.sin(ph * h) / h ** 1.2 for h in range(1, 7))
-    T, G = zip((0, .07), (s1("h1"), .07), (s1("h1") + .08, .14), (s0("g2") - .1, .14), (s0("g2"), .045), (s1("h3"), .045), (s1("h3") + .08, .1), (s0("a2") - .02, .1), (s0("a2") + .04, .035), (b, .035)) if not near else zip((a, .02), (CREEP, .05), (HALT, .05), (GO, .07), (PASS, .1), (PASS + .85, .2), (PASS + 1.2, .11), (b, 0))
-    add(o, a, y * np.interp(x + a, T, G))
-
-
-def pluck(o, t, f, g):
-    x = np.arange(int(.5 * film.SR)) / film.SR
-    add(o, t, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (7 + 4 * h)) / h for h in range(1, 7)) * np.minimum(1, x / .003) * g)
-
-
-def play(o, a, b):
-    """cheeky plucked strings for the joke"""
-    mel = (0, 4, 7, 4, 9, 7, 4, 2, 0, 4, 7, 12, 11, 7, 4, 7)
-    t, k = a, 0
-    while t < b:
-        if k % 2 == 0:
-            pluck(o, t, 98 * (1 if k % 4 == 0 else 1.5), .16)
-        pluck(o, t, 392 * 2 ** (mel[k % 16] / 12), .075)
-        t += .21
-        k += 1
+    T = [(a, .07)]
+    for k in ("g1", "h1", "h2", "g2", "f1", "h3", "g3"):
+        T += [(s0(k) - .06, .1), (s0(k) + .02, .045), (s1(k), .045), (s1(k) + .08, .1)]
+    T = [q for q in T if q[0] < s1("h3") + .3] + [(s1("h3") + .55, .1), (s1("h3") + .75, .02), (s0("g3") - .1, .02), (s0("g3"), .05), (s1("g3"), .05), (GO, .1), (b, .1)]      # the cyclist hardly hears it
+    T.sort()
+    add(o, a, y * np.interp(x + a, *zip(*T)))
 
 
 def pulse(o, a, b):
