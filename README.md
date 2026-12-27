@@ -108,3 +108,6 @@ Nur der jeweilige Sprecher ist im Bild (`VIS` in `scenes.js`), starke Szenen lau
 
 ### Final: `news-2026-12-27-final.mp4` (60 fps, ca. 95 s) – aktuelle Fassung „News für dich“
 Beide Moderatoren bleiben durchgehend am Studiotisch (Quelle `ep-2026-12-27-v4/`). V3 war ein Test mit nur einem Sprecher im Bild.
+
+### Ruhige Fassung: `news-2026-12-27-klar.mp4` (60 fps, 44 s) – aktueller Stil
+Ein Thema pro Video, seriöse Studio-Optik, eine Tafel pro Fakt, Quelle immer sichtbar, kein Blinken (Quelle `ep-2026-12-27-klar/`, Logo `logo/logo-klar.png`). Rafael stellt die Fragen der Zuschauer, Klaus antwortet. `short-*` und `calm.py` sind Zwischenentwürfe.

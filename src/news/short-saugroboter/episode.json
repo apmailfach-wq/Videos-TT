@@ -1,0 +1,119 @@
+{
+ "show": {
+  "date": "27. DEZEMBER"
+ },
+ "tempo": 1.13,
+ "tail": 0.3,
+ "lines": [
+  {
+   "id": "H1",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0.04,
+    5.05
+   ],
+   "gap": 0,
+   "text": "3 Uhr nachts. Die Polizei umstellt ein Haus. Und du errätst nie, wer da drin ist!"
+  },
+  {
+   "id": "H2",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    0.12,
+    1.62
+   ],
+   "gap": 0,
+   "text": "Hä? Wer denn?!"
+  },
+  {
+   "id": "K9",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    76.72,
+    84.6
+   ],
+   "gap": 0.04,
+   "text": "Ein Anrufer sieht Lichter durch ein Haus wandern. Die Polizei umstellt das Gebäude, schaut durchs Fenster und findet einen Saugroboter!"
+  },
+  {
+   "id": "R6",
+   "who": "rafael",
+   "cut": [
+    13.38,
+    15.1
+   ],
+   "gap": 0.0,
+   "text": "Hat er sich ergeben?"
+  },
+  {
+   "id": "K10",
+   "who": "klaus",
+   "cut": [
+    84.92,
+    87.7
+   ],
+   "gap": 0.06,
+   "text": "Nee. Er hat einfach weitergesaugt."
+  },
+  {
+   "id": "E3",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    8.12,
+    12.48
+   ],
+   "gap": 0,
+   "text": "Und wie heißt euer Saugroboter? Der lustigste Name kommt in die nächste Folge!"
+  }
+ ],
+ "music_low": [
+  [
+   [
+    "H1",
+    "^"
+   ],
+   [
+    "K9",
+    "einen"
+   ]
+  ]
+ ],
+ "sfx": [
+  [
+   "boom",
+   "H1",
+   "^"
+  ],
+  [
+   "siren",
+   "H1",
+   "Polizei"
+  ],
+  [
+   "whoosh",
+   "K9",
+   "^",
+   -0.25
+  ],
+  [
+   "ding",
+   "K10",
+   "weitergesaugt"
+  ],
+  [
+   "vac",
+   "K9",
+   "einen"
+  ],
+  [
+   "pop",
+   "E3",
+   "Name"
+  ]
+ ],
+ "calm": true
+}

@@ -122,7 +122,7 @@ for name, *ref in cfg["sfx"]:
 
 duck = smooth(np.abs(voice), 6000); duck = 1 - .55 * np.clip(duck / .05, 0, 1)
 fade = np.minimum(1, (DUR - np.arange(N) / SR) / .7)
-bed = (mus * .5 * duck + sfx) * fade
+bed = (mus * cfg.get('music', .5) * duck + sfx) * fade
 st = np.stack([voice + bed + .12 * np.roll(bed, 400), voice + bed - .12 * np.roll(bed, 400)], 1).astype(np.float32)
 p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "44100", str(OUT / "mix.wav")], input=st.tobytes(), check=True)

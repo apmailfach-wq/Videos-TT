@@ -1,7 +1,7 @@
 // node render.js <ep> [preview t1 t2 ...]   -> ../../build/<ep>/
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
 const ep=process.argv[2],B=path.resolve(__dirname,'../../build',ep),FPS=+(process.env.FPS||60),N=4;
-async function page(){const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(String(e));process.exit(1)});
+async function page(){const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>{console.error(e.stack);process.exit(1)});
   await p.goto('file://'+path.join(__dirname,'index.html'));for(const f of[path.join(B,'data.js'),path.join(__dirname,'engine.js'),path.join(__dirname,ep,'scenes.js')])await p.addScriptTag({content:fs.readFileSync(f,'utf8')});
   await p.evaluate(()=>Promise.all(['900 40px Unb','700 40px Unb7','700 40px Cav'].map(f=>document.fonts.load(f))));return[b,p]}
 const shot=async(p,t,q=.95)=>Buffer.from((await p.evaluate(([t,q])=>{frame(t);return cv.toDataURL('image/jpeg',q)},[t,q])).slice(23),'base64');

@@ -1,0 +1,109 @@
+{
+ "tempo": 1.04,
+ "tail": 1.6,
+ "music": 0.13,
+ "show": {
+  "date": "So., 27. Dezember 2026",
+  "formal": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0,
+    6.15
+   ],
+   "gap": 0.12,
+   "text": "Ab Freitag wird Tanken voraussichtlich teurer. Der Tankrabatt endet am 31. Dezember."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    6.22,
+    12.46
+   ],
+   "gap": 0.16,
+   "text": "Damit fallen rund 17 Cent pro Liter weg. Bei 50 Litern sind das etwa 8 Euro 50."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0,
+    2.5
+   ],
+   "gap": 0.16,
+   "text": "Und was ist mit dem neuen Spritpreisdeckel?"
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    12.48,
+    18.72
+   ],
+   "gap": 0.2,
+   "text": "Der greift erst am 6. Januar. Vom 1. bis zum 5. gibt es also weder Rabatt noch Deckel."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    2.56,
+    4.45
+   ],
+   "gap": 0.18,
+   "text": "Wird es danach wieder günstiger?"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    18.74,
+    24.0
+   ],
+   "gap": 0.22,
+   "text": "Davon geht der ADAC nicht aus. Der Deckel soll vor allem Preisspitzen vermeiden."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    4.5,
+    6.2
+   ],
+   "gap": 0.18,
+   "text": "Was heißt das jetzt konkret?"
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    24.02,
+    32.3
+   ],
+   "gap": 0.25,
+   "text": "Der ADAC rät, spätestens am Mittwoch, dem 30. Dezember, vollzutanken. Und danach die Preise per App zu vergleichen."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    6.25,
+    10.64
+   ],
+   "gap": 0.1,
+   "text": "Tankst du vorher noch voll, oder wartest du ab? Schreib es uns in die Kommentare."
+  }
+ ],
+ "sfx": [
+  [
+   "ding",
+   "K1",
+   "^"
+  ]
+ ],
+ "music_low": []
+}
