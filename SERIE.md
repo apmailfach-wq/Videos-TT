@@ -54,7 +54,7 @@ Pointe: Opa wacht auf und fragt, welcher Idiot da stand.
 Die Umkehrung von Folge 2: Jetzt sitzt Oma bei Opa im Rettungswagen, und Dennis blockiert die Gasse. Er lacht am Handy über das Video von der „blöden Oma“. Oma: „Die blöde Oma … bin ICH.“ Dann macht sie die Gasse selbst frei. Zwei Stromschläge mit dem Defibrillator, erst der zweite holt Opa zurück.
 Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ – „DIESMAL?!“
 
-**Folge 4 – Er filmt. Und weiß nicht, wen.** (58 s, `bruder-video.mp4`)
+**Folge 4 – Er filmt. Und weiß nicht, wen.** (48 s, `bruder-video.mp4`)
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, die Druckwelle reißt alle drei zu Boden. Luca macht Herzdruckmassage.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: HÄTTEST DU GEHOLFEN?
 
@@ -107,7 +107,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
-| 4 Er filmt. Und weiß nicht, wen. | 58,3 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 15 s | | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 47,7 s | noch nicht gepostet, Explosion bei 1,5 s, Schock bei 13 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
@@ -130,6 +130,9 @@ Ziel: **35 bis 40 Sekunden**.
 - **Nichts sinkt in den Boden, Hände bleiben am Griff.** `plant()` stellt Füße fest auf die Straße, `grasp()` schließt Hände um einen Punkt, `yank()` Oma am Türgriff (alles `src/bruder/film.js`). Dort auch `tumble()` Sturz durch die Druckwelle und `cpr()` Herzdruckmassage (Hände übereinander, Brustmitte, 110 pro Minute). `kreuz.py` meldet auch das (`low`, `miss`).
 - **Arme nie kreuzen.** `hands[0]` ist die linke, `hands[1]` die rechte Hand, vom Körper aus gesehen. `frame()` in `src/bruder/film.js` meldet gekreuzte Arme, Auswertung: `python3 src/serie/kreuz.py <Bilderordner>` (muss nur die Bilderzahl zeigen).
 - **Hände müssen wirklich anfassen.** Der Nutzer will es so realistisch wie möglich: Finger am Griff, Körpergewicht beim Ziehen, Türen drehen am Scharnier, Augen öffnen langsam mit Blinzeln. Hilfen in `src/bruder/film.js`: `haul()`/`swing()` (Tür), `clamp()`/`regrip()` (Arme greifen).
+
+- **Länge höchstens 45–48 s** (Wunsch vom Nutzer): Folge 4 von 58 auf 48 s gekürzt, Zwischenszenen meist 1–2,5 s.
+- **Schlussfrage als Auswahl A/B/C**, bei der man sich uneinig ist (Folge 4: „Strafe für Gaffer?“). Dieselbe Frage als Kommentar anpinnen.
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
 

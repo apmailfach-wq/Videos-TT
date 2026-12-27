@@ -170,7 +170,7 @@ def live(im, t, shock, ground=False):
         e.rounded_rectangle([44, 36, 194, 146], 30, fill=(226, 24, 44), outline=INK, width=6)
         e.text((119, 90), "SOS", font=R.font(BLK, 58), fill=WHITE, anchor="mm")
         e.text((222, 92), "UNFALL ERKANNT", font=R.font(BLK, 70), fill=(214, 20, 40), anchor="lm")
-        for t0, y, x, size, col in ((.25, 222, "DENNIS (Bruder)", 96, INK), (REV - MAMA, 350, "Du bist sein Notfallkontakt.", 60, INK), (REV - MAMA + .95, 487, "3 METER ENTFERNT", 80, (214, 20, 40))):
+        for t0, y, x, size, col in ((.25, 222, "DENNIS (Bruder)", 96, INK), (REV - MAMA, 350, "Du bist sein Notfallkontakt.", 60, INK), (REV - MAMA + .7, 487, "3 METER ENTFERNT", 80, (214, 20, 40))):
             if a > t0:
                 e.text((50, y), x, font=R.font(BLK, int(size * (.8 + .2 * eb((a - t0) / .18, 2)))), fill=col, anchor="lm")
         g = g.resize((int(920 * k), int(600 * k)), Image.LANCZOS)
@@ -264,12 +264,11 @@ def finish(i):
     if t >= END:                                                       # one glance is enough to read it, one word to answer it
         a = t - END
         k = .6 + .4 * eb(a / .2, 1.8)
-        chip(im, 500, 225, "HÄTTEST DU", YEL, INK, 112, k, tilt=-1.5)
-        chip(im, 500, 385, "GEHOLFEN?", YEL, INK, 124, k, tilt=-1.5)
-        for x, q, c, d0 in ((330, "JA", (30, 170, 84), .3), (670, "NEIN", RED, .5)):
+        chip(im, 500, 225, "STRAFE FÜR", YEL, INK, 112, k, tilt=-1.5)
+        chip(im, 500, 385, "GAFFER?", YEL, INK, 124, k, tilt=-1.5)
+        for y, q, c, d0 in ((1235, "A: GELDSTRAFE", (30, 120, 215), .38), (1375, "B: FÜHRERSCHEIN WEG", (226, 120, 20), .5), (1515, "C: GEFÄNGNIS", RED, .62)):
             if a >= d0:
-                p = 1 + .06 * max(0, math.sin((a - d0) * 7 - (0 if q == "JA" else math.pi)))
-                chip(im, x, 1470, q, c, WHITE, 104, (.6 + .4 * eb((a - d0) / .2, 1.8)) * p)
+                chip(im, 500, y, q, c, WHITE, 76, .6 + .4 * eb((a - d0) / .2, 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -386,13 +385,13 @@ def sound(s):
     o *= np.interp(n, [MAMA - .03, MAMA + .03], [1, 0])[:, None].astype(np.float32)
     x = np.arange(int(1.05 * sr)) / sr                                 # alarm tone of the phone
     add(o, MAMA, np.sin(2 * np.pi * np.where((x * 5.7).astype(int) % 2, 1280, 960) * x) * .16 * np.minimum(1, np.minimum(x / .01, (1.05 - x) / .05)))
-    for q, g in ((REV, .8), (REV + .95, 1.)):
+    for q, g in ((REV, .8), (REV + .7, 1.)):
         s.put("ping", q, .7)
         s.put("boom", q + .02, g)
-    ring(o, REV + 1.0, DROP - REV - 1.)
+    ring(o, REV + .75, DROP - REV - .75)
     wind(o, MAMA + .1, RUN)
     fire(o, MAMA + .3, RUN, .4)
-    sad(o, REV + .9, DROP + .4)
+    sad(o, REV + .65, DROP + .4)
     v = math.floor(BOOM - MAMA)
     while v > 0:                                                       # the clock never stops
         t = BOOM - v
@@ -453,10 +452,10 @@ def sound(s):
     a, b = int(MEM * sr), int((HAND - .02) * sr)                        # the sledge hisses through the snow
     x = np.arange(b - a) / sr
     y = np.diff(np.random.default_rng(8).normal(size=b - a + 1)) * .03 * (.75 + .25 * np.sin(x * 19)) * np.minimum(1, np.minimum(x / .15, (x[-1] - x) / .4))
-    y[(x > .62) & (x < 1.)] *= .15
+    y[(x > .22) & (x < .6)] *= .15
     add(o, MEM, y)
-    thump(o, MEM + 1., .3)
-    s.put("whoosh", MEM + .55, .3)
+    thump(o, MEM + .6, .3)
+    s.put("whoosh", MEM + .15, .3)
     t, d = PHONE + .3, .95
     while t < LAY - .3:                                                # his heart gets slower and stops
         g = min(1, max(.35, (LAY + .5 - t) / 2))
@@ -482,8 +481,8 @@ def sound(s):
     s.put("whoosh", HUG + .02, .35)
     thump(o, HUG + .5, .45)
     # the phone is lifted from the asphalt, then nothing but fire and her voice
-    clack(o, PICK + .28, .25)
-    s.put("whoosh", PICK + .3, .25)
+    clack(o, PICK + .06, .25)
+    s.put("whoosh", PICK + .08, .25)
     wind(o, PICK, TOTAL)
     s.put("boom", w("g6", "ZUGE") + .75, 1.)
     t = END
@@ -492,7 +491,7 @@ def sound(s):
         thump(o, t + .2, .25)
         t += .8
     ring(o, END, TOTAL - END - .05)
-    for q in (.3, .5):
+    for q in (.38, .5, .62):
         s.put("pop", END + q, .4)
 
 

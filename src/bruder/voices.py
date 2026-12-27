@@ -43,6 +43,11 @@ for s in SCENES:
     else:
         take, ws = NEW[k]
         x = pcm(H / "audio" / f"{take}.mp3")
+        if k == "g6":                                                  # shorter pause after 'Und IHR?'
+            c0, c1 = int(1.42 * SR), int(1.87 * SR)
+            f = np.linspace(0, 1, 960)
+            x = np.concatenate([x[:c0], x[c0:c0 + 960] * (1 - f) + x[c1:c1 + 960] * f, x[c1 + 960:]])
+            ws = [(q, u - .45 * (u > 1.5), v - .45 * (u > 1.5)) for q, u, v in ws]
         a, b = max(0, .35 if k == "k6" else ws[0][1] - .07), min(len(x) / SR, ws[-1][2] + .16)
         y = x[int(a * SR):int(b * SR)]
         e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same"))
