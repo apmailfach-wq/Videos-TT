@@ -161,29 +161,29 @@ Ziel: **35 bis 40 Sekunden**.
 - **Stimmen:** Dennis und Polizist haben dieselbe Stimme, der Polizist bekommt die tiefere Fassung. Für den Gaffer eine eigene Stimme suchen. Grob 500 bis 600 Credits.
 
 ### Folge 5 – „Keiner fährt diesen Bus“ ⭐ als Nächstes (Drehbuch, **noch nicht freigegeben**)
-*Etwa 46 s. Kein Zurückspulen wie in Folge 4: Die Gefahr ist schon im ersten Bild da. Statt einer Uhr läuft ein Meterzähler bis zum Stauende.*
+*Etwa 46 s. Spielt in der Stadt, nicht auf der Autobahn (Hinweis vom Nutzer: Eine Monatskarte gilt für den Stadtbus). Kein Zurückspulen wie in Folge 4: Die Gefahr ist schon im ersten Bild da. Statt einer Uhr läuft ein Meterzähler bis zur Haltestelle.*
 
 | Zeit | Bild | Text |
 |---|---|---|
-| 0–2 s | Bus auf der verschneiten A7, der Fahrer kippt aufs Lenkrad. Oma in der ersten Reihe fallen Handy und Monatskarte runter. Titel: KEINER FÄHRT DIESEN BUS. | Dennis: „Der Fahrer ist BEWUSSTLOS!“ |
-| 2–5 s | Der Bus schlingert auf die Leitplanke zu, Oma springt auf und greift ins Lenkrad. Zähler: STAUENDE IN 550 m. | Oma: „Ich hab ihn!“ |
+| 0–2 s | Stadtbus auf einer steilen, verschneiten Straße bergab, der Fahrer kippt aufs Lenkrad. Oma in der ersten Reihe fallen Handy und Monatskarte runter. Titel: KEINER FÄHRT DIESEN BUS. | Dennis: „Der Fahrer ist BEWUSSTLOS!“ |
+| 2–5 s | Der Bus streift fast parkende Autos, Oma springt auf und greift ins Lenkrad. Zähler: HALTESTELLE IN 400 m. | Oma: „Ich hab ihn!“ |
 | 5–10 s | Streit. Groß im Bild: OMA FÄHRT. OHNE FÜHRERSCHEIN. | Luca: „Du hast KEINEN Führerschein!“ Oma: „Und ER kein Bewusstsein!“ Dennis: „Lass sie! Sie hat mich GERETTET!“ |
-| 10–12 s | Nah: Der schwere Schuh des Fahrers drückt aufs Gas. Der Bus wird schneller. | Dennis: „Sein Fuß steht auf dem GAS!“ |
-| 12–16 s | **Schock:** Am Boden läuft Omas Anruf noch: OPA HERBERT. Daneben die Karte, handschriftlich: „Für Hilde. Damit du sicher ankommst. Dein Herbert ❤“. Musik aus. | Opa: „Hilde? Ich komm später. Ich steh im Stau. Ganz hinten.“ |
-| 16–18 s | Oma hebt langsam den Blick. Das letzte Auto mit Warnblinker ist Opas. | Oma: „Herbert …“ |
-| 18–23 s | Luca hat das Handy schon zum Filmen oben, sieht Dennis an und lässt es fallen. Die Brüder zerren den Fahrer vom Pedal. 150 m. | Luca: „ZIEH, Dennis!“ |
-| 23–27 s | Oma steht mit beiden Füßen auf der Bremse, der Bus rutscht: 40, 20, 10. Opa sieht die Scheinwerfer im Spiegel. Oma reißt das Lenkrad zum Standstreifen, alles weiß. | Oma: „HERBERT!“ |
-| 27–31 s | Stille. 0 m. Das Handy hat einen Sprung, die Leitung rauscht nur. | Oma: „Herbert? … Sag doch was.“ |
-| 31–37 s | Schnee rutscht von der Scheibe: Der Bus steht eine Handbreit neben Opas Auto. Die Tür zischt auf, Opa steht da mit Omas Handschuhen, zieht sie ihr über die zitternden Hände. Sie fällt ihm in die Arme. | Opa: „Du hast deine Handschuhe vergessen.“ |
-| 37–43,5 s | Der Fahrer ist wach und wird versorgt. Der Polizist steht in der Tür, Oma zeigt stolz die Karte. Der Polizist schaut langsam zum Lenkrad. | Polizist: „Ihren Führerschein, bitte.“ Oma: „Ich fahr doch gar nicht mehr!“ Opa: „Die Karte war für HINTEN, Hilde.“ |
+| 10–12 s | Nah: Der schwere Schuh des Fahrers drückt aufs Gas. Der Bus wird bergab immer schneller. | Dennis: „Sein Fuß steht auf dem GAS!“ |
+| 12–16 s | **Schock:** Am Boden läuft Omas Anruf noch: OPA HERBERT. Daneben die Karte, handschriftlich: „Für Hilde. Damit du sicher ankommst. Dein Herbert ❤“. Musik aus. | Opa: „Hilde? Ich steh schon an der Haltestelle. Ich hol dich ab.“ |
+| 16–18 s | Oma hebt langsam den Blick. Unten am Berg, in der Kurve, steht Opa allein im Laternenlicht, mit dem Rücken zum Bus. | Oma: „Herbert … geh da WEG!“ |
+| 18–23 s | Opa hält das Handy ans Ohr. Luca will filmen, sieht Dennis an und lässt es fallen. Die Brüder zerren den Fahrer vom Pedal. 120 m. | Opa: „Was? Ich versteh dich so schlecht!“ Luca: „ZIEH, Dennis!“ |
+| 23–27 s | Oma steht mit beiden Füßen auf der Bremse, der Bus rutscht auf dem Eis: 40, 20, 10. Opa dreht sich um, Scheinwerfer im Gesicht. Oma reißt das Lenkrad zum Schneehaufen, alles weiß. | Oma: „HERBERT!“ |
+| 27–31 s | Stille. 0 m. Der Schnee legt sich, die Haltestelle ist leer. Im Schnee liegt nur ein Handschuh. | Oma: „Herbert? … Sag doch was.“ |
+| 31–37 s | Hinter dem Schneehaufen steht Opa auf, voller Schnee, den zweiten Handschuh in der Hand. Er zieht ihr beide über die zitternden Hände, sie fällt ihm in die Arme. | Opa: „Du hast deine Handschuhe vergessen.“ |
+| 37–43,5 s | Der Fahrer ist wach und wird versorgt. Der Polizist steht in der Bustür, Oma zeigt stolz die Karte. Der Polizist schaut langsam zum Lenkrad. | Polizist: „Ihren Führerschein, bitte.“ Oma: „Ich fahr doch gar nicht mehr!“ Opa: „Die Karte war für HINTEN, Hilde.“ |
 | 43,5–46 s | Oma guckt ertappt in die Kamera. Harter Schnitt. | Frage im Bild |
 
 - **Frage (auch anpinnen):** FAHRTEST AB 70? JA / NEIN
 - **Kommentar zum Anpinnen:** „Oma ist mal falsch herum auf die Autobahn gefahren. Heute hat sie einen ganzen Bus gerettet. Pflicht-Fahrtest ab 70: JA oder NEIN?“ Freundlich auf beide Seiten antworten.
-- **Logik:** Dennis fährt Bus, weil sein Auto explodiert ist, Luca begleitet ihn. Den Führerschein hat Oma seit Folge 1 nicht mehr, sie fährt nicht mehr Auto, Opa hat ihr die Monatskarte geschenkt. Opa ist auf derselben Strecke, weil er sie an der Haltestelle abholt und die vergessenen Handschuhe bringt. Oma telefoniert schon vor dem Unfall mit ihm. Bremsen geht erst, wenn der Fuß vom Gas ist. Der Polizist kommt wegen des Unfalls.
+- **Logik:** Dennis fährt Bus, weil sein Auto explodiert ist, Luca begleitet ihn. Den Führerschein hat Oma seit Folge 1 nicht mehr, sie fährt nicht mehr Auto, Opa hat ihr die Monatskarte geschenkt. Opa holt sie wegen der vergessenen Handschuhe an ihrer Haltestelle ab, der Bus muss also genau dorthin. Er hört den Bus nicht: Rücken zur Straße, Handy am Ohr. Oma telefoniert schon vor dem Unfall mit ihm. Bremsen geht erst, wenn der Fuß vom Gas ist, danach rutscht der Bus auf dem Eis. Der Polizist kommt wegen des Unfalls.
 - **Aus Folge 4:** Luca lässt das Handy fallen („Nie wieder“), die Brüder ziehen diesmal gemeinsam.
-- **Vorhanden:** Autobahn, Autoschlange, Opas Auto, alle Figuren außer dem Fahrer.
-- **Neu zu bauen:** Bus innen und außen, Busfahrer (stumm), Pedale, Schneewolke, Handschuhe, Monatskarte.
+- **Vorhanden:** alle Figuren außer dem Fahrer, Bäume, Schnee, Autos.
+- **Neu zu bauen:** Stadtstraße am Berg mit Häusern und Laternen, Haltestelle, Bus innen und außen, Busfahrer (stumm), Pedale, Schneehaufen, Handschuhe, Monatskarte.
 - **Vor dem Posten prüfen:** Fahren ohne Führerschein im Notfall (§ 34 StGB), aktuelle Regeln zu Fahrtests für Ältere.
 
 ### Folge 7 – „Der falsche Enkel“
