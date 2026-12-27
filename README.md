@@ -103,5 +103,8 @@ Offener Hook („Wer ist da drin?“) mit Auflösung am Ende, Kamera-Punches, Bl
 Quelle: `src/news/ep-2026-12-27-v2/`. Vor dem Rendern prüfen: `node render.js <ep> check <Dauer>`; einzelne Viertel neu rendern: `SEG=0,2 node render.js <ep>`.
 Hinweis: `ep-2026-12-27/` (V1) nutzt dieselbe `engine.js`.
 
-### V3: `news-2026-12-27-v3.mp4` (60 fps, ca. 90 s) – aktuelle Fassung
+### V3: `news-2026-12-27-v3.mp4` (60 fps, ca. 90 s) – Test
 Nur der jeweilige Sprecher ist im Bild (`VIS` in `scenes.js`), starke Szenen laufen im ganzen Bild. Rafael hat vier kurze Einsätze, im Finale sind beide zu sehen.
+
+### Final: `news-2026-12-27-final.mp4` (60 fps, ca. 95 s) – aktuelle Fassung „News für dich“
+Beide Moderatoren bleiben durchgehend am Studiotisch (Quelle `ep-2026-12-27-v4/`). V3 war ein Test mit nur einem Sprecher im Bild.
