@@ -64,6 +64,10 @@ Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder�
 Ein Betrüger ruft Oma an. Sie fragt „Finn?!“, er grinst schadenfroh in die Kamera (JETZT HAT ER DEN NAMEN!), spielt den heulenden Finn und will 20.000 Euro. Auf seiner Liste sind Erna (8.000 €) und Gerda schon durchgestrichen, man sieht Ernas volle Dose, dann fliegt das Geld heraus und sie weint vor der leeren Dose. Oma öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. An der Tür stutzt der Betrüger: zwei Teller? Dann reißt er ihr die Tasche weg. Drin sind Kuchen und ein Zettel „HINTER DIR.“ Dahinter steht der Polizist. Er rennt los, der Dackel schnappt sein Hosenbein, er fliegt in den Schnee, vor ihm Omas Schuhe: „Das war für ERNA.“ Rückblende: Finn saß beim Anruf neben Oma und wählte die 110. Erna hat ihr Geld wieder und umarmt Oma.
 Pointe: In Handschellen klingelt sein Handy: „Meine Oma ❤️“. Der Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ Zum ersten Mal weint er wirklich. Letztes Bild: das klingelnde Handy, grüner Knopf JA, roter Knopf NEIN (springt beim Neustart in den ersten Anruf). Frage: WÜRDE DEINE OMA DARAUF REINFALLEN? JA / NEIN
 
+**Folge 6 – Opa fährt über Rot** (38,0 s, `ampel-video.mp4`)
+Opa fährt, Oma sitzt daneben. Die Ampel ist rot, hinter ihnen steht ein Rettungswagen mit Blaulicht, links und rechts Autos, neben der Ampel ein Blitzer. Oma: „Diesmal steh ICH nicht im Weg!“ – Opa: „Nein. Diesmal ICH.“ Er hat 50 Jahre ohne einen Punkt. Im Rückspiegel sieht er statt des Rettungswagens sich selbst auf der Trage („Da drin … lag ich.“). Er rollt langsam über die Linie, Oma stoppt ihn für einen Radfahrer, der sich bedankt, sie winkt zurück. Er fährt rechts ran, BLITZ, der Rettungswagen kommt durch. Oma hält Opas zitternde Hand: „Jetzt hat DER da drin auch eine Chance.“
+Pointe: 2 Wochen später kommt das Foto: Opa entsetzt, Oma strahlt und winkt. „Du hast GEWINKT?!“ – „Ich brauch doch ein neues PASSFOTO!“ Letztes Bild: das Blitzerfoto im Goldrahmen an der Wand. Frage: MUSS OPA ZAHLEN? JA / NEIN
+
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
 
@@ -113,9 +117,14 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | nach gut 4 Std. | 20.000 | 20,6 s (46 %) | 22,28 % | 685 | 36 | 19 | 81 | 27 |
 | 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
-| 4 Er filmt. Und weiß nicht, wen. | 47,7 s | noch keine Zahlen, Explosion bei 1,5 s, Schock bei 13 s | | | | | | | | |
+| 2 Rettungsgasse | 44,7 s | Angabe vom Nutzer, 27.12. | 150.000 | | | | | | | |
+| 3 Oma braucht die Rettungsgasse | 50,6 s | Angabe vom Nutzer, 27.12. | 26.000 | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 47,7 s | nach einem Abend; Explosion bei 1,5 s, Schock bei 13 s | 300 | | | | | | | |
 | 5 Der falsche Enkel | 47,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
+| 6 Opa fährt über Rot | 38,0 s | noch nicht gepostet, Schock (Rückspiegel) bei 11,5–16,4 s, BLITZ bei 23,5 s, Pointe bei 33,5 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
+
+**Folge 4 lief sehr schlecht (300 am ersten Abend).** Woran es lag, wissen wir ohne die Absprungkurve nicht. Vermutung: Oma ist nicht die Hauptfigur, es fehlt ihr Fehler, über den man streitet. Deshalb Folge 6 (Wunsch vom Nutzer): nicht auf der Autobahn, Oma und Opa im Mittelpunkt, eine Zwickmühle, die jeder Autofahrer kennt. Erst nach 24–48 Stunden urteilen, Folge 2 kam auch erst nach 13 Stunden in Fahrt.
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
 
@@ -288,6 +297,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Fahren ohne Fahrerlaubnis | Straftat, bis 1 Jahr Haft oder Geldstrafe | [§ 21 StVG](https://www.gesetze-im-internet.de/stvg/__21.html) |
 | Hilflose Unfallopfer filmen | Straftat, bis 2 Jahre Haft oder Geldstrafe | [Bußgeldkatalog](https://www.bussgeldkatalog.org/gaffer/) |
 | Tank leer auf der Autobahn | Halten ab 30 €; über 3 Minuten 70 € und 1 Punkt | [Bußgeldkatalog](https://www.bussgeldkatalog.org/benzinmangel) |
+| Rote Ampel, hinter dir Blaulicht mit Martinshorn | Man darf vorsichtig über die Haltelinie, wenn anders kein Platz ist und niemand gefährdet wird: nur so weit wie nötig, dann warten. Meist kein Bußgeld, aber man muss es erklären. Kein Platz machen: ab 240 € | [ADAC](https://www.adac.de/), ERGO, ARAG (Websuche 27.12.2026) |
 | Drängeln | Bußgeld je nach Tempo und Abstand; länger mit Lichthupe kann es Nötigung sein | [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/noetigung-im-strassenverkehr/) |
 
 ---
@@ -307,6 +317,7 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - `src/gaffer/` – Folge 4: Gaffer und Zuschauer (`zuschauer(i)`), Unfallauto mit Rauch, Tragen zu viert, Livestream-Oberfläche, Uhr und Bodycam-Bild (`render.py`)
 - `src/bruder/` – Folge 4, **beste Vorlage für Spannung**: `blast(a)` Explosion (läuft auch rückwärts und in Zeitlupe), `wreckfire()`, `ringfire()`, `fuse()` brennende Benzinspur, `glass()` Scherben, `stone`/`pane()` Stein und Scheibe (ganz, gesprungen, weg), `sledge()` Kinder auf dem Schlitten, Ruß im Gesicht, `rescue()` Ziehen zu zweit, `after()` Szene nach dem Knall; in `render.py` Uhr, Rückspulen, kaputtes Handy, `bang()`, `tick()`, `shatter()`.
 - `src/enkel/` – Folge 5: `props.js` mit Telefonen, Keksdose mit Geld, Papiertüte, Kuchen, Zettel, Handschellen, Sofa und Straße vor Omas Haus (`street()`: Tür, Fenster, Lichter); in `film.js` `ear()` Telefon ans Ohr (Hand folgt dem Kopf), `split()` geteiltes Bild, `door()` Haustür, `arrest()` Handschellen, `calling()` seine Oma ruft an, `caught()` echte Tränen, `FAKE()` doppeltes Gesicht (heult beim Reden, grinst in den Pausen), `gloat()` Schadenfreude mit Faust, `victims()` Liste mit Stift, `flee()`/`bite()`/`fall()`/`shoes()` Flucht und Sturz in den Schnee, `reunion()` Umarmung im Stehen, `home()` Ernas Wohnzimmer; in `voices.py` Telefonklang (`PHONE`), in `render.py` Sirene, Klingeln, Papier reißen
+- `src/ampel/` – Folge 6: `city.js` mit Kreuzung in der Stadt (`city()`, `signal()` Ampel, `blitzer()`, `bike()`, Häuser), `rtw.js` = Rettungswagen von innen als eigener Baustein; in `film.js` `crew()` Oma und Opa im blauen Auto (innen und außen), `ride()` Radfahrer tritt in die Pedale und winkt, Rückspiegel mit echtem zweitem Kamerabild (`RT`), `snapshot()` Blitzerfoto für Brief und Rahmen; in `render.py` `snap()` Blitz, `bell()` Fahrradklingel. Gesichter im Auto immer von innen (`duo`, `face`) zeigen, von außen verdeckt das Auto Mund und Kinn.
 - `src/opa/` – zurückgestelltes Video: `room.js` mit Wohnzimmer, Haustür, Plakat, Karton, Tisch, Buskarte, Filzstift, Dackel ohne Matte
 - `src/serie/sfx/` – Geräusche, in neuer Umgebung nach `build/<folge>/sfx` kopieren
 - Cap, Dutt und Brille lassen sich über `userData.cap`, `userData.bun`, `userData.glasses` ausblenden. Oma und Opa haben Falten (`WRINKLES`, `WRINKLES_OPA`)
@@ -334,4 +345,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Betrüger | `FFxOzjvwsscARJlhbn9n` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
-**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+**Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 390, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
