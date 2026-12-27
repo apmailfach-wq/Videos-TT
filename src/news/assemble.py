@@ -128,4 +128,4 @@ p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR)
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "44100", str(OUT / "mix.wav")], input=st.tobytes(), check=True)
 geo = json.loads((HERE / "bundeslaender.json").read_text())
 (OUT / "data.js").write_text("window.DATA=" + json.dumps({"dur": DUR, "lines": lines, "env": {k: [round(float(x), 2) for x in v] for k, v in env.items()}, "geo": geo, "cfg": cfg["show"]}, ensure_ascii=False))
-print("duration", round(DUR, 2)); [print(l["id"], l["start"], l["end"]) for l in lines]
+print("\n".join([f"duration {DUR:.2f}"] + [f"{l['id']} {l['start']} {l['end']}" for l in lines]))
