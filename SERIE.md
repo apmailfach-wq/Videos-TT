@@ -60,9 +60,9 @@ Pointe: „Welcher Idiot stand da schon wieder?“ – „Diesmal nicht ich!“ 
 Hook: Oma und der Gaffer Luca zerren jemanden aus einem brennenden Auto, dann explodiert es. Rückspulen: „27 Sekunden vorher“, die Uhr läuft bis zum Knall. Luca filmt live und schickt Oma aus dem Bild. Sein Handy schlägt Alarm: „SOS, UNFALL ERKANNT. DENNIS (Bruder). Du bist sein Notfallkontakt. 3 METER ENTFERNT.“ Die Tür ist verriegelt, Oma reißt vergeblich am Griff. Luca schlägt die Scheibe mit einem Stein ein, zieht innen den Türknopf hoch, Oma reißt die Tür auf. Alle anderen rennen weg, nur Luca und Oma ziehen weiter. In letzter Sekunde sind sie draußen, die Druckwelle reißt alle drei zu Boden. Luca macht Herzdruckmassage.
 Dennis wacht nicht auf, Oma schüttelt den Kopf, eine Erinnerung („Als Kinder“) zeigt die Brüder klein auf dem Schlitten, Luca hält Dennis fest. Dann schließen sich seine Finger um Lucas Hand. Dennis: „Du hast mich … nicht losgelassen.“ – Luca reißt ihn in die Arme: „Nie wieder.“ Dann hebt Oma das Handy auf, das noch streamt, und sieht den Zuschauer an: „Und IHR? Ihr habt alle nur ZUGESCHAUT.“ Frage: STRAFE FÜR GAFFER? A Geldstrafe, B Führerschein weg, C Gefängnis
 
-**Folge 5 – Der falsche Enkel** (46,7 s, `enkel-video.mp4`)
-Ein Betrüger ruft Oma an. Sie fragt „Finn?!“, er grinst schadenfroh in die Kamera (JETZT HAT ER DEN NAMEN!), spielt den heulenden Finn und will 20.000 Euro. Auf seiner Liste sind Erna (8.000 €) und Gerda schon durchgestrichen, man sieht Erna weinend vor ihrer leeren Dose. Oma öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. An der Tür stutzt der Betrüger: zwei Teller? Dann reißt er ihr die Tasche weg. Drin sind Kuchen und ein Zettel „HINTER DIR.“ Dahinter steht der Polizist. Er rennt los, der Dackel schnappt sein Hosenbein, er fliegt in den Schnee, vor ihm Omas Schuhe: „Das war für ERNA.“ Rückblende: Finn saß beim Anruf neben Oma und wählte die 110.
-Pointe: In Handschellen klingelt sein Handy: „Meine Oma ❤️“. Der Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ Zum ersten Mal weint er wirklich. Letztes Bild: Erna hat ihr Geld wieder und umarmt Oma. Frage: WÜRDEST DU ES SEINER OMA SAGEN? JA / NEIN
+**Folge 5 – Der falsche Enkel** (47,7 s, `enkel-video.mp4`)
+Ein Betrüger ruft Oma an. Sie fragt „Finn?!“, er grinst schadenfroh in die Kamera (JETZT HAT ER DEN NAMEN!), spielt den heulenden Finn und will 20.000 Euro. Auf seiner Liste sind Erna (8.000 €) und Gerda schon durchgestrichen, man sieht Ernas volle Dose, dann fliegt das Geld heraus und sie weint vor der leeren Dose. Oma öffnet die Keksdose „Für Finns Hochzeit“ und verheimlicht Opa alles. An der Tür stutzt der Betrüger: zwei Teller? Dann reißt er ihr die Tasche weg. Drin sind Kuchen und ein Zettel „HINTER DIR.“ Dahinter steht der Polizist. Er rennt los, der Dackel schnappt sein Hosenbein, er fliegt in den Schnee, vor ihm Omas Schuhe: „Das war für ERNA.“ Rückblende: Finn saß beim Anruf neben Oma und wählte die 110. Erna hat ihr Geld wieder und umarmt Oma.
+Pointe: In Handschellen klingelt sein Handy: „Meine Oma ❤️“. Der Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ Zum ersten Mal weint er wirklich. Letztes Bild: das klingelnde Handy, grüner Knopf JA, roter Knopf NEIN (springt beim Neustart in den ersten Anruf). Frage: WÜRDEST DU ES SEINER OMA SAGEN? JA / NEIN
 
 **Ersetzt – Alle filmen. Keiner hilft.** (41 s, `gaffer-video.mp4`, **nicht posten**)
 Erste Fassung von Folge 4. Der Nutzer fand sie nicht packend genug: Der Titel verriet alles, Oma weinte nur, keine echte Gefahr, der Gaffer kannte Dennis nicht.
@@ -114,7 +114,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | nach 38 Std. | 124.600 | 22,4 s (50 %) | 26,52 % | 5.505 | 123 | 124 | 491 | 110 |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | nach 21 Std. | 22.600 | 25,1 s (50 %) | 21,08 % | 1.039 | 32 | 17 | 86 | 14 |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | noch keine Zahlen, Explosion bei 1,5 s, Schock bei 13 s | | | | | | | | |
-| 5 Der falsche Enkel | 46,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s | | | | | | | | |
+| 5 Der falsche Enkel | 47,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
@@ -208,8 +208,9 @@ Ziel: **35 bis 40 Sekunden**.
 | 22–26 s | **Schock:** Am Auto reißt er die Tasche auf, Musik aus. Drin: ein Stück Kuchen und ein Zettel in Omas Schrift: „HINTER DIR.“ | – | „WAS?!“ |
 | 26–29 s | Er dreht sich langsam um. Blaulicht, der Polizist, daneben der Dackel. | Polizist: „Guten Abend.“ | Jubel |
 | 34–38 s | Rückblende zum Anruf, die Kamera schwenkt weiter: Finn saß die ganze Zeit neben Oma und aß Kuchen. Oma zwinkert, Finn wählt 110. | Oma: „Mein Finn sitzt neben mir, junger Mann.“ | „Sie wusste es von ANFANG AN!“ |
-| 38–44 s | Der Betrüger trotzig in Handschellen, sein Handy klingelt. Der Polizist hält es hoch: „Meine Oma ❤️“. Er weint, diesmal echt, und schaut zu Boden. | Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ | „Er hat selbst eine Oma …“ |
-| 44–47 s | Erna hat ihr Geld wieder und umarmt Oma. | Frage im Bild | „Klar!“ oder „Die arme Oma …“ |
+| 38–39 s | Erna hat ihr Geld wieder und umarmt Oma. | – | Erleichterung |
+| 39–45 s | Der Betrüger trotzig in Handschellen, sein Handy klingelt. Der Polizist hält es hoch: „Meine Oma ❤️“. Er weint, diesmal echt, und schaut zu Boden. | Polizist: „Ihre Oma. Soll ICH's ihr sagen?“ | „Er hat selbst eine Oma …“ |
+| 45–48 s | Das Handy klingelt weiter: grün JA, rot NEIN. | Frage im Bild | „Klar!“ oder „Die arme Oma …“ |
 
 - **Frage:** WÜRDEST DU ES SEINER OMA SAGEN? JA / NEIN
 - **Kommentar zum Anpinnen:** „Würdest du es seiner Oma sagen? JA oder NEIN 👇 Wichtig: Im echten Leben sofort auflegen, 110 anrufen, den Enkel unter seiner bekannten Nummer zurückrufen und nie Geld übergeben. Schick das deiner Oma ❤️“

@@ -42,8 +42,8 @@ export function pose(p, o) {
   const w = 1.25 + .2 * cry; u.frown.scale.set(w, w, 1); u.frown.position.y = -.031 * w + .004; if (o.calm) { u.frown.scale.set(.85, .35, 1); u.frown.position.y = -.006; } const g = o.grin || 1.25; u.smile.scale.set(g, 1.25, 1); u.smile.position.y = .034 * 1.25;
   // brows
   const br = Math.max(-2, Math.min(2, o.brow || 0)), oma = u.who === 'oma', U = Math.max(0, Math.min(1.3, o.browUp || 0)); u.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = s * br * (oma ? -.13 : -.19); b.position.y = (oma ? .1035 : u.who === 'opa' ? .078 : .084) + .005 * U; b.position.z = oma ? .0095 + .003 * U : -.0015; b.scale.set(oma ? 1.02 : 1.08, oma ? .95 : 1.1, 1); });
-  // eyes
-  u.eyes.forEach((e, i) => { e.iris.scale.set(o.pupil || 1, o.pupil || 1, 1); m.wet[i].visible = cry > .15 && (o.lid || 0) < .5; m.wet[i].scale.y = .0125 * (.7 + .5 * cry + .12 * Math.sin(t * 9 + i)); });
+  // eyes: the iris slides on the eyeball, it never sticks out above it
+  u.eyes.forEach((e, i) => { { const L = o.look || [0, 0], c = (v, m) => Math.max(-m, Math.min(m, v)); e.iris.position.set(0, 0, 0); e.iris.rotation.set(c(L[1] * .8, .4), -c(L[0] * .88, .6), 0, 'YXZ'); } e.iris.scale.set(o.pupil || 1, o.pupil || 1, 1); m.wet[i].visible = cry > .15 && (o.lid || 0) < .5; m.wet[i].scale.y = .0125 * (.7 + .5 * cry + .12 * Math.sin(t * 9 + i)); });
   u.tear.forEach(b => b.visible = false);
   m.run.forEach(q => { q.visible = cry > .3; q.geometry.setDrawRange(0, Math.floor(40 * Math.min(1, (cry - .3) / .6)) * 48); });
   m.drop.forEach(q => { const {s, i} = q.userData, k = (t * .75 + i / 3 + (s > 0 ? .17 : 0)) % 1; q.visible = cry > .25 && k < Math.max(.25, Math.min(1, (cry - .1) / .6)); q.position.copy(skin(s, k * k * .5 + k * .5, .002)); });

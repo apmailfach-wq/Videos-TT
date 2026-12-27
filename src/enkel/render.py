@@ -43,7 +43,7 @@ for _w, _e in ((_p[:_i], _p[_i]["start"] - .1), (_p[_i:], s1("p2") + .12)):
     CAPS.append(dict(start=_w[0]["start"], end=_e, words=_w))
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE, GLOAT, SEEN = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE GLOAT SEEN".split())
+CUT, LAUGH, TIN, WHO, HOUR, BELL, OPEN, EMPTY, HOODT, HUSH, NOTE, SLOW, BLUE, COP, CAUGHT, FLASH, WINK, STEP, CUFF, RING, PICK, END, LISTEND, PLATE, SQUINT, RUN, BITE, FALL, FACE, GLOAT, SEEN, BACK = (MK[k] for k in "CUT LAUGH TIN WHO HOUR BELL OPEN EMPTY HOODT HUSH NOTE SLOW BLUE COP CAUGHT FLASH WINK STEP CUFF RING PICK END LISTEND PLATE SQUINT RUN BITE FALL FACE GLOAT SEEN BACK".split())
 
 
 def title(im, t):
@@ -72,7 +72,7 @@ def grade(im, t):
         im = Image.blend(im, im.convert("L").convert("RGB"), .3 * k)
         f = [np.clip(x * (1 - k * a * (1 - x ** 2.)), 0, 1) for a in (.32, .25, .1)]
         im = im.point([int(v * 255) for c in f for v in c])
-    k = float(np.interp(t, [LISTEND - .02, LISTEND, s0("b6") - .07, s0("b6") - .05], [0, .6, .6, 0]))              # Erna: colder
+    k = float(np.interp(t, [LISTEND + .5, LISTEND + .75, s0("b6") - .07, s0("b6") - .05], [0, .6, .6, 0]))              # Erna: colder
     k = max(k, float(np.interp(t, [FACE + .5, FACE + .9, FLASH - .1, FLASH], [0, .7, .7, 0])))                          # Oma above him: quiet and dark
     if k > .01:
         im = Image.blend(im, im.convert("L").convert("RGB"), .28 * k).point([int(v * (1 - k * a)) for a in (.2, .13, .04) for v in range(256)])
@@ -100,7 +100,8 @@ def finish(i):
     if t < s0("g1") - .08:
         title(im, t)
     pop(im, t, GLOAT + .3, s0("g7") - .05, 500, 240, "JETZT HAT ER DEN NAMEN!", YEL, INK, 57, -1.5)
-    pop(im, t, LISTEND + .05, s0("b6") - .06, 500, 260, "ERNA: 8.000 € WEG", RED, WHITE, 82, 1.5)
+    pop(im, t, LISTEND + .62, s0("b6") - .06, 500, 215, "ERNA: 8.000 € WEG!", RED, WHITE, 88, 1.5)
+    pop(im, t, BACK + .12, CUFF, 500, 290, "ERNA HAT IHR GELD WIEDER", GREEN, WHITE, 62, -1.5)
     pop(im, t, PLATE + .08, SQUINT + .02, 500, 330, "ZWEI TELLER?!", YEL, INK, 100, -2)
     pop(im, t, HOUR + .05, OPEN + .02, 500, 290, "EINE STUNDE SPÄTER", YEL, INK, 78, 1.5)
     pop(im, t, FLASH + .12, STEP, 500, 290, "BEIM ANRUF …", YEL, INK, 92, -1.5)
@@ -109,13 +110,14 @@ def finish(i):
         k = .6 + .4 * eb(a / .2, 1.8)
         chip(im, 500, 235, "WÜRDEST DU ES", YEL, INK, 88, k, tilt=-1.5)
         chip(im, 500, 390, "SEINER OMA SAGEN?", YEL, INK, 80, k, tilt=-1.5)
-        for x, q, c, d0 in ((285, "JA", GREEN, .35), (690, "NEIN", RED, .5)):
+        for x, q, c, d0 in ((330, "NEIN", RED, .35), (715, "JA", GREEN, .5)):
             if a >= d0:
-                chip(im, x, 1480, q, c, WHITE, 130, .6 + .4 * eb((a - d0) / .2, 1.8))
+                chip(im, x, 1580, q, c, WHITE, 92, .6 + .4 * eb((a - d0) / .2, 1.8))
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
+    cut = {"b3": LISTEND, "b4": WHO, "g4": PLATE}.get(R.SCENES[k]["key"], 1e9)      # no words left over in the next picture
     for c in CAPS:
-        if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
+        if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12, cut):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
             tw = R.font(BLK, 86).getlength(" ".join(ws))
@@ -217,9 +219,13 @@ def sound(s):
     beat(o, s0("b3"), LISTEND - .1, .3, .5)
     s.put("boom", w("b3", "20") - .02, .8)
     scratch(o, s0("b3") + .36, .55, .11)
-    s.put("boom", LISTEND, .6)
-    sad(o, LISTEND, s0("b6") + .05)
-    clack(o, LISTEND + .3, .16)
+    s.put("ping", LISTEND + .04, .25)
+    s.put("whoosh", LISTEND + .46, .6)                                 # the money flies away
+    for i in range(7):
+        noise(o, LISTEND + .5 + i * .045, .05, .12)
+    s.put("boom", LISTEND + .84, .7)
+    sad(o, LISTEND + .84, s0("b6") + .05)
+    clack(o, LISTEND + .95, .18)
     s.put("boom", w("b6", "GEF") - .02, .8)
     sad(o, s0("g2") - .1, WHO)
     thump(o, TIN + .26, .4)                                            # tin on the table, then the lid
@@ -265,8 +271,8 @@ def sound(s):
         noise(o, RUN + .05 + i * .185, .08, .2)
     siren(o, RUN + .1, .5, .08)
     bark(o, RUN + .3, .3)
-    bark(o, RUN + .56, .26)
-    bark(o, BITE - .02, .34)
+    bark(o, RUN + .56, .23)
+    bark(o, BITE - .02, .29)
     rip(o, BITE + .06, .32, .1)
     drone(o, RUN, FALL + .2, .07)
     s.put("whoosh", FALL, .6)
@@ -278,7 +284,9 @@ def sound(s):
     s.put("boom", s1("e1") + .02, .7)
     s.rise(FLASH, .35, .6)
     s.put("whoosh", FLASH + .4, .5)
-    play(o, FLASH + .5, CUFF)
+    play(o, FLASH + .5, BACK)
+    s.put("ping", BACK + .1, .4)
+    warm(o, BACK, CUFF)
     s.put("ping", FLASH + .95, .5)
     s.put("pop", WINK + .12, .5)
     s.put("ping", WINK + .5, .35)
@@ -291,7 +299,8 @@ def sound(s):
     sad(o, SEEN + .1, END + .1)
     s.put("pop", END, .5)
     s.put("ping", END + .4, .4)
-    warm(o, END + .1, TOTAL)
+    s.put("boom", END, .6)
+    phone(o, END, TOTAL, .12)                                          # still ringing: runs into the first call again
     s.rise(TOTAL, .25, .8)                                             # pulls back into the first picture
 
 
