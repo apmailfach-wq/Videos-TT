@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic'};
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'oma') aged(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -51,6 +51,16 @@ function beanie(p, col, cuff, bobble) {
 }
 // the gawker who streams everything: turquoise jumper, yellow woolly hat, light brown hair
 function streamer(p) { recolour(p, {top: 0x18a8a4, collar: 0x128884, legs: 0x3b3f4e, hair: [0x8a5a32, 0x9a683c, 0x7c4f2a, 0xa87646], brow: 0x6a4424, shoes: 0xf2f4f8}); beanie(p, 0xffc928, 0xf2a71a, true); }
+// the fake grandson: grey hoodie, slicked dark blond hair, thin moustache and goatee, gold chain. userData.hood = hood up, userData.cowl = hood down
+function crook(p) {
+  recolour(p, {top: 0x6a7082, collar: 0x5b6072, legs: 0x23252f, hair: [0x6b5434, 0x7a6140, 0x5e492d, 0x86693f], brow: 0x4a3820, shoes: 0xe9ecf2});
+  const u = p.userData, h = u.head, B = W.M(0x4f3d25, {soft: 1}), F = {ink: false, shadow: false}, C = new T.MeshToonMaterial({color: 0x6a7082, side: T.DoubleSide, gradientMap: W.M(0x6a7082).gradientMap});
+  const on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 20, r, 8), B, 0, 0, 0, F);
+  for (const s of [-1, 1]) line([on(s * .008, -.053, .001), on(s * .03, -.056, .001), on(s * .052, -.068, .001)], .0042); ball(h, B, 0, -.153, -.075, .024, .02, .018, F); for (const s of [-1, 1]) line([on(s * .165, -.01, -.004), on(s * .155, -.06, -.002), on(s * .13, -.1, -.002)], .006);
+  const gold = W.M(0xffc93a, {glow: .35}); for (let i = 0; i < 25; i++) { const x = -.108 + i * .009, y = .355 + .105 * (x / .108) ** 2, r = y < .44 ? .2 - (y - .34) * .35 : .165 - (y - .44) * 1.7; ball(p, gold, x, y, -Math.sqrt(Math.max(.001, r * r - (x / 1.08) ** 2)) * .8 - .008, .0095, .0095, .0095, F); } ball(p, gold, 0, .335, -.182, .024, .026, .009);
+  u.cowl = new T.Group(); p.add(u.cowl); for (const s of [-1, 1]) ball(u.cowl, 0x6a7082, s * .085, .475, .055, .06, .05, .09, {r: [0, s * .5, s * -.3]}); ball(u.cowl, 0x6a7082, 0, .455, .13, .13, .085, .06);
+  u.hood = new T.Group(); h.add(u.hood); W.mesh(u.hood, new T.SphereGeometry(.222, 40, 24, 0, Math.PI * 2, 0, 1.86), C, 0, .005, .022, {r: [1.32, 0, 0], s: [.98, 1, 1.06]}); W.mesh(u.hood, new T.TorusGeometry(.213, .017, 10, 44), 0x5b6072, 0, .02, -.04, {r: [-.25, 0, 0], s: [.98, 1.06, 1]}); ball(u.hood, 0x6a7082, 0, -.19, .06, .15, .07, .13); u.hood.visible = false;
+}
 // people in the crowd, no fixed roles
 const CROWD = [
   {top: 0xb8433f, legs: 0x2c3140, hair: [0x4a2c1e, 0x583626, 0x40261a, 0x64402e], brow: 0x3a241a, long: 1},
