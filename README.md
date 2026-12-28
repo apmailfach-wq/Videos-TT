@@ -131,3 +131,8 @@ Music: own track, fully synthesised by `src/news/music.py` (melodic slap house, 
 Full version: `news-fuer-dich-track.mp3` (100 s). Before running `assemble.py`, create the episode arrangement:
 `python3 music.py ../../build/ep-2026-12-28-dialog/track.wav calm:8 drop:11 break:3 gap:1 drop:9 end:1`
 (`"track"` in `episode.json` is its volume).
+
+## `news-fuer-dich-song.mp4` (60 fps, 38 s)
+
+Video for the track without speech, so others can use the sound. Source: `src/news/track-video/`.
+From `src/news`: `python3 track-video/build.py`, then `node render.js track-video`.
