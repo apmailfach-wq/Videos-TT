@@ -221,7 +221,7 @@ const SHOTS = [
   // her conscience: the pupils grow, tears rise, lips and hands tremble
   [CARD - .1, 1e9, t => { const a = t - CARD, k = sm(a / 2.4), g = sm((a - .25) / .9), q = sm((a - .5) / .8), sh = (f, p) => .011 * q * (Math.sin(t * f + p) + .6 * Math.sin(t * f * 1.7 + 2 * p)); halt(t); opa.visible = false; pair(t, {}); opa.visible = false;
     pose(oma, {stand: 1, ...FEAR, brow: mix(1.7, 2.3, q), browUp: mix(1.2, .9, q), wide: mix(1.3, .7, g), pupil: mix(.5, 1.45, g), look: [.02 * Math.sin(t * 9) * q, mix(0, -.12, q)], lid: 0, curve: 1, cry: c01((a - .45) / 1.2), quiver: mix(.2, 1.5, q), pitch: -.04 * q, roll: .05 * q, yaw: .01 * Math.sin(t * 31) * q,
-      hands: [[-.062 + sh(43, 0), .31 + sh(51, 1), -.29], [.062 + sh(47, 2), .29 + sh(39, 3), -.29]], hdir: [[.55, .75, 0], [-.55, .75, 0]], palm: [[.3, 0, 1], [-.3, 0, 1]], grip: [.75, .75]}); view.light = [-4, 8, 7]; view.near = 1; at(V(.76, 1.46, mix(HZ + .55, HZ + .38, k)), V(.71, 1.25, HZ - .95), 50, .0, t); }],
+      hands: [[-.062 + sh(43, 0), .31 + sh(51, 1), -.29], [.062 + sh(47, 2), .29 + sh(39, 3), -.29]], hdir: [[.55, .75, 0], [-.55, .75, 0]], palm: [[.3, 0, 1], [-.3, 0, 1]], grip: [.75, .75]}); view.light = [-4, 8, 7]; view.near = 1; at(V(.76, 1.46, mix(HZ + .55, HZ + .38, k)), V(.71, 1.3, HZ - .95), 52, .0, t); }],
 ];
 window.SHOTS = SHOTS.map(s => s.slice(0, 2)); window.MARKS = {MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD, ASKS};
 window.frame = t => {

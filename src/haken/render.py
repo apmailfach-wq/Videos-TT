@@ -110,9 +110,9 @@ def finish(i):
         title(im, t)
     a = t - CARD - .65                                                  # one question, three answers
     if a > 0:
-        chip(im, 520, 230, "AUTO ABGESCHLEPPT", YEL, INK, 78, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+        chip(im, 520, 190, "AUTO ABGESCHLEPPT", YEL, INK, 78, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         if a > .12:
-            chip(im, 520, 385, "WER IST SCHULD?", YEL, INK, 104, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
+            chip(im, 520, 330, "WER IST SCHULD?", YEL, INK, 104, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
         for j, (q, c) in enumerate((("OMA", (176, 58, 170)), ("MUTTER", (14, 128, 116)), ("FAHRER", (222, 104, 14)))):
             e = a - .55 - .22 * j
             if e > 0:
