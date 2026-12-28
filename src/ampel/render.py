@@ -107,11 +107,11 @@ def finish(i):
     im = ImageChops.screen(im, b.point(lambda v: int(v * .28)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(im, t), vig()) if t < PHOTO else photo(im, t - PHOTO)
     e = t - FLASH                                                      # crossing the line: flash, then the first photo
-    if .24 <= e and t < SLOW:
-        im = photo(im, e - .24)
-        chip(im, 520, 1500, "GEBLITZT!", RED, WHITE, 128, .6 + .4 * eb((e - .3) / .18, 1.8), tilt=-3)
-    if 0 <= e < .55 and t < SLOW:
-        im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), .85 * math.exp(-e / .05) if e < .24 else .9 * max(0, 1 - (e - .24) / .2))
+    if .74 <= e and t < SLOW:
+        im = photo(im, e - .74)
+        chip(im, 520, 1500, "GEBLITZT!", RED, WHITE, 128, .6 + .4 * eb((e - .8) / .18, 1.8), tilt=-3)
+    if 0 <= e < 1.05 and t < SLOW:
+        im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), .3 * math.exp(-(e % .16 if e < .32 else 1) / .03) if e < .44 else .75 * math.exp(-(e - .44) / .06) if e < .74 else .9 * max(0, 1 - (e - .74) / .2))
     a = t - BLITZ                                                      # the speed camera: everything white, then silence
     if 0 <= a < 1:
         im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), 1. if a < .24 else (1 - (a - .24) / .76) ** 1.8)
@@ -194,7 +194,9 @@ def sound(s):
     s.put("boom", GO, .8)
     o *= np.interp(n, [FLASH, FLASH + .1, SLOW - .06, SLOW, SLOW + .12], [1, .3, .3, .8, 1])[:, None].astype(np.float32)
     snap(o, FLASH, 1.1)
-    s.put("boom", FLASH + .24, .7)
+    snap(o, FLASH + .16, 1.1)
+    s.put("boom", FLASH, .8)
+    s.put("boom", FLASH + .74, .7)
     s.rise(BLITZ, .8, 1.)
     beat(o, ROLL, s0("f1") - .1, .08)
     o *= np.interp(n, [SLOW, SLOW + .12, BLITZ - .02, BLITZ], [1, .42, .5, 0])[:, None].astype(np.float32)      # slow motion: far away, then nothing

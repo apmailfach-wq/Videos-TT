@@ -7,7 +7,7 @@ L = [
     ("f1", "fahrer", "Jetzt fahr doch, Mann!", .2),
     ("h3", "opa", "Da steht doch ein BLITZER!", .7),
     ("g5", "oma", "Vor drei Monaten lagst DU da drin!", 2.7),
-    ("g3", "oma", "Jetzt FAHR endlich!", 2.35),
+    ("g3", "oma", "Jetzt FAHR endlich!", 2.85),
     ("g4", "oma", "HERBERT!", 5.2),
     ("h4", "opa", "Ich wollte doch nur Platz machen …", 1.7),
     ("m1", "medic", "Wir haben einen Notfall!", .25),
