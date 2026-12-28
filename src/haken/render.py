@@ -97,7 +97,7 @@ def finish(i):
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
                 chip(im, (300, 730)[j], 1400, q, c, WHITE, 140, (.6 + .4 * eb(e / .2, 1.8)) * p)
-    cy = 1400
+    cy = 1550 if s0("o1") - .06 <= t < NEAR or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
