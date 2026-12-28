@@ -1,6 +1,6 @@
 {
  "tempo": 1.04,
- "tail": 1.2,
+ "tail": 2.0,
  "music": 0.12,
  "show": {
   "date": "28. Dezember 2026",
@@ -130,5 +130,6 @@
   }
  ],
  "sfx": [],
- "music_low": []
+ "music_low": [],
+ "track": 0.145
 }

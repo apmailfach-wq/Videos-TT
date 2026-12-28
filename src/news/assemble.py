@@ -124,6 +124,16 @@ duck = smooth(np.abs(voice), 6000); duck = 1 - .55 * np.clip(duck / .05, 0, 1)
 fade = np.minimum(1, (DUR - np.arange(N) / SR) / .7)
 bed = (mus * cfg.get('music', .5) * duck + sfx) * fade
 st = np.stack([voice + bed + .12 * np.roll(bed, 400), voice + bed - .12 * np.roll(bed, 400)], 1).astype(np.float32)
+if cfg.get("track"):                              # finished stereo track (music.py) instead of the simple loop
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(OUT / "track.wav"), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"])
+    tr = np.frombuffer(raw, np.float32).reshape(-1, 2)[:N]; tr = np.vstack([tr, np.zeros((N - len(tr), 2), np.float32)])
+    fr = np.fft.rfftfreq(N, 1 / SR); g = 1 / (1 + (500 / np.maximum(fr, 1)) ** 4) / (1 + (fr / 5000) ** 4)
+    mid = np.fft.irfft(np.fft.rfft(tr, axis=0) * g[:, None], N, axis=0)      # speech range, ducked more than bass and air
+    d = 1 - np.clip(smooth(np.abs(voice), 9000) / .04, 0, 1)
+    lv = cfg["track"]; bed2 = ((tr - mid) * (lv * (.55 + .45 * d))[:, None] + mid * (lv * (.34 + .66 * d))[:, None]) * np.minimum(1, (DUR - np.arange(N) / SR) / .5)[:, None]
+    sp = d < .3; rms = lambda y: 20 * np.log10(np.sqrt((y[sp] ** 2).mean()))
+    print(f"music under speech {rms(bed2) - rms(voice):.1f} dB (simple loop would be {rms(bed) - rms(voice):.1f} dB)")
+    st = (voice[:, None] + sfx[:, None] + bed2).astype(np.float32)
 p = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=9", "-ar", "44100", str(OUT / "mix.wav")], input=st.tobytes(), check=True)
 geo = json.loads((HERE / "bundeslaender.json").read_text())
