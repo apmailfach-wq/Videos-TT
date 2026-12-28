@@ -108,7 +108,7 @@ def finish(i):
     im = ImageChops.multiply(grade(lens(look(im), t), t), vig())
     if t < MOVE + .3:
         title(im, t)
-    a = t - CARD - .3                                                  # one question, three answers
+    a = t - CARD - .65                                                  # one question, three answers
     if a > 0:
         chip(im, 520, 230, "AUTO ABGESCHLEPPT", YEL, INK, 78, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         if a > .12:
@@ -117,7 +117,7 @@ def finish(i):
             e = a - .55 - .22 * j
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
-                chip(im, (170, 465, 805)[j], 1400, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
+                chip(im, (170, 465, 805)[j], 1575, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
     cy = 1550 if w("o8", "FALSCHPARKER") - .06 <= t < ASKS or s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -292,10 +292,12 @@ def sound(s):
     s.put("whoosh", w("p2", "GESEHEN") - .12, .6)
     s.put("boom", w("p2", "GESEHEN") - .03, 1.)
     s.put("boom", CARD, 1.)
-    s.put("ping", CARD + .3, .5)
+    s.put("ping", CARD + .65, .4)
     for i in range(3):
-        s.put("pop", CARD + .85 + .22 * i, .6)
-    pulse(o, CARD + .3, TOTAL + .4)
+        s.put("pop", CARD + 1.2 + .22 * i, .5)
+    sad(o, CARD + .1, TOTAL + .5)                                      # her conscience
+    for q in (.45, .64, 1.2, 1.39, 1.95, 2.14):
+        thump(o, CARD + q, .5)
 
 
 def beat(o, a, b, g, tinny=False):
