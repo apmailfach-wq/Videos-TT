@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD, ASKS = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE DEAF SLIP SEE BRAKE RUN EMPTY GONE LOOK MUM FOOT HUG TURN SHOW CARD ASKS".split())
+MOVE, NEAR, WAKE, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD, ASKS = (MK[k] for k in "MOVE NEAR WAKE DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE DEAF SLIP SEE BRAKE RUN EMPTY GONE LOOK MUM FOOT HUG TURN SHOW CARD ASKS".split())
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -192,15 +192,14 @@ def sound(s):
     s.put("boom", s0("o1") - .04, .5)
     pulse(o, 0, MOVE)
     s.put("boom", MOVE, .9)
-    ring(o, MOVE, NEAR - MOVE)
-    for q in (.08, .24, .4):                                           # something moves under the blanket
-        s.put("whoosh", MOVE + q, .22)
-    s.rise(NEAR, .5, .5)
-    s.put("boom", NEAR, .9)
+    ring(o, NEAR, WAKE - NEAR)
+    s.put("whoosh", NEAR + .2, .25)                                    # she comes out from under the blanket
+    s.rise(WAKE, .5, .5)
+    s.put("boom", WAKE, .9)
     for q in (.05, .3, .55, .8):
-        knock(o, NEAR + q, .55)
+        knock(o, WAKE + q, .55)
     motor(o, DRIVE, FREEZE, .085, 34, 58)
-    sad(o, NEAR, FREEZE + .3)
+    sad(o, WAKE, FREEZE + .3)
     for i, f in enumerate((523.3, 659.3, 784.)):                       # she waves, very pleased with herself
         x = np.arange(int(.8 * sr)) / sr
         add(o, WAVE + .05 + .13 * i, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (4 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .005) * .09)
@@ -279,8 +278,7 @@ def sound(s):
         thump(o, t, .55)
         thump(o, t + .2, .35)
         t += .82
-    for q in (.05, .22):                                               # the blanket rustles
-        s.put("whoosh", LOOK + q, .22)
+    s.put("whoosh", LOOK + .1, .16)                                    # the blanket rustles
     warm(o, MUM, s0("d2") - .05)
     s.put("boom", w("d2", "KEINER") - .03, .6)
     s.put("boom", w("m5", "WELCHE") - .03, .9)
