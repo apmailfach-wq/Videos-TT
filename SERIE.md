@@ -122,11 +122,14 @@ Ziel: **35 bis 40 Sekunden**.
 | 3 Oma braucht die Rettungsgasse | 50,6 s | Angabe vom Nutzer, 27.12. | 26.000 | | | | | | | |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | nach einem Abend; Explosion bei 1,5 s, Schock bei 13 s | 300 | | | | | | | |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | Angabe vom Nutzer, 28.12. | 400–500 | | | | | | | |
-| 5 Der falsche Enkel | 47,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
+| 5 Der falsche Enkel | 47,7 s | gepostet 28.12. um 11 Uhr, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
+| 5 Der falsche Enkel | 47,7 s | Angabe vom Nutzer, 28.12., am selben Tag | 600 | | | | | | | |
 | 6 Rot. Und hinter dir Blaulicht! | 43,9 s | noch nicht gepostet, Uhr ab 3 s, Scooter bei 8,5 s, „Vor drei Monaten“ bei 13,5 s, Vollgas bei 20,6 s, Blitz bei 21,5 s, Blitzerfoto bei 22,2 s, Unfall bei 24 s, Handy mit „Mama“ bei 25,8 s, Augen auf bei 37,6 s, Blitzerfoto mit Frage ab 40,8 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Folge 4 lief sehr schlecht (300 am ersten Abend).** Woran es lag, wissen wir ohne die Absprungkurve nicht. Vermutung: Oma ist nicht die Hauptfigur, es fehlt ihr Fehler, über den man streitet. Deshalb Folge 6 (Wunsch vom Nutzer): nicht auf der Autobahn, Oma und Opa im Mittelpunkt, eine Zwickmühle, die jeder Autofahrer kennt. Erst nach 24–48 Stunden urteilen, Folge 2 kam auch erst nach 13 Stunden in Fahrt.
+
+**Folge 5 lief ebenfalls schwach (600 am selben Tag), obwohl Oma die Hauptfigur ist.** Die Vermutung „Folge 4 scheiterte, weil Oma nur Nebenfigur war“ reicht also nicht. Erst Absprungkurve und Zuschauerquelle von Folge 2, 4 und 5 vergleichen, dann neu bauen. Wunsch vom Nutzer: nicht jedes Mal „Oma blockiert etwas“.
 
 **Vergleich Folge 2 und 3:** Beide werden im Schnitt zur Hälfte geschaut, die längere aber seltener bis zum Ende (21 statt 26,5 %). Die zweite große Welle kam bei Folge 2 erst nach etwa 13 Stunden. Länge ist nur ein möglicher Grund, Thema und Hook sind auch verschieden.
 
