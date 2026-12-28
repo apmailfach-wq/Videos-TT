@@ -6,3 +6,5 @@ cd "$(dirname "$0")/../.."; V=$1; O=build/uebersicht.jpg; mkdir -p build
 (ffmpeg -y -v error -i "$V" -vf "fps=1,scale=180:-1,tile=10x6" -frames:v 1 "$O" && echo "$O") &
 wait
 ffprobe -v error -select_streams v -show_entries stream=width,height,nb_frames,duration -of default=nw=1 "$V"
+# zweites Argument: Ordner der Folge, z. B. build/haken -> sekundenweise pruefen, wo Zuschauer abspringen koennten
+[ -n "$2" ] && python3 src/serie/sekunden.py "$V" "$2"

@@ -12,7 +12,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 os.environ["VOICE_DIR"] = "haken"
@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE DEAF SLIP SEE BRAKE RUN EMPTY GONE LOOK MUM FOOT HUG TURN SHOW CARD".split())
+MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD, ASKS = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE DEAF SLIP SEE BRAKE RUN EMPTY GONE LOOK MUM FOOT HUG TURN SHOW CARD ASKS".split())
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -70,7 +70,7 @@ def title(im, t):
 
 def grade(im, t):
     """colder and paler while they fear that she fell out, warm again when she is found"""
-    k = float(np.interp(t, [EMPTY, EMPTY + .05, MUM, MUM + .5], [0, .6, .6, .08]) if t < TURN else np.interp(t, [CARD, CARD + .4], [.08, .4]))
+    k = float(np.interp(t, [FREEZE + .28, FREEZE + .34, OUT - .05, OUT, EMPTY, EMPTY + .05, MUM, MUM + .5], [0, .5, .5, 0, 0, .6, .6, .08]) if t < TURN else np.interp(t, [CARD, CARD + .4], [.08, .4]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -79,12 +79,33 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
+PUNCH = [("o8", "FALSCHPARKER"), ("o1", "KEINER"), ("o4", "DECKE"), ("m1", "AUTO"), ("m2", "MIA"), ("o3", "ANHALTEN"), ("o7", "KIND"), ("m5", "WELCHE"), ("p2", "GESEHEN")]
+FLASH = [(FREEZE + .28, .55), (DOOR, .7), (BRAKE, .5)]
+
+
+def lens(im, t):
+    """the picture jumps closer on the shouted words and sinks back; short white flash on the three blows"""
+    k = 1 + .055 * sum(min(1, (t - a) / .06) * math.exp(-max(0, t - a - .06) / .28) for a in (w(*q) for q in PUNCH) if 0 < t - a < 1.6)
+    if k > 1.002:
+        x, y = W / k, H / k
+        im = im.resize((W, H), Image.BICUBIC, box=((W - x) / 2, (H - y) * .42, (W + x) / 2, (H - y) * .42 + y))
+    f = sum(v * math.exp(-(t - a) / .045) for a, v in FLASH if 0 <= t - a < .25)
+    return Image.blend(im, Image.new("RGB", im.size, (255, 246, 226)), min(.8, f)) if f > .02 else im
+
+
+def look(im):
+    """richer picture: gentle s-curve and a little more colour"""
+    x = np.arange(256) / 255
+    c = [int(v * 255 + .5) for v in np.clip(x + .11 * np.sin((x - .5) * 2 * np.pi) * .55, 0, 1)]
+    return ImageEnhance.Color(im.point(c * 3)).enhance(1.1)
+
+
 def finish(i):
     t = i / FPS
     im = Image.open(FR / f"{i:05d}.jpg").convert("RGB")
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(6))
-    im = ImageChops.screen(im, b.point(lambda v: int(v * .2)).resize((W, H), Image.BILINEAR))
-    im = ImageChops.multiply(grade(im, t), vig())
+    im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
+    im = ImageChops.multiply(grade(lens(look(im), t), t), vig())
     if t < MOVE + .3:
         title(im, t)
     a = t - CARD - .3                                                  # one question, three answers
@@ -97,7 +118,7 @@ def finish(i):
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
                 chip(im, (170, 465, 805)[j], 1400, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
-    cy = 1550 if s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
+    cy = 1550 if w("o8", "FALSCHPARKER") - .06 <= t < ASKS or s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
@@ -105,7 +126,7 @@ def finish(i):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
             tw = R.font(BLK, 86).getlength(" ".join(ws))
-            f = R.font(BLK, int(86 * min(1, 830 / tw) * (.88 + .12 * eb((t - c["start"]) / .12, 2))))
+            f = R.font(BLK, int(92 * min(1, 830 / (tw * 92 / 86)) * (.88 + .12 * eb((t - c["start"]) / .12, 2))))
             x = 540 - f.getlength(" ".join(ws)) / 2
             d = ImageDraw.Draw(im)
             for j, q in enumerate(ws):
@@ -165,7 +186,9 @@ def sound(s):
     rainfall(o, 0, TOTAL, 1.)
     motor(o, 0, DRIVE, .03, 31, 31)
     for q in (.06, .2, .34, .5):                                       # he rattles at the locked door
-        knock(o, q, .5)
+        knock(o, ASKS + q, .5)
+    s.put("whoosh", w("o8", "FALSCHPARKER") - .12, .7)
+    s.put("boom", w("o8", "FALSCHPARKER") - .03, .9)
     s.put("boom", s0("o1") - .04, .5)
     pulse(o, 0, MOVE)
     s.put("boom", MOVE, .9)
@@ -177,16 +200,16 @@ def sound(s):
     for q in (.05, .3, .55, .8):
         knock(o, NEAR + q, .55)
     motor(o, DRIVE, FREEZE, .085, 34, 58)
-    sad(o, NEAR, s1("o8") + .05)
+    sad(o, NEAR, FREEZE + .3)
     for i, f in enumerate((523.3, 659.3, 784.)):                       # she waves, very pleased with herself
         x = np.arange(int(.8 * sr)) / sr
         add(o, WAVE + .05 + .13 * i, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (4 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .005) * .09)
-    s.put("boom", s1("o8") + .04, 1.)
-    ring(o, s1("o8"), OUT - s1("o8"))
+    s.put("boom", FREEZE + .32, 1.)
+    ring(o, FREEZE + .28, OUT - FREEZE - .28)
     motor(o, FREEZE, ASK, .02, 60, 66)
     s.put("whoosh", SEES - .05, .5)
     s.put("boom", SEES, .7)
-    t = s1("o8") + .1
+    t = FREEZE + .38
     while t < OUT - .2:
         thump(o, t, .5)
         thump(o, t + .19, .32)
@@ -266,6 +289,8 @@ def sound(s):
     for q in (.15, .35, .9, 1.1, 2.55, 2.75, 3.2):
         if TURN + q < CARD - .1:
             thump(o, TURN + q, .5)
+    s.put("whoosh", w("p2", "GESEHEN") - .12, .6)
+    s.put("boom", w("p2", "GESEHEN") - .03, 1.)
     s.put("boom", CARD, 1.)
     s.put("ping", CARD + .3, .5)
     for i in range(3):
