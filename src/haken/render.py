@@ -94,18 +94,24 @@ def lens(im, t):
 
 
 def look(im):
-    """richer picture: gentle s-curve and a little more colour"""
-    x = np.arange(256) / 255
-    c = [int(v * 255 + .5) for v in np.clip(x + .11 * np.sin((x - .5) * 2 * np.pi) * .55, 0, 1)]
-    return ImageEnhance.Color(im.point(c * 3)).enhance(1.1)
+    """as calm as episode 6: soft contrast, bright parts roll off instead of burning out, glaring yellow and red held back, crisp edges"""
+    im = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im
+    a = np.asarray(im, np.float32) / 255
+    m, n = a.max(2, keepdims=True), a.min(2, keepdims=True)
+    q = (m - n) / np.maximum(m, 1e-3)
+    y = a @ np.array([.3, .59, .11], np.float32)[:, None]
+    a = y + (a - y) * (1 - .26 * np.clip((q - .5) / .5, 0, 1) * np.clip((m - .45) / .4, 0, 1))
+    a = a + .035 * np.sin((a - .5) * 2 * np.pi)
+    a = np.where(a > .8, .8 + .17 * np.tanh((a - .8) / .17), a)
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
 
 
 def finish(i):
     t = i / FPS
-    im = Image.open(FR / f"{i:05d}.jpg").convert("RGB")
+    im = look(Image.open(FR / f"{i:05d}.jpg").convert("RGB"))
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
-    im = ImageChops.multiply(grade(lens(look(im), t), t), vig())
+    im = ImageChops.multiply(grade(lens(im, t), t), vig())
     if t < MOVE + .3:
         title(im, t)
     a = t - CARD - .65                                                  # one question, three answers
