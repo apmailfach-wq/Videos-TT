@@ -21,16 +21,16 @@ T = {  # line: take, words with start and end in the take
     "c1": ("mia", [("Mama?", .4, 1.12)]),
     "o3": ("oma", [("ANHALTEN!", 6.645, 7.845)]),
     "m4": ("mutter", [("MIA!", 7.2, 7.88)]),
-    "c2": ("mia", [("Ich", 2.641, 2.801), ("war", 2.881, 3.041), ("ganz", 3.121, 3.441), ("leise,", 3.521, 3.881), ("Mama.", 3.921, 4.7), ("Wie", 4.961, 5.121), ("du", 5.161, 5.201), ("gesagt", 5.281, 5.761), ("hast.", 5.841, 6.32)]),
+    "c2": ("mia2", [("Du", .8, .9), ("hast", .96, 1.2), ("gesagt,", 1.28, 1.74), ("du", 1.76, 1.86), ("bist", 1.88, 2.16), ("GLEICH", 2.24, 2.58), ("wieder", 2.62, 2.96), ("da.", 3.0, 3.5)]),
     "d2": ("haken", [("Die", 3.151, 3.204), ("Frau", 3.284, 3.444), ("hat", 3.524, 3.604), ("gesagt,", 3.724, 3.964), ("da", 4.004, 4.084), ("ist", 4.204, 4.324), ("KEINER", 4.404, 4.804), ("drin!", 4.844, 5.284)]),
     "m5": ("mutter", [("WELCHE", 8.8, 9.28), ("Frau?!", 9.36, 10.)]),
-    "h1": ("opa", [("Hilde …", .4, 1.1)]),
+    "c3": ("mia2", [("Die", 5.7, 5.88), ("hat", 5.94, 6.08), ("mir", 6.12, 6.28), ("gewunken.", 6.34, 7.05)]),
 }
 CUTS, PHONE = {}, {}
 
 
 def pcm(p):
-    deep = ["-af", "aresample=44100,asetrate=50500,aresample=44100,atempo=.8733"] if p.stem == "mia" else []      # the little girl: 14 % higher
+    deep = ["-af", "aresample=44100,asetrate=50500,aresample=44100,atempo=.8733"] if p.stem.startswith("mia") else []      # the little girl: 14 % higher
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), *deep, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], check=True, capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 

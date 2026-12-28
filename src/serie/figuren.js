@@ -89,8 +89,9 @@ function mother(p) {
 }
 export const KIND = .64;      // Mia's size
 function girl(p) {
-  recolour(p, {top: 0xff6fae, collar: 0xffd6e6, legs: 0x4a5fae, hair: BRAUN, brow: 0x4a2c1e, shoes: 0xfff2f6});
+  recolour(p, {top: 0xff6fae, collar: 0xffd6e6, legs: 0x4a5fae, hair: BRAUN, brow: 0x4a2c1e, shoes: 0xe0252c});
   const h = p.userData.head, m = W.M(BRAUN[1], {soft: 1}), n = W.M(BRAUN[2], {soft: 1}); for (const s of [-1, 1]) { ball(h, 0xffe14a, s * .178, .06, .07, .03, .03, .03); ball(h, m, s * .222, .03, .08, .052, .062, .05); ball(h, n, s * .24, -.045, .085, .04, .07, .04); ball(h, m, s * .245, -.11, .085, .022, .04, .022); }
+  p.userData.legs.forEach(q => { q.shaft = W.cyl(q.b, 0xe0252c, 0, .26, 0, 1.5, .5, {ink: false}); });      // red wellies
   h.scale.setScalar(1.3); p.scale.setScalar(KIND); p.userData.eyes.forEach(e => e.e.position.y -= .004);
 }
 // tow truck driver (episode 7): orange jacket, dark woolly hat, dark beard

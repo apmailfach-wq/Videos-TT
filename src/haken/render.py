@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-UP, SLAP, NEAR, DRIVE, WAVE, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, BACK, SIDE, SEE, BRAKE, RUN, EMPTY, LOOK, GONE, FOOT, HUG, TURN, CARD = (MK[k] for k in "UP SLAP NEAR DRIVE WAVE OUT DROP STILL RACE CALM DOOR ROAD BACK SIDE SEE BRAKE RUN EMPTY LOOK GONE FOOT HUG TURN CARD".split())
+UP, SLAP, NEAR, DRIVE, WAVE, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, SIDE, SEE, BRAKE, RUN, EMPTY, LOOK, GONE, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "UP SLAP NEAR DRIVE WAVE OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT SIDE SEE BRAKE RUN EMPTY LOOK GONE FOOT HUG TURN SHOW CARD".split())
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -89,9 +89,9 @@ def finish(i):
         title(im, t)
     a = t - CARD - .3                                                  # one question, two answers
     if a > 0:
-        chip(im, 520, 230, "WÜRDEST DU ES", YEL, INK, 92, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+        chip(im, 520, 230, "WÜRDEST DU OMA", YEL, INK, 92, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         if a > .12:
-            chip(im, 520, 385, "ZUGEBEN?", YEL, INK, 128, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
+            chip(im, 520, 385, "ANZEIGEN?", YEL, INK, 128, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
         for j, (q, c) in enumerate((("JA", (22, 140, 74)), ("NEIN", RED))):
             e = a - .55 - .25 * j
             if e > 0:
@@ -179,16 +179,15 @@ def sound(s):
     for i, f in enumerate((1318.5, 1046.5)):                           # door bell of the pharmacy
         x = np.arange(int(1.1 * sr)) / sr
         add(o, OUT + .02 + .2 * i, (np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * f * 2.76 * x)) * np.exp(-x * 4) * .12)
-    for i in range(4):
-        thump(o, OUT + .15 + i * .35, .16)
-    s.put("boom", s0("m1") - .28, .6)
+    s.put("whoosh", w("m1", "AUTO") - .1, .7)
+    s.put("boom", w("m1", "AUTO"), .7)
     s.put("whoosh", DROP, .4)
     thump(o, DROP + .22, .6)
     s.put("pop", DROP + .24, .5)
     s.put("boom", w("m2", "MIA") - .03, 1.)
     o[int(STILL * sr):int(RACE * sr)] *= .25
     ring(o, STILL, RACE - STILL)                                       # only her heart
-    for q in (.12, .3, .82, 1.0):
+    for q in (.12, .3, .72, .9):
         thump(o, STILL + q, .55)
     s.put("accel", RACE - .02, .8)
     s.put("screech", RACE, .5)
@@ -197,12 +196,12 @@ def sound(s):
     pulse(o, RACE, CALM)
     for q in (.1, .28, .75, .93):
         thump(o, CALM + q, .4)
-    beat(o, s0("s1") - .06, w("s1", "LAAAA") + .55, .13)               # loud in the cab, tinny on the platform
-    beat(o, w("s1", "LAAAA") + .55, SEE, .05, True)
+    beat(o, s0("s1") - .06, w("s1", "LAAAA") + .12, .13)               # loud in the cab, tinny on the platform
+    beat(o, w("s1", "LAAAA") + .12, SEE, .05, True)
     beat(o, SEE, BRAKE, .13)
     motor(o, s0("s1") - .06, BRAKE, .05, 70, 80)
     for q in (.02, .14, .3, .42):
-        knock(o, w("s1", "LAAAA") + .6 + q, .4)
+        knock(o, w("s1", "LAAAA") + .2 + q, .4)
     s.put("door", DOOR - .02, 1.)
     s.put("boom", DOOR, 1.)
     wind(o, DOOR, BRAKE)
@@ -211,7 +210,12 @@ def sound(s):
     for i in range(7):                                                 # the door bangs in the wind
         thump(o, DOOR + .3 + i * .27, .3)
     s.put("whoosh", ROAD, .8)
-    s.put("whoosh", BACK - .05, .6)
+    s.put("boom", ROAD, .7)
+    s.put("whoosh", KICK + .3, .7)
+    s.put("boom", BOOT - .02, .6)
+    for q, v in ((.0, .6), (.17, .4), (.34, .25)):                     # the welly bounces
+        thump(o, BOOT + q, v)
+        knock(o, BOOT + q, v * .7)
     horn(o, SIDE + .1, .5, 392., .1)
     horn(o, SEE + .05, .45, 392., .06)
     s.put("boom", s0("o3") - .03, .7)
@@ -223,6 +227,7 @@ def sound(s):
     s.put("door", s0("m4") - .12, .6)
     s.put("boom", EMPTY, 1.)
     ring(o, EMPTY + .05, FOOT - EMPTY)
+    s.put("boom", GONE, 1.)
     t = EMPTY + .25
     while t < FOOT - .1:
         thump(o, t, .55)
@@ -232,7 +237,8 @@ def sound(s):
     s.put("boom", w("d2", "KEINER") - .03, .6)
     s.put("boom", w("m5", "WELCHE") - .03, .9)
     ring(o, TURN, CARD - TURN)
-    for q in (.2, .4, 1.0, 1.2, 1.75, 1.93):
+    s.put("boom", SHOW, 1.)
+    for q in (.15, .35, .9, 1.1, 2.55, 2.75, 3.2):
         if TURN + q < CARD - .1:
             thump(o, TURN + q, .5)
     s.put("boom", CARD, 1.)

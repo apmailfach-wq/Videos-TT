@@ -25,7 +25,7 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | **Betrüger** (falscher Enkel) | dunkelblond, strähnig | graublaue Augen, dünner Schnurrbart, Kinnbart | grauer Kapuzenpulli, dunkle Hose, weiße Schuhe | Goldkette; draußen Kapuze auf (`userData.hood`), sonst unten (`userData.cowl`) |
 | **Erna** (Omas Freundin) | kurze honigblonde Locken | blaue Augen, keine Brille | türkiser Pulli, grauer Rock | grüne Brosche, keine Perlen |
 | **Mutter** (Mias Mama, Folge 7) | dunkelbraun, lang | graublaue Augen | petrolgrüner Pulli, weißer Kragen, dunkelblaue Hose | – |
-| **Mia** (etwa 5, Folge 7) | dunkelbraun, zwei Zöpfe mit gelben Gummis | große Augen | rosa Pulli, blaue Hose, weiße Schuhe | 64 % so groß wie die Erwachsenen (`KIND`) |
+| **Mia** (etwa 5, Folge 7) | dunkelbraun, zwei Zöpfe mit gelben Gummis | große Augen | rosa Pulli, blaue Hose, rote Gummistiefel | 64 % so groß wie die Erwachsenen (`KIND`) |
 | **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 

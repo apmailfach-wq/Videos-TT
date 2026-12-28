@@ -19,6 +19,9 @@ export function pharmacy() {      // shop front, looks to -x; origin on the pave
 }
 export function bag() { const g = new T.Group(); box(g, 0xf7f7f2, 0, .15, 0, .24, .3, .12, .012); box(g, 0xe9e9e0, 0, .315, 0, .245, .05, .03, .008); for (const r of [0, Math.PI]) pic(g, .17, .19, 128, 140, (c, a, b) => { c.fillStyle = '#d4141e'; c.font = '900 140px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('A', a / 2, b / 2 + 8); }, 0, .16, r ? -.063 : .063, [0, r, 0]); return g; }
 export function bottle() { const g = new T.Group(); cyl(g, 0x9a4a12, 0, .09, 0, .05, .18); cyl(g, 0x9a4a12, 0, .2, 0, .022, .06); cyl(g, 0xf4f6fa, 0, .24, 0, .028, .04); pic(g, .1, .1, 128, 128, (c, a, b) => { c.fillStyle = '#fff'; c.fillRect(0, 0, a, b); c.fillStyle = '#e8701a'; c.fillRect(0, 0, a, 30); c.fillStyle = '#222'; c.font = '900 34px Inter'; c.textAlign = 'center'; c.fillText('HUSTEN', a / 2, 68, 118); c.fillText('SAFT', a / 2, 106, 118); }, 0, .09, .0515); return g; }
+export function boot() {      // Mia's red welly, standing, toe to -z
+  const g = new T.Group(), R = 0xe0252c; box(g, R, 0, .05, -.05, .13, .1, .27, .05); cyl(g, R, 0, .16, .03, .092, .2); cyl(g, 0xf6f1ea, 0, .262, .03, .096, .03); cyl(g, 0x5a1216, 0, .279, .03, .078, .004, N); box(g, 0xf6f1ea, 0, .005, -.05, .135, .02, .275, .008, N); g.scale.setScalar(.72); return g;
+}
 export const badge = () => { const g = new T.Group(); box(g, 0x1d5fd0, 0, 0, 0, .2, .26, .008, .004); for (const r of [0, Math.PI]) pic(g, .18, .24, 180, 240, (c, a, b) => { c.fillStyle = '#1d5fd0'; c.fillRect(0, 0, a, b); chair(c, 90, 130, .95); }, 0, 0, r ? -.0055 : .0055, [0, r, 0]); return g; };
 export function tow() {      // front = -z, the platform's top is BED high
   const g = new T.Group(), u = g.userData, WH = 0xf4f6fa, OR = 0xf07a1c, GL = M(0x2b3d5c), out = u.out = new T.Group(); g.add(out);
@@ -38,7 +41,7 @@ export function tow() {      // front = -z, the platform's top is BED high
 const noMirror = c => c.children.filter(m => m.isMesh && Math.abs(m.position.x) < .01 && m.position.z < -.33 && m.position.z > -.39 && m.position.y > 1.34 && m.position.y < 1.48).forEach(m => c.remove(m));
 export function family() {      // Mutter's yellow car, same origin as car(); right rear door on a hinge
   const g = new T.Group(), u = g.userData, out = u.out = W.car(YEL, 0, 'MI A 55'); g.add(out); u.glass = []; out.traverse(m => { if (m.isMesh && m.material.color?.getHex() === 0x2b3d5c) { m.material = new T.MeshBasicMaterial({color: 0x10182a, transparent: true, opacity: .55, depthWrite: false}); m.castShadow = false; m.renderOrder = 2; u.glass.push(m); } }); out.userData.lamps.forEach(l => l.visible = false);
-  box(out, 0x11131b, 0, .95, .5, 1.5, .05, 2.3, .01, N); u.seats = new T.Group(); out.add(u.seats); for (const s of [-1, 1]) box(u.seats, 0x23262f, s * .38, 1.12, .02, .42, .5, .12, .05, N); box(u.seats, 0x23262f, 0, 1.08, 1.25, 1.3, .3, .12, .05, N);
+  box(out, 0x1b1d28, 0, 1.03, .5, 1.52, .05, 2.3, .01, N); u.seats = new T.Group(); out.add(u.seats); for (const s of [-1, 1]) box(u.seats, 0x23262f, s * .38, 1.12, .02, .42, .5, .12, .05, N); box(u.seats, 0x23262f, 0, 1.08, 1.25, 1.3, .3, .12, .05, N);
   box(out, 0x0c0d13, .884, .7, .52, .03, .5, .9, .01, N); const d = u.door = new T.Group(); d.position.set(.9, 0, .06); g.add(d); box(d, YEL, .02, .7, .46, .05, .52, .92, .03); box(d, 0x9aa0ae, .055, .84, .78, .03, .04, .16, .01, N); box(d, DK, -.01, .5, .46, .03, .1, .9, .01, N);
   rod(d, YEL, [.0, .95, .02], [-.17, 1.44, .12], .026); rod(d, YEL, [-.17, 1.44, .12], [-.17, 1.44, .8], .026); rod(d, YEL, [-.17, 1.44, .8], [.0, .95, .9], .026);
   // inside, seen through the open right side
