@@ -1,0 +1,134 @@
+{
+ "tempo": 1.04,
+ "tail": 1.2,
+ "music": 0.12,
+ "show": {
+  "date": "28. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0,
+    9.3
+   ],
+   "gap": 0.1,
+   "text": "In Leverkusen ist nach einer Explosion ein Wohnhaus eingestürzt. Mindestens ein Mensch ist tot, mehrere sind verletzt. Die Retter suchen weiter nach Vermissten."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0,
+    6.58
+   ],
+   "gap": 0.4,
+   "text": "Und die USA haben Kuba angegriffen. Das sagt Präsident Trump. Unabhängig prüfen lässt sich das noch nicht."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    9.36,
+    15.88
+   ],
+   "gap": 0.05,
+   "text": "So, und jetzt zu deinem Geld! Ab Freitag steigt der Mindestlohn: auf 14 Euro 60 die Stunde."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    6.6,
+    8.42
+   ],
+   "gap": 0.05,
+   "text": "Und was ist mit Minijobs?"
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    15.9,
+    19.77
+   ],
+   "gap": 0.2,
+   "text": "Da darfst du dann bis zu 633 Euro im Monat verdienen."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    8.44,
+    15.05
+   ],
+   "gap": 0.05,
+   "text": "Und dann London! Martin Schindler wirft bei der Darts-WM einen Neun-Darter. Das hat dort noch kein Deutscher geschafft!"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    19.8,
+    22.75
+   ],
+   "gap": 0.35,
+   "text": "Wahnsinn. Das perfekte Spiel!"
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    22.8,
+    30.52
+   ],
+   "gap": 0.12,
+   "text": "Und jetzt stell dir mal vor: Du bist 90, kommst morgens ins Wohnzimmer… und auf deinem Sofa schläft ein wildfremder Mann."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    15.07,
+    16.62
+   ],
+   "gap": 0.05,
+   "text": "Bitte was?"
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    30.52,
+    39.13
+   ],
+   "gap": 0.3,
+   "text": "Ja, wirklich! In Sachsen passiert. Der 20-Jährige war betrunken und dachte, er ist bei seinem Vater. Rein kam er über den Balkon!"
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    16.7,
+    21.52
+   ],
+   "gap": 0.12,
+   "text": "Jetzt mal ehrlich: Reichen 14 Euro 60 zum Leben? Schreib Ja oder Nein!"
+  },
+  {
+   "id": "K7",
+   "who": "klaus",
+   "cut": [
+    39.15,
+    42.24
+   ],
+   "gap": 0.1,
+   "text": "Und welches Thema willst du morgen hören? Schreib's uns!"
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}

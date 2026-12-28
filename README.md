@@ -120,3 +120,9 @@ Zuzahlung in der Apotheke, Feuerwerk-Regeln, Karaoke statt Hilferufe. Quelle `ep
 
 ### `news-2026-12-28.mp4` (60 fps, 59 s): neues Studio-Format
 Bildschirmfüllende gezeichnete Szenen und Satellitenkarten (NASA Blue Marble, Grenzen: Natural Earth) auf einer Videowand, Klaus und Rafael sitzen davor am Tisch. Quelle `ep-2026-12-28/`, Bilder in `img/` werden von `render.js` automatisch geladen, `refined:true` schaltet die neuen Gesichter ein.
+
+## `news-2026-12-28-dialog.mp4` (60 fps, 64 s)
+
+Dialogue version of the 28 December episode, replaces `news-2026-12-28.mp4` for posting.
+Source: `src/news/ep-2026-12-28-dialog/`. The hosts talk to each other instead of reading items,
+and each line has its own facial expression (`ACT` in `scenes.js`: smile, brows, frown, wide eyes, head turn).
