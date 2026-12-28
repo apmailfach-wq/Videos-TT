@@ -66,6 +66,9 @@ for s in SCENES:
     i = np.flatnonzero(e > e.max() * .03)
     y = y[max(0, i[0] - 1500):i[-1] + 5000]
     a += max(0, i[0] - 1500) / SR
+    if k == "d2":                                                     # he starts almost without voice: lift "Die Frau"
+        n = np.arange(len(y)) / SR + a
+        y = y * np.interp(n, [3.1, 3.55, 3.63], [2.6, 2.4, 1])
     y[:480] *= np.linspace(0, 1, 480)
     y[-480:] *= np.linspace(1, 0, 480)
     y = np.tanh(y * .105 / np.sqrt(np.mean(y[np.abs(y) > .01] ** 2)))

@@ -229,7 +229,6 @@ def sound(s):
         thump(o, t + .2, .35)
         t += .82
     warm(o, FOOT + .1, s0("d2") - .05)
-    s.put("boom", s0("d2") - .05, .4)
     s.put("boom", w("d2", "KEINER") - .03, .6)
     s.put("boom", w("m5", "WELCHE") - .03, .9)
     ring(o, TURN, CARD - TURN)
