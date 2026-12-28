@@ -1,0 +1,91 @@
+{
+ "tempo": 1.12,
+ "tail": 0.9,
+ "music": 0.13,
+ "show": {
+  "date": "28. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    0,
+    9.1
+   ],
+   "gap": 0.06,
+   "text": "In Leverkusen ist in der Nacht ein Wohnhaus eingestürzt. Mehrere Menschen wurden gerettet, nach weiteren wird gesucht. Die Ursache ist noch unklar."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    0,
+    10.85
+   ],
+   "gap": 0.25,
+   "text": "Die USA haben nach Angaben von Präsident Trump Kuba angegriffen. Ziele waren demnach Militäranlagen im Hafen von Havanna. Unabhängig bestätigt ist das noch nicht."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    9.36,
+    17.75
+   ],
+   "gap": 0.25,
+   "text": "Ab Freitag steigt der Mindestlohn auf 14 Euro 60. Im Minijob darfst du dann 633 Euro im Monat verdienen."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    11.05,
+    19.8
+   ],
+   "gap": 0.25,
+   "text": "Darts-Geschichte in London! Martin Schindler wirft als erster Deutscher bei einer WM einen Neun-Darter. Das ist das perfekte Spiel."
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    17.85,
+    25.55
+   ],
+   "gap": 0.25,
+   "text": "Und in Sachsen findet eine 90-Jährige morgens einen fremden Mann auf ihrem Sofa. Er schläft tief und fest."
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "take": "rafael",
+   "cut": [
+    19.85,
+    27.2
+   ],
+   "gap": 0.12,
+   "text": "Der 20-Jährige kam betrunken vom Feiern und hatte die Wohnung mit der seines Vaters verwechselt. Er stieg über den Balkon ein."
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "take": "klaus",
+   "cut": [
+    25.56,
+    29.28
+   ],
+   "gap": 0.3,
+   "text": "Was war dein peinlichster Heimweg? Schreib es in die Kommentare."
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}
