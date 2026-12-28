@@ -1,6 +1,6 @@
 {
  "tempo": 1.12,
- "tail": 1.4,
+ "tail": 1.1,
  "track": 0.1,
  "show": {
   "date": "28. Dezember 2026",
@@ -53,41 +53,11 @@
    "id": "R2",
    "who": "rafael",
    "cut": [
-    10.14,
+    11.63,
     16.02
    ],
-   "gap": 0.05,
-   "text": "Achtung, Autofahrer! An Silvester endet der Tankrabatt. Rund 17 Cent pro Liter fallen dann weg."
-  },
-  {
-   "id": "K3",
-   "who": "klaus",
-   "cut": [
-    14.07,
-    16.03
-   ],
-   "gap": 0.02,
-   "text": "Also vorher noch volltanken?"
-  },
-  {
-   "id": "R3",
-   "who": "rafael",
-   "cut": [
-    16.02,
-    17.62
-   ],
-   "gap": 0.25,
-   "text": "Würd ich machen!"
-  },
-  {
-   "id": "K4",
-   "who": "klaus",
-   "cut": [
-    16.04,
-    22.83
-   ],
-   "gap": 0.25,
-   "text": "Ab morgen gibt's wieder Böller und Raketen zu kaufen. In den Niederlanden ist das jetzt zum ersten Mal dauerhaft verboten!"
+   "gap": 0.3,
+   "text": "An Silvester endet der Tankrabatt. Rund 17 Cent pro Liter fallen dann weg."
   },
   {
    "id": "R4",
@@ -114,20 +84,64 @@
    "who": "rafael",
    "cut": [
     22.52,
-    28.43
+    26.24
    ],
    "gap": 0.25,
-   "text": "Nicht ganz! Er gehört den Schwestern, die ihm den Haushalt machen. Aber gestreichelt wird er schon fleißig."
+   "text": "Nicht ganz! Er gehört den Schwestern, die ihm den Haushalt machen."
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    16.04,
+    22.83
+   ],
+   "gap": 0.08,
+   "text": "Ab morgen gibt's wieder Böller und Raketen zu kaufen. In den Niederlanden ist das jetzt zum ersten Mal dauerhaft verboten!"
+  },
+  {
+   "id": "RA",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    0,
+    3.88
+   ],
+   "gap": 0.03,
+   "text": "Bei uns bitte nicht! Einmal im Jahr darf's doch knallen!"
+  },
+  {
+   "id": "KA",
+   "who": "klaus",
+   "take": "klaus3",
+   "cut": [
+    0,
+    3.9
+   ],
+   "gap": 0.02,
+   "text": "Und die Verletzten? Und die Tiere? Ich bin für ein Verbot!"
+  },
+  {
+   "id": "RB",
+   "who": "rafael",
+   "take": "rafael2",
+   "cut": [
+    4.55,
+    5.6
+   ],
+   "gap": 0.08,
+   "text": "Niemals!"
   },
   {
    "id": "K6",
    "who": "klaus",
+   "take": "klaus3",
    "cut": [
-    25.38,
-    30.32
+    4.12,
+    7.84
    ],
-   "gap": 0.08,
-   "text": "Und jetzt die Frage für alle: Böllerverbot auch bei uns? Schreib Ja oder Nein!"
+   "gap": 0.12,
+   "text": "Dann entscheidet ihr: Böllerverbot, Ja oder Nein?"
   },
   {
    "id": "R6",

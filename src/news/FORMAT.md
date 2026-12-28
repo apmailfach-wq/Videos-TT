@@ -25,6 +25,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Farben: Blau `#1a5fc4`, Rot `#a3212c`, Grau `#2b3444`, Akzent `#4da3ff`, dunkle Kontur `#151d2c`.
 - Personen in Szenen immer vollständig zeichnen, auch mit Hals. Liegende Figuren als aufrechte Frontansicht zeichnen und als Ganzes drehen (siehe `sleeper`), nicht den Kopf aufrecht an einen liegenden Körper setzen.
 - **Figuren in Szenen bewegen sich immer ein bisschen, aber ruhig** (Wunsch des Nutzers): atmen, blinzeln, Gewicht verlagern macht `man()` selbst (`id` je Figur verschieden setzen), dazu eine passende Handlung: gehen (`walk`), graben, schreiben, streicheln. Bei ernsten Themen ernste Gesichter (`sad:1`), nie lächeln. Kleidung gehört immer zum Körper (in `man()` zeichnen, nicht darüberlegen), Figuren laufen ins Bild statt durchsichtig einzublenden.
+- Größenverhältnisse wie in echt (kleiner Hund, normal großer Mensch). Kleines erst nah zeigen, dann die Kamera zurückziehen.
 - Jede Szene muss sofort verständlich sein: Schilder auf Deutsch, keine leeren Tafeln, Zitate gleich vollständig zeigen.
 - Ruhiges Bild: nichts blinkt, sanfte Übergänge, langsamer Zoom.
 - TikTok verdeckt unten rund 370 px und rechts rund 120 px. Dort nichts Wichtiges.
@@ -49,6 +50,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - 3 bis 5 Themen: eine große Nachricht, etwas zu Geld oder Alltag, etwas zum Schmunzeln zuletzt. Nicht vor allem Verbrechen.
 - **Auftakt:** Klaus sagt ganz kurz „News für dich!“ (rund 0,9 s, fertige Aufnahme `ep-2026-12-28-abend/klaus2.mp3`, Zeile `K0`, jedes Mal wiederverwenden). Dabei steht der Schriftzug groß im Bild und gleitet dann in die Kopfzeile (`brand` in `scenes.js`).
 - Das erste Bild zeigt sofort die stärkste Nachricht: Szene und Schlagzeile stehen schon hinter dem Schriftzug.
+- **Klaus und Rafael streiten sich kurz über das Thema der Schlussfrage** (Wunsch des Nutzers): einer dafür, einer dagegen, je ein Argument, Karten JA und NEIN im Bild (`ask` in `ep-2026-12-28-abend`). Das Streitthema steht als letztes und führt direkt in die Frage. Nur bei Alltagsthemen, nie bei Toten oder Krieg.
 - Schlussfrage breit und mit einem Wort beantwortbar, nicht aus der letzten Meldung gerissen. Danach nur der Hinweis: morgen wieder, immer um 11 und um 18 Uhr. Nicht nach Themenwünschen fragen.
 - Nur belegte Fakten, möglichst zwei Quellen. Unbestätigtes klar zuschreiben („laut …“) und im Beitrag deutlich sagen, was noch nicht bestätigt ist. Laufende Lagen kurz vor Abgabe erneut prüfen.
 - Am Ende Quellen, Stand mit Uhrzeit und „Szenen gezeichnet, Stimmen KI-generiert“.
