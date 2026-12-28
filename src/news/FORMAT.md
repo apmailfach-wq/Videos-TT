@@ -1,6 +1,6 @@
 # News für dich: Generaldatei
 
-Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede neue Folge: `ep-2026-12-28-dialog/`.**
+Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede neue Folge: `ep-2026-12-28-abend/`.** (Dort mit bewegten Figuren; ältere Szenen wie Café, Darts, Sofa, Balkon liegen in `ep-2026-12-28-dialog/`.)
 
 ## Moderatoren (`HOST` und `host()` in `engine.js`)
 | | Klaus | Rafael |
@@ -23,6 +23,8 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Kopfzeile: blauer Balken, „News für dich“, Datum, Punkte für die Themen. Schrift Inter.
 - Farben: Blau `#1a5fc4`, Rot `#a3212c`, Grau `#2b3444`, Akzent `#4da3ff`, dunkle Kontur `#151d2c`.
 - Personen in Szenen immer vollständig zeichnen, auch mit Hals. Liegende Figuren als aufrechte Frontansicht zeichnen und als Ganzes drehen (siehe `sleeper`), nicht den Kopf aufrecht an einen liegenden Körper setzen.
+- **Figuren in Szenen bewegen sich immer ein bisschen, aber ruhig** (Wunsch des Nutzers): atmen, blinzeln, Gewicht verlagern macht `man()` selbst (`id` je Figur verschieden setzen), dazu eine passende Handlung: gehen (`walk`), graben, schreiben, streicheln. Bei ernsten Themen ernste Gesichter (`sad:1`), nie lächeln.
+- Jede Szene muss sofort verständlich sein: Schilder auf Deutsch, keine leeren Tafeln, Zitate gleich vollständig zeigen.
 - Ruhiges Bild: nichts blinkt, sanfte Übergänge, langsamer Zoom.
 - TikTok verdeckt unten rund 370 px und rechts rund 120 px. Dort nichts Wichtiges.
 - Karten: NASA Blue Marble (gemeinfrei), Grenzen Natural Earth, siehe `tools/mkgeo.js`.
@@ -53,7 +55,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 ## Ablauf (aus `src/news`)
 1. Themen über RSS suchen (tagesschau, n-tv, Spiegel, ZDFheute, Presseportal), Artikel mit `python3 -I tools/article.py <url>` lesen.
 2. Skript schreiben. Wenn der Nutzer es zuerst sehen will, auf Freigabe warten.
-3. Vorlage kopieren nach `ep-JJJJ-MM-TT/` (`img` ist dort ein Link auf `ep-2026-12-28/img`), Stimmen erzeugen, `klaus.mp3` und `rafael.mp3` speichern, Wortzeiten mit `tools/words.py`.
+3. Vorlage kopieren nach `ep-JJJJ-MM-TT/` (`img/` enthält `de.jpg` und `geo.js`; `kuba.jpg` liegt in `ep-2026-12-28/img`), Stimmen erzeugen, `klaus.mp3` und `rafael.mp3` speichern, Wortzeiten mit `tools/words.py`.
 4. `episode.json` füllen (Zeilen, Schnitte in Sprechpausen, `track`), `scenes.js` anpassen: Szenen, `V` (Reihenfolge), `LAB` (Schilder), `ACT` (Mimik), Datum und Stand.
 5. `python3 music.py ../../build/<ep>/track.wav calm:11 drop:6 break:3 gap:1 drop:9 end:1` (Takte an die Folge anpassen), dann `python3 assemble.py <ep>`.
 6. `tools/preview.sh <ep> 2 10 20 30` ansehen, dann `tools/finish.sh <ep>` im Hintergrund. `fin.jpg`, Lautheit (rund −14 LUFS) und Mitschrift prüfen.

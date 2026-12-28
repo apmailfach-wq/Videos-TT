@@ -136,3 +136,9 @@ Full version: `news-fuer-dich-track.mp3` (100 s). Before running `assemble.py`, 
 
 Video for the track without speech, so others can use the sound. Source: `src/news/track-video/`.
 From `src/news`: `python3 track-video/build.py`, then `node render.js track-video`.
+
+## `news-2026-12-28-abend.mp4` (60 fps, 59 s)
+
+Evening episode, 28 December: Cuba breaks off relations, Leverkusen, fuel rebate, fireworks sale, the papal puppy.
+Source: `src/news/ep-2026-12-28-abend/` (current template, figures move). Arrangement:
+`NEWS_BPM=118.8 python3 music.py ../../build/ep-2026-12-28-abend/track.wav calm:11 drop:7 break:2 gap:1 drop:8 end:1`

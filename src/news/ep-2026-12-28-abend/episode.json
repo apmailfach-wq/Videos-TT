@@ -1,0 +1,134 @@
+{
+ "tempo": 1.12,
+ "tail": 2.4,
+ "track": 0.1,
+ "show": {
+  "date": "28. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0,
+    6.88
+   ],
+   "gap": 0.15,
+   "text": "Kuba bricht die diplomatischen Beziehungen zu den USA ab. Das ist die Antwort auf den US-Angriff von letzter Nacht."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0,
+    10.12
+   ],
+   "gap": 0.2,
+   "text": "Präsident Trump warnt: Schlägt Kuba zurück, antworten die USA mit einer Gewalt, wie es sie noch nie gesehen hat. Gleichzeitig zeigt er sich kurz zu Gesprächen bereit."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    6.88,
+    14.07
+   ],
+   "gap": 0.2,
+   "text": "In Leverkusen sind inzwischen zwei Tote bestätigt. Die Retter suchen weiter nach Vermissten. Die Ursache ist noch unklar."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    10.14,
+    16.02
+   ],
+   "gap": 0.05,
+   "text": "Achtung, Autofahrer! An Silvester endet der Tankrabatt. Rund 17 Cent pro Liter fallen dann weg."
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    14.07,
+    16.03
+   ],
+   "gap": 0.02,
+   "text": "Also vorher noch volltanken?"
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    16.02,
+    17.62
+   ],
+   "gap": 0.25,
+   "text": "Würd ich machen!"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    16.04,
+    22.83
+   ],
+   "gap": 0.25,
+   "text": "Ab morgen gibt's wieder Böller und Raketen zu kaufen. In den Niederlanden ist das jetzt zum ersten Mal dauerhaft verboten!"
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    17.64,
+    22.5
+   ],
+   "gap": 0.05,
+   "text": "Und im Papstpalast wohnt jetzt Max: ein flauschiger, weißer Chow-Chow-Welpe!"
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    22.83,
+    25.38
+   ],
+   "gap": 0.03,
+   "text": "Der Papst hat einen Hund?"
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    22.52,
+    28.43
+   ],
+   "gap": 0.25,
+   "text": "Nicht ganz! Er gehört den Schwestern, die ihm den Haushalt machen. Aber gestreichelt wird er schon fleißig."
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    25.38,
+    30.32
+   ],
+   "gap": 0.08,
+   "text": "Und jetzt die Frage für alle: Böllerverbot auch bei uns? Schreib Ja oder Nein!"
+  },
+  {
+   "id": "R6",
+   "who": "rafael",
+   "cut": [
+    28.44,
+    32.08
+   ],
+   "gap": 0.1,
+   "text": "Und morgen berichten wir wieder für dich, um 11 und um 18 Uhr!"
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}
