@@ -9,6 +9,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 | Aussehen | braunes Haar mit Seitenscheitel, dunkle Brille, Schnurrbart, blaue Augen | dunkles, zurückgekämmtes Haar, glatt rasiert (kein Bartschatten, Wunsch des Nutzers), braune Augen |
 | Kleidung | dunkelblauer Anzug, weißes Hemd, blaue Krawatte | dunkelblauer Anzug, weißes Hemd, keine Krawatte |
 | Tasse | weiß mit blauem **K** | blau mit weißem **R** |
+| Platz der Tasse | vom Zuschauer aus links neben ihm, Henkel nach links | ebenso |
 | Rolle | erzählt, trocken, schmunzelt | fragt nach, staunt, begeistert sich |
 | ElevenLabs-Stimme | `ixLmwctSy5pm2K22a9tV` | `A4sNSe9rxi7b8dct5Llg` |
 
