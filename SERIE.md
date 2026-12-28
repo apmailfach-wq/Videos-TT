@@ -121,6 +121,7 @@ Ziel: **35 bis 40 Sekunden**.
 | 2 Rettungsgasse | 44,7 s | Angabe vom Nutzer, 27.12. | 150.000 | | | | | | | |
 | 3 Oma braucht die Rettungsgasse | 50,6 s | Angabe vom Nutzer, 27.12. | 26.000 | | | | | | | |
 | 4 Er filmt. Und weiß nicht, wen. | 47,7 s | nach einem Abend; Explosion bei 1,5 s, Schock bei 13 s | 300 | | | | | | | |
+| 4 Er filmt. Und weiß nicht, wen. | 47,7 s | Angabe vom Nutzer, 28.12. | 400–500 | | | | | | | |
 | 5 Der falsche Enkel | 47,7 s | noch nicht gepostet, Schock („HINTER DIR.“) bei 26 s, Flucht bei 30 s, „Das war für ERNA“ bei 33 s, Auflösung bei 35 s, „Meine Oma“ ruft an bei 40 s | | | | | | | | |
 | 6 Rot. Und hinter dir Blaulicht! | 43,9 s | noch nicht gepostet, Uhr ab 3 s, Scooter bei 8,5 s, „Vor drei Monaten“ bei 13,5 s, Vollgas bei 20,6 s, Blitz bei 21,5 s, Blitzerfoto bei 22,2 s, Unfall bei 24 s, Handy mit „Mama“ bei 25,8 s, Augen auf bei 37,6 s, Blitzerfoto mit Frage ab 40,8 s | | | | | | | | |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
@@ -246,6 +247,10 @@ Ziel: **35 bis 40 Sekunden**.
 
 | Idee | Hook | Pointe | Frage |
 |---|---|---|---|
+| **Oma blockiert die 112** (vor dem 31.12. posten, Vorschlag für Folge 7) | Silvester, Oma ruft die 112: „Die Nachbarn böllern so LAUT!“ Opa liegt im Keller, Hand am Herz, alle Leitungen belegt. Uhr: OPA WARTET. | Die Sanitäter klingeln. Oma: „Na endlich! Die Böller sind da DRÜBEN!“ – „Wir kommen zu Ihrem MANN.“ | Strafe für falsche Notrufe? |
+| **60 Jahre unfallfrei. Bis heute.** | Opa verwechselt vor dem Café Gas und Bremse. | Am Tisch saß eben noch Oma, jetzt liegt da nur ihre Brille. | Führerschein mit 75 abgeben? |
+| **„Sie sehen doch GESUND aus!“** | Oma schreit einen jungen Mann auf dem Behindertenparkplatz an. | Er zieht wortlos das Hosenbein hoch: Prothese. | Hättest du was gesagt? |
+| **„Nur zwei Minuten!“** | Opa parkt in der Feuerwehrzufahrt. | Es brennt bei ihm zu Hause, die Feuerwehr schiebt sein Auto weg. | Wer zahlt das Auto? |
 | **Silvester** (vor dem 31.12. posten) | Alle betrunken, das Taxi kommt nicht. Oma: „ICH bin nüchtern!“ Finn: „Und hast keinen Führerschein!“ | Das Taxi kommt doch. Am Steuer: der Polizist, Nebenjob. „Einsteigen, Hilde. Hinten.“ | Wer fährt bei euch? |
 | **Oma vergessen** | Opa fährt von der Raststätte los. Nach 50 km: „Hilde? … HILDE?!“ | Ein Lkw überholt. Am Beifahrerfenster: Oma, sie winkt. | Wen habt ihr mal vergessen? |
 | **Blitzer** | Oma fährt fünfmal durch denselben Blitzer und lächelt. | „Ich brauch doch ein neues Passfoto!“ | Dein schlimmstes Blitzerfoto? |
