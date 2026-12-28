@@ -186,7 +186,7 @@ const SHOTS = [
   [s0('o3') - .04, DEAF, t => { const k = .7 + .3 * out((t - s0('o3')) / .25); drive(t, s0('o3'), {d: -.6, z: 40, door: .8}); leans(t, k, {mouth: talk(mO(t), 1.5)}); view.light = [6, 8, -5]; view.near = 1; look(us, [1.95, 1.5, -1.6], [.98, 1.3, .08], 54, .8, t, -.04); }],
   // his music is too loud, he does not notice her
   [DEAF, s0('o7') - .04, t => { drive(t, DEAF, {d: -1.0, z: 36, door: .8}); leans(t, 1, {yaw: -1.0, pitch: .3, mouth: .9}); singer(t, {mouth: .45 + .4 * Math.sin(t * 13), lid: .35}); look(tow.userData.cab, [.42, 1.56, -1.2], [-.62, 1.12, .15], 58, .4, t); }],
-  [s0('o7') - .04, SLIP, t => { const a = t - s0('o7'); drive(t, s0('o7'), {d: -.9, z: 40, door: .8}); leans(t, 1.12, {mouth: talk(mO(t), 1.6), pitch: .15}, 21); view.light = [6, 8, -5]; view.near = 1; look(us, [mix(1.85, 1.75, sm(a / .6)), 1.52, -1.4], [1.05, 1.36, .05], 59, 1.1, t, .05); }],
+  [s0('o7') - .04, SLIP, t => { const a = t - s0('o7'); drive(t, s0('o7'), {d: -.9, z: 40, door: .8}); leans(t, 1.12, {mouth: talk(mO(t), 1.6), pitch: .15}, 21); view.light = [6, 8, -5]; view.near = 1; look(us, [mix(1.85, 1.75, sm(a / .6)), 1.52, -1.4], [1.2, 1.36, .05], 61, 1.1, t, .05); }],
   // meanwhile one hand loses its grip
   [SLIP, SEE, t => { const a = t - SLIP; drive(t, SLIP, {door: swing(t, ROAD)}); holds(t, ROAD, {slip: out((a - .12) / .18)}); kidLight.position.set(1.2, 1.4, .9); lampK(1.5); view.light = [6, 8, 4]; view.near = 1; look(fam, [mix(1.95, 1.8, a), 1.48, .98], [.52, 1.02, .36], 42, 1.3, t, .08); }],
   // he sees her
