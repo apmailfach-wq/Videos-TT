@@ -347,6 +347,8 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 | Scooterfahrer (Folge 6) | `t4UzaTDxAVxvWIx7Q1hY` |
 | Polizist, Fahrer, Dennis | `GpMEuRGYD0oLjmn4ptQZ` |
 
+**Tonspitzen:** AAC mit 256 kbit/s kann bei hartem Knall übersteuern (Folge 6: +2,1 dB). 320 kbit/s und Begrenzer 0,6 nehmen, fertige Datei mit `pruefen.sh` messen.
+
 **Wortzeiten prüfen:** ElevenLabs gibt bei geflüsterten Aufnahmen manchmal falsche Wortzeiten an (Folge 6, Radfahrer: „Grün. Ich hatte“). Vor dem Rendern jeden geschnittenen Satz mit Whisper abhören lassen.
 
 **Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 880 (505 zwei abgelehnte Fassungen, 336 die dritte, 41 Omas Satz), das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
