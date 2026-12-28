@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE SEE BRAKE RUN EMPTY GONE LOOK FOOT HUG TURN SHOW CARD".split())
+MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE DEAF SLIP SEE BRAKE RUN EMPTY GONE LOOK MUM FOOT HUG TURN SHOW CARD".split())
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -61,16 +61,16 @@ def title(im, t):
         k *= max(.05, (end - t) / .14)
     g = Image.new("RGBA", (1900, 760), (0, 0, 0, 0))
     d = ImageDraw.Draw(g)
-    d.text((950, 170), "DA IST", font=R.font(BLK, 270), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
+    d.text((950, 210), "AUTO ABGESCHLEPPT", font=R.font(BLK, int(170 * 1720 / R.font(BLK, 170).getlength("AUTO ABGESCHLEPPT"))), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
     d.rounded_rectangle([90, 330, 1810, 670], 44, fill=RED, outline=INK, width=20)
-    d.text((950, 502), "KEINER DRIN!", font=R.font(BLK, int(200 * 1560 / R.font(BLK, 200).getlength("KEINER DRIN!"))), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
+    d.text((950, 502), "WER IST SCHULD?", font=R.font(BLK, int(200 * 1560 / R.font(BLK, 200).getlength("WER IST SCHULD?"))), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
     g = g.rotate(2, Image.BICUBIC).resize((int(950 * k), int(380 * k)), Image.LANCZOS)
     im.paste(g, (int(510 - g.width / 2), int(300 - g.height / 2)), g)
 
 
 def grade(im, t):
     """colder and paler while they fear that she fell out, warm again when she is found"""
-    k = float(np.interp(t, [EMPTY, EMPTY + .05, FOOT, FOOT + .5], [0, .6, .6, .08]) if t < TURN else np.interp(t, [CARD, CARD + .4], [.08, .4]))
+    k = float(np.interp(t, [EMPTY, EMPTY + .05, MUM, MUM + .5], [0, .6, .6, .08]) if t < TURN else np.interp(t, [CARD, CARD + .4], [.08, .4]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -87,16 +87,16 @@ def finish(i):
     im = ImageChops.multiply(grade(im, t), vig())
     if t < MOVE + .3:
         title(im, t)
-    a = t - CARD - .3                                                  # one question, two answers
+    a = t - CARD - .3                                                  # one question, three answers
     if a > 0:
-        chip(im, 520, 230, "WÜRDEST DU OMA", YEL, INK, 92, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+        chip(im, 520, 230, "AUTO ABGESCHLEPPT", YEL, INK, 78, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         if a > .12:
-            chip(im, 520, 385, "ANZEIGEN?", YEL, INK, 128, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
-        for j, (q, c) in enumerate((("JA", (22, 140, 74)), ("NEIN", RED))):
-            e = a - .55 - .25 * j
+            chip(im, 520, 385, "WER IST SCHULD?", YEL, INK, 104, .6 + .4 * eb((a - .12) / .2, 1.8), tilt=-1.5)
+        for j, (q, c) in enumerate((("OMA", (176, 58, 170)), ("MUTTER", (14, 128, 116)), ("FAHRER", (222, 104, 14)))):
+            e = a - .55 - .22 * j
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
-                chip(im, (300, 730)[j], 1400, q, c, WHITE, 140, (.6 + .4 * eb(e / .2, 1.8)) * p)
+                chip(im, (180, 480, 815)[j], 1400, q, c, WHITE, 80, (.6 + .4 * eb(e / .2, 1.8)) * p)
     cy = 1550 if s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -177,16 +177,16 @@ def sound(s):
     for q in (.05, .3, .55, .8):
         knock(o, NEAR + q, .55)
     motor(o, DRIVE, FREEZE, .085, 34, 58)
-    sad(o, NEAR, FREEZE + .3)
+    sad(o, NEAR, s1("o8") + .05)
     for i, f in enumerate((523.3, 659.3, 784.)):                       # she waves, very pleased with herself
         x = np.arange(int(.8 * sr)) / sr
         add(o, WAVE + .05 + .13 * i, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (4 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .005) * .09)
-    s.put("boom", FREEZE + .32, 1.)
-    ring(o, FREEZE + .3, OUT - FREEZE - .3)
+    s.put("boom", s1("o8") + .04, 1.)
+    ring(o, s1("o8"), OUT - s1("o8"))
     motor(o, FREEZE, ASK, .02, 60, 66)
     s.put("whoosh", SEES - .05, .5)
     s.put("boom", SEES, .7)
-    t = FREEZE + .4
+    t = s1("o8") + .1
     while t < OUT - .2:
         thump(o, t, .5)
         thump(o, t + .19, .32)
@@ -212,7 +212,9 @@ def sound(s):
     for q in (.1, .28, .75, .93):
         thump(o, CALM + q, .4)
     beat(o, s0("s1") - .06, w("s1", "LAAAA") + .12, .13)               # loud in the cab, tinny on the platform
-    beat(o, w("s1", "LAAAA") + .12, SEE, .05, True)
+    beat(o, w("s1", "LAAAA") + .12, DEAF, .05, True)
+    beat(o, s0("o7") - .04, SEE, .05, True)
+    beat(o, DEAF, s0('o7') - .04, .16)
     beat(o, SEE, BRAKE, .13)
     motor(o, s0("s1") - .06, BRAKE, .05, 70, 80)
     for q in (.02, .14, .3, .42, .56, .68):
@@ -236,6 +238,10 @@ def sound(s):
     horn(o, SIDE + .1, .5, 392., .1)
     horn(o, SEE + .05, .45, 392., .06)
     s.put("boom", s0("o3") - .03, .7)
+    horn(o, s0("o7") - .3, .4, 392., .07)
+    s.put("boom", s0("o7") - .03, .8)
+    s.put("whoosh", SLIP + .1, .7)
+    s.put("boom", SLIP, .8)
     s.put("screech", BRAKE, 1.)
     s.put("boom", BRAKE, .9)
     thump(o, BRAKE + .42, .9)
@@ -250,7 +256,9 @@ def sound(s):
         thump(o, t, .55)
         thump(o, t + .2, .35)
         t += .82
-    warm(o, FOOT, s0("d2") - .05)
+    for q in (.05, .22):                                               # the blanket rustles
+        s.put("whoosh", LOOK + q, .22)
+    warm(o, MUM, s0("d2") - .05)
     s.put("boom", w("d2", "KEINER") - .03, .6)
     s.put("boom", w("m5", "WELCHE") - .03, .9)
     ring(o, TURN, CARD - TURN)
@@ -260,8 +268,8 @@ def sound(s):
             thump(o, TURN + q, .5)
     s.put("boom", CARD, 1.)
     s.put("ping", CARD + .3, .5)
-    for i in range(2):
-        s.put("pop", CARD + .85 + .25 * i, .6)
+    for i in range(3):
+        s.put("pop", CARD + .85 + .22 * i, .6)
     pulse(o, CARD + .3, TOTAL + .4)
 
 
