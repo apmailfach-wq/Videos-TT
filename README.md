@@ -121,7 +121,7 @@ Zuzahlung in der Apotheke, Feuerwerk-Regeln, Karaoke statt Hilferufe. Quelle `ep
 ### `news-2026-12-28.mp4` (60 fps, 59 s): neues Studio-Format
 Bildschirmfüllende gezeichnete Szenen und Satellitenkarten (NASA Blue Marble, Grenzen: Natural Earth) auf einer Videowand, Klaus und Rafael sitzen davor am Tisch. Quelle `ep-2026-12-28/`, Bilder in `img/` werden von `render.js` automatisch geladen, `refined:true` schaltet die neuen Gesichter ein.
 
-## `news-2026-12-28-dialog.mp4` (60 fps, 63 s)
+## `news-2026-12-28-dialog.mp4` (60 fps, 59 s)
 
 Dialogue version of the 28 December episode, replaces `news-2026-12-28.mp4` for posting.
 Source: `src/news/ep-2026-12-28-dialog/`. The hosts talk to each other instead of reading items,
@@ -129,7 +129,7 @@ and each line has its own facial expression (`ACT` in `scenes.js`: smile, brows,
 
 Music: own track, fully synthesised by `src/news/music.py` (melodic slap house, A minor, 121 bpm).
 Full version: `news-fuer-dich-track.mp3` (100 s). Before running `assemble.py`, create the episode arrangement:
-`python3 music.py ../../build/ep-2026-12-28-dialog/track.wav calm:7 drop:11 break:3 gap:1 drop:9 end:1`
+`NEWS_BPM=122.85 python3 music.py ../../build/ep-2026-12-28-dialog/track.wav calm:11 drop:6 break:3 gap:1 drop:9 end:1`
 (`"track"` in `episode.json` is its volume).
 
 ## `news-fuer-dich-song.mp4` (60 fps, 38 s)

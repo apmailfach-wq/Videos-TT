@@ -1,10 +1,10 @@
 """Original "News für dich" track, fully synthesised: melodic slap house, A minor, 121 bpm.
 usage: python3 music.py <out.wav> <section:bars> ...   sections: calm build drop gap break end
 """
-import sys, subprocess
+import os, sys, subprocess
 from functools import lru_cache
 import numpy as np
-SR, BPM = 44100, 121
+SR, BPM = 44100, float(os.environ.get('NEWS_BPM', 121))        # small changes fit the bars to an episode
 S = 60 / BPM / 4                                   # one sixteenth
 rng = np.random.default_rng(7)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)

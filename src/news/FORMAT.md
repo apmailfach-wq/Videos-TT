@@ -22,7 +22,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - `show: {formal: true, refined: true}` ist Pflicht, sonst erscheinen alte Gesichter.
 - Kopfzeile: blauer Balken, „News für dich“, Datum, Punkte für die Themen. Schrift Inter.
 - Farben: Blau `#1a5fc4`, Rot `#a3212c`, Grau `#2b3444`, Akzent `#4da3ff`, dunkle Kontur `#151d2c`.
-- Personen in Szenen immer vollständig zeichnen, auch mit Hals.
+- Personen in Szenen immer vollständig zeichnen, auch mit Hals. Liegende Figuren als aufrechte Frontansicht zeichnen und als Ganzes drehen (siehe `sleeper`), nicht den Kopf aufrecht an einen liegenden Körper setzen.
 - Ruhiges Bild: nichts blinkt, sanfte Übergänge, langsamer Zoom.
 - TikTok verdeckt unten rund 370 px und rechts rund 120 px. Dort nichts Wichtiges.
 - Karten: NASA Blue Marble (gemeinfrei), Grenzen Natural Earth, siehe `tools/mkgeo.js`.
@@ -31,20 +31,22 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Modell `eleven_v4`, eine Aufnahme pro Sprecher, `generations_count: 1`. Aufruf nie zur Wiederholung doppelt senden, er kostet Guthaben.
 - Echtes Gespräch statt Vorlesen: Rückfragen, kurze Reaktionen („Bitte was?“), direkte Ansprache mit „du“.
 - Regie über Tags: `[serious] [concerned]` bei ernsten Themen, `[warmly] [upbeat]`, `[excited]`, `[mischievously]`, `[chuckles]`, `[surprised] [laughs]`.
-- Tempo 1.04 (`tempo` in `episode.json`).
+- Tempo 1.04 bis 1.12 (`tempo` in `episode.json`), je nach Länge.
 
 ## Musik (`music.py`)
 - Eigener Track: Slap House, a-Moll, 121 BPM, ein Takt = 1,983 s. Ganze Fassung `news-fuer-dich-track.mp3`, Musikvideo `news-fuer-dich-song.mp4`.
 - Immer dieselbe Melodie, das ist die Erkennung des Kanals.
 - `calm` bei ernsten Meldungen, `drop` beim ersten lockeren Thema, `break` und `gap` beim Erzählen vor der Pointe, `end` am Schluss.
+  Mit `NEWS_BPM=122.85 python3 music.py …` lässt sich das Tempo leicht an die Folge anpassen.
   Pausen (`gap` in `episode.json`) so wählen, dass Themenwechsel auf Taktanfänge fallen.
 - **Lautstärke: `"track": 0.1`**, das sind rund 21 dB unter der Sprache. Der Nutzer will sie hörbar, aber nicht zu laut.
 
 ## Inhalt
-- 3 bis 5 Themen, etwa 45 bis 65 Sekunden: eine große Nachricht, etwas zu Geld oder Alltag, etwas zum Schmunzeln zuletzt. Nicht vor allem Verbrechen.
+- **Höchstens 1 Minute, fertiges Video unter 60 Sekunden.** Posting täglich um 11 und um 18 Uhr.
+- 3 bis 5 Themen: eine große Nachricht, etwas zu Geld oder Alltag, etwas zum Schmunzeln zuletzt. Nicht vor allem Verbrechen.
 - Das erste Bild zeigt sofort die stärkste Nachricht.
-- Schlussfrage breit und mit einem Wort beantwortbar, nicht aus der letzten Meldung gerissen. Dazu fragen, welches Thema morgen kommen soll.
-- Nur belegte Fakten, möglichst zwei Quellen. Unbestätigtes klar zuschreiben („laut …“). Laufende Lagen kurz vor Abgabe erneut prüfen.
+- Schlussfrage breit und mit einem Wort beantwortbar, nicht aus der letzten Meldung gerissen. Danach nur der Hinweis: morgen wieder, immer um 11 und um 18 Uhr. Nicht nach Themenwünschen fragen.
+- Nur belegte Fakten, möglichst zwei Quellen. Unbestätigtes klar zuschreiben („laut …“) und im Beitrag deutlich sagen, was noch nicht bestätigt ist. Laufende Lagen kurz vor Abgabe erneut prüfen.
 - Am Ende Quellen, Stand mit Uhrzeit und „Szenen gezeichnet, Stimmen KI-generiert“.
 - Mitliefern: Beschreibung mit 5 Hashtags, angepinnter Kommentar, Erinnerung an die KI-Kennzeichnung.
 
@@ -53,7 +55,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 2. Skript schreiben. Wenn der Nutzer es zuerst sehen will, auf Freigabe warten.
 3. Vorlage kopieren nach `ep-JJJJ-MM-TT/` (`img` ist dort ein Link auf `ep-2026-12-28/img`), Stimmen erzeugen, `klaus.mp3` und `rafael.mp3` speichern, Wortzeiten mit `tools/words.py`.
 4. `episode.json` füllen (Zeilen, Schnitte in Sprechpausen, `track`), `scenes.js` anpassen: Szenen, `V` (Reihenfolge), `LAB` (Schilder), `ACT` (Mimik), Datum und Stand.
-5. `python3 music.py ../../build/<ep>/track.wav calm:7 drop:11 break:3 gap:1 drop:9 end:1` (Takte an die Folge anpassen), dann `python3 assemble.py <ep>`.
+5. `python3 music.py ../../build/<ep>/track.wav calm:11 drop:6 break:3 gap:1 drop:9 end:1` (Takte an die Folge anpassen), dann `python3 assemble.py <ep>`.
 6. `tools/preview.sh <ep> 2 10 20 30` ansehen, dann `tools/finish.sh <ep>` im Hintergrund. `fin.jpg`, Lautheit (rund −14 LUFS) und Mitschrift prüfen.
 7. `build/<ep>/out.mp4` ins Hauptverzeichnis kopieren, committen, pushen, schicken.
 

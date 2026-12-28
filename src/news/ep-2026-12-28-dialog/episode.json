@@ -1,6 +1,6 @@
 {
- "tempo": 1.04,
- "tail": 2.0,
+ "tempo": 1.12,
+ "tail": 1.35,
  "music": 0.12,
  "show": {
   "date": "28. Dezember 2026",
@@ -15,7 +15,7 @@
     0,
     9.3
    ],
-   "gap": 0.1,
+   "gap": 0.2,
    "text": "In Leverkusen ist nach einer Explosion ein Wohnhaus eingestürzt. Mindestens ein Mensch ist tot, mehrere sind verletzt. Die Retter suchen weiter nach Vermissten."
   },
   {
@@ -23,10 +23,11 @@
    "who": "rafael",
    "cut": [
     0,
-    4.09
+    14.08
    ],
-   "gap": 0.811,
-   "text": "Und die USA haben Kuba angegriffen. Das sagt Präsident Trump."
+   "gap": 0.3,
+   "text": "Und die USA haben Kuba angegriffen. Das sagt Präsident Trump. Im Hafen von Havanna sollen eine Militäranlage und eine Marinewerft zerstört worden sein. Aber Achtung: Wie groß der Schaden wirklich ist, das ist noch nicht unabhängig bestätigt.",
+   "take": "rafael2"
   },
   {
    "id": "K2",
@@ -35,28 +36,8 @@
     9.36,
     15.88
    ],
-   "gap": 0.05,
+   "gap": 0.12,
    "text": "So, und jetzt zu deinem Geld! Ab Freitag steigt der Mindestlohn: auf 14 Euro 60 die Stunde."
-  },
-  {
-   "id": "R2",
-   "who": "rafael",
-   "cut": [
-    6.6,
-    8.42
-   ],
-   "gap": 0.05,
-   "text": "Und was ist mit Minijobs?"
-  },
-  {
-   "id": "K3",
-   "who": "klaus",
-   "cut": [
-    15.9,
-    19.77
-   ],
-   "gap": 0.2,
-   "text": "Da darfst du dann bis zu 633 Euro im Monat verdienen."
   },
   {
    "id": "R3",
@@ -65,18 +46,8 @@
     8.44,
     15.05
    ],
-   "gap": 0.05,
+   "gap": 0.3,
    "text": "Und dann London! Martin Schindler wirft bei der Darts-WM einen Neun-Darter. Das hat dort noch kein Deutscher geschafft!"
-  },
-  {
-   "id": "K4",
-   "who": "klaus",
-   "cut": [
-    19.8,
-    22.75
-   ],
-   "gap": 0.35,
-   "text": "Wahnsinn. Das perfekte Spiel!"
   },
   {
    "id": "K5",
@@ -85,7 +56,7 @@
     22.8,
     30.52
    ],
-   "gap": 0.12,
+   "gap": 0.08,
    "text": "Und jetzt stell dir mal vor: Du bist 90, kommst morgens ins Wohnzimmer… und auf deinem Sofa schläft ein wildfremder Mann."
   },
   {
@@ -95,7 +66,7 @@
     15.07,
     16.62
    ],
-   "gap": 0.05,
+   "gap": 0.04,
    "text": "Bitte was?"
   },
   {
@@ -105,7 +76,7 @@
     30.52,
     39.13
    ],
-   "gap": 0.3,
+   "gap": 0.22,
    "text": "Ja, wirklich! In Sachsen passiert. Der 20-Jährige war betrunken und dachte, er ist bei seinem Vater. Rein kam er über den Balkon!"
   },
   {
@@ -115,18 +86,19 @@
     16.7,
     21.52
    ],
-   "gap": 0.12,
+   "gap": 0.1,
    "text": "Jetzt mal ehrlich: Reichen 14 Euro 60 zum Leben? Schreib Ja oder Nein!"
   },
   {
    "id": "K7",
    "who": "klaus",
    "cut": [
-    39.15,
-    42.24
+    0.05,
+    4.42
    ],
    "gap": 0.1,
-   "text": "Und welches Thema willst du morgen hören? Schreib's uns!"
+   "text": "Und morgen berichten wir wieder für dich, immer um 11 und um 18 Uhr.",
+   "take": "klaus2"
   }
  ],
  "sfx": [],
