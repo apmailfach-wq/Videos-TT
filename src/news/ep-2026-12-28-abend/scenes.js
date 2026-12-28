@@ -137,7 +137,7 @@ const ask=t=>{still('ask',askBG);[[200,420,150,'255,206,110'],[850,380,170,'130,
     card(535,'Rafael','NEIN','#b32a36',[['Einmal im Jahr',q('RA','Einmal')],['darf es knallen',q('RA',"darf's")]],io(pr(t,q('RA'),.4)),pr(t,q('K6','Nein')-.1,.3));
     fade(pr(t,q('K6','entscheidet')-.1,.3),()=>X('Und du?',520,855,76,'#fff',800,{a:'center',sh:12}))});
   if(u>.5)fade(u*2-1,()=>{X('Morgen wieder',540,420,92,'#fff',800,{a:'center',sh:14});X('11 Uhr und 18 Uhr',540,535,92,'#ffd873',800,{a:'center',sh:14,max:940});sv(()=>{shadow(22,8);R(190,650,700,104,52,'#fff')});X('Deine Antwort: JA oder NEIN?',540,703,44,N,700,{a:'center'})});
-  ['Quellen: ZDFheute, WDR, n-tv, tagesschau, Spiegel.','Karte: NASA. Stand: 28.12.2026, 16:56 Uhr','Szenen gezeichnet, Stimmen KI-generiert.'].forEach((s,i)=>X(s,540,925+i*44,31,'#c9d6ea',500,{a:'center',max:920}))};
+  ['Quellen: ZDFheute, WDR, n-tv, tagesschau, Spiegel.','Karte: NASA. Stand: 28.12.2026, 17:35 Uhr','Szenen gezeichnet, Stimmen KI-generiert.'].forEach((s,i)=>X(s,540,925+i*44,31,'#c9d6ea',500,{a:'center',max:920}))};
 // ---- running order ----
 const V=[
  {t:0,n:0,f:t=>zoom(t,0,8,420,560,1.10,()=>emb(t))},
