@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-SCOOT, MSG, GREEN, START, GO, SLOW, BLITZ, WHEEL, PHONE, WALK, KNEEL, HAND, RUN, RADIO, HEART, OPEN, PHOTO, LORRY, FAKT = (MK[k] for k in ("SCOOT", "MSG", "GREEN", "START", "GO", "SLOW", "BLITZ", "WHEEL", "PHONE", "WALK", "KNEEL", "HAND", "RUN", "RADIO", "HEART", "OPEN", "PHOTO", "LORRY", "FAKT"))
+FLASH, ROLL, SCOOT, MSG, GREEN, START, GO, SLOW, BLITZ, WHEEL, PHONE, WALK, KNEEL, HAND, RUN, RADIO, HEART, OPEN, PHOTO, LORRY, FAKT = (MK[k] for k in ("FLASH", "ROLL", "SCOOT", "MSG", "GREEN", "START", "GO", "SLOW", "BLITZ", "WHEEL", "PHONE", "WALK", "KNEEL", "HAND", "RUN", "RADIO", "HEART", "OPEN", "PHOTO", "LORRY", "FAKT"))
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -106,6 +106,12 @@ def finish(i):
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 195) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .28)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(im, t), vig()) if t < PHOTO else photo(im, t - PHOTO)
+    e = t - FLASH                                                      # crossing the line: flash, then the first photo
+    if .24 <= e and t < SLOW:
+        im = photo(im, e - .24)
+        chip(im, 520, 1500, "GEBLITZT!", RED, WHITE, 128, .6 + .4 * eb((e - .3) / .18, 1.8), tilt=-3)
+    if 0 <= e < .55 and t < SLOW:
+        im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), .85 * math.exp(-e / .05) if e < .24 else .9 * max(0, 1 - (e - .24) / .2))
     a = t - BLITZ                                                      # the speed camera: everything white, then silence
     if 0 <= a < 1:
         im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), 1. if a < .24 else (1 - (a - .24) / .76) ** 1.8)
@@ -113,8 +119,8 @@ def finish(i):
         im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 246)), .9 * (1 - (t - PHOTO) / .25))
     if t < w("h1", "ROT") - .06:
         title(im, t)
-    if s0("h2") - .05 <= t < SLOW:                                     # how long he has been in the way, runs faster than real time
-        v = int(np.interp(t, [s0("h2") - .05, SLOW], [3, 107]))
+    if s0("h2") - .05 <= t < FLASH:                                     # how long he has been in the way, runs faster than real time
+        v = int(np.interp(t, [s0("h2") - .05, FLASH], [3, 107]))
         chip(im, 330, 180, "OPA BLOCKIERT", RED, WHITE, 62)
         chip(im, 800, 180, f"{v // 60}:{v % 60:02d}", YEL, INK, 96, 1 + .04 * math.exp(-(t % .5) / .1))
     if GREEN + .05 <= t < s0("g3") - .06:
@@ -164,7 +170,7 @@ def sound(s):
     n = np.arange(len(o)) / sr
     s.put("boom", .02, 1.)
     martin(o, 0, BLITZ)
-    pulse(o, 0, SLOW)
+    pulse(o, 0, FLASH)
     for q, f, g in ((.55, 392., .05), (1.45, 330., .05), (3.6, 349., .035), (9.05, 392., .05), (12.9, 330., .04), (16.55, 370., .05)):      # the others hoot
         horn(o, q, .42, f, g)
     for t in (w("h1", "ROT") - .05, s0("h2") - .06, s0("f1") - .1, s0("h3") - .06):
@@ -186,7 +192,11 @@ def sound(s):
     s.put("accel", GO - .02, .6)
     s.put("screech", GO + .02, .3)
     s.put("boom", GO, .8)
+    o *= np.interp(n, [FLASH, FLASH + .1, SLOW - .06, SLOW, SLOW + .12], [1, .3, .3, .8, 1])[:, None].astype(np.float32)
+    snap(o, FLASH, 1.1)
+    s.put("boom", FLASH + .24, .7)
     s.rise(BLITZ, .8, 1.)
+    beat(o, ROLL, s0("f1") - .1, .08)
     o *= np.interp(n, [SLOW, SLOW + .12, BLITZ - .02, BLITZ], [1, .42, .5, 0])[:, None].astype(np.float32)      # slow motion: far away, then nothing
     for q in (0, .3, .55, .78):
         thump(o, SLOW + .05 + q, .4)
@@ -267,7 +277,7 @@ def martin(o, a, b):
     T = [(a, .07)]
     for k in ("g1", "h1", "h2", "g2", "f1", "h3", "g5", "g3"):
         T += [(s0(k) - .06, .1), (s0(k) + .02, .045), (s1(k), .045), (s1(k) + .08, .1)]
-    T = [q for q in T if q[0] < s1("g5") + .3] + [(SCOOT - .05, .1), (SCOOT + .1, .02), (s0("g3") - .1, .02), (s0("g3"), .05), (s1("g3"), .05), (GO, .1), (b, .1)]      # the cyclist hardly hears it
+    T = [q for q in T if q[0] < s1("g5") + .3 and not ROLL - .1 < q[0] < s0("f1") - .07] + [(ROLL - .05, .1), (ROLL + .08, .025), (s0("f1") - .14, .025)] + [(SCOOT - .05, .1), (SCOOT + .1, .02), (s0("g3") - .1, .02), (s0("g3"), .05), (s1("g3"), .05), (GO, .1), (b, .1)]      # the cyclist hardly hears it
     T.sort()
     add(o, a, y * np.interp(x + a, *zip(*T)))
 
