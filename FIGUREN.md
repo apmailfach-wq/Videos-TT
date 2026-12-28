@@ -24,9 +24,12 @@ Stand: 26. Dezember 2026, Vorbild ist Folge 3.
 | **Luca**, der Gaffer (Livestreamer, Dennis' Bruder) | hellbraun | graublaue Augen | türkiser Pulli, dunkle Hose, schwarzer Gürtel, weiße Schuhe | gelbe Bommelmütze, Handy |
 | **Betrüger** (falscher Enkel) | dunkelblond, strähnig | graublaue Augen, dünner Schnurrbart, Kinnbart | grauer Kapuzenpulli, dunkle Hose, weiße Schuhe | Goldkette; draußen Kapuze auf (`userData.hood`), sonst unten (`userData.cowl`) |
 | **Erna** (Omas Freundin) | kurze honigblonde Locken | blaue Augen, keine Brille | türkiser Pulli, grauer Rock | grüne Brosche, keine Perlen |
+| **Mutter** (Mias Mama, Folge 7) | dunkelbraun, lang | graublaue Augen | petrolgrüner Pulli, weißer Kragen, dunkelblaue Hose | – |
+| **Mia** (etwa 5, Folge 7) | dunkelbraun, zwei Zöpfe mit gelben Gummis | große Augen | rosa Pulli, blaue Hose, weiße Schuhe | 64 % so groß wie die Erwachsenen (`KIND`) |
+| **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
-**Autos:** Oma dunkelgrauer BMW **OMA 1** · Opa blaues Auto **OPA 1** · Dennis rotes Auto **HH DE 77** · Betrüger graublaues Auto **B ÖS 1**
+**Autos:** Oma dunkelgrauer BMW **OMA 1** · Opa blaues Auto **OPA 1** · Dennis rotes Auto **HH DE 77** · Betrüger graublaues Auto **B ÖS 1** · Mutter gelbes Auto **MI A 55** · Abschleppwagen weiß-orange
 
 **Nur wenn die Szene es braucht:** Omas gelbe Warnweste (draußen auf der Straße), Opas Verband und Sauerstoffmaske.
 
@@ -66,6 +69,9 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Gaffer | `0i5UT3fATBWphA0jBZug` | gelb (255, 222, 40) | `[hyped streamer, excited]`, `[annoyed, dismissive]`, `[screaming, crying, desperate]`, `[whispering, shocked, voice breaking]` |
 | Betrüger | `FFxOzjvwsscARJlhbn9n` | gelb (255, 222, 40), nicht zusammen mit Luca | `[fake crying, sobbing, desperate]`, `[whispering, urgent]`, `[cold, impatient, rude]` |
 | Fahrer | dieselbe wie Dennis, **9 % tiefer** | hellblau (120, 205, 255) | `[shouting, furious]` |
+| Mutter | `krYs4UGlOJ9RA8enVbqQ` | türkis (120, 240, 215) | `[confused, worried]`, `[screaming, panicking]`, `[crying, furious]` |
+| Mia | `xLCJR8xcZX2YjImGFyGw`, **14 % höher** (`voices.py` von Folge 7) | hellrosa (255, 170, 205) | `[little girl, five years old]`, `[scared, small voice]` |
+| Abschlepper | `VatflTWtrbEh3nBzvwpy` | orange (255, 160, 80) | `[casual, loud]`, `[shocked, pale]`, `[singing loudly, off-key]` |
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
 
@@ -121,7 +127,7 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 ## 7. Für Claude: so bleiben die Figuren gleich
 
-- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
+- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `abschlepper`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
 - Ruhiger, ernster Mund: `calm: 1`. Tränen: `cry` 0 bis 1.
 - `V.TEMPO = 1.2` in `voices.py`. Tiefere Stimme vom Fahrer: siehe `src/platz/voices.py`.

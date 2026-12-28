@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma'};
-const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist']);      // on duty: never in tears
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', abschlepper: 'medic'};
+const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); if (name === 'erna') friend(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'abschlepper') tower(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -80,4 +80,23 @@ export function zuschauer(i) {
   const k = CROWD[i % CROWD.length], p = W.person('medic'); p.userData.name = 'zuschauer' + i; nape(p); recolour(p, k); if (k.hat) beanie(p, k.hat, 0x565a72, false);
   if (k.long) { const h = p.userData.head, m = W.M(k.hair[0], {soft: 1}), n = W.M(k.hair[2], {soft: 1}); ball(h, n, 0, -.06, .085, .172, .215, .1); for (const s of [-1, 1]) { ball(h, m, s * .172, -.05, .012, .036, .16, .055); ball(h, n, s * .15, -.14, .05, .05, .12, .06); } }
   return p;
+}
+// Mutter and Mia (episode 7): both dark brown hair; she wears a red coat, the little girl a pink jacket and two bunches
+const BRAUN = [0x5a3524, 0x68402c, 0x4c2c1e, 0x764a34];
+function mother(p) {
+  recolour(p, {top: 0x158a86, collar: 0xf2efe6, legs: 0x39486a, hair: BRAUN, brow: 0x3f261a, shoes: 0x2a2c36});
+  const h = p.userData.head, m = W.M(BRAUN[0], {soft: 1}), n = W.M(BRAUN[2], {soft: 1}); ball(h, n, 0, -.06, .085, .172, .215, .1); for (const s of [-1, 1]) { ball(h, m, s * .172, -.05, .012, .036, .16, .055); ball(h, n, s * .15, -.14, .05, .05, .12, .06); }
+}
+export const KIND = .64;      // Mia's size
+function girl(p) {
+  recolour(p, {top: 0xff6fae, collar: 0xffd6e6, legs: 0x4a5fae, hair: BRAUN, brow: 0x4a2c1e, shoes: 0xfff2f6});
+  const h = p.userData.head, m = W.M(BRAUN[1], {soft: 1}), n = W.M(BRAUN[2], {soft: 1}); for (const s of [-1, 1]) { ball(h, 0xffe14a, s * .178, .06, .07, .03, .03, .03); ball(h, m, s * .222, .03, .08, .052, .062, .05); ball(h, n, s * .24, -.045, .085, .04, .07, .04); ball(h, m, s * .245, -.11, .085, .022, .04, .022); }
+  h.scale.setScalar(1.3); p.scale.setScalar(KIND); p.userData.eyes.forEach(e => e.e.position.y -= .004);
+}
+// tow truck driver (episode 7): orange jacket, dark woolly hat, dark beard
+function tower(p) {
+  recolour(p, {top: 0xf07a1c, collar: 0x2a2e3a, legs: 0x2c3448, hair: [0x2a2422, 0x352d2a, 0x201b1a, 0x3c3330], brow: 0x201b1a, shoes: 0x1c1d24}); beanie(p, 0x2b3a5e, 0x384a74, false);
+  const h = p.userData.head, B = W.M(0x2e2624, {soft: 1}), F = {ink: false, shadow: false}, on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 24, r, 8), B, 0, 0, 0, F);
+  line([on(-.062, -.062, .001), on(-.03, -.052, .003), on(0, -.05, .003), on(.03, -.052, .003), on(.062, -.062, .001)], .0085); line([on(-.158, -.02, -.004), on(-.142, -.075, 0), on(-.1, -.125, .002), on(-.05, -.147, .004), on(0, -.152, .004), on(.05, -.147, .004), on(.1, -.125, .002), on(.142, -.075, 0), on(.158, -.02, -.004)], .017);
+  for (const y of [.12, .24]) W.mesh(p, new T.CylinderGeometry(.203, .203, .035, 32, 1, true), 0xe9edf4, 0, y, 0, {s: [1.08, 1, .8], ink: false});
 }

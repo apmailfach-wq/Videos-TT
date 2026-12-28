@@ -1,0 +1,79 @@
+"""Cut the takes in audio/ into lines (exact word times from ElevenLabs) and write build/haken/timings.json"""
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+from script import SCENES
+
+H = Path(__file__).resolve().parent
+B = H.parents[1] / "build" / "haken"
+SR, TEMPO = 48000, 1.2
+T = {  # line: take, words with start and end in the take
+    "d1": ("haken", [("Ist", .084, .244), ("da", .284, .324), ("noch", .404, .484), ("jemand", .524, .804), ("drin?", .844, 1.164)]),
+    "o1": ("oma", [("Da", .085, .165), ("ist", .245, .485), ("KEINER", .565, 1.045), ("drin!", 1.125, 1.565), ("Weg", 1.685, 1.845), ("damit!", 1.925, 2.365)]),
+    "o2": ("oma", [("So", 3.605, 3.845), ("macht", 4.005, 4.245), ("man", 4.325, 4.405), ("das,", 4.485, 4.685), ("Herbert!", 4.725, 5.325)]),
+    "m1": ("mutter", [("Wo", .16, .24), ("ist", .32, .48), ("mein", .52, .72), ("AUTO?", .8, 1.32)]),
+    "m2": ("mutter", [("Da", 2.64, 2.72), ("ist", 2.8, 3.04), ("MIA", 3.12, 3.44), ("drin!", 3.52, 3.96)]),
+    "m3": ("mutter", [("WER", 5.0, 5.12), ("macht", 5.2, 5.44), ("denn", 5.48, 5.68), ("so", 5.76, 5.92), ("was?!", 6., 6.36)]),
+    "s1": ("singt", [("La", .24, .48), ("la", .64, .88), ("la", .96, 1.28), ("LAAAA!", 1.36, 2.6)]),
+    "c1": ("mia", [("Mama?", .4, 1.12)]),
+    "o3": ("oma", [("ANHALTEN!", 6.645, 7.845)]),
+    "m4": ("mutter", [("MIA!", 7.2, 7.88)]),
+    "c2": ("mia", [("Ich", 2.641, 2.801), ("war", 2.881, 3.041), ("ganz", 3.121, 3.441), ("leise,", 3.521, 3.881), ("Mama.", 3.921, 4.7), ("Wie", 4.961, 5.121), ("du", 5.161, 5.201), ("gesagt", 5.281, 5.761), ("hast.", 5.841, 6.32)]),
+    "d2": ("haken", [("Die", 3.151, 3.204), ("Frau", 3.284, 3.444), ("hat", 3.524, 3.604), ("gesagt,", 3.724, 3.964), ("da", 4.004, 4.084), ("ist", 4.204, 4.324), ("KEINER", 4.404, 4.804), ("drin!", 4.844, 5.284)]),
+    "m5": ("mutter", [("WELCHE", 8.8, 9.28), ("Frau?!", 9.36, 10.)]),
+    "h1": ("opa", [("Hilde …", .4, 1.1)]),
+}
+CUTS, PHONE = {}, {}
+
+
+def pcm(p):
+    deep = ["-af", "aresample=44100,asetrate=50500,aresample=44100,atempo=.8733"] if p.stem == "mia" else []      # the little girl: 14 % higher
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), *deep, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+
+def receiver(y):
+    F = np.fft.rfft(y)
+    q = np.fft.rfftfreq(len(y), 1 / SR)
+    z = np.fft.irfft(F / (1 + (260 / np.maximum(q, 1)) ** 4) / (1 + (q / 4200) ** 6), len(y))
+    return np.tanh(z * 1.8) / 1.8 * 1.1 + y * .35
+
+
+def save(k, y):
+    p = B / "lines" / f"{k}.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-i", "-", "-af", f"atempo={TEMPO}", str(p)], input=y.astype(np.float32).tobytes(), check=True)
+    return str(p), len(y) / SR / TEMPO
+
+
+(B / "lines").mkdir(parents=True, exist_ok=True)
+out = []
+for s in SCENES:
+    k = s["key"]
+    take, ws = T[k]
+    x = pcm(H / "audio" / f"{take}.mp3")
+    if k in CUTS:
+        c0, c1 = CUTS[k]
+        i, j, n = int(c0 * SR), int(c1 * SR), 480
+        f = np.linspace(0, 1, n)
+        x = np.concatenate([x[:i], x[i:i + n] * (1 - f) + x[j:j + n] * f, x[j + n:]])
+        ws = [(q, u - (c1 - c0) * (u >= c1), v - (c1 - c0) * (u >= c1)) for q, u, v in ws]
+    a, b = max(0, ws[0][1] - .07), min(len(x) / SR, ws[-1][2] + .16)
+    y = x[int(a * SR):int(b * SR)]
+    e = np.sqrt(np.convolve(y ** 2, np.ones(960) / 960, "same"))
+    i = np.flatnonzero(e > e.max() * .03)
+    y = y[max(0, i[0] - 1500):i[-1] + 5000]
+    a += max(0, i[0] - 1500) / SR
+    y[:480] *= np.linspace(0, 1, 480)
+    y[-480:] *= np.linspace(1, 0, 480)
+    y = np.tanh(y * .105 / np.sqrt(np.mean(y[np.abs(y) > .01] ** 2)))
+    if k in PHONE:
+        n = np.arange(len(y)) / SR / TEMPO
+        m = np.clip(np.minimum(n - PHONE[k][0], PHONE[k][1] - n) / .02, 0, 1)
+        y = receiver(y) * m + y * (1 - m)
+    p, d = save(k, y)
+    out.append(dict(audio=p, duration=d + s["gap"], words=[dict(text=w, start=max(0, q - a) / TEMPO, end=(r - a) / TEMPO) for w, q, r in ws]))
+    print(k, round(d, 2))
+json.dump(out, open(B / "timings.json", "w"), ensure_ascii=False, indent=1)
