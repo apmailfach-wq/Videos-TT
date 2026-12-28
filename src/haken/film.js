@@ -191,7 +191,7 @@ const SHOTS = [
   [s0('o3') - .04, DEAF, t => { const k = .7 + .3 * out((t - s0('o3')) / .25); drive(t, s0('o3'), {d: -.6, z: 40, door: .8}); leans(t, k, {mouth: talk(mO(t), 1.5)}); view.light = [6, 8, -5]; view.near = 1; look(us, [2.5, 1.42, -.72], [.7, 1.19, -.2], 42, .8, t, -.04); }],
   // his music is too loud, he does not notice her
   [DEAF, s0('o7') - .04, t => { drive(t, DEAF, {d: -1.0, z: 36, door: .8}); leans(t, 1, {yaw: -1.0, pitch: .3, mouth: .9}); singer(t, {mouth: .45 + .4 * Math.sin(t * 13), lid: .35}); look(tow.userData.cab, [.42, 1.56, -1.2], [-.62, 1.12, .15], 58, .4, t); }],
-  [s0('o7') - .04, SLIP, t => { const a = t - s0('o7'); drive(t, s0('o7'), {d: -.9, z: 40, door: .8}); leans(t, 1.12, {mouth: talk(mO(t), 1.6), pitch: .15}, 21); view.light = [6, 8, -5]; view.near = 1; look(us, [mix(2.1, 1.9, sm(a / .6)), 1.4, -.66], [.7, 1.21, -.26], 44, 1.1, t, .05); }],
+  [s0('o7') - .04, SLIP, t => { const a = t - s0('o7'); drive(t, s0('o7'), {d: -.9, z: 40, door: .8}); leans(t, 1.12, {mouth: talk(mO(t), 1.6), pitch: .15}, 21); view.light = [6, 8, -5]; view.near = 1; look(us, [mix(2.1, 1.9, sm(a / .6)), 1.4, -.66], [.7, 1.21, -.36], 50, 1.1, t, .05); }],
   // meanwhile one hand loses its grip
   [SLIP, SEE, t => { const a = t - SLIP; drive(t, SLIP, {door: swing(t, ROAD)}); holds(t, ROAD, {slip: out((a - .12) / .18)}); kidLight.position.set(1.2, 1.4, .9); lampK(.5); view.light = [6, 8, 4]; view.near = 1; look(fam, [mix(1.95, 1.8, a), 1.48, .98], [.52, 1.02, .36], 42, 1.3, t, .08); }],
   // he sees her
@@ -220,8 +220,8 @@ const SHOTS = [
   [w('p2', 'GESEHEN') - .05, CARD - .1, t => { const z = sm((t - w('p2', 'GESEHEN')) / .9); halt(t); pair(t, {tx: HX, tz: HZ, px: .3, pz: HZ - 1.75, opa: {yaw: -.55, look: [.35, 0], mouth: talk(mP(t), 1.35), mw: 1.2, mh: 1.4, brow: 1.8, browUp: 1.2, wide: 1.4, pupil: .6}}); oma.visible = false; view.light = [6, 8, 5]; view.near = 1; at(V(mix(1.75, 1.6, z), 1.5, HZ - 1.2), V(.3, 1.44, HZ - 1.72), 40, .15, t); }],
   // her conscience: the pupils grow, tears rise, lips and hands tremble
   [CARD - .1, 1e9, t => { const a = t - CARD, k = sm(a / 2.4), g = sm((a - .25) / .9), q = sm((a - .5) / .8), sh = (f, p) => .011 * q * (Math.sin(t * f + p) + .6 * Math.sin(t * f * 1.7 + 2 * p)); halt(t); opa.visible = false; pair(t, {}); opa.visible = false;
-    pose(oma, {stand: 1, ...FEAR, brow: mix(1.7, 2.3, q), browUp: mix(1.2, .9, q), wide: mix(1.3, .7, g), pupil: mix(.5, 1.45, g), look: [.02 * Math.sin(t * 9) * q, mix(0, -.12, q)], lid: 0, curve: 1, cry: c01((a - .45) / 1.2), quiver: mix(.2, 1.5, q), pitch: -.04 * q, roll: .05 * q, yaw: .01 * Math.sin(t * 31) * q,
-      hands: [[-.062 + sh(43, 0), .31 + sh(51, 1), -.29], [.062 + sh(47, 2), .29 + sh(39, 3), -.29]], hdir: [[.55, .75, 0], [-.55, .75, 0]], palm: [[.3, 0, 1], [-.3, 0, 1]], grip: [.75, .75]}); view.light = [-4, 8, 7]; view.near = 1; at(V(.76, 1.46, mix(HZ + .55, HZ + .38, k)), V(.71, 1.3, HZ - .95), 52, .0, t); }],
+    pose(oma, {stand: 1, ...FEAR, brow: mix(1.7, 2.3, q), browUp: mix(1.2, .9, q), wide: mix(1.3, .7, g), pupil: mix(.5, 1.45, g), look: [.02 * Math.sin(t * 9) * q, mix(0, -.12, q)], lid: 0, curve: 1, cry: c01((a - .45) / 1.2), brim: Math.max(.001, sm((a - .5) / 1.1)), quiver: mix(.2, 1.5, q), pitch: -.04 * q, roll: .05 * q, yaw: .01 * Math.sin(t * 31) * q,
+      hands: [[-.062 + sh(43, 0), .31 + sh(51, 1), -.29], [.062 + sh(47, 2), .29 + sh(39, 3), -.29]], hdir: [[.55, .75, 0], [-.55, .75, 0]], palm: [[.3, 0, 1], [-.3, 0, 1]], grip: [.75, .75]}); view.light = [-4, 8, 7]; view.near = 1; at(V(.76, 1.46, mix(HZ + .55, HZ + .38, k)), V(.71, 1.31, HZ - .95), 49, .0, t); }],
 ];
 window.SHOTS = SHOTS.map(s => s.slice(0, 2)); window.MARKS = {MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, DEAF, SLIP, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, MUM, FOOT, HUG, TURN, SHOW, CARD, ASKS};
 window.frame = t => {

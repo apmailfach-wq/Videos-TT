@@ -1,5 +1,5 @@
 // Stronger faces on top of world.js pose(): shouting and crying mouths, brows that read at phone size, running tears, wet eyes.
-// Extra keys: mw/mh mouth size, curve (-1 laugh .. 1 cry), cry 0..1, pupil size, quiver 0..1, calm 1 = serious straight mouth
+// Extra keys: mw/mh mouth size, curve (-1 laugh .. 1 cry), cry 0..1, brim 0..1 = one standing tear in each eye instead of running tears, pupil size, quiver 0..1, calm 1 = serious straight mouth
 import * as W from './world.js';
 const {T, M, ball} = W, V = (...a) => new T.Vector3(...a), H = 1.09;
 const skin = (s, k, d = 0) => { const x = s * (.074 + .02 * k - .012 * k * k), y = -.03 - .1 * k, q = y / H; return V(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); };
@@ -26,6 +26,7 @@ function setup(p) {
   const u = p.userData, h = u.head, m = u.mimik = {}; hands(u);
   m.run = [-1, 1].map(s => { const g = new T.TubeGeometry(new T.CatmullRomCurve3([0, .2, .4, .6, .8, 1].map(k => skin(s, k, .0005))), 40, .0052, 8), q = new T.Mesh(g, water(.62)); h.add(q); return q; });
   m.drop = [-1, 1].flatMap(s => [0, 1, 2].map(i => { const q = ball(h, water(.95), 0, 0, 0, .0088, .0125, .006, {ink: false}); q.userData = {s, i}; return q; }));
+  m.brim = u.eyes.map(({e}, i) => { const g = new T.Group(); g.position.set(i ? .01 : -.01, -.034, -.05); e.add(g); const c = new T.MeshBasicMaterial({color: 0xa9e4ff}), l = new T.MeshBasicMaterial({color: 0xffffff}); ball(g, 0x2f7fb4, 0, 0, .003, .0185, .0185, .008, {ink: false}); ball(g, 0x2f7fb4, 0, .016, .003, .0105, .0155, .006, {ink: false}); ball(g, c, 0, 0, 0, .0163, .0163, .0095, {ink: false}); ball(g, c, 0, .0145, .0005, .0083, .0135, .007, {ink: false}); ball(g, l, -.0055, .004, -.0085, .0045, .006, .002, {ink: false}); return g; });      // one tear that stands in the eye and does not fall
   m.wet = u.eyes.map(({e}) => ball(e, water(.7), 0, -.036, -.021, .028, .0125, .02, {ink: false}));
   for (const k of ['open', 'lips']) { u[k].geometry = u[k].geometry.clone(); m[k] = u[k].geometry.attributes.position.array.slice(); }
   // brows belong on bare skin: lift the fringe a little so that the forehead shows
@@ -44,7 +45,7 @@ export function pose(p, o) {
   const br = Math.max(-2, Math.min(2, o.brow || 0)), oma = u.who === 'oma', U = Math.max(0, Math.min(1.3, o.browUp || 0)); u.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = s * br * (oma ? -.13 : -.19); b.position.y = (oma ? .1035 : u.who === 'opa' ? .078 : .084) + .005 * U; b.position.z = oma ? .0095 + .003 * U : -.0015; b.scale.set(oma ? 1.02 : 1.08, oma ? .95 : 1.1, 1); });
   // eyes: the iris slides on the eyeball, it never sticks out above it
   u.eyes.forEach((e, i) => { { const L = o.look || [0, 0], c = (v, m) => Math.max(-m, Math.min(m, v)); e.iris.position.set(0, 0, 0); e.iris.rotation.set(c(L[1] * .8, .4), -c(L[0] * .88, .6), 0, 'YXZ'); } e.iris.scale.set(o.pupil || 1, o.pupil || 1, 1); m.wet[i].visible = cry > .15 && (o.lid || 0) < .5; m.wet[i].scale.y = .0125 * (.7 + .5 * cry + .12 * Math.sin(t * 9 + i)); });
-  u.tear.forEach(b => b.visible = false);
-  m.run.forEach(q => { q.visible = cry > .3; q.geometry.setDrawRange(0, Math.floor(40 * Math.min(1, (cry - .3) / .6)) * 48); });
-  m.drop.forEach(q => { const {s, i} = q.userData, k = (t * .75 + i / 3 + (s > 0 ? .17 : 0)) % 1; q.visible = cry > .25 && k < Math.max(.25, Math.min(1, (cry - .1) / .6)); q.position.copy(skin(s, k * k * .5 + k * .5, .002)); });
+  u.tear.forEach(b => b.visible = false); m.brim.forEach((g, i) => { const k = o.brim || 0; g.visible = k > .02 && (o.lid || 0) < .5; g.scale.set(k * (1 + .04 * Math.sin(t * 23 + i)), k * (1 + .06 * Math.sin(t * 19 + i * 2)), k); });
+  m.run.forEach(q => { q.visible = cry > .3 && !o.brim; q.geometry.setDrawRange(0, Math.floor(40 * Math.min(1, (cry - .3) / .6)) * 48); });
+  m.drop.forEach(q => { const {s, i} = q.userData, k = (t * .75 + i / 3 + (s > 0 ? .17 : 0)) % 1; q.visible = !o.brim && cry > .25 && k < Math.max(.25, Math.min(1, (cry - .1) / .6)); q.position.copy(skin(s, k * k * .5 + k * .5, .002)); });
 }
