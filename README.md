@@ -118,5 +118,5 @@ Ruhiger Stil, drei Themen (Warnung, Geld, kurioser Schluss). Quelle `ep-2026-12-
 ### Abendfolge: `news-2026-12-27-abend.mp4` (60 fps, 46 s)
 Zuzahlung in der Apotheke, Feuerwerk-Regeln, Karaoke statt Hilferufe. Quelle `ep-2026-12-27-abend/`.
 
-### `news-2026-12-28.mp4` (60 fps, 52 s): neues Studio-Format
+### `news-2026-12-28.mp4` (60 fps, 59 s): neues Studio-Format
 Bildschirmfüllende gezeichnete Szenen und Satellitenkarten (NASA Blue Marble, Grenzen: Natural Earth) auf einer Videowand, Klaus und Rafael sitzen davor am Tisch. Quelle `ep-2026-12-28/`, Bilder in `img/` werden von `render.js` automatisch geladen, `refined:true` schaltet die neuen Gesichter ein.
