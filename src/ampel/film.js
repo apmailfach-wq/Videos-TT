@@ -42,7 +42,7 @@ const kit = new T.Group(); S.add(kit); box(kit, 0xd8202a, 0, .12, 0, .42, .24, .
 const smoke = label(128, 128, g => { const q = g.createRadialGradient(64, 64, 4, 64, 64, 62); q.addColorStop(0, 'rgba(235,238,248,.8)'); q.addColorStop(1, 'rgba(235,238,248,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }), puffs = Array.from({length: 16}, () => { const s = new T.Sprite(new T.SpriteMaterial({map: smoke, transparent: true, depthWrite: false})); S.add(s); return s; });
 
 // ---- timing: the oncoming cars stop, the cyclist gets green, Opa floors it, slow motion, flash
-const SCOOT = s1('g5') + .75, GREEN = s0('g3') - 1.1, START = GREEN + .25, TURN = s1('g3') + .02, GO = s1('g3') + .4, FLASH = GO + .85, SLOW = s0('g4') - .12, ROLL = s0('f1') - 1.28, BLITZ = s1('g4') - .02, F = .35, WHEEL = BLITZ + .5, PHONE = WHEEL + .95, MSG = PHONE + .35, WALK = PHONE + 1.9, KNEEL = s0('h4') - .45, HAND = s1('h4') + .1, RUN = s0('m1') - .75, RADIO = s1('f2') + .1, HEART = RADIO + 1.2, OPEN = s0('r1') - .95, PHOTO = s1('r1') + 1.3;
+const SCOOT = s1('g5') + .75, GREEN = s0('g3') - 1.1, START = GREEN + .25, TURN = s1('g3') + .02, GO = s1('g3') + .4, FLASH = GO + .85, SLOW = s0('g4') - .12, ROLL = s0('f1') - 1.28, BLITZ = s1('g4') - .02, F = .35, WHEEL = BLITZ + .5, PHONE = WHEEL + .95, MSG = PHONE + .35, WALK = PHONE + 1.9, KNEEL = s0('h4') - .45, HAND = s1('h4') + .1, RUN = s0('m1') - .75, RADIO = s1('f2') + .1, HEART = RADIO + .9, OPEN = s0('r1') - .95, PHOTO = s1('r1') + .55;
 const wt = t => t < FLASH ? t : FLASH + F * Math.max(0, Math.min(t, BLITZ) - SLOW), WB = wt(BLITZ);      // stands still while we see the first photo (FLASH to SLOW), then runs slowly to BLITZ
 const after = t => t > BLITZ + .1, ACC = 2 * 2.82 / (WB - GO) ** 2, car = t => after(t) ? {x: 0, z: -4.3, r: .05} : {x: 0, z: t < GO ? 0 : -.5 * ACC * (wt(t) - GO) ** 2, r: 0};
 const BX0 = 7.35, BX1 = .1, BV = (BX0 - BX1) / (WB - START - .45), rolls = t => t < SCOOT - .6, bikeX = t => { const a = wt(t) - START; if (rolls(t)) return 15.2 - 4.2 * Math.max(0, t - ROLL); return a < 0 ? BX0 : BX0 - BV * (a < .9 ? a * a / 1.8 : a - .45); };
@@ -84,7 +84,7 @@ function ride(t, bx) {
 // after the crash: on his back on the wet road. His right hand is held by Opa, the left one lies on the asphalt
 const HOLD = [.36, .4, .16];
 function lie(t) {
-  acc.add(rider); rider.visible = true; const held = t >= KNEEL ? 1 : 0, o = sm((t - OPEN) / .45), br = Math.sin(t * 1.7) * .006, f = Math.max(0, Math.sin((t - HEART - .4) * 6.5)) * (t > HEART + .4 && t < HEART + 1.4), aw = t > OPEN ? 1 : 0, tl = sm((t - OPEN - .35) / .4), R0 = () => rider.rotation.set(1.52, 0, 0, 'YXZ'); rider.position.set(0, .19 + br, -.12); R0();
+  acc.add(rider); rider.visible = true; const held = t >= KNEEL ? 1 : 0, o = sm((t - OPEN) / .45), br = Math.sin(t * 1.7) * .006, f = Math.max(0, Math.sin((t - HEART - .2) * 6.5)) * (t > HEART + .2 && t < HEART + 1.15), aw = t > OPEN ? 1 : 0, tl = sm((t - OPEN - .35) / .4), R0 = () => rider.rotation.set(1.52, 0, 0, 'YXZ'); rider.position.set(0, .19 + br, -.12); R0();
   pose(rider, {stand: 1, mouth: Math.min(.8, mR(t) * .8) * aw, mw: .95, mh: .9, lid: aw ? Math.max(mix(1, .3, o), blink(t, .8) * o) : 1, smile: -1, curve: 1.1, brow: mix(.4, 1.3, o), browUp: .6 * o, yaw: mix(.12, -.62, tl), roll: mix(.1, 0, tl), look: [.35 * tl, 0], hands: [[-.4, .0, .07], held ? Q(rider, HOLD[0] - .01, HOLD[1], HOLD[2] - .085) : [.42, .05, .07]], hdir: [[-.25, -1, 0], held ? Dd(rider, .05, -.02, 1) : [.3, -1, 0]], palm: [[0, 0, 1], held ? Dd(rider, .45, -1, 0) : [0, 0, 1]], grip: [mix(.28, .75, f), held ? mix(.3, .5, o) : .3]}); R0();
   rider.updateMatrixWorld(true); const l = (x, y, z) => rider.worldToLocal(P(x, y, z)); rider.userData.legs.forEach(q => q.s > 0 ? seg(q, V(.09, -.02, 0), l(.2, .32, -.43), l(.24, .1, -.72)) : seg(q, V(-.09, -.02, 0), l(-.13, .13, -.5), l(-.18, .1, -.88)));
 }
@@ -177,8 +177,7 @@ const SHOTS = [
   [RADIO, HEART, t => { const k = out((t - RADIO) / 1.2); world(t); ext.visible = true; cab.visible = false; const u = amb.userData; u.glass.visible = false; [...u.beams, ...u.wipers].forEach(b => b.visible = false); view.light = [-4, 7, 5]; view.inside = amb; look(amb, [.05, 1.74, mix(-1.42, -1.5, k)], [.05, 1.61, -1.88], 86, 0, .1, t); }],
   // is he alive?
   [HEART, OPEN - .05, t => { const k = sm((t - HEART) / 1.8); scene(t, {oma: 0}); view.near = 1; at(V(mix(-.24, -.22, k), mix(.85, .75, k), mix(-11.05, -10.9, k)), V(-.2, .1, -9.5), 56, .0, t); }],
-  [OPEN - .05, s1('r1') + .1, t => { const k = sm((t - OPEN) / 2.4); scene(t, {oma: 0}); view.near = 1; view.light = [-5, 9, -3]; at(V(-.5, mix(1.2, 1.1, k), mix(-8.8, -8.85, k)), V(-.68, .22, -9.36), 42, .02, t, 1.15); }],
-  [s1('r1') + .1, PHOTO, t => { const a = t - s1('r1'), k = sm(a / 1.5); scene(t, {opa: {cry: 1, mouth: .3 + .12 * Math.sin(t * 13), roll: .05 * Math.sin(t * 5), look: [-.2, -.4], pitch: -.2 - .1 * k, lid: Math.max(.15, .75 * sm((a - .7) / .3))}}); view.near = 1; at(V(mix(-.1, -.12, k), 1.0, mix(-9.8, -9.64, k)), V(-.2, 1.02, -8.55), 44, .04, t); }],
+  [OPEN - .05, PHOTO, t => { const k = sm((t - OPEN) / 2.4); scene(t, {oma: 0}); view.near = 1; view.light = [-5, 9, -3]; at(V(-.5, mix(1.2, 1.1, k), mix(-8.8, -8.85, k)), V(-.68, .22, -9.36), 42, .02, t, 1.15); }],
   // the photo
   [PHOTO, 1e9, t => { const k = sm((t - PHOTO) / 4), T0 = BLITZ - .01; W.clock.t = T0; photo(T0); at(V(-3.1, 2.15, -11.4), V(.0, 1.2, -4.0), 29 - 1.5 * k, 0, 0); }],
 ];
