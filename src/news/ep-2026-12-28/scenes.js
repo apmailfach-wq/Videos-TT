@@ -123,9 +123,11 @@ const nightBG=()=>{c.fillStyle=lg(0,0,0,1000,'#0f1938','#3a4c7c');c.fillRect(0,0
 const climb=t=>{still('night',nightBG);const u=io(pr(t,q('R3','Er',-.2),2.0)),x=lerp(642,560,u),y=lerp(1030,815,u),w=Math.sin(t*5)*8*(1-pr(t,q('R3','ein.'),.2))*(u>0&&u<1?1:0);
   const g=()=>{const s=Math.sin(t*1.6)*.05;if(t<q('R3','Er',-.2)){const k=io(pr(t,q('R3')-.2,3.4)),X0=lerp(1010,650,k);man(X0,1120-k*70,1,{top:'#c4693a',pants:'#33415a',hair:'#4a2f1e',dir:-1,rot:s*(1-k*.4),aL:[[-52,-60],[-74,-44+Math.sin(t*4)*8]],aR:[[48,-46],[56,-14]]})}else man(x,y+20*(1-u),1,{top:'#c4693a',pants:'#33415a',hair:'#4a2f1e',noface:1,rot:-.1*(1-u),aL:[[-48,-112],[-46,-150-w]],aR:[[48,-112],[50,-146+w]]})};
   if(u<.98)g();else g();B(250,790,350,26,'#8d97a8',4);for(let i=0;i<12;i++)LI([[262+i*29.6,712],[262+i*29.6,790]],'#59657a',4,5);LI([[250,708],[600,708]],'#59657a',9,7);};
-const ask=t=>{sv(()=>{c.filter='blur(7px)';still('night',nightBG)});c.fillStyle='rgba(8,16,36,.55)';c.fillRect(0,0,W,WH);X('Was war dein',540,470,92,'#fff',800,{a:'center',sh:14});X('peinlichster Heimweg?',540,580,92,'#ffd873',800,{a:'center',sh:14,max:940});
-  fade(pr(t,q('K4','Schreib'),.4),()=>{sv(()=>{shadow(22,8);R(190,690,700,104,52,'#fff')});X('Schreib es in die Kommentare',540,743,44,N,700,{a:'center'})});
-  ['Quellen: WDR, n-tv, ZDFheute, Minijob-Zentrale, Sportschau,','Polizeidirektion Zwickau. Karten: NASA. Stand: 28.12.2026, 9 Uhr','Szenen gezeichnet, Stimmen KI-generiert.'].forEach((s,i)=>X(s,540,905+i*44,31,'#c9d6ea',500,{a:'center',max:920}))};
+const ask=t=>{sv(()=>{c.filter='blur(9px)';still('cafe',cafeBG)});c.fillStyle='rgba(8,16,36,.72)';c.fillRect(0,0,W,WH);const u=pr(t,q('R4')-.15,.4);
+  const btn=(x,s,col,p)=>fade(p,()=>{sv(()=>{shadow(22,8);R(x-150,640,300,130,24,col)});X(s,x,708,72,'#fff',800,{a:'center'})});
+  if(u<1)fade(1-u*2,()=>{X('Reichen 14,60 €',540,400,98,'#ffd873',800,{a:'center',sh:14});X('zum Leben?',540,515,98,'#fff',800,{a:'center',sh:14});btn(360,'JA','#1d7d57',pr(t,q('K4','Ja')-.1,.3));btn(720,'NEIN','#b32a36',pr(t,q('K4','Nein')-.1,.3))});
+  if(u>.5)fade(u*2-1,()=>{X('Welches Thema',540,430,92,'#fff',800,{a:'center',sh:14});X('willst du morgen?',540,540,92,'#ffd873',800,{a:'center',sh:14,max:940});sv(()=>{shadow(22,8);R(190,650,700,104,52,'#fff')});X('Schreib es in die Kommentare',540,703,44,N,700,{a:'center'})});
+  ['Quellen: WDR, n-tv, ZDFheute, Minijob-Zentrale, Sportschau,','Polizeidirektion Zwickau. Karten: NASA. Stand: 28.12.2026, 9:10 Uhr','Szenen gezeichnet, Stimmen KI-generiert.'].forEach((s,i)=>X(s,540,925+i*44,31,'#c9d6ea',500,{a:'center',max:920}))};
 // ---- running order ----
 const V=[
  {t:0,n:0,f:t=>zoom(t,0,8.2,540,820,1.12,()=>lev(t))},
@@ -134,11 +136,11 @@ const V=[
  {t:q('K2')-.2,n:2,f:t=>zoom(t,q('K2'),7.4,540,520,1.05,()=>cafe(t))},
  {t:q('R2')-.2,n:3,f:t=>map('de',t,q('R2')-.2,1.9,[51.5,1.6,9],[51.5,0,4.4],[51.51,-.12],'London')},
  {t:q('R2','Martin')-.25,n:3,f:t=>zoom(t,q('R2','Martin'),5.6,DX,DY,1.06,()=>darts(t))},
- {t:q('K3')-.2,n:4,f:t=>map('de',t,q('K3')-.2,2.1,[51.2,10.6,9.6],[50.9,12.4,4.4],[50.62,12.3],'Reichenbach',{hi:'DEU',fill:'rgba(255,255,255,.10)',names:[['Sachsen',13.55,51.2,46]]})},
+ {t:q('K3')-.2,n:4,f:t=>map('de',t,q('K3')-.2,2.1,[51.2,10.6,9.6],[50.9,12.4,4.4],[50.62,12.3],'Reichenbach',{hi:'DEU',fill:'rgba(255,255,255,.10)',names:[['Sachsen',13.35,51.45,46]]})},
  {t:q('K3','90-Jährige')-.2,n:4,f:t=>zoom(t,q('K3','90-Jährige'),5,760,900,1.07,()=>sofa(t))},
  {t:q('R3')-.2,n:4,f:t=>zoom(t,q('R3'),6.2,440,760,1.08,()=>climb(t))},
  {t:q('K4')-.15,n:4,f:ask}];
-const LAB=[[0,q('K1','Mehrere')-.1,'Leverkusen: Wohnhaus eingestürzt',RED],[q('K1','Mehrere')-.1,q('K1','nach')-.1,'Mehrere Menschen gerettet',BLU],[q('K1','nach')-.1,q('K1','Die')-.1,'Suche nach weiteren Menschen',GRY],[q('K1','Die')-.1,q('R1')-.25,'Ursache noch unklar',GRY],
+const LAB=[[0,q('K1','Mindestens')-.1,'Leverkusen: Wohnhaus eingestürzt',RED],[q('K1','Mindestens')-.1,q('K1','Nach')-.1,'Mindestens ein Toter, mehrere Verletzte',GRY],[q('K1','Nach')-.1,q('R1')-.25,'Suche nach Vermissten',GRY],
  [q('R1','Angaben')-.1,q('R1','Ziele')-.3,'Laut Trump: US-Angriff auf Kuba',RED],[q('R1','Ziele')+.1,q('R1','Unabhängig')-.1,'Laut Trump: Militäranlagen getroffen',GRY],[q('R1','Unabhängig')-.1,q('K2')-.3,'Nicht unabhängig bestätigt',RED],
  [q('K2','steigt')-.1,q('K2','Im')-.1,'Mindestlohn steigt ab Freitag',BLU],[q('K2','Im')-.1,q('R2')-.3,'Minijob: bis zu 633 € im Monat',BLU],
  [q('R2','Martin')+.05,q('R2','einen')-.1,'Martin Schindler, Darts-WM',GRY],[q('R2','einen')-.1,q('K3')-.3,'Erster deutscher Neun-Darter bei einer WM',BLU],
@@ -152,7 +154,7 @@ const desk=()=>{sv(()=>{shadow(40,-12,'rgba(0,0,0,.5)');c.beginPath();c.moveTo(-
   c.beginPath();c.moveTo(-40,1660);c.quadraticCurveTo(540,1604,W+40,1660);c.lineTo(W+40,1702);c.quadraticCurveTo(540,1650,-40,1702);c.closePath();c.fillStyle=lg(0,0,W,0,'#8a5f3e','#c08d60','#8a5f3e');c.fill();c.strokeStyle='rgba(255,235,210,.55)';c.lineWidth=3;c.beginPath();c.moveTo(-40,1660);c.quadraticCurveTo(540,1604,W+40,1660);c.stroke();
   c.strokeStyle='#5fb0ff';c.lineWidth=5;c.beginPath();c.moveTo(-40,1712);c.quadraticCurveTo(540,1660,W+40,1712);c.stroke();
   for(const[x,y,r]of[[285,1650,-.03],[795,1650,.03]])at(x,y,()=>{c.transform(1,0,-.25,.42,0,0);R(-86,-38,172,62,4,'#f4f6f9');for(let i=0;i<3;i++)R(-68,-24+i*15,110+(i%2)*22,5,2,'#aeb9c8')},1,r);
-  at(540,1640,()=>{R(-24,-44,48,52,[3,3,12,12],lg(-24,0,24,0,'#e9eef5','#aebacb'));O(0,-44,24,'#5a3d2a',6);c.strokeStyle='#c5cfdc';c.lineWidth=7;c.beginPath();c.arc(28,-20,13,-1.4,1.4);c.stroke()});
+  for(const[x,y,l,a1,a2,tx]of[[432,1642,'K','#f1f4f8','#b4bfcd','#1a5fc4'],[942,1650,'R','#2f7fd6','#1b4f92','#fff']])at(x,y,()=>{c.strokeStyle=a2;c.lineWidth=8;c.beginPath();c.arc(27,-20,14,-1.4,1.4);c.stroke();R(-26,-48,52,56,[3,3,12,12],lg(-26,0,26,0,a1,a2));O(0,-48,26,a2,7);O(0,-48,21,'#4a2d1c',5);X(l,0,-17,30,tx,800,{a:'center'})},1.08);
   X('Klaus',285,1752,40,'#fff',700,{a:'center'});X('Rafael',795,1752,40,'#fff',700,{a:'center'});R(534,1732,12,40,3,'#4da3ff')};
 const CAP=DATA.lines.flatMap(l=>{const o=[];let g=[];l.words.forEach((w,i)=>{g.push(w);const n=l.words[i+1],len=g.map(x=>x[0]).join(' ').length;if(!n||(/[.?!]$/.test(w[0])&&!(/^\d+\.$/.test(w[0])&&n&&!/^[A-ZÄÖÜ]/.test(n[0])))||(/,$/.test(w[0])&&len>22)||len+n[0].length>60){o.push({a:g[0][1],s:g.map(x=>x[0]).join(' ')});g=[]}});o.forEach((x,i)=>x.b=o[i+1]?o[i+1].a:l.end+.12);return o});
 function captions(t){const k=CAP.find(x=>t>=x.a-.04&&t<x.b-.04);if(!k)return;let ls=wrap(k.s,46,700,900);if(ls.length===2)for(let m=880;m>380;m-=20){const z=wrap(k.s,46,700,m);if(z.length>2)break;ls=z}const y=1246-(ls.length-1)*27;ls.forEach((l,i)=>X(l,540,y+i*54,46,'#fff',700,{a:'center',sh:10}))}

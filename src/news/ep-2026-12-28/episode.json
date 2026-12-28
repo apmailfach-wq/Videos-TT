@@ -1,6 +1,6 @@
 {
  "tempo": 1.12,
- "tail": 0.9,
+ "tail": 1.2,
  "music": 0.13,
  "show": {
   "date": "28. Dezember 2026",
@@ -11,13 +11,13 @@
   {
    "id": "K1",
    "who": "klaus",
-   "take": "klaus",
+   "take": "klaus1",
    "cut": [
     0,
-    9.1
+    9.84
    ],
    "gap": 0.06,
-   "text": "In Leverkusen ist in der Nacht ein Wohnhaus eingestürzt. Mehrere Menschen wurden gerettet, nach weiteren wird gesucht. Die Ursache ist noch unklar."
+   "text": "In Leverkusen ist nach einer Explosion ein Wohnhaus eingestürzt. Mindestens ein Mensch ist tot, mehrere sind verletzt. Nach Vermissten wird weiter gesucht."
   },
   {
    "id": "R1",
@@ -77,13 +77,24 @@
   {
    "id": "K4",
    "who": "klaus",
-   "take": "klaus",
+   "take": "klaus4",
    "cut": [
-    25.56,
-    29.28
+    0,
+    7.6
    ],
    "gap": 0.3,
-   "text": "Was war dein peinlichster Heimweg? Schreib es in die Kommentare."
+   "text": "Und jetzt deine Meinung: Reichen 14 Euro 60 die Stunde zum Leben? Schreib Ja oder Nein in die Kommentare."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "take": "rafael4",
+   "cut": [
+    0,
+    2.4
+   ],
+   "gap": 0.12,
+   "text": "Und welches Thema willst du morgen hören?"
   }
  ],
  "sfx": [],
