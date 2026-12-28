@@ -23,10 +23,10 @@
    "who": "rafael",
    "cut": [
     0,
-    6.58
+    4.09
    ],
-   "gap": 0.4,
-   "text": "Und die USA haben Kuba angegriffen. Das sagt Präsident Trump. Unabhängig prüfen lässt sich das noch nicht."
+   "gap": 0.811,
+   "text": "Und die USA haben Kuba angegriffen. Das sagt Präsident Trump."
   },
   {
    "id": "K2",
@@ -131,5 +131,5 @@
  ],
  "sfx": [],
  "music_low": [],
- "track": 0.145
+ "track": 0.1
 }
