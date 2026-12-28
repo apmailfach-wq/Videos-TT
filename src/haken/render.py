@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-UP, SLAP, NEAR, DRIVE, WAVE, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, SIDE, SEE, BRAKE, RUN, EMPTY, LOOK, GONE, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "UP SLAP NEAR DRIVE WAVE OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT SIDE SEE BRAKE RUN EMPTY LOOK GONE FOOT HUG TURN SHOW CARD".split())
+MOVE, NEAR, DRIVE, WAVE, FREEZE, SEES, ASK, OUT, DROP, STILL, RACE, CALM, DOOR, ROAD, KICK, BOOT, REACT, SIDE, SEE, BRAKE, RUN, EMPTY, GONE, LOOK, FOOT, HUG, TURN, SHOW, CARD = (MK[k] for k in "MOVE NEAR DRIVE WAVE FREEZE SEES ASK OUT DROP STILL RACE CALM DOOR ROAD KICK BOOT REACT SIDE SEE BRAKE RUN EMPTY GONE LOOK FOOT HUG TURN SHOW CARD".split())
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -55,7 +55,7 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 
 def title(im, t):
     """hook: two big lines, complete from the very first frame (cover picture)"""
-    end = NEAR
+    end = MOVE + .3
     k = 1 + .06 * math.exp(-((t - w("o1", "KEINER")) / .1) ** 2)
     if t > end - .14:
         k *= max(.05, (end - t) / .14)
@@ -85,7 +85,7 @@ def finish(i):
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .2)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(im, t), vig())
-    if t < NEAR:
+    if t < MOVE + .3:
         title(im, t)
     a = t - CARD - .3                                                  # one question, two answers
     if a > 0:
@@ -97,7 +97,7 @@ def finish(i):
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
                 chip(im, (300, 730)[j], 1400, q, c, WHITE, 140, (.6 + .4 * eb(e / .2, 1.8)) * p)
-    cy = 1550 if s0("o1") - .06 <= t < NEAR or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
+    cy = 1550 if s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
@@ -163,19 +163,34 @@ def sound(s):
     o, sr = s.out, film.SR
     s.put("boom", .02, 1.)
     rainfall(o, 0, TOTAL, 1.)
-    motor(o, 0, DRIVE, .035, 31, 31)
-    for q in (SLAP, SLAP + .32, w("o1", "drin") + .5, NEAR + .05, NEAR + .5, NEAR + .95):
-        knock(o, q, .55)
-    s.put("boom", SLAP, .6)
-    s.put("boom", NEAR, .8)
-    s.rise(NEAR, .7, .5)
-    pulse(o, 0, NEAR)
-    motor(o, DRIVE, s0("o2") - .1, .085, 34, 62)
-    motor(o, s0("o2") - .1, OUT, .022, 62, 74)
-    sad(o, NEAR, WAVE + .1)
-    for i, f in enumerate((523.3, 659.3, 784., 1046.5)):               # her little triumph
-        x = np.arange(int(.9 * sr)) / sr
-        add(o, s0("o2") - .04 + .11 * i, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (4 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .005) * .1)
+    motor(o, 0, DRIVE, .03, 31, 31)
+    for q in (.06, .2, .34, .5):                                       # he rattles at the locked door
+        knock(o, q, .5)
+    s.put("boom", s0("o1") - .04, .5)
+    pulse(o, 0, MOVE)
+    s.put("boom", MOVE, .9)
+    ring(o, MOVE, NEAR - MOVE)
+    for q in (.08, .24, .4):                                           # something moves under the blanket
+        s.put("whoosh", MOVE + q, .22)
+    s.rise(NEAR, .5, .5)
+    s.put("boom", NEAR, .9)
+    for q in (.05, .3, .55, .8):
+        knock(o, NEAR + q, .55)
+    motor(o, DRIVE, FREEZE, .085, 34, 58)
+    sad(o, NEAR, FREEZE + .3)
+    for i, f in enumerate((523.3, 659.3, 784.)):                       # she waves, very pleased with herself
+        x = np.arange(int(.8 * sr)) / sr
+        add(o, WAVE + .05 + .13 * i, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (4 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .005) * .09)
+    s.put("boom", FREEZE + .32, 1.)
+    ring(o, FREEZE + .3, OUT - FREEZE - .3)
+    motor(o, FREEZE, ASK, .02, 60, 66)
+    s.put("whoosh", SEES - .05, .5)
+    s.put("boom", SEES, .7)
+    t = FREEZE + .4
+    while t < OUT - .2:
+        thump(o, t, .5)
+        thump(o, t + .19, .32)
+        t += .72
     for i, f in enumerate((1318.5, 1046.5)):                           # door bell of the pharmacy
         x = np.arange(int(1.1 * sr)) / sr
         add(o, OUT + .02 + .2 * i, (np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * f * 2.76 * x)) * np.exp(-x * 4) * .12)
@@ -200,7 +215,7 @@ def sound(s):
     beat(o, w("s1", "LAAAA") + .12, SEE, .05, True)
     beat(o, SEE, BRAKE, .13)
     motor(o, s0("s1") - .06, BRAKE, .05, 70, 80)
-    for q in (.02, .14, .3, .42):
+    for q in (.02, .14, .3, .42, .56, .68):
         knock(o, w("s1", "LAAAA") + .2 + q, .4)
     s.put("door", DOOR - .02, 1.)
     s.put("boom", DOOR, 1.)
@@ -216,6 +231,8 @@ def sound(s):
     for q, v in ((.0, .6), (.17, .4), (.34, .25)):                     # the welly bounces
         thump(o, BOOT + q, v)
         knock(o, BOOT + q, v * .7)
+    s.put("boom", REACT, .8)
+    s.put("whoosh", REACT - .04, .5)
     horn(o, SIDE + .1, .5, 392., .1)
     horn(o, SEE + .05, .45, 392., .06)
     s.put("boom", s0("o3") - .03, .7)
@@ -226,14 +243,14 @@ def sound(s):
         thump(o, RUN + i * .21 / 1.05, .25)
     s.put("door", s0("m4") - .12, .6)
     s.put("boom", EMPTY, 1.)
-    ring(o, EMPTY + .05, FOOT - EMPTY)
+    ring(o, EMPTY + .05, s0("c1") - EMPTY)
     s.put("boom", GONE, 1.)
     t = EMPTY + .25
-    while t < FOOT - .1:
+    while t < s0("c1") - .1:
         thump(o, t, .55)
         thump(o, t + .2, .35)
         t += .82
-    warm(o, FOOT + .1, s0("d2") - .05)
+    warm(o, FOOT, s0("d2") - .05)
     s.put("boom", w("d2", "KEINER") - .03, .6)
     s.put("boom", w("m5", "WELCHE") - .03, .9)
     ring(o, TURN, CARD - TURN)
