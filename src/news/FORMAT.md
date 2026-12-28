@@ -6,7 +6,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 | | Klaus | Rafael |
 |---|---|---|
 | Platz | links | rechts |
-| Aussehen | braunes Haar mit Seitenscheitel, dunkle Brille, Schnurrbart, blaue Augen | dunkles, zurückgekämmtes Haar, Dreitagebart, braune Augen |
+| Aussehen | braunes Haar mit Seitenscheitel, dunkle Brille, Schnurrbart, blaue Augen | dunkles, zurückgekämmtes Haar, glatt rasiert (kein Bartschatten, Wunsch des Nutzers), braune Augen |
 | Kleidung | dunkelblauer Anzug, weißes Hemd, blaue Krawatte | dunkelblauer Anzug, weißes Hemd, keine Krawatte |
 | Tasse | weiß mit blauem **K** | blau mit weißem **R** |
 | Rolle | erzählt, trocken, schmunzelt | fragt nach, staunt, begeistert sich |
@@ -16,6 +16,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Mimik pro Satz über die Tabelle `ACT` in `scenes.js`: Lächeln, Brauen, Stirnrunzeln, große Augen, Kopfdrehung. Auch wer zuhört, reagiert.
 - Bei Toten und Verletzten kein Lächeln.
 - Kopfhörer (`phones`) nur im Musikvideo.
+- Referenz: `brand/auftakt.jpg`, `studio.jpg`, `moderatoren.jpg`, `mimik.jpg`. (`musikvideo.jpg` zeigt Rafael noch mit altem Bartschatten.)
 
 ## Studio und Bild
 - 1080 × 1920, 60 fps. Oben Videowand 1080 × 1320 mit gezeichneten Szenen und Karten, unten dunkelblaues Studio mit Holztisch, Papieren und Namen.
@@ -23,7 +24,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Kopfzeile: blauer Balken, „News für dich“, Datum, Punkte für die Themen. Schrift Inter.
 - Farben: Blau `#1a5fc4`, Rot `#a3212c`, Grau `#2b3444`, Akzent `#4da3ff`, dunkle Kontur `#151d2c`.
 - Personen in Szenen immer vollständig zeichnen, auch mit Hals. Liegende Figuren als aufrechte Frontansicht zeichnen und als Ganzes drehen (siehe `sleeper`), nicht den Kopf aufrecht an einen liegenden Körper setzen.
-- **Figuren in Szenen bewegen sich immer ein bisschen, aber ruhig** (Wunsch des Nutzers): atmen, blinzeln, Gewicht verlagern macht `man()` selbst (`id` je Figur verschieden setzen), dazu eine passende Handlung: gehen (`walk`), graben, schreiben, streicheln. Bei ernsten Themen ernste Gesichter (`sad:1`), nie lächeln.
+- **Figuren in Szenen bewegen sich immer ein bisschen, aber ruhig** (Wunsch des Nutzers): atmen, blinzeln, Gewicht verlagern macht `man()` selbst (`id` je Figur verschieden setzen), dazu eine passende Handlung: gehen (`walk`), graben, schreiben, streicheln. Bei ernsten Themen ernste Gesichter (`sad:1`), nie lächeln. Kleidung gehört immer zum Körper (in `man()` zeichnen, nicht darüberlegen), Figuren laufen ins Bild statt durchsichtig einzublenden.
 - Jede Szene muss sofort verständlich sein: Schilder auf Deutsch, keine leeren Tafeln, Zitate gleich vollständig zeigen.
 - Ruhiges Bild: nichts blinkt, sanfte Übergänge, langsamer Zoom.
 - TikTok verdeckt unten rund 370 px und rechts rund 120 px. Dort nichts Wichtiges.
@@ -46,7 +47,8 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 ## Inhalt
 - **Höchstens 1 Minute, fertiges Video unter 60 Sekunden.** Posting täglich um 11 und um 18 Uhr.
 - 3 bis 5 Themen: eine große Nachricht, etwas zu Geld oder Alltag, etwas zum Schmunzeln zuletzt. Nicht vor allem Verbrechen.
-- Das erste Bild zeigt sofort die stärkste Nachricht.
+- **Auftakt:** Klaus sagt ganz kurz „News für dich!“ (rund 0,9 s, fertige Aufnahme `ep-2026-12-28-abend/klaus2.mp3`, Zeile `K0`, jedes Mal wiederverwenden). Dabei steht der Schriftzug groß im Bild und gleitet dann in die Kopfzeile (`brand` in `scenes.js`).
+- Das erste Bild zeigt sofort die stärkste Nachricht: Szene und Schlagzeile stehen schon hinter dem Schriftzug.
 - Schlussfrage breit und mit einem Wort beantwortbar, nicht aus der letzten Meldung gerissen. Danach nur der Hinweis: morgen wieder, immer um 11 und um 18 Uhr. Nicht nach Themenwünschen fragen.
 - Nur belegte Fakten, möglichst zwei Quellen. Unbestätigtes klar zuschreiben („laut …“) und im Beitrag deutlich sagen, was noch nicht bestätigt ist. Laufende Lagen kurz vor Abgabe erneut prüfen.
 - Am Ende Quellen, Stand mit Uhrzeit und „Szenen gezeichnet, Stimmen KI-generiert“.

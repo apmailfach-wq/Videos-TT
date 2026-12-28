@@ -1,6 +1,6 @@
 {
  "tempo": 1.12,
- "tail": 2.4,
+ "tail": 1.4,
  "track": 0.1,
  "show": {
   "date": "28. Dezember 2026",
@@ -8,6 +8,17 @@
   "refined": true
  },
  "lines": [
+  {
+   "id": "K0",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0,
+    1.02
+   ],
+   "gap": 0.1,
+   "text": "News für dich!"
+  },
   {
    "id": "K1",
    "who": "klaus",
