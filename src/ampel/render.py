@@ -37,7 +37,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-GREEN, START, GO, SLOW, BLITZ, WHEEL, PHONE, WALK, KNEEL, HAND, RUN, RADIO, HEART, OPEN, PHOTO, LORRY, FAKT = (MK[k] for k in ("GREEN", "START", "GO", "SLOW", "BLITZ", "WHEEL", "PHONE", "WALK", "KNEEL", "HAND", "RUN", "RADIO", "HEART", "OPEN", "PHOTO", "LORRY", "FAKT"))
+SCOOT, MSG, GREEN, START, GO, SLOW, BLITZ, WHEEL, PHONE, WALK, KNEEL, HAND, RUN, RADIO, HEART, OPEN, PHOTO, LORRY, FAKT = (MK[k] for k in ("SCOOT", "MSG", "GREEN", "START", "GO", "SLOW", "BLITZ", "WHEEL", "PHONE", "WALK", "KNEEL", "HAND", "RUN", "RADIO", "HEART", "OPEN", "PHOTO", "LORRY", "FAKT"))
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -117,11 +117,13 @@ def finish(i):
         v = int(np.interp(t, [s0("h2") - .05, SLOW], [3, 107]))
         chip(im, 330, 180, "OPA BLOCKIERT", RED, WHITE, 62)
         chip(im, 800, 180, f"{v // 60}:{v % 60:02d}", YEL, INK, 96, 1 + .04 * math.exp(-(t % .5) / .1))
+    if GREEN + .05 <= t < s0("g3") - .06:
+        chip(im, 660, 345, "ER HAT GRÜN", (22, 150, 74), WHITE, 84, .6 + .4 * eb((t - GREEN - .05) / .18, 1.8), tilt=-1.5)
     if t >= PHOTO:                                                     # one glance is enough to read it, one letter to answer it
         a = t - PHOTO - .55
         if a > 0:
             chip(im, 520, 355, "WER IST SCHULD?", YEL, INK, 92, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
-        for i, (q, c) in enumerate((("A  OPA", (32, 104, 214)), ("B  OMA", (178, 52, 160)), ("C  RADFAHRER", (22, 140, 74)))):
+        for i, (q, c) in enumerate((("A  OPA", (32, 104, 214)), ("B  OMA", (178, 52, 160)), ("C  SCOOTER", (22, 140, 74)))):
             e = a - .35 - .25 * i
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - PHOTO) * 6 - i * 2.1))
@@ -175,8 +177,12 @@ def sound(s):
     for q in ("fahr", "Mann"):
         thump(o, w("f1", q) - .02, .5)
     s.put("ping", w("h3", "BLI") + .06, .5)
-    beat(o, s1("h3") + .55, s0("g3") - .06, .075)                      # what he hears
+    beat(o, SCOOT, s0("g3") - .06, .075)                      # what he hears
     s.put("pop", GREEN, .5)
+    s.put("boom", w("g5", "DU") - .04, .6)
+    for q in range(3):
+        s.put("pop", s0("g3") + .05 + .23 * q, .15)
+    s.put("ping", MSG, .55)
     s.put("accel", GO - .02, .6)
     s.put("screech", GO + .02, .3)
     s.put("boom", GO, .8)
@@ -259,9 +265,9 @@ def martin(o, a, b):
     ph = 2 * np.pi * np.cumsum(np.where((x / .62).astype(int) % 2, 585., 440.)) / film.SR
     y = sum(np.sin(ph * h) / h ** 1.2 for h in range(1, 7))
     T = [(a, .07)]
-    for k in ("g1", "h1", "h2", "g2", "f1", "h3", "g3"):
+    for k in ("g1", "h1", "h2", "g2", "f1", "h3", "g5", "g3"):
         T += [(s0(k) - .06, .1), (s0(k) + .02, .045), (s1(k), .045), (s1(k) + .08, .1)]
-    T = [q for q in T if q[0] < s1("h3") + .3] + [(s1("h3") + .55, .1), (s1("h3") + .75, .02), (s0("g3") - .1, .02), (s0("g3"), .05), (s1("g3"), .05), (GO, .1), (b, .1)]      # the cyclist hardly hears it
+    T = [q for q in T if q[0] < s1("g5") + .3] + [(SCOOT - .05, .1), (SCOOT + .1, .02), (s0("g3") - .1, .02), (s0("g3"), .05), (s1("g3"), .05), (GO, .1), (b, .1)]      # the cyclist hardly hears it
     T.sort()
     add(o, a, y * np.interp(x + a, *zip(*T)))
 
