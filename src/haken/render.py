@@ -96,7 +96,7 @@ def finish(i):
             e = a - .55 - .22 * j
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
-                chip(im, (180, 480, 815)[j], 1400, q, c, WHITE, 80, (.6 + .4 * eb(e / .2, 1.8)) * p)
+                chip(im, (170, 465, 805)[j], 1400, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
     cy = 1550 if s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -193,7 +193,7 @@ def sound(s):
         t += .72
     for i, f in enumerate((1318.5, 1046.5)):                           # door bell of the pharmacy
         x = np.arange(int(1.1 * sr)) / sr
-        add(o, OUT + .02 + .2 * i, (np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * f * 2.76 * x)) * np.exp(-x * 4) * .12)
+        add(o, OUT + .02 + .2 * i, (np.sin(2 * np.pi * f * x) + .4 * np.sin(2 * np.pi * f * 2.76 * x)) * np.exp(-x * 7) * .05)
     s.put("whoosh", w("m1", "AUTO") - .1, .7)
     s.put("boom", w("m1", "AUTO"), .7)
     s.put("whoosh", DROP, .4)
