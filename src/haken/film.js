@@ -4,7 +4,7 @@ import * as C from './city.js';
 import * as X from './props.js';
 import {pose as pose0, make, KIND} from './figuren.js';      // the fixed cast: src/serie/figuren.js
 const {T, M, ball, box, glow, label} = W, V = (...a) => new T.Vector3(...a), D = window.DATA, N = {ink: false};
-const pose = (p, o) => pose0(p, {...o, pupil: ((q => q < 1 ? 1 - (1 - q) * .5 : q)(o.pupil || 1)) * (o.brim ? 1.12 : 1.22)});      // large pupils in every shot: more feeling
+const pose = (p, o) => pose0(p, {...o, pupil: ((q => q < 1 ? 1 - (1 - q) * .5 : q)(o.pupil || 1)) * (o.brim ? 1.04 : 1.22)});      // large pupils in every shot: more feeling
 const c01 = x => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a + (b - a) * k, sm = x => { x = c01(x); return x * x * (3 - 2 * x); }, out = x => 1 - Math.pow(1 - c01(x), 3);
 const s0 = k => D.off[k], s1 = k => D.off[k] + D.dur[k], w = (k, p, n = 0) => D.off[k] + D.words[k].filter(x => x.text.startsWith(p))[n].start - .05;
 const R = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); R.setPixelRatio(1.5); R.setSize(1080, 1920, false); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; document.body.append(R.domElement);
