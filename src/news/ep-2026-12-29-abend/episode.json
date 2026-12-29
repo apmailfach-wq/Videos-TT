@@ -1,0 +1,156 @@
+{
+ "tempo": 1.15,
+ "tail": 0.9,
+ "track": 0.1,
+ "show": {
+  "date": "29. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K0",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0,
+    1.02
+   ],
+   "gap": 0.1,
+   "text": "News für dich!"
+  },
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0.073,
+    8.206
+   ],
+   "text": "Der UN-Sicherheitsrat streitet über den US-Angriff auf Kuba. Generalsekretär Guterres sagt: Das war ein Verstoß gegen das Völkerrecht.",
+   "gap": 0.1
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0.02,
+    6.778
+   ],
+   "text": "Auch in den USA gibt es Kritik: 18 Senatoren fordern von Trump, keine weiteren Angriffe ohne den Kongress.",
+   "gap": 0.22
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    8.265,
+    17.188
+   ],
+   "text": "In Leverkusen sind nach dem Hauseinsturz vier Menschen tot, vier werden noch vermisst. Ermittelt wird gegen einen Bewohner. Ob er schuld ist, steht noch nicht fest.",
+   "gap": 0.28
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    6.878,
+    10.406
+   ],
+   "text": "Und ab Freitag wird Tanken teurer. Dann ist der Tankrabatt weg.",
+   "gap": 0.05
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    17.24,
+    22.488
+   ],
+   "text": "Allein das macht knapp 17 Cent pro Liter. Die Branche rechnet sogar mit bis zu 30!",
+   "gap": 0.03
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    10.511,
+    13.193
+   ],
+   "text": "30 Cent? Dann tanke ich vorher noch voll!",
+   "gap": 0.25
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    22.58,
+    29.402
+   ],
+   "text": "Jetzt was Schönes: Im Kölner Zoo ist ein Baby vom seltensten Hirsch der Welt geboren. Die Kleine heißt Amara.",
+   "gap": 0.05
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    13.32,
+    18.063
+   ],
+   "text": "Amara! Und in freier Natur gibt es höchstens noch 1400 von ihnen.",
+   "gap": 0.2
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    29.496,
+    34.192
+   ],
+   "text": "Und in Freiburg? Da kostet Kuhmilch in einem Café mehr als Hafermilch!",
+   "gap": 0.05
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    18.153,
+    20.753
+   ],
+   "text": "Richtig so! Hafermilch schmeckt sowieso besser!",
+   "gap": 0.03
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    34.253,
+    37.886
+   ],
+   "text": "Bitte was? In meinen Kaffee kommt nur Kuhmilch!",
+   "gap": 0.12
+  },
+  {
+   "id": "K7",
+   "who": "klaus",
+   "cut": [
+    38.7,
+    40.881
+   ],
+   "text": "Hafermilch im Kaffee, Ja oder Nein?",
+   "gap": 0.1
+  },
+  {
+   "id": "R6",
+   "who": "rafael",
+   "take": "morgen",
+   "cut": [
+    28.44,
+    32.08
+   ],
+   "gap": 0.1,
+   "text": "Und morgen berichten wir wieder für dich, um 11 und um 18 Uhr!"
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}

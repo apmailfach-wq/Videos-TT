@@ -114,3 +114,8 @@ Satznummern `saetze: [erster, letzter]`; `sprecher.saetze` sind Start/Ende jedes
 Alle Zeiten richten sich dann automatisch nach der Stimme (`js/zeitplan.js`). Szenen: `niederlande`, `kuba`, `finnland`, `deutschland`.
 
 Ländergrenzen: Natural Earth (gemeinfrei). Alle Geräusche werden in `audio.py` erzeugt.
+
+## news-2026-12-29-abend.mp4 („News für dich“ mit Klaus und Rafael)
+
+Abendausgabe vom 29.12.2026 (58,9 s): Globus, echte Fotos, Studio. Themen: UN/Kuba, Leverkusen, Tanken, Hirschbaby in Köln, Kuhmilch-Aufpreis in Freiburg; Frage: Hafermilch im Kaffee, Ja oder Nein?
+Quellcode: `src/news/ep-2026-12-29-abend/`, Ablauf und Regeln: `src/news/FORMAT.md`, Quellen und Fotolizenzen: `QUELLEN.md` im Episodenordner.
