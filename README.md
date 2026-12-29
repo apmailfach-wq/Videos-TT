@@ -148,3 +148,9 @@ Bulletin with the 3D globe opening: globe, wordmark and date on the studio wall,
 Source: `src/news/ep-2026-12-29/` (current template) and `src/news/globus/` (globe model `globus.js` from the "Omas Globus" series, relit for the studio).
 Build: `cd src/news/globus && npm ci`, then from `src/news`: `node globus/render.mjs ep-2026-12-29`,
 `NEWS_BPM=117.4 python3 music.py ../../build/ep-2026-12-29/track.wav calm:12 drop:5 break:4 gap:1 drop:5 end:1`, `python3 assemble.py ep-2026-12-29`, `tools/finish.sh ep-2026-12-29`.
+
+## `probe-echte-fotos.mp4` (60 fps, 26 s): sample, not an episode
+Tests real photos on the video wall (`foto()` in `src/news/probe-fotos/scenes.js`), voices and globe frames from `ep-2026-12-29`
+(link its globe frames first: `ln -s ../ep-2026-12-29/globus build/probe-fotos/globus`; music `NEWS_BPM=121 … calm:4 drop:9 end:2`).
+Photos, all public domain: Havana (highsm 06059, 06110) and fortune teller machine (highsm 31010) by Carol M. Highsmith, Library of Congress;
+bell pepper (D255-19, Steve Ausmus) and potatoes (K9152-1, Scott Bauer), USDA Agricultural Research Service.
