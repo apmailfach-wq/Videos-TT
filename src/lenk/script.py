@@ -4,7 +4,7 @@ L = [
     ("o1", "oma", "Stell dich nicht so AN!", .72),
     ("o2", "oma", "Herbert? HERBERT!", .12),
     ("f1", "finn", "Oma, LENK!", .12),
-    ("o3", "oma", "Ich hab keinen FÜHRERSCHEIN!", 1.15),
+    ("o3", "oma", "Ich komm nicht an die BREMSE!", 0.996875),
     ("f2", "finn", "Da vorne ist STAU!", .35),
     ("o4", "oma", "Er steht auf dem GAS!", 1.05),
     ("k1", "mia", "Mama, die Oma WINKT uns!", .12),

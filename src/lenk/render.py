@@ -113,7 +113,7 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
-PUNCH = [("p1", "SCHWINDLIG"), ("o1", "AN"), ("o2", "HERBERT"), ("f1", "LENK"), ("o3", "FÜHRERSCHEIN"), ("f2", "STAU"), ("o4", "GAS"), ("o5", "WINKEN"), ("o5", "DA"), ("f3", "KNOPF"), ("o6", "FEST")]
+PUNCH = [("p1", "SCHWINDLIG"), ("o1", "AN"), ("o2", "HERBERT"), ("f1", "LENK"), ("o3", "BREMSE"), ("f2", "STAU"), ("o4", "GAS"), ("o5", "WINKEN"), ("o5", "DA"), ("f3", "KNOPF"), ("o6", "FEST")]
 FLASH = [(TEAR, .7), (PULL, .35)]
 
 
