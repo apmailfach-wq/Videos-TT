@@ -2,6 +2,7 @@
 
 A film sets VOICE_DIR and SCRIPT_DIR, imports this module, registers scenes with @scene and calls main(name, soundtrack).
 """
+import json
 import math
 import os
 import subprocess
@@ -153,7 +154,7 @@ def mix(sfx):
     B = R.BUILD
     v = np.zeros((int(TOTAL * SR), 2), np.float32)
     for o, s in zip(R.OFF, R.TIM):
-        x = pcm(s["audio"])
+        x = pcm(s["audio"]) * json.loads(os.environ.get("VOICE_GAIN", "{}")).get(R.SCENES[R.TIM.index(s)]["who"], 1.)
         i = int(o * SR)
         x = x[:len(v) - i]
         v[i:i + len(x)] += x

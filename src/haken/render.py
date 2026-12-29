@@ -16,6 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 os.environ["VOICE_DIR"] = "haken"
+os.environ["VOICE_GAIN"] = '{"mia": 1.6}'                             # the child speaks softly
 os.environ["MUSIC"] = "1.0"                                          # a little louder than Rettungsgasse (.75)
 os.environ["SCRIPT_DIR"] = str(HERE)
 sys.path[:0] = [str(HERE.parent / "calvin")]
@@ -80,7 +81,7 @@ def grade(im, t):
 
 
 PUNCH = [("o8", "FALSCHPARKER"), ("o1", "KEINER"), ("o4", "DECKE"), ("m1", "AUTO"), ("m2", "MIA"), ("o3", "ANHALTEN"), ("o7", "KIND"), ("m5", "WELCHE"), ("p2", "GESEHEN")]
-FLASH = [(FREEZE + .28, .55), (DOOR, .7), (BRAKE, .5)]
+FLASH = [(w("c3", "gewunken") - .03, .6), (w("c3", "gewunken") + .62, .35), (FREEZE + .28, .55), (DOOR, .7), (BRAKE, .5)]
 
 
 def lens(im, t):
@@ -196,6 +197,11 @@ def sound(s):
     s.put("whoosh", w("o8", "FALSCHPARKER") - .12, .7)
     s.put("boom", w("o8", "FALSCHPARKER") - .03, .9)
     s.put("boom", s0("o1") - .04, .5)
+    s.put("boom", w("o1", "KEINER") + .04, 1.)                          # we see the child, nobody else does
+    for q in (.12, .32):
+        thump(o, w("o1", "KEINER") + q, .6)
+    s.put("whoosh", w("c3", "gewunken") - .1, .6)
+    s.put("boom", w("c3", "gewunken") - .03, .8)
     pulse(o, 0, MOVE)
     s.put("boom", MOVE, .9)
     ring(o, NEAR, WAKE - NEAR)
@@ -278,7 +284,6 @@ def sound(s):
     s.put("door", s0("m4") - .12, .6)
     s.put("boom", EMPTY, 1.)
     ring(o, EMPTY + .05, s0("c1") - EMPTY)
-    s.put("boom", GONE, 1.)
     t = EMPTY + .25
     while t < s0("c1") - .1:
         thump(o, t, .55)

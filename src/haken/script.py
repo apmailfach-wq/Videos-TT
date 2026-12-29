@@ -13,12 +13,12 @@ L = [
     ("s1", "haken", "La LAAAA!", 3.2),
     ("o3", "oma", "ANHALTEN!", .66),
     ("o7", "oma", "Da ist ein KIND drin!", 1.95),
-    ("m4", "mutter", "MIA!", 1.85),
+    ("m4", "mutter", "MIA!", 1.2),
     ("c1", "mia", "Mama?", 0.6),
     ("c2", "mia", "Du hast gesagt, du bist GLEICH wieder da.", 0.72),
     ("d2", "haken", "Die Frau hat gesagt, da ist KEINER drin!", .22),
     ("m5", "mutter", "WELCHE Frau?!", 0.62),
-    ("c3", "mia", "Die hat mir gewunken.", 0.35),
+    ("c3", "mia", "Die hat mir gewunken.", 0.75),
     ("p2", "opa", "Du hast sie GESEHEN?!", 2.45),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]
