@@ -28,6 +28,8 @@ const fam = X.family(), F = fam.userData; S.add(fam); F.nest.visible = F.rear.vi
 const shards = new T.Group(); S.add(shards); { const r = W.rnd(8); for (let i = 0; i < 64; i++) { const m = W.mesh(shards, new T.TetrahedronGeometry(.025 + r() * .05), M([0xe6f2ff, 0xffffff, 0xf4bd22, 0xcfe4ff][i % 4], {glow: .3}), 0, 0, 0, N); m.userData = {a: r() * 6.28, v: .5 + r() * 1.7, u: 1.0 + r() * 2.0, x: r(), s: r() * 9}; } }
 const pol = W.police(); S.add(pol); pol.position.set(-3.6, 0, -8.6); pol.rotation.y = -.5; const blue = new T.PointLight(0x3a6cff, 0, 16, 1); S.add(blue);
 const names = ['oma', 'opa', 'finn', 'mutter', 'mia', 'polizist'], [oma, opa, finn, mum, mia, cop] = names.map(make), all = [oma, opa, finn, mum, mia, cop]; S.add(...all);
+// no hard shadows on faces, clothes and cars; only the ground keeps them
+const clean = () => [...all, us, fam, bag, phone, note].forEach(g => g.traverse(m => { m.receiveShadow = false; }));
 const note = K.note(), pen = K.pen(), stick = K.stick(), phone = K.phone(), bag = X.bag(); S.add(note, pen, stick, bag); mum.userData.arms[1].hand.add(phone); phone.position.set(-.012, -.075, .03);
 const wiper = new T.Group(); F.out.add(wiper); W.rod(wiper, 0x15161c, [.74, 1.03, -1.065], [-.02, 1.105, -.94], .012, N); W.rod(wiper, 0x2b2e3a, [.62, 1.045, -1.06], [.02, 1.07, -.975], .009, N);
 // blue ink on the fingers of her right hand
@@ -90,7 +92,9 @@ function gather(t, o = {}) {
 const toLane = (x, z = 0) => { view.light = [4, 8, 6]; };      // camera looks to -z: light from the shop
 const wave = (t, go = 1) => { const f = Math.sin(t * 9) * go; return {hands: [[-.2, .06, -.2], [.3 - .06 * f, .66, -.18]], hdir: [null, [-.32 * f, 1, 0]], palm: [null, [0, 0, -1]], grip: [.6, .04]}; };
 const smoke = (t, a, x, z, dx = 0, dz = 1.4) => puffs.forEach((s, i) => { const l = t - a - (i >> 1) * .06; s.visible = l > 0; if (l > 0) { s.position.set(x + (i % 2 ? 1 : -1) * (.6 + .1 * Math.sin(i * 5)) + l * dx, .3 + l * .8, z + l * dz); s.scale.setScalar(.6 + l * 2); s.material.opacity = .5 * Math.exp(-l * 1.8); } });
+const fill = new T.DirectionalLight(0xfff0e4, .55); S.add(fill, fill.target); let cleaned = false;
 function light(t) {
+  if (!cleaned) { clean(); cleaned = true; } fill.position.copy(cam.position).add(V(0, .6, 0)); fill.target.position.copy(cam.position).add(cam.getWorldDirection(V()));
   cam.near = view.inside || view.macro ? .03 : .12; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); sky.position.set(cam.position.x, 0, cam.position.z); hemi.color.setHex(0xb0b2f4); hemi.groundColor.setHex(0x9a86a8); hemi.intensity = 1.12 + (view.inside ? .25 : 0); sun.color.setHex(0xffd0b0); sun.intensity = 1.3;
   { const g = cam.getWorldDirection(V()), h = V(g.z, 0, -g.x).normalize(), p = cam.position; rim.target.position.copy(p); rim.position.copy(p).addScaledVector(g, 6).addScaledVector(h, 5).add(V(0, 5, 0)); rim.intensity = 1.1; }
   const f = cam.getWorldDirection(V()), c = cam.position.clone().addScaledVector(f, view.inside ? 4 : view.near ? 3 : 9); c.y = 0; sun.target.position.copy(c); sun.position.copy(c).addScaledVector(V(...view.light), 6); const q = sun.shadow.camera, e = view.inside ? 10 : view.near ? 7 : 22; q.left = -e; q.right = e; q.top = e; q.bottom = -e; q.near = 5; q.far = 140; q.updateProjectionMatrix();
