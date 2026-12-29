@@ -349,8 +349,8 @@ def sound(s):
     s.put("screech", GRAB + .12, .45)
     hit = np.zeros_like(o)
     crash(hit, TEAR)
-    o += hit * .5                                                      # full force makes the AAC encoder overshoot
-    s.put("boom", TEAR + .05, .7)
+    o += hit * .33                                                     # full force makes the AAC encoder overshoot
+    s.put("boom", TEAR + .06, .55)
     scrape(o, TEAR, TEAR + .3, .08)
     s.put("screech", TEAR + .3, .5)
     s.put("whoosh", TEAR + .5, .6)
