@@ -336,8 +336,10 @@ def sound(s):
     motor(o, 0, TIP, .035, 62, 62)
     for q in np.arange(.1, TIP - .1, .62):
         heart(o, q, .42)
-    s.put("boom", TIP + .3, 1.)
-    crash(o, TIP + .3)
+    s.put("boom", TIP + .34, .6)
+    blow = np.zeros_like(o)
+    crash(blow, TIP + .3)
+    o += blow * .33
     horn(o, TIP + .3, .62, 392, .05)                                   # his head lies on the horn for a moment
     race(o, DRIFT, KNOPF)
     motor(o, DRIFT, GAS, .035, 62, 66)
