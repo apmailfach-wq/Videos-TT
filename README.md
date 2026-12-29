@@ -88,6 +88,7 @@ Globus an, nahtlose Schleife. 1080×1920, 30 fps. Anfang (3 s) und Ende (5 s) si
 |---|---|
 | `globus-niederlande.mp4` | Böllerverbot in den Niederlanden: seit 1.8.2026 F2/F3-Feuerwerk für Privatleute verboten, F1 (z. B. Wunderkerzen) bleibt erlaubt; Gemeinden können Vereinen Ausnahmen genehmigen |
 | `globus-news-2026-12-29.mp4` | News vom 29.12.2026 (ca. 50 s, mit Sprecher): Kuba, Finnland, Deutschland; Frage: Bringt der Spritpreisdeckel was? |
+| `globus-news-2026-12-29-18uhr.mp4` | News um 18 Uhr, 29.12.2026 (ca. 52 s, mit Sprecher, echte Fotos): New York/UN, Ukraine, Spanien, Niederlande; Frage: Böllerst du dieses Jahr? |
 
 **Neue Folge:** `src/globus/folgen/niederlande.json` kopieren und anpassen:
 
@@ -101,7 +102,12 @@ Globus an, nahtlose Schleife. 1080×1920, 30 fps. Anfang (3 s) und Ende (5 s) si
 cd src/globus && npm install
 node render.mjs niederlande               # -> ../../globus-niederlande.mp4 (braucht ffmpeg, Playwright, numpy)
 node render.mjs niederlande bild 0 1.6 11 # Standbilder -> build/
+SCHNELL=1 node render.mjs <folge> globus  # wenn es eilt: Globus-Bilder vorab, in halber Rechenzeit ...
+SCHNELL=1 node render.mjs <folge> weiter  # ... danach nur noch Fotos ergänzen und Video schreiben
 ```
+
+**Echte Fotos** (Vorlage: `folgen/news-2026-12-29-18uhr.json`): je Foto `datei`, `nachweis` (steht klein im Bild), `satz`/`nach` (wann es kommt),
+`x`/`y` (Bildausschnitt 0–1). `datum: ["29.12.2026", "Stand 17:30 Uhr"]` blendet das Datum dauerhaft ein.
 
 **Mehrere Länder + Sprecher** (Vorlage: `folgen/news-2026-12-29.json`): `stationen` enthält je Land `fokus`, `mitte` und die
 Satznummern `saetze: [erster, letzter]`; `sprecher.saetze` sind Start/Ende jedes Satzes in der Tonaufnahme (Sekunden).

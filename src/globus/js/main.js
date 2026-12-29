@@ -25,14 +25,14 @@ window.bereit = async (folge, basis) => {
   const c = document.getElementById('aus'); c.width = W; c.height = H; ctx = c.getContext('2d', { willReadFrequently: true });
   klein = document.createElement('canvas'); klein.width = W / 4; klein.height = H / 4;
   renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setSize(...(F.schnell ? [720, 1280] : [W, H]), false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 100);
   env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   stube = new THREE.Scene(); stube.background = new THREE.Color('#140c07'); stube.environment = env; stube.environmentIntensity = 0.45;
   G = await baueGlobus(P.stationen, basis); S = baueStube(); hand = omaHand(); stube.add(G.ganz, S.s, hand);
   mitten = await Promise.all(P.stationen.map(async ({ mitte: x }) => x.szene ? SZENEN[x.szene].baueSzene(env)
-    : { bilder: await Promise.all(x.fotos.map(async (p) => { const i = new Image(); i.src = '/' + p; await i.decode(); return i; })) }));
+    : { bilder: await Promise.all((F.ohneFotos ? [] : x.fotos).map(async (p) => { const i = new Image(); i.src = '/' + (p.datei || p); await i.decode(); i.info = p; return i; })) }));
   // Drehwinkel je Station, fortlaufend; das Ende trifft genau den Startwinkel -> nahtlose Schleife
   winkel = [G.laender[0].thetaStop];
   for (let i = 1; i < G.laender.length; i++) {
@@ -130,13 +130,28 @@ function stubeBild(t) {
 }
 
 // ---------- 2D: Fotos, Schrift, Farbe ----------
-function fotoBild(m, bilder, M) {
-  const n = bilder.length, d = M / n, zeig = (i, a) => {
-    const b = bilder[i], q = kl((m - i * d) / d), s = Math.max(W / b.width, H / b.height) * (1.05 + 0.13 * (i % 2 ? 1 - q : q));
-    ctx.globalAlpha = a; ctx.drawImage(b, W / 2 - (b.width * s) / 2, H / 2 - (b.height * s) / 2, b.width * s, b.height * s); ctx.globalAlpha = 1;
+function fotoBild(m, bilder, M, marken) {
+  // Fotos wechseln gleichmäßig oder am angegebenen Satz ("satz"); "x": 0..1 = Bildausschnitt waagerecht
+  const n = bilder.length, ab = bilder.map((b, i) => i && b.info.satz != null ? marken[b.info.satz] + (b.info.nach || 0) : (i * M) / n), zeig = (i, a) => {
+    const b = bilder[i], q = kl((m - ab[i]) / ((ab[i + 1] ?? M) - ab[i] + 0.2)), s = Math.max(W / b.width, H / b.height) * (1.04 + 0.12 * (i % 2 ? 1 - q : q));
+    const bw = b.width * s, bh = b.height * s, fx = kl((b.info.x ?? 0.5) + (bw > W * 1.3 ? (q - 0.5) * 0.12 * (i % 2 ? -1 : 1) : 0));
+    ctx.globalAlpha = a; ctx.drawImage(b, (W - bw) * fx, (H - bh) * (b.info.y ?? 0.5), bw, bh); ctx.globalAlpha = 1;
   };
-  const i = Math.min(n - 1, Math.floor(m / d)); zeig(i, 1);
-  const u = m - i * d; if (i > 0 && u < 0.2) { zeig(i - 1, 1); zeig(i, u / 0.2); }
+  let i = 0; while (i + 1 < n && m >= ab[i + 1]) i++; zeig(i, 1);
+  const g = ctx.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, 'rgba(10,5,2,.62)'); g.addColorStop(1, 'rgba(10,5,2,0)');
+  const u = m - ab[i]; if (i > 0 && u < 0.2) { zeig(i - 1, 1); zeig(i, u / 0.2); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 900); return bilder[i].info;
+}
+/** Datum als Kalenderblatt-Schild, das ganze Video über an derselben Stelle */
+function datum() {
+  const [a, b] = F.datum; ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '40px Unbounded'; const w1 = ctx.measureText(a).width; ctx.font = '30px UnboundedB'; const w2 = ctx.measureText(b).width, w = w1 + w2 + 84, x = (W - w) / 2, y = 128;
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 18; ctx.fillStyle = '#fbf3e2'; ctx.beginPath(); ctx.roundRect(x, y, w, 70, 16); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#23150b'; ctx.font = '40px Unbounded'; ctx.fillText(a, x + 28, y + 37); ctx.font = '30px UnboundedB'; ctx.fillStyle = '#7a5a38'; ctx.fillText(b, x + 56 + w1, y + 37); ctx.restore();
+}
+function nachweis(info) {
+  if (!info?.nachweis) return; ctx.save(); ctx.font = '25px UnboundedB'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; const w = ctx.measureText(info.nachweis).width;
+  ctx.fillStyle = 'rgba(12,7,3,.62)'; ctx.beginPath(); ctx.roundRect(40, 1440, w + 40, 48, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(info.nachweis, 60, 1465); ctx.restore();
 }
 function zeile(txt, x, y, px, o = {}) {
   ctx.save(); ctx.translate(x, y); ctx.scale(o.s ?? 1, o.s ?? 1); ctx.globalAlpha = kl(o.a ?? 1);
@@ -162,16 +177,16 @@ function schlagzeile(a, dy = 0) {
 function einzelbild(t) {
   const e = t - P.e0, si = P.stationen.findIndex((s) => t >= s.start && t < s.ende), st = P.stationen[si], dort = si >= 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
-  let zoom = 0;
+  let zoom = 0, foto = null;
   if (dort) {
     const m = t - st.start, M = st.dauer, x = mitten[si];
-    if (x.bilder) fotoBild(m, x.bilder, M);
-    else { const sz = x.aktualisiere(m, cam, M, st.marken) || x.scene; renderer.render(sz, cam); ctx.drawImage(renderer.domElement, 0, 0); zoom = 0.13 * Math.max(0, 1 - m / 0.5) - 0.13 * kl((m - M + 0.4) / 0.4); }
+    if (x.bilder) foto = fotoBild(m, x.bilder, M, st.marken);
+    else { const sz = x.aktualisiere(m, cam, M, st.marken) || x.scene; renderer.render(sz, cam); ctx.drawImage(renderer.domElement, 0, 0, W, H); zoom = 0.13 * Math.max(0, 1 - m / 0.5) - 0.13 * kl((m - M + 0.4) / 0.4); }
   } else {
     // Bewegungsunschärfe, solange der Globus schnell dreht
-    const n = Math.abs(theta(t + 0.018) - theta(t)) > 0.012 ? 5 : 1;
+    const n = Math.abs(theta(t + 0.018) - theta(t)) > 0.012 ? (F.schnell ? 2 : 4) : 1;
     const stopp = P.stationen.some((s) => t < s.tack && t + 0.02 > s.tack);
-    for (let i = 0; i < n; i++) { zoom = stubeBild(t + ((i / n) * 0.55) / 30 - (stopp ? 0.02 : 0)); ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(renderer.domElement, 0, 0); }
+    for (let i = 0; i < n; i++) { zoom = stubeBild(t + ((i / n) * 0.55) / 30 - (stopp ? 0.02 : 0)); ctx.globalAlpha = 1 / (i + 1); ctx.drawImage(renderer.domElement, 0, 0, W, H); }
     ctx.globalAlpha = 1;
   }
   if (Math.abs(zoom) > 0.004) { // Tempo-Unschärfe beim Sturzflug
@@ -181,17 +196,18 @@ function einzelbild(t) {
   }
   // weiches Leuchten
   klein.width = W / 4; klein.height = H / 4; const kg = klein.getContext('2d'); kg.filter = 'brightness(.95) contrast(1.9) blur(9px)'; kg.drawImage(ctx.canvas, 0, 0, W / 4, H / 4); kg.filter = 'none';
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = dort ? 0.38 : 0.2; ctx.drawImage(klein, 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = foto ? 0.05 : dort ? 0.38 : 0.2; ctx.drawImage(klein, 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // roter Übergang Land <-> Szene
   const rotA = Math.max(...P.stationen.flatMap((s) => [[s.start, 0.3], [s.ende, 0.22]]).map(([z, w]) => t < z ? glatt((t - z + 0.16) / 0.14) : 1 - (t - z) / w));
   if (rotA > 0) { ctx.fillStyle = `rgba(226,18,28,${kl(rotA)})`; ctx.fillRect(0, 0, W, H); }
   const vg = ctx.createRadialGradient(W / 2, H * 0.48, H * 0.28, W / 2, H * 0.48, H * 0.66); vg.addColorStop(0, 'rgba(10,4,0,0)'); vg.addColorStop(1, 'rgba(10,4,0,.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
   // Schrift
+  nachweis(foto); if (F.datum) datum();
   schlagzeile(t < 3 ? 1 - glatt((t - 2.5) / 0.12) : 0);
   for (const stn of P.stationen) for (const x of stn.texte) { const m = t - stn.start; if (m < x.von || m >= x.bis) continue;
     const px = passe(x.zeilen, 112, 900), s = plopp((m - x.von) / 0.22);
-    x.zeilen.forEach((z, i) => zeile(z, W / 2, 370 + (i - (x.zeilen.length - 1) / 2) * px * 1.28 * s, px, { s, a: Math.min((m - x.von) / 0.08, (x.bis - m) / 0.12) }));
+    x.zeilen.forEach((z, i) => zeile(z, W / 2, (x.y || 370) + (i - (x.zeilen.length - 1) / 2) * px * 1.28 * s, px, { s, a: Math.min((m - x.von) / 0.08, (x.bis - m) / 0.12) }));
   }
   if (e > P.frage - 0.1) {
     const aus = 1 - glatt((e - P.schubs - 0.5) / 0.25), px = passe(F.frage, 104, 900), s = plopp((e - P.frage) / 0.25);

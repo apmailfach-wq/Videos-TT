@@ -15,7 +15,7 @@ export function zeitplan(folge) {
       dauer = bei + S[b][1] - S[a][0] - start + 0.45;
     }
     const texte = s.mitte.texte.map((t, k, alle) => t.satz == null ? t : ({
-      zeilen: t.zeilen, von: t.satz === 0 ? (i ? -LANDUNG + 0.1 : 0.3) : marken[t.satz] + (t.nach || 0),
+      zeilen: t.zeilen, y: t.y, von: t.satz === 0 ? (i ? -LANDUNG + 0.1 : 0.3) : marken[t.satz] + (t.nach || 0),
       bis: alle[k + 1] ? marken[alle[k + 1].satz] + (alle[k + 1].nach || 0) - 0.03 : dauer - 0.2 }));
     const r = { ...s, i, tack, start, dauer, ende: start + dauer, marken, texte };
     tack = r.ende + SPRUNG; return r;

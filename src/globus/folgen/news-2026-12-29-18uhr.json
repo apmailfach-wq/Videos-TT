@@ -1,0 +1,351 @@
+{
+ "schlagzeile": [
+  "NEWS UM",
+  "18 UHR"
+ ],
+ "datum": [
+  "29.12.2026",
+  "Stand 17:30 Uhr"
+ ],
+ "frage": [
+  "Böllerst du",
+  "dieses Jahr?"
+ ],
+ "sprecher": {
+  "datei": "stimmen/news-2026-12-29-18uhr.mp3",
+  "saetze": [
+   [
+    0,
+    2.1
+   ],
+   [
+    2.24,
+    3.18
+   ],
+   [
+    3.3,
+    7.25
+   ],
+   [
+    7.5,
+    12.14
+   ],
+   [
+    12.18,
+    14.22
+   ],
+   [
+    14.42,
+    15.42
+   ],
+   [
+    15.54,
+    18.93
+   ],
+   [
+    18.98,
+    22.06
+   ],
+   [
+    22.24,
+    23.14
+   ],
+   [
+    23.22,
+    26.42
+   ],
+   [
+    26.58,
+    28.98
+   ],
+   [
+    29.36,
+    30.34
+   ],
+   [
+    30.42,
+    32.88
+   ],
+   [
+    32.98,
+    36.3
+   ],
+   [
+    36.42,
+    37.9
+   ],
+   [
+    38.02,
+    39.1
+   ],
+   [
+    39.3,
+    40.68
+   ],
+   [
+    40.7,
+    41.28
+   ]
+  ],
+  "anfang": 0,
+  "ende": [
+   14,
+   17
+  ],
+  "ja": 15,
+  "nein": 16
+ },
+ "stationen": [
+  {
+   "land": "US",
+   "fokus": [
+    -75.3,
+    42.6
+   ],
+   "vergroesserung": 1,
+   "saetze": [
+    1,
+    4
+   ],
+   "mitte": {
+    "fotos": [
+     {
+      "datei": "src/globus/fotos/2026-12-29/un1.jpg",
+      "x": 0.8,
+      "y": 0.5,
+      "nachweis": "Archivfoto: LPulecio-WMF, CC BY 4.0"
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/un2.jpg",
+      "satz": 1,
+      "x": 0.5,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Wikiweeki, CC BY 4.0",
+      "nach": 1.3
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/un3b.jpg",
+      "satz": 2,
+      "x": 0.79,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Xuthoria, CC BY-SA 4.0"
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/un4.jpg",
+      "satz": 3,
+      "x": 0.5,
+      "y": 0.5,
+      "nachweis": "Archivfoto: MusikAnimal, CC BY-SA 4.0"
+     }
+    ],
+    "texte": [
+     {
+      "satz": 0,
+      "nach": 0,
+      "zeilen": [
+       "New York"
+      ]
+     },
+     {
+      "satz": 1,
+      "nach": 0.3,
+      "zeilen": [
+       "UN berät",
+       "über Kuba"
+      ]
+     },
+     {
+      "satz": 2,
+      "nach": 0,
+      "zeilen": [
+       "Guterres: Völkerrecht",
+       "verletzt"
+      ],
+      "y": 1200
+     },
+     {
+      "satz": 3,
+      "nach": 0,
+      "zeilen": [
+       "Noch kein",
+       "Ergebnis"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "land": "UA",
+   "fokus": [
+    31.2,
+    49.3
+   ],
+   "vergroesserung": 1.3,
+   "saetze": [
+    5,
+    7
+   ],
+   "mitte": {
+    "fotos": [
+     {
+      "datei": "src/globus/fotos/2026-12-29/ua1.jpg",
+      "x": 0.5,
+      "y": 0.5,
+      "nachweis": "Archivfoto: jafsegal / Flickr, CC BY 2.0"
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/ua2.jpg",
+      "satz": 2,
+      "x": 0.35,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Jorge Franganillo, CC BY 2.0"
+     }
+    ],
+    "texte": [
+     {
+      "satz": 0,
+      "nach": 0,
+      "zeilen": [
+       "Ukraine"
+      ]
+     },
+     {
+      "satz": 1,
+      "nach": 0.4,
+      "zeilen": [
+       "Neuer",
+       "Gefangenenaustausch"
+      ]
+     },
+     {
+      "satz": 2,
+      "nach": 0,
+      "zeilen": [
+       "Geplant: je 700",
+       "ab morgen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "land": "ES",
+   "fokus": [
+    -3.7,
+    40.3
+   ],
+   "vergroesserung": 1.4,
+   "saetze": [
+    8,
+    10
+   ],
+   "mitte": {
+    "fotos": [
+     {
+      "datei": "src/globus/fotos/2026-12-29/es1.jpg",
+      "x": 0.5,
+      "y": 0.5,
+      "nachweis": "Archivfoto: kikeland68, CC BY 2.0"
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/es2.jpg",
+      "satz": 1,
+      "x": 0.5,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Partido Popular, CC0",
+      "nach": 0.9
+     }
+    ],
+    "texte": [
+     {
+      "satz": 0,
+      "nach": 0,
+      "zeilen": [
+       "Spanien"
+      ]
+     },
+     {
+      "satz": 1,
+      "nach": 0.95,
+      "zeilen": [
+       "Feijóo kann",
+       "regieren"
+      ],
+      "y": 1230
+     },
+     {
+      "satz": 2,
+      "nach": 0,
+      "zeilen": [
+       "Vox will ihn",
+       "unterstützen"
+      ],
+      "y": 1230
+     }
+    ]
+   }
+  },
+  {
+   "land": "NL",
+   "fokus": [
+    5.6,
+    52.25
+   ],
+   "vergroesserung": 2.6,
+   "saetze": [
+    11,
+    13
+   ],
+   "mitte": {
+    "fotos": [
+     {
+      "datei": "src/globus/fotos/2026-12-29/nl1.jpg",
+      "x": 0.62,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Vletter, CC BY-SA 2.0"
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/nl2.jpg",
+      "satz": 1,
+      "x": 0.45,
+      "y": 0.5,
+      "nachweis": "Archivfoto: Frans Berkelaar, CC BY-SA 2.0",
+      "nach": 0.8
+     },
+     {
+      "datei": "src/globus/fotos/2026-12-29/nl3.jpg",
+      "satz": 2,
+      "x": 0.45,
+      "y": 0.5,
+      "nachweis": "Symbolfoto: Salva Martinez, CC BY 2.0"
+     }
+    ],
+    "texte": [
+     {
+      "satz": 0,
+      "nach": 0,
+      "zeilen": [
+       "Niederlande"
+      ]
+     },
+     {
+      "satz": 1,
+      "nach": 0.3,
+      "zeilen": [
+       "Polizei stoppt",
+       "Böller"
+      ]
+     },
+     {
+      "satz": 2,
+      "nach": 0,
+      "zeilen": [
+       "Über 600 Kilo",
+       "in Groningen"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

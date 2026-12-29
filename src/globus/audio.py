@@ -95,7 +95,7 @@ def szene_ton(s, dazu):
         p = zeit(1.3); dazu(sum(a * np.sin(2 * np.pi * f * p) * np.exp(-p * k) for f, a, k in [(520, 1, 5), (1240, .7, 6), (2210, .5, 8), (3380, .3, 11)]) * np.minimum(1, p * 900), t0 + mk[3] + .9, .22)
     else:
         for i in range(1, len(s['mitte'].get('fotos', []))):
-            dazu(tack(), s['start'] + i * s['dauer'] / len(s['mitte']['fotos']), .35)
+            dazu(tack(), s['start'] + (mk[f['satz']] + f.get('nach', 0) if isinstance(f := s['mitte']['fotos'][i], dict) and 'satz' in f else i * D / len(s['mitte']['fotos'])), .22)
 
 
 def main(name):
