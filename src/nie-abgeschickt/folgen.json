@@ -1,0 +1,17 @@
+{
+ "papa": {"ton":"traurig","name":"Papa","status":"zuletzt online am 14. März 2023","uhr":"23:17","farbe":["#3f6fb5","#2c5390"],"bild":"regen",
+  "hook":["Papa antwortet seit drei Jahren nicht.","Sie schreibt ihm trotzdem."],
+  "alt":[{"datum":"14. März 2023"},{"von":1,"text":"Fahr vorsichtig. Und schreib mir, wenn du gut angekommen bist.","uhr":"08:12"}],
+  "akte":[["p",0.7],["t","Hey Papa."],["p",0.5],["t"," Heute hab ich die Schlüssel bekommen."],["p",0.6],["t"," Meine erste eigene Wohnung."],["p",0.9],["t"," Dein Werkzeugkasten steht im Flur."],["p",0.8],["t"," Du fehlst."],["p",1.8],["still",1],["d",-1],["p",1.0],["t","Bin gut angekommen.",0.1],["still",0],["glanz"],["p",2.6],["d",-1,0.085],["p",0.7]],
+  "frage":"Wem würdest du heute noch schreiben?"},
+ "jonas": {"ton":"liebe","name":"Jonas","status":"online","uhr":"22:43","farbe":["#b0506f","#8a3a57"],"bild":"lichter",
+  "hook":["Morgen heiratet er.","Sie ist nur die beste Freundin."],
+  "alt":[{"datum":"Heute"},{"von":1,"text":"Du kommst doch morgen, oder? Ohne meine beste Freundin heirate ich nicht 😄","uhr":"22:41"}],
+  "akte":[["p",0.8],["t","Klar komm ich."],["p",0.7],["d",-1],["p",0.5],["t","Weißt du noch, damals am Bahnhof?"],["p",0.6],["t"," Ich wollte dir da was sagen."],["p",0.8],["t"," Dann kam dein Zug."],["p",1.4],["d",-1],["still",1],["p",0.7],["t","Ich liebe dich.",0.11],["p",2.2],["d",-1,0.09],["p",0.7],["still",0],["t","Klar! Ich freu mich so für euch 🥳"],["p",0.5],["s"],["p",0.7],["dots",1.3],["in","Was wäre ich nur ohne dich ❤️"],["p",2.3]],
+  "frage":"Was hast du nie gesagt?"},
+ "chef": {"ton":"lustig","name":"Herr Krause (Chef)","status":"online","uhr":"22:59","farbe":["#2f8a6b","#206650"],"bild":"nacht",
+  "hook":["Der Chef schreibt um 23 Uhr.","Das wollte er antworten:"],
+  "alt":[{"datum":"Heute"},{"von":1,"text":"Kurze Frage: Können Sie morgen schon um 6 Uhr da sein?","uhr":"22:58"}],
+  "akte":[["p",0.7],["t","Nein."],["p",0.8],["d",-1],["p",0.35],["t","Herr Krause, um 6 Uhr bin ich noch eine Bettdecke."],["p",1.4],["d",-1],["p",0.35],["t","Um 6 Uhr ist nicht mal der Kaffee motiviert."],["p",1.3],["d",-1],["p",0.3],["still",1],["t","ICH KÜNDIGE!!!"],["p",1.2],["d",-1,0.05],["p",0.6],["still",0],["t","Sehr gerne! 😊"],["p",0.4],["s"],["p",0.6],["dots",1.2],["still",1],["in","Oh, falsche Nummer. Das war für Herrn Müller."],["p",1.7],["dots",1.0],["still",0],["in","Aber super, dann bis um 6! 👍"],["p",2.4]],
+  "frage":"Was würdest du deinem Chef gern schreiben?"}
+}

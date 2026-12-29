@@ -154,3 +154,9 @@ Tests real photos on the video wall (`foto()` in `src/news/probe-fotos/scenes.js
 (link its globe frames first: `ln -s ../ep-2026-12-29/globus build/probe-fotos/globus`; music `NEWS_BPM=121 … calm:4 drop:9 end:2`).
 Photos, all public domain: Havana (highsm 06059, 06110) and fortune teller machine (highsm 31010) by Carol M. Highsmith, Library of Congress;
 bell pepper (D255-19, Steve Ausmus) and potatoes (K9152-1, Scott Bauer), USDA Agricultural Research Service.
+
+## Second channel: "Nie abgeschickt" (`nie-abgeschickt-*.mp4`, 30 fps, 26 to 30 s)
+Messages someone types and never sends. Source: `src/nie-abgeschickt/`. Stories live in `folgen.json` (hook, old messages, `akte`:
+`p` pause, `t` type, `d` delete, `s` send, `dots`, `in` reply, `still` music off/on), `plan.cjs` turns them into a timeline for picture (`engine.js`) and sound (`audio.py`).
+Backgrounds: `regen`, `lichter`, `nacht`. All sound is synthesised, stories are fictional, font Instrument Serif (OFL).
+Build: `cd src/nie-abgeschickt && node render.cjs papa` (stills: `node render.cjs papa bild 0 5 ende`) -> `build/na/`.
