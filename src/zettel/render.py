@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CRASH, FACE, INSIDE, WRITE, HEART, PUT, LEAVE, WASH, CAR, HAND, GETS, TURN, TILL, FAST, STOP, REDIN, THREE, EXIT, GO, RUN, NO, TOO, AGAINPEN, WHO, SPIN, SEES, TAKE, FURY, CALL, BACK, NUM, COP, FLUCHT, STUN, BRAVE, GUILT, KID, WAVES, AGAIN, SINK = (MK[k] for k in "CRASH FACE INSIDE WRITE HEART PUT LEAVE INK CAR HAND GETS TURN TILL FAST RED REDIN THREE EXIT GO RUN NO TOO AGAINPEN WHO SPIN SEES TAKE FURY CALL BACK NUM COP FLUCHT STUN BRAVE GUILT KID WAVES AGAIN SINK".split())
+CRASH, FACE, INSIDE, WRITE, HEART, PUT, LEAVE, WASH, CAR, GETS, TURN, TILL, FAST, STOP, REDIN, THREE, EXIT, GO, RUN, NO, TOO, AGAINPEN, WHO, SPIN, SEES, TAKE, FURY, CALL, BACK, NUM, COP, FLUCHT, STUN, BRAVE, GUILT, KID, WAVES, AGAIN, SINK = (MK[k] for k in "CRASH FACE INSIDE WRITE HEART PUT LEAVE INK CAR GETS TURN TILL FAST RED REDIN THREE EXIT GO RUN NO TOO AGAINPEN WHO SPIN SEES TAKE FURY CALL BACK NUM COP FLUCHT STUN BRAVE GUILT KID WAVES AGAIN SINK".split())
 DIGITS = MK["DIGITS"]
 RANK = [4, 9, 6, 1, 7, 2, 10, 3, 8, 0, 5]                              # same order as in markt.js: turn of every digit
 
@@ -127,7 +127,7 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
-PUNCH = [("o1", "PLATZ"), ("o2", "ZETTEL"), ("f1", "BLAU"), ("o4", "REGEN"), ("o5", "UM"), ("q1", "SCHNELLER"), ("r1", "ROT"), ("q2", "NEIN"), ("n1", "SIE"), ("m1", "HERZ"), ("m3", "POLIZEI"), ("o6", "NUMMER"), ("c1", "NICHT"), ("c2", "FAHRERFLUCHT"), ("k2", "WINKT"), ("m4", "WIEDER")]
+PUNCH = [("o1", "PLATZ"), ("o2", "ZETTEL"), ("o4", "REGEN"), ("o5", "UM"), ("q1", "SCHNELLER"), ("r1", "ROT"), ("q2", "NEIN"), ("n1", "SIE"), ("m1", "HERZ"), ("m3", "POLIZEI"), ("o6", "NUMMER"), ("c1", "NICHT"), ("c2", "FAHRERFLUCHT"), ("k2", "WINKT"), ("m4", "WIEDER")]
 FLASH = [(CRASH, .8)]
 
 
@@ -334,13 +334,15 @@ def sound(s):
         add(o, q, np.sin(2 * np.pi * (f * x - f * .7 * x * x)) * np.exp(-x / .09) * .16)
         drop(o, q, .3, 800)
     motor(o, CAR, TURN, .05, 60, 78)
-    bang(s, w("f1", "BLAU") - .02, .6)
+    for q in np.arange(CAR + .42, TURN, .5):                           # the wiper
+        s.put("whoosh", q, .3)
+        thump(o, q + .46, .18)
     bang(s, w("o4", "REGEN") - .02, 1.)
     s.put("screech", TURN, .8)
     s.put("whoosh", TURN - .05, .7)
     s.put("whoosh", TILL - .08, .4)
     beep(o, TILL + .42)
-    motor(o, FAST, STOP + .3, .09, 80, 125)
+    motor(o, FAST, STOP + .3, .05, 80, 125)
     bang(s, w("q1", "SCHNELLER") - .02, .7)
     s.put("screech", STOP + .02, .75)
     bang(s, w("r1", "ROT") - .02, .9)
