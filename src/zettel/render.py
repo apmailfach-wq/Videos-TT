@@ -260,11 +260,11 @@ def sound(s):
     ring(o, WASH, HER - WASH)                                            # music off: only the rain and her number
     r = np.random.default_rng(6)
     for t in np.arange(WASH + .25, HER, .17):
-        drop(o, t + r.uniform(0, .08), r.uniform(.12, .3), r.uniform(600, 1300))
+        drop(o, t + r.uniform(0, .08), r.uniform(.03, .08), r.uniform(600, 1300))
     for t in np.arange(WASH + .5, HER - .3, .8):
         thump(o, t, .3)
         thump(o, t + .2, .2)
-    s.rise(HER, .7, .5)
+    s.rise(HER, .7, .25)
     s.put("boom", HER, .7)
     for i in range(3):
         thump(o, HER + .1 + i * .2, .22)
