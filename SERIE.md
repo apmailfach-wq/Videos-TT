@@ -371,3 +371,4 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 **Wortzeiten prüfen:** ElevenLabs gibt bei geflüsterten Aufnahmen manchmal falsche Wortzeiten an (Folge 6, Radfahrer: „Grün. Ich hatte“). Vor dem Rendern jeden geschnittenen Satz mit Whisper abhören lassen.
 
 **Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 880 (505 zwei abgelehnte Fassungen, 336 die dritte, 41 Omas Satz), Folge 7 rund 750, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
+- Folge 7, v10: Opas Auto hat von außen einen echten Innenraum (`hollow()` in `src/haken/props.js`). Oma sitzt am offenen Fenster, Arm auf der Tür, und winkt neben dem Gesicht; Kopf und Körper bleiben im Auto.

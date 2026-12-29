@@ -44,6 +44,18 @@ export function tow() {      // front = -z, the platform's top is BED high
   u.cab = new T.Group(); u.cab.position.set(0, .82, -2.85); g.add(u.cab); u.inn = W.cabin(WH, OR, true); u.cab.add(u.inn); u.inn.userData.panel.forEach(p => p.visible = false); u.inn.userData.charm.visible = false; noMirror(u.inn); return g;
 }
 const noMirror = c => c.children.filter(m => m.isMesh && Math.abs(m.position.x) < .01 && m.position.z < -.33 && m.position.z > -.39 && m.position.y > 1.34 && m.position.y < 1.48).forEach(m => c.remove(m));
+// Opa's car from outside with a real cabin: side walls, seats, panes; the passenger's window is wound down
+export function hollow(out, color) {
+  const DI = 0x1d1f28; out.children.slice(0, 2).forEach(m => out.remove(m)); const top = [[1.95, .88, 2.1, .72], [2.12, .25]], back = [[-2.12, .35], [-2.15, .95, -2.0, .98]], slab = (p, w, x) => mesh(out, side(p, w, 0, .02), color, x, 0, 0);
+  for (const s of [-1, 1]) { slab([...back, [.95, .98], ...top, [-2.12, .25]], .12, s * .83); box(out, DI, s * .755, .97, .1, .05, .05, 2.2, .02, N); }
+  slab([...back, [-1.5, .98], [-1.5, .25], [-2.12, .25]], 1.6, 0); slab([[1.02, .25], [1.02, .98], ...top], 1.6, 0);
+  box(out, 0x2b2e3a, 0, .32, .2, 1.6, .1, 2.6, .02, N); box(out, DI, 0, .86, -.92, 1.52, .22, .3, .06, N); box(out, DI, 0, .5, 1.0, 1.5, .18, .66, .05, N); box(out, DI, 0, .82, 1.36, 1.5, .62, .14, .05, N); for (const s of [-1, 1]) { box(out, DI, s * .38, .84, .36, .46, .8, .13, .05, N); box(out, DI, s * .38, 1.3, .38, .24, .16, .09, .04, N); }
+  box(out, 0x3a3f52, 0, 1.445, .45, 1.24, .03, 1.5, .01, N);
+  const gm = new T.MeshBasicMaterial({color: 0x10182a, transparent: true, opacity: .32, depthWrite: false, side: T.DoubleSide}), pane = (...q) => { const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap(i => q[i]), 3)); const m = new T.Mesh(e, gm); m.renderOrder = 2; out.add(m); };
+  pane([-.8, .98, -1.08], [.8, .98, -1.08], [.66, 1.46, -.28], [-.66, 1.46, -.28]); pane([-.8, .98, 1.72], [.8, .98, 1.72], [.66, 1.46, 1.35], [-.66, 1.46, 1.35]); pane([-.82, .98, -1.05], [-.82, .98, 1.7], [-.68, 1.46, 1.35], [-.68, 1.46, -.28]); pane([.82, .98, .0], [.82, .98, 1.7], [.68, 1.46, 1.35], [.68, 1.46, .1]);
+  for (const s of [-1, 1]) { rod(out, color, [s * .82, .98, -1.07], [s * .68, 1.48, -.28], .035, N); rod(out, color, [s * .82, .98, 1.74], [s * .66, 1.48, 1.38], .05, N); }
+  return out;
+}
 export function family() {      // Mutter's yellow car, same origin as car(); right rear door on a hinge
   const g = new T.Group(), u = g.userData, out = u.out = W.car(YEL, 0, 'MI A 55'); g.add(out); out.userData.lamps.forEach(l => l.visible = false); const DI = 0x1d1f28;
   // hollow body: the solid block and its glass are replaced by side walls (the right one with a door opening), front, tail, floor, benches and panes

@@ -129,6 +129,8 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 - Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `abschlepper`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
+- Lippen: Oma, Mutter und Mia haben echte Ober- und Unterlippen (`LIPS` in `mimik.js`), keinen Strich.
+- Pupille `dil`: .92 nah, 1.38 Blick in die Ferne, 1.48 kurz vor dem Weinen (der farbige Ring bleibt sichtbar). Scham: `blush` 0 bis 1.
 - Ruhiger, ernster Mund: `calm: 1`. Tränen: `cry` 0 bis 1.
 - `V.TEMPO = 1.2` in `voices.py`. Tiefere Stimme vom Fahrer: siehe `src/platz/voices.py`.
 - Nach jeder Änderung an einer Figur das Bild neu machen und ansehen: `THREE_DIR=… node src/serie/figuren-bild.mjs figuren.png`
