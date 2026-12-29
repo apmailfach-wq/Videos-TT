@@ -1,0 +1,6 @@
+// profile picture: node logo.cjs -> brand/nie-abgeschickt-profil.png
+const{chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1080}});
+await p.setContent(`<body style="margin:0"><svg width="1080" height="1080" viewBox="0 0 1080 1080"><defs><radialGradient id="g" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#2c4a86"/><stop offset=".6" stop-color="#14233f"/><stop offset="1" stop-color="#0a1122"/></radialGradient><filter id="f"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="1080" height="1080" fill="url(#g)"/>
+<g filter="url(#f)" opacity=".42"><circle cx="210" cy="260" r="105" fill="#ffb45e"/><circle cx="880" cy="250" r="130" fill="#ff8a6a"/><circle cx="850" cy="850" r="100" fill="#7fb0ff"/><circle cx="215" cy="845" r="75" fill="#ff9fae"/></g>
+<g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><rect x="245" y="300" width="590" height="400" rx="130" stroke-dasharray="74 70"/><path d="M400 712 L362 812 L500 712"/></g><rect x="522" y="410" width="36" height="180" rx="14" fill="#8fb6ff"/></svg>`);
+await p.screenshot({path:path.join(__dirname,'../../brand/nie-abgeschickt-profil.png')});await b.close()})();
