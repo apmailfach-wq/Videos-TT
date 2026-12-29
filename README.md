@@ -158,5 +158,5 @@ bell pepper (D255-19, Steve Ausmus) and potatoes (K9152-1, Scott Bauer), USDA Ag
 ## Second channel: "Nie abgeschickt" (`nie-abgeschickt-*.mp4`, 30 fps, 26 to 30 s)
 Messages someone types and never sends. Source: `src/nie-abgeschickt/`. Stories live in `folgen.json` (hook, old messages, `akte`:
 `p` pause, `t` type, `d` delete, `s` send, `dots`, `in` reply, `still` music off/on), `plan.cjs` turns them into a timeline for picture (`engine.js`) and sound (`audio.py`).
-Backgrounds: `regen`, `lichter`, `nacht`. All sound is synthesised, stories are fictional, font Instrument Serif (OFL).
+Backgrounds: `regen`, `lichter`, `nacht`. Music (`musik.py`): one own channel melody in a sad and a funny version, played with recordings of real instruments (`klang/`, licences in `klang/QUELLEN.md`; the piano must be credited, the end card does it). Its last note is missing until the end card. `node render.cjs <folge> ton` swaps only the sound. Stories are fictional, font Instrument Serif (OFL).
 Build: `cd src/nie-abgeschickt && node render.cjs papa` (stills: `node render.cjs papa bild 0 5 ende`) -> `build/na/`.
