@@ -2,13 +2,49 @@
 
 Alles, was wir für neue Folgen brauchen: Ablauf, Ideen, Zahlen, Technik.
 **Aussehen, Stimmen und Tempo stehen fest in `FIGUREN.md`.**
-Stand: 27. Dezember 2026
+Stand: 29. Dezember 2026
 
-**So startest du eine neue Folge.** Schreib einfach:
-> Lies SERIE.md und mach Folge 6.
+**So startest du eine neue Folge.** Neuen Chat mit dem Repository `Videos-TT` öffnen, als Zweig (Branch) **`claude/funny-mayer-szwq4c`** wählen und schreiben:
+> Oma Hilde, neue Folge. Hol den Zweig claude/funny-mayer-szwq4c und lies SERIE.md und FIGUREN.md.
 
-Oder mit eigener Idee:
-> Lies SERIE.md. Neue Folge: Oma … Schreib mir zuerst das Drehbuch.
+---
+
+## 0. Übergabe an einen neuen Chat (für Claude, zuerst lesen)
+
+**Alles liegt nur auf dem Zweig `claude/funny-mayer-szwq4c`.** Der Standardzweig und `main` kennen die Serie nicht. Fehlt diese Datei oder `src/haken/`: `git fetch origin claude/funny-mayer-szwq4c` und davon weiterarbeiten.
+
+**Stand:** Folge 1 bis 7 sind fertig. Die letzte Fassung von Folge 7 ist v13 (`haken-video.mp4`). Die nächste ist Folge 8, das Thema ist noch offen: Ideen in Abschnitt 3 („Noch offen“), 6 und 7. Ob Folge 6 und 7 schon gepostet sind und wie sie laufen, den Nutzer fragen, am besten mit Bild der Absprungkurve.
+
+**Vorlage für Grafik und Format ist Folge 7, `src/haken/`** (Bildlook, moderne Autos, nasse Straße, Lippen, Tränen, Omas Schmuck). Für Explosion und laufende Uhr `src/bruder/`, für Kreuzung, Blitzer und E-Scooter `src/ampel/`.
+
+**Werkzeuge**
+| Befehl | Wofür |
+|---|---|
+| `src/serie/bauen.sh haken` | alles: einrichten, rendern (etwa 10 min, im Hintergrund starten), prüfen |
+| `src/serie/bauen.sh haken setup` | nur einrichten |
+| `src/serie/bilder.sh haken "3.5,10.2" 4 480` | schnelle Standbilder ohne Schrift |
+| `src/serie/vorschau.sh haken 3.5,10.2` | Standbilder mit Schrift |
+| `src/serie/pruefen.sh <video> build/haken` | Technik, Lautstärke, Durchhänger, `build/sekunden.jpg` |
+| `src/serie/hoeren.py <video>` | was man versteht, zum Vergleich mit `script.py` |
+
+**Der Nutzer**
+- Schreibt kurz, auf Deutsch oder Russisch: in der Sprache der letzten Nachricht antworten, kurz und einfach.
+- Will nur starke, virale Szenarien. Mittelmäßiges selbst verwerfen und ehrlich sagen, was schwach ist. Eine gute Folge ist spannend, logisch und wie im Leben.
+- Ablauf: Idee, dann Drehbuch zeigen, auf „Ja“ warten, dann Stimmen, bauen, Sekunde für Sekunde prüfen, verbessern, **Video ohne Nachfrage schicken**. Danach auf Wunsch Beschreibung und Kommentare zum Kopieren (Abschnitt 8).
+- Länge höchstens 45 s. Nicht jedes Mal „Oma blockiert etwas“, nicht immer Autobahn, kein Schnee ohne Grund.
+
+**Was er bei Folge 7 verbessert haben wollte (gilt für alle Folgen)**
+- Niemand übersieht etwas, das im Bild offen zu sehen ist. Was Figuren nicht wissen, darf auch nicht sichtbar herumliegen, höchstens ein kleiner Hinweis für den Zuschauer (Mias Zopf).
+- Daumen, Finger und Arme anatomisch richtig, auf der richtigen Seite. Bei `hand.scale.x = -1` wird die Hand gespiegelt.
+- Wer aus dem Auto winkt, sitzt auf seinem Platz und streckt nur den Arm aus dem offenen Fenster.
+- Türen gehen ganz auf. Decken und Dinge zappeln nicht. Hände zittern nicht.
+- Tränen stehen waagerecht im Auge und tropfen nicht (`brim`), Pupillen werden vor dem Weinen groß (`dil`), Scham macht rote Wangen (`blush`).
+- Lippen sehen aus wie Lippen, nicht wie ein Schnurrbart.
+- Schilder und Regeln müssen im Bild erkennbar sein (Behindertenparkplatz, Parkausweis).
+- Autos modern (`src/haken/autos.js`), Farben satt, Bild scharf.
+- Titel kurz und mit Schuldfrage: AUTO ABGESCHLEPPT – WER IST SCHULD?
+
+**Offen bei Folge 7:** Whisper versteht „Wo ist mein AUTO?“ (Sekunde 13) falsch. Der Nutzer wurde gefragt, ob es undeutlich klingt, noch keine Antwort.
 
 ---
 
@@ -25,7 +61,7 @@ Erst lacht man, dann wird man wütend, dann tut sie einem leid, und am Ende komm
 
 | Figur | So ist sie | Aussehen | Typischer Satz |
 |---|---|---|---|
-| **Oma Hilde** | lieb, stur, ahnungslos, nie böse. Hält immer die anderen für das Problem. | graue Wellen mit Dutt und Haarnadel, große runde Brille, Falten (ab Folge 3), lila Pulli, Perlenkette | „Können die denn alle nicht fahren?“ |
+| **Oma Hilde** | lieb, stur, ahnungslos, nie böse. Hält immer die anderen für das Problem. | graue Wellen mit Dutt und Haarnadel, große runde Brille, Falten (ab Folge 3), lila Pulli, Schmuck aus Gold und Amethyst (seit Folge 7) | „Können die denn alle nicht fahren?“ |
 | **Finn**, Enkel | der Vernünftige. Sieht die Gefahr zuerst, schämt sich, rettet alle. | rote Haare, schwarze Cap, Sommersprossen, grüne Augen, dunkle Jacke | „OMA?!“ |
 | **Opa Herbert** | ruhig, trocken, liebt Hilde. Bekommt die letzte Pointe. | grauer Schnurrbart, graue Haare | „Hilde … welcher Idiot …?“ |
 | **Der Dackel** | sagt nichts, schaut nur. Gut für kleine Lacher. | braun, sitzt vorne im Auto | – |
@@ -92,7 +128,7 @@ Grund: Nach Folge 3 weiß Opa schon Bescheid, es fehlen Gefahr und Autobahn, Wit
 
 ## 4. Der Ablauf einer Folge
 
-Ziel: **35 bis 40 Sekunden**.
+Ziel: **35 bis 45 Sekunden**, nie länger als 45.
 
 | Zeit | Was passiert | Gefühl |
 |---|---|---|
@@ -159,7 +195,7 @@ Ziel: **35 bis 40 Sekunden**.
 - **Arme nie kreuzen.** `hands[0]` ist die linke, `hands[1]` die rechte Hand, vom Körper aus gesehen. `frame()` in `src/bruder/film.js` meldet gekreuzte Arme, Auswertung: `python3 src/serie/kreuz.py <Bilderordner>` (muss nur die Bilderzahl zeigen).
 - **Hände müssen wirklich anfassen.** Der Nutzer will es so realistisch wie möglich: Finger am Griff, Körpergewicht beim Ziehen, Türen drehen am Scharnier, Augen öffnen langsam mit Blinzeln. Hilfen in `src/bruder/film.js`: `haul()`/`swing()` (Tür), `clamp()`/`regrip()` (Arme greifen).
 
-- **Länge höchstens 45–48 s** (Wunsch vom Nutzer): Folge 4 von 58 auf 48 s gekürzt, Zwischenszenen meist 1–2,5 s.
+- **Länge höchstens 45 s** (Wunsch vom Nutzer seit Folge 6, vorher 48): Folge 4 von 58 auf 48 s gekürzt, Zwischenszenen meist 1–2,5 s.
 - **Schlussfrage als Auswahl A/B/C**, bei der man sich uneinig ist (Folge 4: „Strafe für Gaffer?“). Dieselbe Frage als Kommentar anpinnen.
 
 **Nach jeder Folge eintragen:** Werte nach 24 Stunden und nach 7 Tagen. Am wichtigsten ist die Kurve, an welcher Sekunde die Leute abspringen.
@@ -286,6 +322,8 @@ Frage (ein Wort reicht als Antwort):
 
 ## 8. Posten
 
+**Muster von Folge 7:** Beschreibung mit Frage und 👇, erster Kommentar mit je einem Fehler pro Figur („Nur EINE Antwort zählt!“), vier weitere Kommentare für den Tag, Gegenfragen als Antworten auf „X ist schuld“. Alles in Kästen zum Kopieren.
+
 **Beschreibung:** ein Satz, was Oma glaubt + 😳 + ein Satz, der neugierig macht + Frage. Den Schock nicht verraten.
 
 **Hashtags:** #oma #autobahn #animation + zwei zum Thema
@@ -341,14 +379,14 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 - Innenräume: Kamera schaut nach +z, dann ist +x im Bild **links**
 
 **Neue Folge bauen**
-1. `src/platz` nach `src/<folge>` kopieren. Den Namen `platz` in `voices.py`, `data.py`, `render.py` und den Namen der Ausgabedatei ändern. `shoot.mjs` sucht fehlende Module in `../geist`; auch in `../gasse` und `../serie`.
+1. `src/haken` nach `src/<folge>` kopieren (ohne `audio/`). Den Namen `haken` in `voices.py`, `data.py`, `render.py` und den Namen der Ausgabedatei ändern. `shoot.mjs` sucht fehlende Module in `../geist`; auch in `../gasse` und `../serie`.
 2. Drehbuch in `script.py`, dem Nutzer zeigen, erst dann Stimmen aufnehmen.
 3. `python3 voices.py && python3 data.py` (Tempo 1.2).
-4. Vorschau: `src/serie/vorschau.sh <folge> 0.5,3,8 [Spalten] [Breite]`
-5. Rendern: `THREE_DIR` auf das npm-Paket three 0.188.0 setzen (`vorschau.sh` installiert es nach `build/three`), dann 4× parallel `node shoot.mjs <0..3> 4 30 ../../build/<folge>/frames4`, danach `python3 render.py`.
-6. Prüfen: `src/serie/pruefen.sh <video>.mp4`, Bildübersicht wirklich ansehen, Sprache mit Whisper gegenlesen.
+4. Einmal `src/serie/bauen.sh <folge> setup`, dann Vorschau: `src/serie/vorschau.sh <folge> 0.5,3,8 [Spalten] [Breite]`
+5. Rendern und prüfen: `src/serie/bauen.sh <folge>` (im Hintergrund, etwa 10 min).
+6. `build/sekunden.jpg` wirklich ansehen, die Ausgabe von `hoeren.py` mit dem Drehbuch vergleichen.
 
-`shoot.mjs` überspringt vorhandene Bilder („0 frames“ heißt: nichts neu gerechnet). Für kleine Änderungen nur die `.json` der betroffenen Bilder in `frames4` löschen (Bild = Sekunde × 30) und Schritt 5 wiederholen. Der Ordner `build/` wird nicht gesichert.
+`shoot.mjs` überspringt vorhandene Bilder („0 frames“ heißt: nichts neu gerechnet). Für kleine Änderungen nur `.jpg` und `.json` der betroffenen Bilder in `build/<folge>/frames` löschen (Bild = Sekunde × 30) und Schritt 5 wiederholen, nach geänderten Zeiten alle. Der Ordner `build/` wird nicht gesichert.
 
 **Stimmen (ElevenLabs, Modell eleven_v4, Flow `4tCSPXrhGlbCNuoLB0Ow`)**
 
@@ -372,4 +410,5 @@ Vor jeder Folge noch einmal prüfen, Beträge ändern sich.
 
 **Sparsam mit Credits:** alle Sätze einer Figur in einer Aufnahme, immer nur eine Variante, nie eine gestartete Aufnahme wiederholen. Folge 2 hat rund 520 Credits gekostet, Folge 3 rund 740, Folge 4 rund 610 (270 erste Fassung, 210 zweite, 127 neuer Schluss), Folge 5 rund 525, Folge 6 rund 880 (505 zwei abgelehnte Fassungen, 336 die dritte, 41 Omas Satz), Folge 7 rund 750, das Opa-Video rund 350. Musik und Geräusche werden selbst programmiert.
 - Folge 7, v10: Opas Auto hat von außen einen echten Innenraum (`hollow()` in `src/haken/props.js`). Oma sitzt am offenen Fenster, Arm auf der Tür, und winkt neben dem Gesicht; Kopf und Körper bleiben im Auto.
+- Folge 7, v13: `jewels()` in `figuren.js` baut Omas Schmuck; am Schluss Hände tiefer, damit man Kette und Brosche sieht, Antwortzeile bei y 1605.
 - Folge 7, v11: neue Autos in `src/haken/autos.js` (runde Karosserie, LED-Lichtband, schwarze Säulen, Alufelgen; `modern()` + `inside()`), künftig statt der alten Kästen verwenden. Bei „Da ist KEINER drin!“ hängt nur Mias Zopf mit gelber Schleife unter der Decke heraus (Kopf nie zeigen, sonst hätten Fahrer und Oma sie gesehen). „Die hat mir gewunken“ zeigt Oma als Rückblende. Zweite Stiefel-Einstellung gestrichen. Mias Stimme lauter (`VOICE_GAIN`).

@@ -2,7 +2,7 @@
 
 Hier steht nur, was in **jeder** Folge gleich bleibt: Figuren, Stimmen, Stimmtempo, Videotempo.
 Ideen und Drehbücher stehen in `SERIE.md`.
-Stand: 26. Dezember 2026, Vorbild ist Folge 3.
+Stand: 29. Dezember 2026, Vorbild ist Folge 7.
 
 ![Alle Figuren](figuren.png)
 
