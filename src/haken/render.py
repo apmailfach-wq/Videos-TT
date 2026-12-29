@@ -124,7 +124,7 @@ def finish(i):
             e = a - .55 - .22 * j
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - CARD) * 6 - j * 3.1))
-                chip(im, (170, 465, 805)[j], 1575, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
+                chip(im, (170, 465, 805)[j], 1605, q, c, WHITE, 64, (.6 + .4 * eb(e / .2, 1.8)) * p)
     cy = 1550 if w("o8", "FALSCHPARKER") - .06 <= t < ASKS or s0("o1") - .06 <= t < MOVE or TURN <= t < SHOW else 1400      # keep faces and the pointing hand free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]

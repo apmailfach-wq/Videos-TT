@@ -5,7 +5,7 @@ const {T, ball} = W;
 const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', abschlepper: 'medic'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') aged(p); if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'abschlepper') tower(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'abschlepper') tower(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -20,6 +20,21 @@ function aged(p) {
   const dot = (x, y, r, col) => { const z = -Math.sqrt(Math.max(1e-5, .0289 - x * x - y * y)), l = Math.hypot(x, y, z); g.fillStyle = col; g.beginPath(); g.arc(((Math.atan2(z, -x) / 2 / Math.PI + 1) % 1) * w, Math.acos(y / l) / Math.PI * H, r, 0, 7); g.fill(); };
   for (const s of [-1, 1]) for (const [r, al, ...P] of FALTEN) { const L = new T.CatmullRomCurve3(P.map(([x, y]) => new T.Vector3(x, y, 0))); for (const [dy, col, f] of [[.0032, `rgba(255,236,214,${al * .5})`, 1.1], [0, `rgba(170,100,76,${al})`, 1]]) for (let i = 0; i <= 44; i++) { const q = L.getPoint(i / 44); dot(s * q.x, q.y - dy, Math.max(.4, r * f * Math.sin((.06 + .9 * i / 44) * Math.PI) ** .7), col); } }
   t.needsUpdate = true;
+}
+// Oma's set of jewels, all gold and amethyst: chain with pearls and a drop, flower brooch, earrings, hairpin, belt with a gold buckle
+const GOLD = () => W.M(0xe9b23a, {soft: 1, glow: .18}), LILA = () => W.M(0x9a3fd6, {soft: 1, glow: .3}), PERLE = () => W.M(0xfbf5ea, {soft: 1, glow: .12});
+function jewels(p) {
+  const u = p.userData, h = u.head, G = GOLD(), A = LILA(), P = PERLE(), F = {ink: false}, hex = m => m.isMesh && m.material.color?.getHex();
+  p.traverse(m => { if (hex(m) === 0xfaf6ea) m.visible = false; }); u.bun.forEach(m => { if (hex(m) === 0xe23a55) m.material = A; if (hex(m) === 0xb4622a) m.material = G; }); ball(h, G, .129, .2545, .0585, .0135, .0135, .0135, F);
+  const PR = [[.2, .34], [.165, .44], [.08, .49]], rad = y => { const k = y < .44 ? 0 : 1, q = Math.max(0, (y - PR[k][1]) / (PR[k + 1][1] - PR[k][1])); return PR[k][0] + (PR[k + 1][0] - PR[k][0]) * q; };
+  const at = (a, o = .005) => { const f = (1 + Math.cos(a)) / 2, y = .474 - .092 * f ** 2.1, r = rad(y), c = .08 + Math.sqrt(Math.max(0, .031 ** 2 - (y - .475) ** 2)); return new T.Vector3(Math.sin(a) * (Math.max(r * 1.08, c) + o), y + .003, -Math.cos(a) * (Math.max(r * .8, c) + o)); };
+  W.mesh(p, new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length: 48}, (_, i) => at(i / 48 * Math.PI * 2)), true), 160, .0048, 8, true), G, 0, 0, 0, F);
+  for (let i = -5; i <= 5; i++) if (i) { const q = at(i * .2, .009), k = 1 - Math.abs(i) * .06; ball(p, i % 2 ? P : A, q.x, q.y, q.z, .0125 * k, .0125 * k, .0125 * k); }
+  { const q = at(0, .008), g = new T.Group(); g.position.copy(q); g.rotation.x = .2; p.add(g); ball(g, G, 0, -.004, -.002, .008, .008, .008, F); ball(g, G, 0, -.034, 0, .0235, .029, .009); ball(g, A, 0, -.035, -.006, .0175, .0225, .009, F); ball(g, 0xffffff, -.006, -.027, -.0142, .004, .006, .002, F); }
+  const b = new T.Group(); b.position.set(-.118, .322, -.141); b.rotation.set(.06, .44, 0); p.add(b);      // brooch: a golden blossom with a stone on the side of her heart
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; ball(b, G, Math.sin(a) * .0225, Math.cos(a) * .0225, 0, .0105, .0165, .0065, {r: [0, 0, -a]}); ball(b, P, Math.sin(a + .45) * .0155, Math.cos(a + .45) * .0155, -.007, .0046, .0046, .0046, F); } ball(b, A, 0, 0, -.007, .0125, .0125, .009, F); ball(b, 0xffffff, -.004, .004, -.0152, .003, .003, .002, F);
+  for (const s of [-1, 1]) { ball(h, G, s * .181, -.052, -.004, .0085, .0085, .0085, F); ball(h, G, s * .183, -.079, -.004, .0135, .0195, .0135); ball(h, A, s * .185, -.08, -.0105, .0098, .0148, .0112, F); }
+  W.mesh(p, new T.CylinderGeometry(.196, .2, .036, 40), 0x35264a, 0, .012, 0, {s: [1.1, 1, .86]}); W.box(p, G, 0, .012, -.177, .056, .046, .012, .008); W.box(p, 0x35264a, 0, .012, -.1835, .032, .024, .004, .002, F);
 }
 // close the open hair shell at the back of the head, from the side it looked like a black hole behind the ear
 function nape(p) {
