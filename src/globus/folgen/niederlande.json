@@ -1,0 +1,16 @@
+{
+  "land": "NL",
+  "fokus": [5.6, 52.25],
+  "vergroesserung": 2.6,
+  "schlagzeile": ["BÖLLER", "VERBOTEN!"],
+  "frage": ["Böllerverbot", "auch bei uns?"],
+  "mitte": {
+    "szene": "niederlande",
+    "dauer": 6.2,
+    "texte": [
+      { "von": 0.55, "bis": 2.2, "zeilen": ["Niederlande"] },
+      { "von": 2.5, "bis": 4.15, "zeilen": ["Erstes Silvester", "ohne Böller"] },
+      { "von": 4.35, "bis": 5.75, "zeilen": ["Wunderkerzen", "bleiben erlaubt"] }
+    ]
+  }
+}

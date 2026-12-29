@@ -77,3 +77,29 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## globus-*.mp4 („Omas Globus“-Serie)
+
+Jede Folge: Omas alter Globus dreht sich, ihr Finger stoppt ihn („Tack!“), das Land leuchtet rot, Sturzflug ins Land,
+Szene oder Fotos vor Ort, Rückflug auf den Wohnzimmertisch, Oma (JA) und Opa (NEIN) stellen die Frage, Opa schubst den
+Globus an, nahtlose Schleife. 1080×1920, 30 fps. Anfang (3 s) und Ende (5 s) sind in jeder Folge gleich.
+
+| Folge | Inhalt |
+|---|---|
+| `globus-niederlande.mp4` | Böllerverbot in den Niederlanden: seit 1.8.2026 F2/F3-Feuerwerk für Privatleute verboten, F1 (z. B. Wunderkerzen) bleibt erlaubt; Gemeinden können Vereinen Ausnahmen genehmigen |
+
+**Neue Folge:** `src/globus/folgen/niederlande.json` kopieren und anpassen:
+
+- `land` – Ländercode (NL, JP, FR …), `fokus` – [Länge, Breite] eines Punkts mitten im Land
+- `vergroesserung` – wie stark das Land beim „Tack!“ aufploppt (kleine Länder ca. 2.6, große 1)
+- `schlagzeile`, `frage` – je Zeile ein Eintrag, zusammen höchstens 3–4 Wörter
+- `mitte` – entweder `"szene": "niederlande"` oder `"fotos": ["fotos/a.jpg", "fotos/b.jpg"]` (Pfade ab Hauptordner),
+  dazu `dauer` in Sekunden und `texte` mit `von`/`bis`
+
+```bash
+cd src/globus && npm install
+node render.mjs niederlande               # -> ../../globus-niederlande.mp4 (braucht ffmpeg, Playwright, numpy)
+node render.mjs niederlande bild 0 1.6 11 # Standbilder -> build/
+```
+
+Ländergrenzen: Natural Earth (gemeinfrei). Alle Geräusche werden in `audio.py` erzeugt.
