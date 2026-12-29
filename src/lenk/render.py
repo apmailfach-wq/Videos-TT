@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-NAG, TIP, DRIFT, SHAKE, TRUCK, GRAB, TEAR, STAU, GAS, WAVE, MIA, NO, YANK, KNOPF, PULL, RAIL, FACE, CLOSE, STOP, CALM, STILL, EYES, GUILT = (MK[k] for k in "NAG TIP DRIFT SHAKE TRUCK GRAB TEAR STAU GAS WAVE MIA NO YANK KNOPF PULL RAIL FACE CLOSE STOP CALM STILL EYES GUILT".split())
+NAG, TIP, DRIFT, SHAKE, TRUCK, GRAB, TEAR, STAU, GAS, WAVE, MIA, NO, YANK, KNOPF, PULL, RAIL, FACE, CLOSE, STOP, CALM, STILL, EYES, GUILT, PARK, HIT, BAY, CALL = (MK[k] for k in "NAG TIP DRIFT SHAKE TRUCK GRAB TEAR STAU GAS WAVE MIA NO YANK KNOPF PULL RAIL FACE CLOSE STOP CALM STILL EYES GUILT PARK HIT BAY CALL".split())
 DIST, KMH = MK["DIST"], MK["KMH"]
 
 
@@ -113,7 +113,7 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
-PUNCH = [("p1", "SCHWINDLIG"), ("o1", "AN"), ("o2", "HERBERT"), ("f1", "LENK"), ("o3", "BREMSE"), ("f2", "STAU"), ("o4", "GAS"), ("o5", "WINKEN"), ("o5", "DA"), ("f3", "KNOPF"), ("o6", "FEST")]
+PUNCH = [("p1", "SCHWINDLIG"), ("o1", "AN"), ("o1", "PARKBUCHT"), ("f4", "EINER"), ("o2", "HERBERT"), ("f1", "LENK"), ("o3", "BREMSE"), ("f2", "STAU"), ("o4", "GAS"), ("o5", "WINKEN"), ("o5", "DA"), ("f3", "KNOPF"), ("o6", "FEST")]
 FLASH = [(TEAR, .7), (PULL, .35)]
 
 
@@ -150,7 +150,7 @@ def finish(i):
     way(im, t, i)
     a = t - GUILT - .3                                                  # one question, two answers
     if a > 0:
-        chip(im, 510, 230, "IST OMA SCHULD?", RED, WHITE, 104, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
+        chip(im, 510, 230, "IST OPA SCHULD?", RED, WHITE, 104, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         for j, (q, c) in enumerate((("JA", (190, 40, 52)), ("NEIN", (14, 128, 86)))):
             e = a - .3 - .2 * j
             if e > 0:
@@ -354,6 +354,15 @@ def sound(s):
     scrape(o, TEAR, TEAR + .3, .08)
     s.put("screech", TEAR + .3, .5)
     s.put("whoosh", TEAR + .5, .6)
+    s.put("ping", w("o1", "PARKBUCHT") - .02, .35)
+    s.put("ping", PARK + .1, .4)                                       # hope
+    bang(s, w("f4", "EINER") - .04, .5)
+    horn(o, HIT - .35, .5, 392, .05)
+    s.put("screech", HIT - .15, .7)
+    thump(o, HIT, .9)
+    tick(o, HIT + .01, .8)
+    s.put("whoosh", BAY - .08, .9)
+    s.put("screech", BAY + .15, .5)
     bang(s, w("f2", "STAU") - .02, .35)
     s.put("whoosh", STAU + .3, .25)
     bang(s, w("o4", "GAS") - .02, .5)
@@ -385,6 +394,8 @@ def sound(s):
     sad(o, CALM + .1, EYES + .1)
     for i, q in enumerate(np.arange(CALM + .2, EYES - .7, .95)):       # the heart gets slower and quieter
         heart(o, q, .3 - .06 * i)
+    for i, f in enumerate((1209, 1209, 1336)):                         # 1 - 1 - 2
+        beep(o, CALL - .42 + i * .13, f, .08, .045)
     s.put("boom", STILL + .74, .55)                                    # his fingers close
     warm(o, EYES + .15, GUILT + .1)
     s.put("boom", GUILT + .05, .8)

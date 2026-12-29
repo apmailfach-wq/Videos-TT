@@ -2,7 +2,7 @@
 import * as W from './world.js';
 import {modern, inside, doorSkin} from './autos.js';
 const {T, M, ball, box, cyl, rod, glow, label, mesh, side} = W, N = {ink: false}, DK = 0x1b1d26;
-export const YEL = 0xf4bd22, BED = 1.0, CZ = .95;
+export const YEL = 0xf4bd22, PAINT = YEL, BED = 1.0, CZ = .95;
 const pic = (p, w, h, W0, H0, draw, x, y, z, r = [0, 0, 0]) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: label(W0, H0, draw), transparent: true})); m.position.set(x, y, z); m.rotation.set(...r); p.add(m); return m; };
 function chair(c, x, y, s, col = '#fff') { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = c.fillStyle = col; c.lineWidth = 13; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.arc(-14, -78, 14, 0, 7); c.fill(); c.beginPath(); c.moveTo(-12, -54); c.lineTo(-6, -4); c.lineTo(34, -4); c.lineTo(52, 48); c.moveTo(-9, -32); c.lineTo(26, -32); c.stroke(); c.beginPath(); c.arc(0, 18, 44, -2.5, 1.0, true); c.stroke(); c.restore(); }
 export function bay() {      // painted on the road, reads from +z
@@ -48,10 +48,10 @@ const noMirror = c => c.children.filter(m => m.isMesh && Math.abs(m.position.x) 
 // Opa's car from outside with a real cabin; the passenger's window is wound down
 export const hollow = (out, color, sign) => inside(modern(out, color, {led: 1, sign}));
 export const traffic = c => inside(modern(W.car(c, 0), c, {roof: DK}), .93, false);
-export function family() {      // Mutter's yellow car, same origin as car(); right rear door on a hinge
-  const g = new T.Group(), u = g.userData, out = u.out = W.car(YEL, 0, 'MI A 55'); g.add(out); out.userData.lamps.forEach(l => l.visible = false); const DI = 0x1d1f28;
+export function family(YEL = PAINT, sign = 'MI A 55') {      // Mutter's yellow car, same origin as car(); right rear door on a hinge
+  const g = new T.Group(), u = g.userData, out = u.out = W.car(YEL, 0, sign); g.add(out); out.userData.lamps.forEach(l => l.visible = false); const DI = 0x1d1f28;
   // hollow body: the solid block and its glass are replaced by side walls (the right one with a door opening), front, tail, floor, benches and panes
-  modern(out, YEL, {hole: 1, roof: DK, sign: 'MI A 55'});
+  modern(out, YEL, {hole: 1, roof: DK, sign});
   box(out, 0x2b2e3a, 0, .32, .2, 1.62, .1, 2.7, .02, N); box(out, DI, 0, .5, 1.0, 1.5, .18, .66, .05, N); box(out, DI, 0, .82, 1.36, 1.5, .62, .14, .05, N); for (const s of [-1, 1]) { box(out, DI, s * .38, .84, .0, .46, .8, .13, .05, N); box(out, DI, s * .38, 1.27, .0, .26, .18, .1, .04, N); }
   const gm = new T.MeshBasicMaterial({color: 0x10182a, transparent: true, opacity: .55, depthWrite: false, side: T.DoubleSide}); u.glass = []; const pane = (p, ...q) => { const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap(i => q[i]), 3)); const m = new T.Mesh(e, gm); m.renderOrder = 2; p.add(m); u.glass.push(m); };
   pane(out, [-.8, 1.0, -1.05], [.8, 1.0, -1.05], [.66, 1.46, -.28], [-.66, 1.46, -.28]); pane(out, [-.8, 1.0, 1.75], [.8, 1.0, 1.75], [.66, 1.46, 1.35], [-.66, 1.46, 1.35]);
