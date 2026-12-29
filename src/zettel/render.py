@@ -195,13 +195,13 @@ def crash(o, t):
     x = np.arange(int(.9 * film.SR)) / film.SR
     n = r.normal(size=len(x))
     low = np.convolve(n, np.ones(60) / 60, "same") * 7
-    y = np.sin(2 * np.pi * (62 * x + 5 * (1 - np.exp(-x / .03)))) * np.exp(-x / .12) * 1.1 + low * np.exp(-x / .07) * .5 + n * np.exp(-x / .035) * .35
+    y = np.sin(2 * np.pi * (62 * x + 5 * (1 - np.exp(-x / .03)))) * np.exp(-x / .12) * 1.1 + low * np.exp(-x / .07) * .8 + n * np.exp(-x / .09) * .6
     for f in (317, 523, 811, 1240):
-        y += np.sin(2 * np.pi * f * x) * np.exp(-x / .09) * .16
+        y += np.sin(2 * np.pi * f * x) * np.exp(-x / .14) * .3
     add(o, t, np.tanh(y * 1.4) * .75)
     for i in range(16):
         k = np.arange(int(.09 * film.SR)) / film.SR
-        add(o, t + .12 + r.uniform(0, .6), np.sin(2 * np.pi * r.uniform(2600, 6400) * k) * np.exp(-k / .016) * r.uniform(.02, .07))
+        add(o, t + .12 + r.uniform(0, .6), np.sin(2 * np.pi * r.uniform(2600, 6400) * k) * np.exp(-k / .016) * r.uniform(.05, .14))
 
 
 def drop(o, t, g, f=900):
@@ -257,14 +257,17 @@ def sound(s):
     s.put("ping", CLOSE + .1, .3)
     s.put("accel", LEAVE - .02, .5)
     motor(o, LEAVE, WASH, .06, 45, 80)
+    i = int(WASH * sr)                                                 # the car is gone: its engine must not run on in the silence
+    o[i:] *= np.maximum(.0, 1 - np.arange(len(o) - i) / (.35 * sr))[:, None]
+    rainfall(o, WASH, TOTAL, .8)
     ring(o, WASH, HER - WASH)                                            # music off: only the rain and her number
     r = np.random.default_rng(6)
     for t in np.arange(WASH + .25, HER, .17):
-        drop(o, t + r.uniform(0, .08), r.uniform(.03, .08), r.uniform(600, 1300))
+        drop(o, t + r.uniform(0, .08), r.uniform(.06, .16), r.uniform(600, 1300))
     for t in np.arange(WASH + .5, HER - .3, .8):
         thump(o, t, .3)
         thump(o, t + .2, .2)
-    s.rise(HER, .7, .25)
+    s.rise(HER, .35, .5)
     s.put("boom", HER, .7)
     for i in range(3):
         thump(o, HER + .1 + i * .2, .22)
@@ -440,11 +443,33 @@ def warm(o, a, b):
         add(o, a + .35 + i * d / 8.4, sum(np.sin(2 * np.pi * f * h * x) * np.exp(-x * (1.6 + h)) / h ** 1.6 for h in range(1, 6)) * np.minimum(1, x / .006) * np.minimum(1, (2.2 - x) / .2) * (.075 if i < 5 else .11))
 
 
+def remix():
+    """like film.mix, but with one fixed gain: the automatic levelling there pumps up the quiet moment with the rain"""
+    b = R.BUILD
+    f = ("[0:a]asplit[v][k];[1:a]volume=" + os.environ["MUSIC"] + "[s];[s][k]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=260[d];"
+         "[v][d]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.9:level=0:attack=2:release=60")
+    q = ["ffmpeg", "-y", "-hide_banner", "-i", str(b / "voice.wav"), "-i", str(b / "sfx.wav"), "-filter_complex"]
+    g = 0.
+    for _ in range(4):                                                  # the limiter eats a little, so approach -14 step by step
+        p = subprocess.run(q + [f"{f},volume={g:.2f}dB,alimiter=limit=0.79:level=0:attack=2:release=60,ebur128", "-f", "null", "-"], capture_output=True, text=True, check=True)
+        g += -14 - float(p.stderr.split("Integrated loudness:")[1].split("I:")[1].split("LUFS")[0])
+    print("gain", round(g, 1))
+    subprocess.run(q + [f"{f},volume={g:.2f}dB,alimiter=limit=0.79:level=0:attack=2:release=60", "-ar", str(film.SR), str(b / "mix.wav")], capture_output=True, check=True)
+
+
 def main():
     tr = film.Track()
     sound(tr)
     film.mix(tr.out[:int(TOTAL * film.SR)])
+    remix()
     out = R.ROOT / "zettel-video.mp4"
+    if sys.argv[1:] == ["ton"]:                                         # only new sound, the picture stays as it is
+        tmp = R.BUILD / "ton.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-i", str(R.BUILD / "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "volume=0.8dB,aresample=192000,alimiter=limit=0.6:level=false,aresample=48000",
+                        "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(tmp)], check=True)
+        out.write_bytes(tmp.read_bytes())
+        print("Ton neu", out)
+        return
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(R.BUILD / "mix.wav"),
                           "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-preset", "medium",
                           "-crf", "18", "-pix_fmt", "yuv420p", "-af", "volume=0.8dB,aresample=192000,alimiter=limit=0.6:level=false,aresample=48000", "-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", "-t", f"{NF / FPS:.3f}", str(out)], stdin=subprocess.PIPE)
