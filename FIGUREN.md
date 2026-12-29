@@ -26,6 +26,7 @@ Stand: 29. Dezember 2026, Vorbild ist Folge 7.
 | **Erna** (Omas Freundin) | kurze honigblonde Locken | blaue Augen, keine Brille | türkiser Pulli, grauer Rock | grüne Brosche, keine Perlen |
 | **Mutter** (Mias Mama, Folge 7) | dunkelbraun, lang | graublaue Augen | petrolgrüner Pulli, weißer Kragen, dunkelblaue Hose | – |
 | **Mia** (etwa 5, Folge 7) | dunkelbraun, zwei Zöpfe mit gelben Gummis | große Augen | rosa Pulli, blaue Hose, rote Gummistiefel | 64 % so groß wie die Erwachsenen (`KIND`) |
+| **Fremdes Mädchen** (`kind`, Folge 9) | blond, zwei Zöpfe mit roten Gummis | graublaue Augen | grüner Pulli, lila Hose, blaue Stiefel | so groß wie Mia, Stimme wie Mia |
 | **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
