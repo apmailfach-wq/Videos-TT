@@ -142,3 +142,9 @@ From `src/news`: `python3 track-video/build.py`, then `node render.js track-vide
 Evening episode, 28 December: Cuba breaks off relations, Leverkusen, fuel rebate, fireworks sale, the papal puppy.
 Source: `src/news/ep-2026-12-28-abend/` (current template, figures move). Arrangement:
 `NEWS_BPM=124.3 python3 music.py ../../build/ep-2026-12-28-abend/track.wav calm:12 drop:4 break:1 gap:1 drop:12 end:1`
+
+## `news-2026-12-29.mp4` (60 fps, 57 s)
+Bulletin with the 3D globe opening: globe, wordmark and date on the studio wall, Klaus and Rafael present as usual.
+Source: `src/news/ep-2026-12-29/` (current template) and `src/news/globus/` (globe model `globus.js` from the "Omas Globus" series, relit for the studio).
+Build: `cd src/news/globus && npm ci`, then from `src/news`: `node globus/render.mjs ep-2026-12-29`,
+`NEWS_BPM=117.4 python3 music.py ../../build/ep-2026-12-29/track.wav calm:12 drop:5 break:4 gap:1 drop:5 end:1`, `python3 assemble.py ep-2026-12-29`, `tools/finish.sh ep-2026-12-29`.

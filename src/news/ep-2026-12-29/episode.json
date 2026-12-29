@@ -1,0 +1,166 @@
+{
+ "tempo": 1.12,
+ "tail": 1.1,
+ "track": 0.1,
+ "show": {
+  "date": "29. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K0",
+   "who": "klaus",
+   "take": "klaus2",
+   "cut": [
+    0,
+    1.02
+   ],
+   "gap": 0.1,
+   "text": "News für dich!"
+  },
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0,
+    8.3
+   ],
+   "gap": 0.12,
+   "text": "Kuba gibt nicht nach: Keine Gespräche unter Zwang, sagt der Präsident. In Havanna haben Tausende gegen den US-Angriff demonstriert."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0,
+    6.3
+   ],
+   "gap": 0.15,
+   "text": "Heute trifft sich der UN-Sicherheitsrat zur Dringlichkeitssitzung. Die EU warnt vor einer weiteren Eskalation."
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    8.5,
+    14.65
+   ],
+   "gap": 0.12,
+   "text": "In Leverkusen werden nach dem Hauseinsturz noch sechs Menschen vermisst. Die Retter hoffen weiter auf Überlebende."
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    6.44,
+    11.27
+   ],
+   "gap": 0.25,
+   "text": "Ein kleiner Lichtblick: Gestern Abend haben sie eine Katze lebend aus den Trümmern geholt."
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    14.8,
+    20.35
+   ],
+   "gap": 0.03,
+   "text": "Und beim Einkaufen? Paprika und Kartoffeln kosten 21 Prozent mehr als vor einem Jahr!"
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    11.28,
+    14.3
+   ],
+   "gap": 0.05,
+   "text": "21 Prozent? Für Kartoffeln?"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    20.5,
+    23.45
+   ],
+   "gap": 0.15,
+   "text": "Die Ernte war schlecht: zu heiß, zu trocken."
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    14.42,
+    20.0
+   ],
+   "gap": 0.02,
+   "text": "Und die Wahrsager? Forscher haben fast 3000 Vorhersagen für 2026 geprüft."
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    23.55,
+    24.05
+   ],
+   "gap": 0.03,
+   "text": "Und?"
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    20.1,
+    24.38
+   ],
+   "gap": 0.05,
+   "text": "Kein Godzilla, kein King Kong. Und Atlantis ist auch nicht aufgetaucht!"
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    24.12,
+    27.0
+   ],
+   "gap": 0.02,
+   "text": "Hab ich doch gleich gesagt: alles Quatsch!"
+  },
+  {
+   "id": "R7",
+   "who": "rafael",
+   "cut": [
+    24.46,
+    27.04
+   ],
+   "gap": 0.08,
+   "text": "Moment! Mein Horoskop stimmt immer!"
+  },
+  {
+   "id": "K7",
+   "who": "klaus",
+   "cut": [
+    27.17,
+    31.0
+   ],
+   "gap": 0.12,
+   "text": "Dann entscheidet ihr: Glaubt ihr an Horoskope, Ja oder Nein?"
+  },
+  {
+   "id": "R6",
+   "who": "rafael",
+   "take": "morgen",
+   "cut": [
+    28.44,
+    32.08
+   ],
+   "gap": 0.1,
+   "text": "Und morgen berichten wir wieder für dich, um 11 und um 18 Uhr!"
+  }
+ ],
+ "sfx": [],
+ "music_low": []
+}

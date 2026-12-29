@@ -1,0 +1,3 @@
+[{"name":"kuba","land":"CU","fokus":[-79.2,21.9],"dauer":6,"tack":1.35,"weg":4.2,"pop":1.35,"fahrt":[1.5,5.2],"nah":0.2,"hoch":0.52},
+ {"name":"de","land":"DE","fokus":[10.2,51.0],"dauer":3,"tack":0.9,"weg":2.2,"pop":1.5,"fahrt":[0.5,2.3],"nah":0.22},
+ {"name":"atlantis","land":"PT","fokus":[-36,30],"meer":true,"dauer":3.6,"tack":1.0,"weg":2.4,"pop":1,"fahrt":[0.6,2.6],"nah":0.17}]

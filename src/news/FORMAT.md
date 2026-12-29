@@ -1,6 +1,6 @@
 # News für dich: Generaldatei
 
-Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede neue Folge: `ep-2026-12-28-abend/`.** (Dort mit bewegten Figuren; ältere Szenen wie Café, Darts, Sofa, Balkon liegen in `ep-2026-12-28-dialog/`.)
+Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben, seit 29.12.2026 mit Globus. **Vorlage für jede neue Folge: `ep-2026-12-29/`.** (Bewegte Figuren auch in `ep-2026-12-28-abend/`; ältere Szenen wie Café, Darts, Sofa, Balkon liegen in `ep-2026-12-28-dialog/`.)
 
 ## Moderatoren (`HOST` und `host()` in `engine.js`)
 | | Klaus | Rafael |
@@ -17,7 +17,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 - Mimik pro Satz über die Tabelle `ACT` in `scenes.js`: Lächeln, Brauen, Stirnrunzeln, große Augen, Kopfdrehung. Auch wer zuhört, reagiert.
 - Bei Toten und Verletzten kein Lächeln.
 - Kopfhörer (`phones`) nur im Musikvideo.
-- Referenz: `brand/auftakt.jpg`, `studio.jpg`, `moderatoren.jpg`, `mimik.jpg`. (`musikvideo.jpg` zeigt Rafael noch mit altem Bartschatten.)
+- Referenz: `brand/auftakt.jpg` (Globus, Schriftzug, Datum), `studio.jpg`, `moderatoren.jpg`, `mimik.jpg`. (`musikvideo.jpg` zeigt Rafael noch mit altem Bartschatten.)
 
 ## Studio und Bild
 - 1080 × 1920, 60 fps. Oben Videowand 1080 × 1320 mit gezeichneten Szenen und Karten, unten dunkelblaues Studio mit Holztisch, Papieren und Namen.
@@ -49,8 +49,8 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 ## Inhalt
 - **Höchstens 1 Minute, fertiges Video unter 60 Sekunden.** Posting täglich um 11 und um 18 Uhr.
 - 3 bis 5 Themen: eine große Nachricht, etwas zu Geld oder Alltag, etwas zum Schmunzeln zuletzt. Nicht vor allem Verbrechen.
-- **Auftakt:** Klaus sagt ganz kurz „News für dich!“ (rund 0,9 s, fertige Aufnahme `ep-2026-12-28-abend/klaus2.mp3`, Zeile `K0`, jedes Mal wiederverwenden). Dabei steht der Schriftzug groß im Bild und gleitet dann in die Kopfzeile (`brand` in `scenes.js`).
-- Das erste Bild zeigt sofort die stärkste Nachricht: Szene und Schlagzeile stehen schon hinter dem Schriftzug.
+- **Auftakt:** Klaus sagt ganz kurz „News für dich!“ (rund 0,9 s, fertige Aufnahme `ep-2026-12-28-abend/klaus2.mp3`, Zeile `K0`, jedes Mal wiederverwenden). Dabei dreht sich der **Globus** auf der Videowand, darüber stehen groß „News für dich“ und in Rot das **Datum**; beide gleiten dann in die Kopfzeile (`brand` in `scenes.js`).
+- **Globus** (Wunsch des Nutzers, Klaus und Rafael bleiben dabei Moderatoren im Studio): Er stoppt beim Land der ersten Nachricht, das Land leuchtet rot auf, die Kamera fährt ruhig heran. Beim Wechsel in ein anderes Land wieder kurz einsetzen. Clips in `<ep>/globus.json` (Land, Fokus, Stopp `tack`, Dauer), Bilder mit `node globus/render.mjs <ep>` (rund 4 Minuten, im Hintergrund), eingebaut über `VG` in `scenes.js`. Vorher einmal `npm ci` in `globus/`.
 - **Klaus und Rafael streiten sich kurz über das Thema der Schlussfrage** (Wunsch des Nutzers): einer dafür, einer dagegen, je ein Argument, Karten JA und NEIN im Bild (`ask` in `ep-2026-12-28-abend`). Das Streitthema steht als letztes und führt direkt in die Frage. Nur bei Alltagsthemen, nie bei Toten oder Krieg.
 - Schlussfrage breit und mit einem Wort beantwortbar, nicht aus der letzten Meldung gerissen. Danach nur der Hinweis: morgen wieder, immer um 11 und um 18 Uhr. Nicht nach Themenwünschen fragen.
 - Nur belegte Fakten, möglichst zwei Quellen. Unbestätigtes klar zuschreiben („laut …“) und im Beitrag deutlich sagen, was noch nicht bestätigt ist. Laufende Lagen kurz vor Abgabe erneut prüfen.
@@ -63,7 +63,7 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben. **Vorlage für jede 
 3. Vorlage kopieren nach `ep-JJJJ-MM-TT/` (`img/` enthält `de.jpg` und `geo.js`; `kuba.jpg` liegt in `ep-2026-12-28/img`), Stimmen erzeugen, `klaus.mp3` und `rafael.mp3` speichern, Wortzeiten mit `tools/words.py`.
 4. `episode.json` füllen (Zeilen, Schnitte in Sprechpausen, `track`), `scenes.js` anpassen: Szenen, `V` (Reihenfolge), `LAB` (Schilder), `ACT` (Mimik), Datum und Stand.
 5. `python3 music.py ../../build/<ep>/track.wav calm:11 drop:6 break:3 gap:1 drop:9 end:1` (Takte an die Folge anpassen), dann `python3 assemble.py <ep>`.
-6. `tools/preview.sh <ep> 2 10 20 30` ansehen, dann `tools/finish.sh <ep>` im Hintergrund. `fin.jpg`, Lautheit (rund −14 LUFS) und Mitschrift prüfen.
+6. Globus rendern (`node globus/render.mjs <ep>`), dann `tools/preview.sh <ep> 2 10 20 30` ansehen, dann `tools/finish.sh <ep>` im Hintergrund. `fin.jpg`, Lautheit (rund −14 LUFS) und Mitschrift prüfen.
 7. `build/<ep>/out.mp4` ins Hauptverzeichnis kopieren, committen, pushen, schicken.
 
 `tools/whisper.py` braucht `pip install faster-whisper`, der Rest Python mit numpy, ffmpeg und Playwright.
