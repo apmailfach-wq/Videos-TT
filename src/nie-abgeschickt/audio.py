@@ -18,20 +18,23 @@ ton=P["ton"]; segs=[]; a=.1
 for x,y in P["still"]: segs.append((a,x)); a=y
 segs.append((a,P["ende"])); mus=build(ton,segs,D,P["ende"]+.5); mus=np.pad(mus,((0,0),(0,max(0,N+SR*6-mus.shape[1]))))[:,:N+SR*6]
 # keys
-base=[filt(rng.normal(size=1500),1200,6500)*np.exp(-np.arange(1500)/(70+20*i)) for i in range(5)]
+base=[filt(rng.normal(size=1500),700,3200)*np.exp(-np.arange(1500)/(70+20*i)) for i in range(5)]
 body=lambda f:np.sin(2*np.pi*f*np.arange(1500)/SR)*np.exp(-np.arange(1500)/220)
 lt=-1
 for t,ch in P["keys"]:
     if t-lt<.028: continue
-    lt=t; g=.5+rng.random()*.25; add(fx,base[rng.integers(5)]*.22+body(170 if ch==' ' else 260 if ch!='<' else 215)*.16,t,g*(1 if ch!='<' else .8),rng.random()*.3-.15)
+    lt=t; g=1.25+rng.random()*.5; add(fx,base[rng.integers(5)]*.22+body(170 if ch==' ' else 260 if ch!='<' else 215)*.16,t,g*(1 if ch!='<' else .8),rng.random()*.3-.15)
 x=np.arange(int(.32*SR))/SR
 for t in P["sends"]: add(fx,filt(rng.normal(size=len(x)),500,2600)*np.sin(np.pi*x/.32)**2*.16,t,1)
 for m in P["msgs"]:                                          # incoming message: two real glockenspiel notes
     if m["von"]:
         for i,k in enumerate((79,84)): add(fx,note("glockenspiel",k,.9).mean(0),m["t"]+i*.1,.85)
-# room tone
-T=mus.shape[1]; amb=np.stack([filt(rng.normal(size=T),300,5200) for _ in(0,1)])*(.020 if ton=="traurig" else .0035)
-if ton=="traurig":
-    for t in np.sort(rng.random(int(D*26))*D): d=filt(rng.normal(size=700),900+rng.random()*1500,5000)*np.exp(-np.arange(700)/60); add(fx,d,t,.05+rng.random()*.10,rng.random()*1.6-.8)
-out=(mus*.55+fx*.75+amb)[:,:N]; f=np.minimum(1,(D-np.arange(N)/SR)/.8); out*=f
-subprocess.run(["ffmpeg","-y","-v","error","-f","f32le","-ar",str(SR),"-ac","2","-i","-","-af","loudnorm=I=-16:TP=-1.5:LRA=11","-ar","44100",str(B/f"{n}.wav")],input=out.T.astype(np.float32).tobytes(),check=True)
+# no rain or room noise at all: it hissed on phone speakers
+def lufs(x):
+    r=subprocess.run(["ffmpeg","-nostats","-f","f32le","-ar",str(SR),"-ac","2","-i","-","-af","ebur128","-f","null","-"],input=x.T.astype(np.float32).tobytes(),capture_output=True).stderr.decode()
+    return float(r[r.rindex("I:")+2:].split()[0])
+# fixed levels, no automatic loudness control: pauses stay quiet
+m=mus[:,:N]; m=m*10**((-23-lufs(m))/20); k=fx[:,:N]*.20
+out=(m+k)*np.minimum(1,(D-np.arange(N)/SR)/.8)
+rms=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1); print(n,"music",rms(m),"keys/messages",rms(k),"peak",rms(np.array([abs(k).max()])),"total LUFS",lufs(out),"peak",round(abs(out).max(),2))
+subprocess.run(["ffmpeg","-y","-v","error","-f","f32le","-ar",str(SR),"-ac","2","-i","-","-ar","44100",str(B/f"{n}.wav")],input=out.T.astype(np.float32).tobytes(),check=True)
