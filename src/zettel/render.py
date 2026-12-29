@@ -38,7 +38,9 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-CRASH, FACE, INSIDE, WRITE, HEART, PUT, CLOSE, LEAVE, WASH, HER, TAKE, FURY, CALL, CAR, HAND, GETS, TURN, BACK, NUM, COP, FLUCHT, STUN, BRAVE, GUILT, KID, WAVES, AGAIN, SINK = (MK[k] for k in "CRASH FACE INSIDE WRITE HEART PUT CLOSE LEAVE INK HER TAKE FURY CALL CAR HAND GETS TURN BACK NUM COP FLUCHT STUN BRAVE GUILT KID WAVES AGAIN SINK".split())
+CRASH, FACE, INSIDE, WRITE, HEART, PUT, LEAVE, WASH, CAR, HAND, GETS, TURN, TILL, FAST, STOP, REDIN, THREE, EXIT, GO, RUN, NO, TOO, AGAINPEN, WHO, SPIN, SEES, TAKE, FURY, CALL, BACK, NUM, COP, FLUCHT, STUN, BRAVE, GUILT, KID, WAVES, AGAIN, SINK = (MK[k] for k in "CRASH FACE INSIDE WRITE HEART PUT LEAVE INK CAR HAND GETS TURN TILL FAST RED REDIN THREE EXIT GO RUN NO TOO AGAINPEN WHO SPIN SEES TAKE FURY CALL BACK NUM COP FLUCHT STUN BRAVE GUILT KID WAVES AGAIN SINK".split())
+DIGITS = MK["DIGITS"]
+RANK = [4, 9, 6, 1, 7, 2, 10, 3, 8, 0, 5]                              # same order as in markt.js: turn of every digit
 
 
 def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
@@ -71,9 +73,52 @@ def title(im, t):
     im.paste(g, (int(510 - g.width / 2), int(300 - g.height / 2)), g)
 
 
+def number(im, t):
+    """the clock of this episode: Oma's number stands above everything, the rain takes one digit after the other, the heart stays"""
+    a, z = t - WASH + .1, SPIN - .05
+    if a < 0 or t > z:
+        return
+    left = sum(t < q for q in DIGITS)
+    g = Image.new("RGBA", (1500, 480), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    hot = left <= 3
+    d.rounded_rectangle([40, 110, 1460, 400], 40, fill=(255, 253, 246), outline=RED if hot else INK, width=18 if hot else 12)
+    f = R.font(str(R.ROOT / "fonts" / "Caveat_700Bold.ttf"), 208)
+    x, n = 92, 0
+    for c in "030 23125 018":
+        w0 = f.getlength(c)
+        if c == " ":
+            x += 34
+            continue
+        b = t - DIGITS[RANK[n]]
+        n += 1
+        if b < .5:
+            q = max(0., b / .5)
+            for j in range(6 if q else 1):                              # runs down like wet ink
+                m = Image.new("RGBA", (int(w0) + 40, 400), (0, 0, 0, 0))
+                ImageDraw.Draw(m).text((20, 190), c, font=f, fill=(27, 63, 174, int(255 * (1 - q) * (1 if j == 0 else .35))), anchor="lm")
+                g.alpha_composite(m, (int(x) - 20, int(64 + j * 22 * q)))
+        if b > 0:                                                       # pale stain
+            m = Image.new("RGBA", (int(w0) + 40, 400), (0, 0, 0, 0))
+            ImageDraw.Draw(m).rounded_rectangle([26, 130, 14 + int(w0), 296], 26, fill=(70, 110, 220, int(46 * min(1, b / .4))))
+            g.alpha_composite(m.filter(ImageFilter.GaussianBlur(11)), (int(x) - 20, 64))
+        x += w0 + 5
+    h = [(16 * math.sin(k) ** 3, -(13 * math.cos(k) - 5 * math.cos(2 * k) - 2 * math.cos(3 * k) - math.cos(4 * k))) for k in np.linspace(0, 2 * math.pi, 60)]
+    e = 4.6 * (1 + (.16 * max(0, math.sin(t * 11)) if hot else 0))
+    d.polygon([(1356 + u * e, 254 + v * e) for u, v in h], fill=(208, 18, 58))
+    d.rounded_rectangle([70, 40, 560, 146], 26, fill=RED if hot else INK)
+    d.text((315, 94), "OMAS NUMMER" if left > 3 else ("NOCH %d!" % left if left else "WEG!"), font=R.font(BLK, 52), fill=WHITE, anchor="mm")
+    b = min([t - q for q in DIGITS if t >= q] or [9])
+    k = (.6 + .4 * eb(min(1, a / .2), 1.8)) * (1 + .07 * math.exp(-b / .09))
+    if t > z - .12:
+        k *= max(.05, (z - t) / .12)
+    g = g.resize((int(870 * k), int(278 * k)), Image.LANCZOS)
+    im.paste(g, (int(505 - g.width / 2 + (8 * math.sin(t * 90) * math.exp(-b / .12))), int(262 - g.height / 2)), g)
+
+
 def grade(im, t):
     """colder and paler while the ink runs and when the word hit-and-run falls"""
-    k = float(np.interp(t, [WASH, WASH + .5, HER, HER + .05, FLUCHT, FLUCHT + .3, BRAVE, BRAVE + .4, SINK, SINK + .8], [0, .45, .45, 0, 0, .45, .45, .05, .05, .35]))
+    k = float(np.interp(t, [TOO, TOO + .1, AGAINPEN, AGAINPEN + .1, FLUCHT, FLUCHT + .3, BRAVE, BRAVE + .4, SINK, SINK + .8], [0, .45, .45, 0, 0, .45, .45, .05, .05, .35]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -82,7 +127,7 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
-PUNCH = [("o1", "PLATZ"), ("o2", "ZETTEL"), ("m1", "HERZ"), ("m2", "VERARSCHEN"), ("m3", "POLIZEI"), ("f1", "BLAU"), ("o4", "REGEN"), ("o5", "UM"), ("o6", "NUMMER"), ("c1", "NICHT"), ("c2", "FAHRERFLUCHT"), ("k2", "WINKT"), ("m4", "WIEDER")]
+PUNCH = [("o1", "PLATZ"), ("o2", "ZETTEL"), ("f1", "BLAU"), ("o4", "REGEN"), ("o5", "UM"), ("q1", "SCHNELLER"), ("r1", "ROT"), ("q2", "NEIN"), ("n1", "SIE"), ("m1", "HERZ"), ("m3", "POLIZEI"), ("o6", "NUMMER"), ("c1", "NICHT"), ("c2", "FAHRERFLUCHT"), ("k2", "WINKT"), ("m4", "WIEDER")]
 FLASH = [(CRASH, .8)]
 
 
@@ -116,10 +161,11 @@ def finish(i):
     im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(lens(im, t), t), vig())
     title(im, t)
+    number(im, t)
     a = t - BACK - .05
     if 0 < a < NUM - BACK - .02:
-        chip(im, 510, 300, "20 MINUTEN SPÄTER", YEL, INK, 84, .6 + .4 * eb(a / .16, 1.8), tilt=-1.5)
-    a = t - SINK - .5                                                   # one question, two answers
+        chip(im, 510, 300, "15 MINUTEN SPÄTER", YEL, INK, 84, .6 + .4 * eb(a / .16, 1.8), tilt=-1.5)
+    a = t - SINK - .12                                                  # one question, two answers
     if a > 0:
         chip(im, 510, 230, "STRAFE FÜR OPA?", RED, WHITE, 104, .6 + .4 * eb(a / .2, 1.8), tilt=-1.5)
         for j, (q, c) in enumerate((("JA", (14, 128, 86)), ("NEIN", (190, 40, 52)))):
@@ -127,7 +173,7 @@ def finish(i):
             if e > 0:
                 p = 1 + .05 * max(0, math.sin((t - SINK) * 6 - j * 3.1))
                 chip(im, (310, 710)[j], 1510, q, c, WHITE, 92, (.6 + .4 * eb(e / .2, 1.8)) * p)
-    cy = 1550 if WASH <= t < HER or BRAVE <= t < KID else 1400
+    cy = 1550 if WASH <= t < CAR or BRAVE <= t < KID or GETS <= t < s0("o5") else 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
@@ -234,86 +280,120 @@ def bang(s, t, g=.9):
     s.put("boom", t, g)
 
 
+def race(o, a, b):
+    """the clock of the race: ticking and a low string pulse, both faster and higher until b"""
+    t, k = a, 0
+    while t < b:
+        p = (t - a) / (b - a)
+        tick(o, t, .22 + .2 * p)
+        x = np.arange(int(.22 * film.SR)) / film.SR
+        root = 73.42 * 2 ** (int(p * 6) / 12)
+        add(o, t, saw(root, x, 7 + int(6 * p)) * np.exp(-x / .07) * np.minimum(1, x / .004) * (1. if k % 4 == 0 else .55) * (.13 + .13 * p))
+        if k % 4 == 0:
+            thump(o, t, .3 + .25 * p)
+        t += .26 - .13 * p
+        k += 1
+
+
+def beep(o, t, f=1900, d=.14, g=.12):
+    x = np.arange(int(d * film.SR)) / film.SR
+    add(o, t, np.sin(2 * np.pi * f * x) * np.minimum(1, np.minimum(x, d - x) / .005) * g)
+
+
+def quiet(o, t):
+    """nothing that started before t may run on"""
+    i = int(t * film.SR)
+    n = int(.12 * film.SR)
+    o[i:i + n] *= np.linspace(1, 0, n)[:, None]
+    o[i + n:] = 0
+
+
 def sound(s):
     o, sr = s.out, film.SR
-    s.put("boom", .02, .8)
-    rainfall(o, 0, TOTAL, .8)
-    rainfall(o, WASH, HER, .8)
-    motor(o, 0, CRASH, .06, 34, 46)
-    for i, t in enumerate(np.cumsum(np.r_[0, np.linspace(.3, .07, 11)])):      # parking sensor, faster and faster
-        if t < CRASH - .06:
-            x = np.arange(int(.05 * sr)) / sr
-            add(o, .05 + t, np.sin(2 * np.pi * 1480 * x) * np.minimum(1, np.minimum(x, .05 - x) / .004) * .09)
+    s.put("boom", .0, .6)
+    motor(o, 0, CRASH, .07, 38, 60)
+    for q in np.arange(.02, CRASH - .05, .11):
+        beep(o, q, 1480, .05, .1)
     crash(o, CRASH)
     s.put("boom", CRASH, 1.)
-    ring(o, CRASH + .3, s0("p1") - CRASH - .3)
-    s.put("tick", FACE + .3, .5)
-    light(o, s0("o2") - .05, WASH - .12)
-    s.put("pop", INSIDE + .1, .5)
-    scratch(o, WRITE, HEART, .06)
-    for i in range(3):
-        s.put("pop", HEART + .08 + .16 * i, .22)
+    bang(s, w("p1", "WARTEN") - .02, .5)
+    light(o, s0("o2") - .05, LEAVE)
+    s.put("pop", INSIDE + .05, .5)
+    scratch(o, WRITE, HEART, .07)
+    s.put("pop", HEART + .1, .35)
     knock(o, PUT + .1, .35)
-    s.put("ping", CLOSE + .1, .3)
-    s.put("accel", LEAVE - .02, .5)
-    motor(o, LEAVE, WASH, .06, 45, 80)
-    i = int(WASH * sr)                                                 # the car is gone: its engine must not run on in the silence
-    o[i:] *= np.maximum(.0, 1 - np.arange(len(o) - i) / (.35 * sr))[:, None]
-    rainfall(o, WASH, TOTAL, .8)
-    ring(o, WASH, HER - WASH)                                            # music off: only the rain and her number
-    r = np.random.default_rng(6)
-    for t in np.arange(WASH + .25, HER, .17):
-        drop(o, t + r.uniform(0, .08), r.uniform(.06, .16), r.uniform(600, 1300))
-    for t in np.arange(WASH + .5, HER - .3, .8):
-        thump(o, t, .3)
-        thump(o, t + .2, .2)
-    s.rise(HER, .35, .5)
-    s.put("boom", HER, .7)
-    for i in range(3):
-        thump(o, HER + .1 + i * .2, .22)
-    s.put("whoosh", TAKE - .05, .5)
-    bang(s, w("m1", "HERZ") - .02)
-    bang(s, w("m2", "VERARSCHEN") - .02)
-    pulse(o, FURY, CAR)
-    for i in range(3):
-        tick(o, CALL + .05 + i * .1, .3)
-    bang(s, w("m3", "POLIZEI") - .02, 1.)
-    motor(o, CAR, TURN, .045, 60, 72)
-    beat(o, CAR, HAND, .035, True)                                     # his headphones
-    s.put("boom", HAND, .7)
-    ring(o, HAND, w("o4", "der") - HAND)
-    for q in (.15, .34, .95, 1.14, 1.7, 1.9):
-        thump(o, HAND + q, .5)
-    s.put("whoosh", MK["FLASHA"] - .08, .5)
-    for i in range(4):
-        drop(o, MK["FLASHA"] + .05 + .13 * i, .25)
+    s.put("accel", LEAVE - .02, .55)
+    quiet(o, WASH - .05)                                               # silence: one single drop
+    drop(o, DIGITS[0], .5, 700)
+    s.put("boom", DIGITS[0], .8)
+    s.put("boom", DIGITS[1], .5)
+    race(o, DIGITS[1], NO)
+    for i, q in enumerate(DIGITS):                                     # every lost digit can be heard, falling tone
+        x = np.arange(int(.35 * sr)) / sr
+        f = 880 * 2 ** (-i / 12)
+        add(o, q, np.sin(2 * np.pi * (f * x - f * .7 * x * x)) * np.exp(-x / .09) * .16)
+        drop(o, q, .3, 800)
+    motor(o, CAR, TURN, .05, 60, 78)
+    bang(s, w("f1", "BLAU") - .02, .6)
     bang(s, w("o4", "REGEN") - .02, 1.)
-    pulse(o, s0("o5") - .1, NUM)
-    s.put("screech", TURN, .9)
+    s.put("screech", TURN, .8)
     s.put("whoosh", TURN - .05, .7)
-    motor(o, TURN, BACK, .08, 60, 110)
-    s.put("screech", BACK + .3, .35)
+    s.put("whoosh", TILL - .08, .4)
+    beep(o, TILL + .42)
+    motor(o, FAST, STOP + .3, .09, 80, 125)
+    bang(s, w("q1", "SCHNELLER") - .02, .7)
+    s.put("screech", STOP + .02, .75)
+    bang(s, w("r1", "ROT") - .02, .9)
+    s.put("whoosh", THREE - .08, .5)
+    s.put("whoosh", EXIT - .08, .4)
+    s.put("screech", GO + .02, .5)
+    motor(o, GO, RUN, .12, 70, 150)
+    for q in np.arange(RUN + .02, NO, .21):                            # her steps in the puddles
+        thump(o, q, .3)
+        drop(o, q + .02, .2, 420)
+    s.rise(NO + .72, .4, 2.2)
+    s.put("boom", DIGITS[-1], 1.)
+    quiet(o, DIGITS[-1] + .5)
+    ring(o, DIGITS[-1] + .3, AGAINPEN - DIGITS[-1] - .3)
+    for q in (.0, .2, .75, .95):
+        thump(o, TOO + q, .5)
+    scratch(o, AGAINPEN + .05, WHO, .06)
+    for i in range(5):                                                 # steps from behind, louder and louder
+        thump(o, AGAINPEN + .05 + i * .17, .2 + .11 * i)
+    bang(s, WHO, .8)
+    bang(s, SPIN, 1.)
+    s.put("whoosh", SEES - .05, .5)
+    s.put("boom", SEES + .1, .8)
+    bang(s, w("m1", "HERZ") - .02)
+    pulse(o, FURY, BACK)
+    for i in range(3):
+        tick(o, CALL + .02 + i * .08, .3)
+    bang(s, w("m3", "POLIZEI") - .02, 1.)
     s.put("boom", BACK, .9)
     for i in range(3):                                                 # siren of the police car dies away
         x = np.arange(int(.36 * sr)) / sr
-        add(o, BACK + .36 * i, sum(np.sin(2 * np.pi * (440, 587)[i % 2] * h * x) / h for h in (1, 2, 3)) * np.minimum(1, np.minimum(x, .36 - x) / .02) * .055 * (1 - i * .3))
+        add(o, BACK + .3 * i, sum(np.sin(2 * np.pi * (440, 587)[i % 2] * h * x) / h for h in (1, 2, 3)) * np.minimum(1, np.minimum(x, .36 - x) / .02) * .055 * (1 - i * .3))
     s.put("boom", w("o6", "NUMMER") - .03, .6)
     bang(s, w("c1", "NICHT") - .02, .9)
     bang(s, w("c2", "FAHRERFLUCHT") - .02, 1.)
+    quiet(o, STUN + .1)
     ring(o, STUN, BRAVE - STUN)
-    for q in (.1, .29, .8, .99):
-        thump(o, STUN + q, .4)
+    for q in (.05, .24):
+        thump(o, STUN + q, .45)
     sad(o, BRAVE, KID + .1)
     s.put("boom", w("p2", "gefahren") - .03, .5)
     warm(o, KID, AGAIN)
     s.put("ping", w("k2", "WINKT"), .3)
     bang(s, w("m4", "WIEDER") - .02, 1.)
-    s.put("boom", SINK + .5, .45)
+    s.put("boom", SINK + .12, .45)
     for i in range(2):
-        s.put("pop", SINK + .8 + .2 * i, .5)
+        s.put("pop", SINK + .42 + .2 * i, .5)
     sad(o, SINK, TOTAL + .4)
-    for q in (.4, .6, 1.2, 1.4, 2., 2.2):
+    for q in (.4, .6, 1.2, 1.4):
         thump(o, SINK + q, .25)
+    rainfall(o, 0, WASH, .8)
+    rainfall(o, WASH, DIGITS[1], 1.3)
+    rainfall(o, DIGITS[1], TOTAL, .8)
 
 
 def beat(o, a, b, g, tinny=False):
