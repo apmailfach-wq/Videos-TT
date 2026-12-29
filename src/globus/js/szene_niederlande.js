@@ -4,14 +4,14 @@ import { FEUERWERK, SCHLUSS } from './feuerwerk.js';
 const V = (...a) => new THREE.Vector3(...a);
 const kl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const glatt = (x) => { x = kl(x); return x * x * (3 - 2 * x); };
-const zufall = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export const zufall = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
 const punktMat = (tex, px) => new THREE.ShaderMaterial({
   uniforms: { map: { value: tex }, h: { value: px } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'attribute float gr;attribute vec4 fa;varying vec4 c;uniform float h;void main(){c=fa;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(90.,gr*h/max(.1,-p.z));}',
   fragmentShader: 'uniform sampler2D map;varying vec4 c;void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(c.rgb*c.a*a,1.);}',
 });
-function wolke(n, tex, px) {
+export function wolke(n, tex, px) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
   g.setAttribute('gr', new THREE.BufferAttribute(new Float32Array(n), 1));

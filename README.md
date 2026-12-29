@@ -87,6 +87,7 @@ Globus an, nahtlose Schleife. 1080×1920, 30 fps. Anfang (3 s) und Ende (5 s) si
 | Folge | Inhalt |
 |---|---|
 | `globus-niederlande.mp4` | Böllerverbot in den Niederlanden: seit 1.8.2026 F2/F3-Feuerwerk für Privatleute verboten, F1 (z. B. Wunderkerzen) bleibt erlaubt; Gemeinden können Vereinen Ausnahmen genehmigen |
+| `globus-news-2026-12-29.mp4` | News vom 29.12.2026 (ca. 50 s, mit Sprecher): Kuba, Finnland, Deutschland; Frage: Bringt der Spritpreisdeckel was? |
 
 **Neue Folge:** `src/globus/folgen/niederlande.json` kopieren und anpassen:
 
@@ -101,5 +102,9 @@ cd src/globus && npm install
 node render.mjs niederlande               # -> ../../globus-niederlande.mp4 (braucht ffmpeg, Playwright, numpy)
 node render.mjs niederlande bild 0 1.6 11 # Standbilder -> build/
 ```
+
+**Mehrere Länder + Sprecher** (Vorlage: `folgen/news-2026-12-29.json`): `stationen` enthält je Land `fokus`, `mitte` und die
+Satznummern `saetze: [erster, letzter]`; `sprecher.saetze` sind Start/Ende jedes Satzes in der Tonaufnahme (Sekunden).
+Alle Zeiten richten sich dann automatisch nach der Stimme (`js/zeitplan.js`). Szenen: `niederlande`, `kuba`, `finnland`, `deutschland`.
 
 Ländergrenzen: Natural Earth (gemeinfrei). Alle Geräusche werden in `audio.py` erzeugt.

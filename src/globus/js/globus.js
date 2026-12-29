@@ -115,13 +115,12 @@ function flicken([lon0, lat0, lon1, lat1], n, r) {
   return g;
 }
 
-export async function baueGlobus(folge, basis) {
+export async function baueGlobus(stationen, basis) {
   const hole = async (n) => laden(await (await fetch(`${basis}/node_modules/world-atlas/${n}.json`)).json());
   const [mittel, fein] = await Promise.all([hole('countries-50m'), hole('countries-10m')]);
   // gleiche Farben in beiden Kartenfassungen
   const nachId = new Map(mittel.fs.map((f, i) => [f.id, mittel.farbe[i]]));
   fein.farbe = fein.fs.map((f, i) => nachId.get(f.id) ?? fein.farbe[i]);
-  const [flon, flat] = folge.fokus;
   const gruppe = new THREE.Group();           // Achse geneigt
   const dreh = new THREE.Group(); gruppe.add(dreh);
   gruppe.rotation.set(0.2, 0, -NEIGUNG, 'XYZ');
@@ -131,6 +130,25 @@ export async function baueGlobus(folge, basis) {
     new THREE.MeshStandardMaterial({ map: textur(karte(mittel, 8192, [-180, -90, 180, 90], false)), ...papier }));
   kugel.castShadow = true; kugel.receiveShadow = false; dreh.add(kugel);
 
+  // Messingbügel, Achse, Holzfuß
+  const messing = new THREE.MeshStandardMaterial({ color: '#c08a3a', metalness: 0.95, roughness: 0.3, envMapIntensity: 1.3 });
+  const holz = new THREE.MeshStandardMaterial({ color: '#5a2f16', roughness: 0.35, envMapIntensity: 0.6 });
+  const buegel = new THREE.Mesh(new THREE.TorusGeometry(1.11, 0.032, 16, 96, Math.PI + NEIGUNG), messing);
+  buegel.rotation.z = Math.PI / 2; buegel.scale.z = 1.7; buegel.castShadow = true; gruppe.add(buegel);
+  for (const s of [1, -1]) {
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 20), messing); st.position.y = 1.06 * s; gruppe.add(st);
+    const kn = new THREE.Mesh(new THREE.SphereGeometry(0.062, 24, 16), messing); kn.position.y = 1.18 * s; kn.castShadow = true; gruppe.add(kn);
+    const sch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 32), messing); sch.position.y = 1.005 * s; gruppe.add(sch);
+  }
+  const fuss = new THREE.Group();
+  const profil = [[0, 0], [0.72, 0], [0.74, 0.05], [0.7, 0.1], [0.5, 0.14], [0.42, 0.2], [0.2, 0.25], [0.12, 0.32], [0.1, 0.4], [0.15, 0.45], [0.15, 0.5], [0.07, 0.56], [0.06, 0.66], [0, 0.66]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const dreher = new THREE.Mesh(new THREE.LatheGeometry(profil, 64), holz); dreher.castShadow = dreher.receiveShadow = true;
+  dreher.position.set(0, -1.75, 0); dreher.scale.y = 1.07; fuss.add(dreher);
+
+  const ganz = new THREE.Group(); ganz.add(gruppe, fuss);
+  const baueLand = (folge) => {
+  const [flon, flat] = folge.fokus, gr = new THREE.Group(); dreh.add(gr);
   // scharfer Ausschnitt rund um das Land (für den Sturzflug)
   const hw = 13, hh = 9;
   const fen = [flon - hw, flat - hh, flon + hw, flat + hh];
@@ -144,7 +162,7 @@ export async function baueGlobus(folge, basis) {
   }
   const detail = new THREE.Mesh(flicken(fen, 48, 1.0008),
     new THREE.MeshStandardMaterial({ map: textur(fk), transparent: true, ...papier }));
-  dreh.add(detail);
+  gr.add(detail);
 
   // das Land in Rot
   const num = iso.alpha2ToNumeric(folge.land);
@@ -173,7 +191,7 @@ export async function baueGlobus(folge, basis) {
   const f0 = punkt(flon, flat);
   const rotM = (map, o) => new THREE.Mesh(rotG.clone(), new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false, ...o }));
   const schatten = rotM(zeichneRot(true)), rot = rotM(zeichneRot(false));
-  schatten.renderOrder = 2; rot.renderOrder = 4; dreh.add(schatten, rot);
+  schatten.renderOrder = 2; rot.renderOrder = 4; gr.add(schatten, rot);
   const setze = (me, s, r, off = [0, 0, 0]) => {
     const p = me.geometry.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
@@ -184,36 +202,18 @@ export async function baueGlobus(folge, basis) {
   };
   // Lichtschein + Wellenringe
   const schein = document.createElement('canvas'); schein.width = schein.height = 256;
-  const sg = schein.getContext('2d'), gr = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(255,40,30,.95)'); gr.addColorStop(0.35, 'rgba(255,30,20,.45)'); gr.addColorStop(1, 'rgba(255,20,10,0)');
-  sg.fillStyle = gr; sg.fillRect(0, 0, 256, 256);
+  const sg = schein.getContext('2d'), vl = sg.createRadialGradient(128, 128, 0, 128, 128, 128);
+  vl.addColorStop(0, 'rgba(255,40,30,.95)'); vl.addColorStop(0.35, 'rgba(255,30,20,.45)'); vl.addColorStop(1, 'rgba(255,20,10,0)');
+  sg.fillStyle = vl; sg.fillRect(0, 0, 256, 256);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: textur(schein), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  halo.position.copy(punkt(flon, flat, 1.01)); halo.lookAt(punkt(flon, flat, 3)); halo.renderOrder = 3; dreh.add(halo);
+  halo.position.copy(punkt(flon, flat, 1.01)); halo.lookAt(punkt(flon, flat, 3)); halo.renderOrder = 3; gr.add(halo);
   const ringe = [0, 1].map(() => {
     const r = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 96), new THREE.MeshBasicMaterial({ color: '#ff2a22', transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
-    r.position.copy(punkt(flon, flat, 1.012)); r.lookAt(punkt(flon, flat, 3)); r.renderOrder = 3; dreh.add(r); return r;
+    r.position.copy(punkt(flon, flat, 1.012)); r.lookAt(punkt(flon, flat, 3)); r.renderOrder = 3; gr.add(r); return r;
   });
 
-  // Messingbügel, Achse, Holzfuß
-  const messing = new THREE.MeshStandardMaterial({ color: '#c08a3a', metalness: 0.95, roughness: 0.3, envMapIntensity: 1.3 });
-  const holz = new THREE.MeshStandardMaterial({ color: '#5a2f16', roughness: 0.35, envMapIntensity: 0.6 });
-  const buegel = new THREE.Mesh(new THREE.TorusGeometry(1.11, 0.032, 16, 96, Math.PI + NEIGUNG), messing);
-  buegel.rotation.z = Math.PI / 2; buegel.scale.z = 1.7; buegel.castShadow = true; gruppe.add(buegel);
-  for (const s of [1, -1]) {
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 20), messing); st.position.y = 1.06 * s; gruppe.add(st);
-    const kn = new THREE.Mesh(new THREE.SphereGeometry(0.062, 24, 16), messing); kn.position.y = 1.18 * s; kn.castShadow = true; gruppe.add(kn);
-    const sch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 32), messing); sch.position.y = 1.005 * s; gruppe.add(sch);
-  }
-  const fuss = new THREE.Group();
-  const profil = [[0, 0], [0.72, 0], [0.74, 0.05], [0.7, 0.1], [0.5, 0.14], [0.42, 0.2], [0.2, 0.25], [0.12, 0.32], [0.1, 0.4], [0.15, 0.45], [0.15, 0.5], [0.07, 0.56], [0.06, 0.66], [0, 0.66]]
-    .map(([x, y]) => new THREE.Vector2(x, y));
-  const dreher = new THREE.Mesh(new THREE.LatheGeometry(profil, 64), holz); dreher.castShadow = dreher.receiveShadow = true;
-  dreher.position.set(0, -1.75, 0); dreher.scale.y = 1.07; fuss.add(dreher);
-
-  const ganz = new THREE.Group(); ganz.add(gruppe, fuss);
   return {
-    ganz, dreh, gruppe,
-    thetaStop: (-90 - flon - 14) * RAD,
+    gr, thetaStop: (-90 - flon - 14) * RAD,
     fokusWelt() { ganz.updateMatrixWorld(true); return dreh.localToWorld(punkt(flon, flat)); },
     /** an: 0..1 Aufleuchten, s: Größe des Landes, puls: Sekunden seit "Tack" */
     rot(an, s, puls, scheinAn) {
@@ -229,4 +229,6 @@ export async function baueGlobus(folge, basis) {
       });
     },
   };
+  };
+  return { ganz, dreh, gruppe, laender: stationen.map(baueLand) };
 }

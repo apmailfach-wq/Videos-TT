@@ -8,6 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import esbuild from 'esbuild';
+import { zeitplan } from './js/zeitplan.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const hier = import.meta.dirname, wurzel = path.resolve(hier, '../..');
@@ -16,6 +17,7 @@ const FPS = 30, ARBEITER = 4;
 await mkdir(`${hier}/build`, { recursive: true });
 await esbuild.build({ entryPoints: [`${hier}/js/main.js`], bundle: true, outfile: `${hier}/build/bundle.js`, logLevel: 'error' });
 const folge = JSON.parse(await readFile(`${hier}/folgen/${name}.json`, 'utf8'));
+const plan = zeitplan(folge); writeFileSync(`${hier}/build/${name}.plan.json`, JSON.stringify(plan)); console.log(`Länge ${plan.D.toFixed(1)} s`);
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const server = createServer(async (q, a) => {
   const p = path.join(wurzel, decodeURIComponent(new URL(q.url, 'http://x').pathname));

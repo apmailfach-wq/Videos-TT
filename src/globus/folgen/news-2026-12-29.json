@@ -1,0 +1,29 @@
+{
+  "schlagzeile": ["NEWS VOM", "29. DEZEMBER"],
+  "frage": ["Spritpreisdeckel:", "Bringt der was?"],
+  "sprecher": {
+    "datei": "stimmen/news-2026-12-29.mp3",
+    "saetze": [[0,2.05],[2.2,2.8],[3.16,6.0],[6.28,8.84],[8.92,11.5],[11.64,14.16],[14.36,15.2],[15.32,19.2],[19.32,22.2],[22.28,24.88],[25.08,25.85],[26.12,29.95],[30.2,32.44],[32.52,35.6],[35.88,37.88],[37.9,39.22],[39.26,40.68],[40.7,41.28]],
+    "anfang": 0, "ende": [14, 17], "ja": 15, "nein": 16
+  },
+  "stationen": [
+    { "land": "CU", "fokus": [-78.6, 21.6], "vergroesserung": 1.4, "saetze": [1, 5],
+      "mitte": { "szene": "kuba", "texte": [
+        { "satz": 0, "zeilen": ["Kuba"] },
+        { "satz": 1, "nach": 0.3, "zeilen": ["USA greifen", "Havanna an"] },
+        { "satz": 3, "zeilen": ["Kuba", "widerspricht Trump"] },
+        { "satz": 4, "zeilen": ["Heute:", "UN-Sicherheitsrat"] } ] } },
+    { "land": "FI", "fokus": [26.3, 63.6], "vergroesserung": 1.25, "saetze": [6, 9],
+      "mitte": { "szene": "finnland", "texte": [
+        { "satz": 0, "zeilen": ["Finnland"] },
+        { "satz": 1, "nach": 1.5, "zeilen": ["Russische Rakete", "abgeschossen"] },
+        { "satz": 2, "zeilen": ["Putin", "entschuldigt sich"] },
+        { "satz": 3, "zeilen": ["Er sagt:", "technischer Defekt"] } ] } },
+    { "land": "DE", "fokus": [10.2, 51.0], "vergroesserung": 1.7, "saetze": [10, 13],
+      "mitte": { "szene": "deutschland", "texte": [
+        { "satz": 0, "zeilen": ["Deutschland"] },
+        { "satz": 1, "nach": 1.2, "zeilen": ["Mindestlohn:", "14,60 €"] },
+        { "satz": 2, "zeilen": ["Tankrabatt", "endet"] },
+        { "satz": 3, "zeilen": ["Preisdeckel", "ab 6. Januar"] } ] } }
+  ]
+}
