@@ -33,12 +33,12 @@ def s1(k):
 
 
 FR = Path(os.environ.get("FRAMES", R.BUILD / "frames"))
-SPEAK = {"oma": (255, 176, 240), "gabi": (255, 214, 92), "finn": (150, 240, 160), "krause": (255, 186, 120), "sani": (255, 160, 150)}
+SPEAK = {"oma": (255, 176, 240), "gabi": (255, 214, 92), "finn": (150, 240, 160), "krause": (255, 186, 120), "dennis": (120, 205, 255)}
 RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "NEXT GA FI LIC OH HELP HONK KR DICHT END1 WALL NOW GO SEE TIP SLIDE JOLT QUIET BAG NOTE KNOW RUN HAND SANI BLAME SO HOSP WAKE IDIOT LOOK ASK".split():
+for _k in "NEXT GA BL LAMP SELF KR DICHT BR FI LIC OH HELP HONK END1 WALL NOW GO SEE TIP SLIDE JOLT QUIET NOTE HURT BLAME TAKE STAU NOBLUE PLEASE NIX END ASK".split():
     globals()[_k] = MK[_k]
 DIST = MK["DIST"]
 
@@ -74,8 +74,8 @@ def title(im, t):
 
 
 def grade(im, t):
-    """after the accident the colours are gone, in the hospital they come back"""
-    k = float(np.interp(t, [SLIDE, QUIET, HOSP - .02, HOSP, TOTAL], [0, .55, .62, .1, .1]))
+    """after the accident the colours are gone, in the traffic jam they come back"""
+    k = float(np.interp(t, [SLIDE, QUIET, STAU - .02, STAU, TOTAL], [0, .55, .62, .12, .3]))
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .55 * k)
@@ -85,17 +85,17 @@ def grade(im, t):
 
 
 def blue(im, t):
-    """the light of the ambulance sweeps over the scene"""
-    if not SANI <= t < HOSP:
+    """the blue light of the van beside them pulses over the picture"""
+    if t > SLIDE:
         return im
     y, x = np.mgrid[0:H // 8, 0:W // 8] / (W / 8)
-    p = (t - SANI) * 1.7 % 1
-    g = (np.exp(-((x - 2.4 * p + .7) / .3) ** 2) + .5 * (p < .12)) * .34
+    p = t * 2.1 % 1
+    g = (np.exp(-((x - 2.4 * p + .7) / .3) ** 2) + .35 * (p < .12)) * .24
     g = Image.fromarray((np.stack([g * .12, g * .4, g], 2).clip(0, 1) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RÜBER"), ("o1", "MUSS"), ("g1", "PLATZ"), ("f1", "FÜHRER"), ("o2", "HELFE"), ("k1", "VORFAHRT"), ("k1", "DICHT"), ("g2", "ENDE"), ("o3", "JETZT"), ("o3", "RÜBER"), ("o5", "HERR"), ("o5", "KRAUSE"), ("s1", "EINGE"), ("g3", "MUSS"), ("k3", "IDIOT")]
+PUNCH = [("o1", "RÜBER"), ("o1", "MUSS"), ("g1", "PLATZ"), ("n1", "BLAU"), ("n2", "SELBER"), ("k1", "VORFAHRT"), ("k1", "DICHT"), ("n3", "BREMSEN"), ("f1", "FÜHRER"), ("o2", "HELFE"), ("g2", "ENDE"), ("o3", "JETZT"), ("o3", "RÜBER"), ("f3", "HERZ"), ("k4", "STIRBT"), ("g3", "MUSS"), ("o7", "FAHR"), ("f4", "BLAU"), ("o8", "BITTE"), ("o8", "REIN"), ("d1", "ICH")]
 FLASH = [(SEE, .4), (SLIDE - .28, .55)]
 
 
@@ -142,6 +142,28 @@ def metres(im, t):
     im.paste(g, (int(505 - g.width / 2 + (4 * math.sin(t * 90) if hot else 0)), int(275 - g.height / 2)), g)
 
 
+def clock(im, t):
+    """how long the heart lasts"""
+    a = t - QUIET - .75
+    if a < 0:
+        return
+    later = t >= STAU
+    left = 11 * 60 + 40 - (t - STAU) if later else 38 * 60 - a
+    b = t - STAU if later else a
+    y = 235
+    g = Image.new("RGBA", (1200, 520), (0, 0, 0, 0))
+    d = ImageDraw.Draw(g)
+    d.rounded_rectangle([20, 20, 1180, 500], 56, fill=(16, 14, 24), outline=RED, width=16)
+    d.rounded_rectangle([20, 20, 1180, 150], 56, fill=RED)
+    d.rectangle([20, 100, 1180, 150], fill=RED)
+    d.text((600, 90), "DAS HERZ HÄLT NOCH", font=R.font(BLK, 84), fill=WHITE, anchor="mm")
+    n = math.ceil(left)
+    d.text((600, 325), f"{n // 60}:{n % 60:02d}", font=R.font(BLK, 250), fill=(255, 92, 70) if later and left % 1 > .5 else WHITE, anchor="mm")
+    k = (.6 + .4 * eb(min(1, b / .2), 1.8)) * .42
+    g = g.resize((int(1200 * k), int(520 * k)), Image.LANCZOS)
+    im.paste(g, (int(505 - g.width / 2), int(y - g.height / 2)), g)
+
+
 def finish(i):
     t = i / FPS
     im = blue(look(Image.open(FR / f"{i:05d}.jpg").convert("RGB")), t)
@@ -150,12 +172,11 @@ def finish(i):
     im = ImageChops.multiply(grade(lens(im, t), t), vig())
     title(im, t)
     metres(im, t)
+    clock(im, t)
     a = t - ASK
     if a > 0:
-        chip(im, 505, 250, "WER IST SCHULD?", INK, WHITE, 100, .6 + .4 * eb(min(1, a / .2), 1.8))
-        for j, (q, c) in enumerate((("A  KRAUSE", (29, 63, 122)), ("B  GABI", (190, 120, 10)), ("C  OMA", RED))):
-            if a > .25 + .18 * j:
-                chip(im, 505, 1260 + 125 * j, q, c, WHITE, 76, .6 + .4 * eb(min(1, (a - .25 - .18 * j) / .2), 1.8))
+        chip(im, 505, 1460, "WÜRDEST DU", INK, WHITE, 100, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 505, 1590, "PLATZ MACHEN?", RED, WHITE, 100, .6 + .4 * eb(min(1, max(0, a - .1) / .2), 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -364,17 +385,18 @@ def sound(s):
     o, sr = s.out, film.SR
     lane(o, 0, TIP, .035)
     motor(o, 0, END1, .035, 62, 70)
-    race(o, .1, KR)
+    race(o, .1, OH)
+    siren(o, 0, SLIDE - .3, .03)
     s.put("whoosh", .0, .5)
     s.put("boom", .02, .5)
-    for k, p in (("o1", "RÜBER"), ("g1", "PLATZ"), ("f1", "FÜHRER"), ("k1", "VORFAHRT"), ("k1", "DICHT")):
+    for k, p in (("o1", "RÜBER"), ("g1", "PLATZ"), ("n1", "BLAU"), ("n2", "SELBER"), ("n3", "BREMSEN"), ("f1", "FÜHRER"), ("k1", "VORFAHRT"), ("k1", "DICHT")):
         bang(s, w(k, p) - .02, .32)
-    for q in (NEXT, FI, LIC, KR):
+    for q in (NEXT, BL, LAMP, SELF, KR, BR, FI, LIC):
         s.put("whoosh", q - .06, .22)
     horn(o, HONK, .34, 415, .075)
     horn(o, HONK + .42, .5, 415, .085)
-    horn(o, SEE - .35, .75, 330, .09)                                  # the van
-    race(o, KR, GO + .2)
+    horn(o, SEE - .35, .75, 330, .07)                                  # the van
+    race(o, OH, GO + .2)
     motor(o, END1, SEE, .1, 66, 128)
     s.rise(GO, GO - END1, 1.7)
     bang(s, w("g2", "ENDE") - .02, .45)
@@ -397,47 +419,50 @@ def sound(s):
     o += hit * .16
     s.put("screech", JOLT - .05, .6)
     quiet(o, QUIET - .02)                                              # the world holds its breath
-    ring(o, QUIET, BAG - QUIET + .4)
-    roll(o, QUIET + .05, BAG - .25)
-    for q in np.arange(QUIET + .3, KNOW, .85):
-        heart(o, q, .3)
-    s.put("boom", BAG + .06, .45)
-    sad(o, NOTE - .1, RUN + .1)
-    s.put("boom", KNOW + .3, .5)
-    bang(s, w("o5", "HERR") - .02, .5)
-    s.put("boom", HAND, .6)
-    low(o, HAND, BLAME, 1.6)
-    for i, q in enumerate(np.arange(HAND + .2, SANI, .75)):
-        heart(o, q, .36 - .06 * i)
-    siren(o, HAND + .75, BLAME + .2, .055)
-    bang(s, w("s1", "EINGE") - .02, .4)
-    sad(o, BLAME, HOSP + .1)
+    ring(o, QUIET, 1.6)
+    slide(o, QUIET + .02, QUIET + 1.15)
+    s.put("boom", QUIET + 1.1, .4)
+    for q in np.arange(QUIET + .75, STAU - .1, 1.):
+        tick(o, q, .3)
+    for q in np.arange(QUIET + .4, BLAME, .85):
+        heart(o, q, .32)
+    bang(s, w("f3", "HERZ") - .02, .4)
+    low(o, NOTE, BLAME, 1.7)
+    bang(s, w("k4", "STIRBT") - .02, .4)
+    sad(o, BLAME, TAKE + .1)
     bang(s, w("g3", "MUSS") - .02, .35)
-    for q in np.arange(SO + .1, HOSP, .8):
-        heart(o, q, .24)
-    for q in np.arange(HOSP + .15, TOTAL, .85):
-        beep(o, q, 980, .1, .045 if q < LOOK else .06)
-    warm(o, HOSP, IDIOT)
-    s.put("boom", w("k3", "IDIOT") - .02, .45)
+    bang(s, w("o7", "FAHR") - .02, .6)
+    s.rise(STAU, STAU - TAKE, 1.2)
+    s.put("whoosh", STAU - .08, .6)
+    motor(o, STAU, END, .03, 58, 64)
+    race(o, STAU, END)
+    horn(o, STAU + .15, .3, 415, .07)
+    horn(o, STAU + .55, .45, 415, .08)
+    for k, p in (("f4", "BLAU"), ("o8", "BITTE"), ("o8", "REIN"), ("d1", "ICH")):
+        bang(s, w(k, p) - .02, .32)
+    horn(o, NIX - .02, .22, 330, .06)
+    s.put("boom", END, .7)
+    for q in np.arange(END + .1, TOTAL, .75):
+        heart(o, q, .5)
+    low(o, END, TOTAL, 1.6)
     s.put("boom", ASK, .75)
-    for i in range(3):
-        s.put("pop", ASK + .25 + .18 * i, .45)
-    pulse(o, ASK + .15, TOTAL - .05)
+    s.put("pop", ASK + .1, .45)
+    for q in np.arange(END, TOTAL, .5):
+        tick(o, q, .3)
 
 
-def roll(o, a, b):
-    """an apple rolls over the asphalt and gets slower"""
+def slide(o, a, b):
+    """the box slides over the asphalt and gets slower"""
     n = int((b - a) * film.SR)
     x = np.arange(n) / film.SR
     p = x / (b - a)
     F, q = np.fft.rfft(np.random.default_rng(8).normal(size=n)), np.fft.rfftfreq(n, 1 / film.SR)
     y = np.fft.irfft(F * np.exp(-((q - 420) / 260) ** 2), n)
-    f = 11 * (1 - p) ** 1.4 + 1
-    add(o, a, y / y.std() * .05 * (.3 + .7 * np.abs(np.sin(np.pi * np.cumsum(f) / film.SR)) ** 3) * (1 - p) ** .6 * np.minimum(1, x / .03))
+    add(o, a, y / y.std() * .06 * (1 - p) ** .8 * np.minimum(1, x / .03))
 
 
 def siren(o, a, b, g):
-    """German two-tone horn, a memory: soft and far away"""
+    """German two-tone horn"""
     t, k = a, 0
     while t < b - .05:
         d = min(.42, b - t)

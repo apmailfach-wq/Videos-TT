@@ -1,4 +1,4 @@
-// Folge 12: the neighbour's small white van (front = -z, origin on the ground), his shopping bag for Oma, apples, the end of the slip road.
+// Folge 12: the small white van of the organ courier with blue lights (front = -z, origin on the ground), the box with the donor heart, the end of the slip road.
 import * as W from './world.js';
 const {T, M, ball, box, cyl, rod, mesh, glow, label, side, wheel} = W, V = (...a) => new T.Vector3(...a), N = {ink: false}, DK = 0x1b1d26;
 const pic = (p, w0, h0, W0, H0, f, x, y, z, r = [0, 0, 0]) => { const m = new T.Mesh(new T.PlaneGeometry(w0, h0), new T.MeshBasicMaterial({map: label(W0, H0, f), transparent: true})); m.position.set(x, y, z); m.rotation.set(...r); p.add(m); return m; };
@@ -8,7 +8,7 @@ export function transporter() {
   box(b, C, 0, 1.34, 1.17, 1.92, 1.86, 3.06, .13); box(b, G2, 0, .36, .3, 1.8, .12, 4.6, .04, N);
   mesh(b, side([[1.72, .42], [1.72, 1.2], [2.3, 1.1, 2.56, .82], [2.64, .42]], 1.88, .03, .09), C);
   for (const s of [-1, 1]) {
-    box(b, C, s * .92, .8, -1.03, .08, .8, 1.42, .03); box(b, G2, s * .965, .62, .45, .03, .13, 3.6, .015, N); box(b, 0xe8842c, s * .964, 1.02, 1.17, .012, .1, 2.9, .005, N); box(b, 0xe8842c, s * .964, 1.02, -1.03, .012, .1, 1.36, .005, N);
+    box(b, C, s * .92, .8, -1.03, .08, .8, 1.42, .03); box(b, G2, s * .965, .62, .45, .03, .13, 3.6, .015, N); box(b, 0xd8202a, s * .964, 1.02, 1.17, .012, .1, 2.9, .005, N); box(b, 0xd8202a, s * .964, 1.02, -1.03, .012, .1, 1.36, .005, N);
     rod(b, C, [s * .86, 1.17, -1.76], [s * .78, 2.12, -1.02], .045); rod(b, C, [s * .78, 2.13, -1.02], [s * .8, 2.15, -.3], .05, N); rod(b, DK, [s * .93, 1.2, -.36], [s * .84, 2.1, -.36], .02, N);
     box(b, DK, s * 1.1, 1.36, -1.52, .16, .27, .09, .04); box(b, 0xaebbd0, s * 1.1, 1.36, -1.474, .12, .22, .008, .004, N); rod(b, DK, [s * .92, 1.26, -1.5], [s * 1.05, 1.32, -1.5], .02, N);
     box(b, DK, s * .968, 1.06, -.52, .02, .035, .16, .01, N); box(b, 0xfffaf0, s * .72, .86, -2.55, .3, .17, .16, .06, {r: [-.2, s * -.25, 0]}); box(b, M(0xff2a20, {glow: .8}), s * .9, 1.15, 2.69, .1, .42, .04, .015, N); box(b, G2, s * .012, 1.3, 2.703, .012, 1.6, .012, .003, N); box(b, 0x2b3d5c, s * .45, 1.75, 2.7, .6, .42, .02, .02, N);
@@ -20,15 +20,15 @@ export function transporter() {
   u.wheels = [[-1.72, -1], [-1.72, 1], [1.7, -1], [1.7, 1]].map(([z, s]) => { const n = b.children.length; wheel(b, s * .84, .36, z, .36, .24); const w = new T.Group(); w.position.set(s * .84, .36, z); b.children.slice(n).forEach(m => { m.position.sub(w.position); w.add(m); }); b.add(w); box(b, DK, s * .93, .5, z, .05, .2, .95, .04, N); return w; });
   const w = new T.Group(); w.position.set(-.45, 1.23, -1.2); w.rotation.x = -.62; b.add(w); u.rim = new T.Group(); w.add(u.rim); mesh(u.rim, new T.TorusGeometry(.18, .019, 14, 44), 0x15161c, 0, 0, 0, N); box(u.rim, 0x2c303c, 0, 0, -.01, .13, .11, .05, .03, N); for (const s of [-1, 1]) box(u.rim, 0x3a3e4a, s * .1, 0, 0, .12, .03, .02, .01, N);
   u.air = new T.Group(); b.add(u.air); ball(u.air, 0xf0f2f6, -.45, 1.22, -1.14, .19, .15, .13); u.air.visible = false;
-  u.lamps = [-1, 1].map(s => glow(b, 0xfff2cc, s * .72, .86, -2.72, 1.6, .8)); u.blink = [[-.8, .95, -2.62], [.8, .95, -2.62], [-.92, 1.4, 2.74], [.92, 1.4, 2.74]].map(a => glow(b, 0xff9a18, ...a, 1.3, 1)); u.seat = [-.45, .84, -.74]; return g;
+  u.lamps = [-1, 1].map(s => glow(b, 0xfff2cc, s * .72, .86, -2.72, 1.6, .8)); u.blink = [[-.8, .95, -2.62], [.8, .95, -2.62], [-.92, 1.4, 2.74], [.92, 1.4, 2.74]].map(a => glow(b, 0xff9a18, ...a, 1.3, 1)); u.seat = [-.45, .84, -.74];
+  box(b, DK, 0, 2.245, -.62, 1.34, .05, .3, .02, N); box(b, 0xe9eef8, 0, 2.32, -.62, .34, .12, .26, .03); u.bar = [-1, 1].map(s => { const m = box(b, M(0x2f7dff, {glow: 1}), s * .42, 2.33, -.62, .5, .14, .26, .05); return m; }); u.blue = [-1, 1].map(s => { const q = new T.Group(); b.add(q); glow(q, 0x3f8cff, s * .42, 2.36, -.66, 3.2, .9); glow(q, 0xd6e6ff, s * .42, 2.36, -.68, .8, 1); glow(q, 0x3f8cff, s * .4, .98, -2.72, 1.3, .9); return q; }); return g;
 }
 export const wheelAt2 = (st, q) => { const an = st + (q > 0 ? .3 : Math.PI - .3), r = .18, s = Math.sin(an) * r; return [-.45 + Math.cos(an) * r, 1.23 + s * .81, -1.2 - s * .58 + .02]; };
-export function apple(c = 0xd3202c) { const g = new T.Group(); ball(g, M(c, {soft: 1}), 0, 0, 0, .058, .053, .058); ball(g, M(0xf0b640, {soft: 1}), .02, .026, -.02, .034, .024, .034, N); rod(g, 0x5a3a22, [0, .045, 0], [.008, .078, 0], .004, N); ball(g, 0x4f9a3a, .026, .066, 0, .022, .005, .011, N); return g; }
-// brown paper bag, origin at the middle of its bottom; the note is on the -z side
-export function shopping(full = true) {
-  const g = new T.Group(), B = M(0xcfa06a, {soft: 1}); box(g, B, 0, .2, 0, .33, .4, .2, .012); box(g, 0xa87a48, 0, .402, 0, .3, .012, .17, .004, N); for (const s of [-1, 1]) mesh(g, new T.TorusGeometry(.05, .006, 8, 24, Math.PI), 0xb58650, 0, .4, s * .1, N);
-  if (full) { for (const [x, z, c] of [[-.08, -.02, 0xd3202c], [.02, .04, 0xd3202c], [.07, -.04, 0x86b83a]]) { const a = apple(c); a.position.set(x, .425, z); g.add(a); } for (let i = 0; i < 3; i++) rod(g, 0x5f9f42, [.1 + i * .012, .36, .05], [.13 + i * .035, .62 - i * .03, .06 - i * .03], .014, N); rod(g, 0xf0f4e4, [.09, .3, .05], [.11, .44, .055], .02, N); mesh(g, new T.CapsuleGeometry(.032, .2, 6, 14), 0xc98a42, -.12, .47, .05, {r: [.1, 0, .3]}); }
-  g.userData.note = pic(g, .26, .2, 520, 400, (c, a, b) => { c.fillStyle = '#fff7c8'; c.fillRect(0, 0, a, b); c.strokeStyle = '#e2c84e'; c.lineWidth = 12; c.strokeRect(6, 6, a - 12, b - 12); c.fillStyle = '#1c2a6a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 118px Inter'; c.fillText('Für', a / 2, 108); c.font = '900 158px Inter'; c.fillText('Hilde', a / 2, 262, a - 40); c.strokeStyle = '#d3202c'; c.lineWidth = 12; c.beginPath(); c.moveTo(70, 352); c.quadraticCurveTo(260, 380, 450, 346); c.stroke(); }, 0, .21, -.1035, [0, Math.PI, .05]); return g;
+// cool box for a donor heart, origin at the middle of its bottom; the label is on the -z side
+export function heartBox() {
+  const g = new T.Group(), P = M(0xf4f7fb, {soft: 1}), R = M(0xd8202a, {soft: 1}); box(g, P, 0, .14, 0, .42, .28, .27, .025); box(g, R, 0, .305, 0, .44, .07, .29, .025); for (const s of [-1, 1]) { box(g, 0x2c303c, s * .13, .27, -.146, .05, .07, .02, .008, N); rod(g, 0x2c303c, [s * .12, .34, 0], [s * .1, .4, 0], .012, N); } rod(g, 0x2c303c, [-.1, .4, 0], [.1, .4, 0], .014, N);
+  const f = (c, a, b) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, a, b); c.fillStyle = '#d8202a'; c.fillRect(0, b - 92, a, 92); c.beginPath(); c.moveTo(a / 2, 168); c.bezierCurveTo(a / 2 - 125, 82, a / 2 - 72, 4, a / 2, 56); c.bezierCurveTo(a / 2 + 72, 4, a / 2 + 125, 82, a / 2, 168); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#14161f'; c.font = '900 96px Inter'; c.fillText('SPENDERHERZ', a / 2, 232, a - 36); c.fillStyle = '#fff'; c.font = '900 70px Inter'; c.fillText('EILT SEHR!', a / 2, b - 44, a - 60); };
+  pic(g, .385, .215, 700, 390, f, 0, .128, -.139, [0, Math.PI, 0]); return g;
 }
 // the slip road runs out at z = e: broken line until there, then beacons across the lane and works behind them
 export function rampEnd(e, X0) {

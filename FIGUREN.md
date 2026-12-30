@@ -30,7 +30,7 @@ Stand: 29. Dezember 2026, Vorbild ist Folge 7.
 | **Biker** (`biker`, Folge 10) | rotbraun, langer Bart | graublaue Augen | schwarzes Leder mit Reißverschluss | schwarzer Helm mit gelbem Streifen (im Film), spricht nie |
 | **Prüfer** (`pruefer`, Folge 11) | graues, kurzes Haar | graublaue Augen, schwarze runde Brille | dunkelblaue Jacke, weißes Hemd, rote Krawatte | Stimme wie der Sanitäter, Untertitel hellblau |
 | **Tante Gabi** (`gabi`, Folge 12) | weinrote Locken | graublaue Augen | safrangelber Pulli, türkiser Schal, türkise Creolen | fährt das mintgrüne Auto GA 81 |
-| **Herr Krause** (`krause`, Nachbar, Folge 12) | dunkelgrau, Schnurrbart | grüne Augen | grüne Arbeitsjacke, gelber Kragen, rostrote Schirmmütze (`userData.cap`) | fährt den weißen Transporter KR 604 |
+| **Kurierfahrer** (`krause`, fährt den Organtransport, Folge 12) | dunkelgrau, Schnurrbart | grüne Augen | grüne Arbeitsjacke, gelber Kragen, rostrote Schirmmütze (`userData.cap`) | fährt den weißen Transporter KR 604 mit Blaulicht |
 | **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
@@ -80,7 +80,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
 | Tante Gabi | `vPFocGjG5CEBbSByU2UY` | gelb (255, 214, 92) | `[panicking]`, `[crying, furious]` |
-| Herr Krause | `4Xg9AicinH9mkjyX3jai` | orange (255, 186, 120) | `[old man, annoyed, shouting]`, `[weak, hoarse, just woke up]`, `[grumpy, weak]` |
+| Kurierfahrer (`krause`) | `4Xg9AicinH9mkjyX3jai` | orange (255, 186, 120) | `[old man, annoyed, shouting]`, `[in pain, gasping, urgent]` |
 | Prüfer | dieselbe wie Sanitäter, normale Höhe | hellblau (120, 205, 255) | `[calm, friendly, professional]`, `[screaming, panicking]`, `[quiet, serious, shaken]` |
 
 - Zwischen zwei Sätzen `[long pause]`, damit man sie schneiden kann.
