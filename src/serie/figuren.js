@@ -1,11 +1,11 @@
 // The fixed cast of the series. Every episode takes its people from here, so that they always look the same; see FIGUREN.md.
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
-const {T, ball} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic'};
+const {T, ball, box} = W;
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic', biker: 'medic'};
 const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); if (name === 'biker') biker(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -112,8 +112,16 @@ function girl(p, k = {top: 0xff6fae, collar: 0xffd6e6, legs: 0x4a5fae, hair: BRA
 }
 // tow truck driver (episode 7): orange jacket, dark woolly hat, dark beard
 function tower(p) {
-  recolour(p, {top: 0xf07a1c, collar: 0x2a2e3a, legs: 0x2c3448, hair: [0x2a2422, 0x352d2a, 0x201b1a, 0x3c3330], brow: 0x201b1a, shoes: 0x1c1d24}); beanie(p, 0x2b3a5e, 0x384a74, false);
-  const h = p.userData.head, B = W.M(0x2e2624, {soft: 1}), F = {ink: false, shadow: false}, on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 24, r, 8), B, 0, 0, 0, F);
-  line([on(-.062, -.062, .001), on(-.03, -.052, .003), on(0, -.05, .003), on(.03, -.052, .003), on(.062, -.062, .001)], .0085); line([on(-.158, -.02, -.004), on(-.142, -.075, 0), on(-.1, -.125, .002), on(-.05, -.147, .004), on(0, -.152, .004), on(.05, -.147, .004), on(.1, -.125, .002), on(.142, -.075, 0), on(.158, -.02, -.004)], .017);
+  recolour(p, {top: 0xf07a1c, collar: 0x2a2e3a, legs: 0x2c3448, hair: [0x2a2422, 0x352d2a, 0x201b1a, 0x3c3330], brow: 0x201b1a, shoes: 0x1c1d24}); beanie(p, 0x2b3a5e, 0x384a74, false); beard(p, 0x2e2624);
   for (const y of [.12, .24]) W.mesh(p, new T.CylinderGeometry(.203, .203, .035, 32, 1, true), 0xe9edf4, 0, y, 0, {s: [1.08, 1, .8], ink: false});
+}
+// silent motorcyclist (episode 10): black leather, long red-brown beard; the helmet belongs to the film
+function biker(p) {
+  recolour(p, {top: 0x23252e, collar: 0x3a3e4a, legs: 0x30384c, hair: [0x6e3a22, 0x7c452a, 0x5f301b, 0x8a5032], brow: 0x5f301b, shoes: 0x16171c}); beard(p, 0x74402a); const h = p.userData.head, B = W.M(0x74402a, {soft: 1}), b = W.M(0x84502f, {soft: 1});
+  for (const [x, y, r] of [[0, -.2, .062], [-.05, -.18, .05], [.05, -.18, .05], [0, -.265, .046], [-.028, -.235, .045], [.03, -.235, .045], [0, -.315, .03]]) ball(h, x > 0 ? b : B, x, y, -.105, r, r * 1.15, r * .75, {ink: false});
+  box(p, 0xc9ced8, 0, .2, -.165, .012, .34, .008);
+}
+function beard(p, col) {
+  const h = p.userData.head, B = W.M(col, {soft: 1}), F = {ink: false, shadow: false}, on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 24, r, 8), B, 0, 0, 0, F);
+  line([on(-.062, -.062, .001), on(-.03, -.052, .003), on(0, -.05, .003), on(.03, -.052, .003), on(.062, -.062, .001)], .0085); line([on(-.158, -.02, -.004), on(-.142, -.075, 0), on(-.1, -.125, .002), on(-.05, -.147, .004), on(0, -.152, .004), on(.05, -.147, .004), on(.1, -.125, .002), on(.142, -.075, 0), on(.158, -.02, -.004)], .017);
 }
