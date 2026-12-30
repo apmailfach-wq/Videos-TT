@@ -77,3 +77,23 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+
+## rentier-prost-video.mp4 (Würfel-Enthüllung)
+
+**Thema:** „Wer guckt dich gleich an?“ – ein Messer schneidet einen Block in 16.384 Würfel, zum Vorschein kommt ein Rentier
+mit Mütze und Bier („Prost!“). Dann überschlagen sich die Würfel zur Frage „Willst du feiern oder böllern?“ und
+verschmelzen wieder zum Block (nahtloser Loop). 28,8 s · 1080×1920 · 30 fps · 100 BPM, alle Schnitte auf dem Beat.
+
+```bash
+pip install bpy numpy scipy pillow   # Blender als Python-Modul
+cd src/prost
+python3 motiv.py && python3 montage.py   # Mütze + Bierkrug (3D) auf das Rentierfoto
+python3 images.py                        # Frage-Bild + Mundbewegung aus der Stimme
+python3 render3d.py 0 864 1 720 4 4      # 3D-Frames (Start Ende Schritt Breite Samples Threads), ca. 1 h
+python3 audio.py && python3 final.py     # Ton, Zähler, Texte, Encoding
+```
+
+- Eigenes Motiv: `rentier.jpg` tauschen, Ausschnitt in `montage.py`, Relief (`POP`, `HUT`, `KRUG`) in `render3d.py`.
+- Foto: iNaturalist, Beobachtung 173614179 (CC0). Stimme: ElevenLabs „Nicholas – Gentle Santa Claus“ (`stimme.mp3`).
+  Musik und Geräusche sind synthetisch erzeugt.
