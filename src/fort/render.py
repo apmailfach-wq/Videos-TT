@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "CLOSE STILL COAT BIKER IDIOT NOD GO SLOW BETTER CHASE SWEET STARE SORRY RING CALL BESIDE FINN2 FREEZE TURN LIFT KNOCK FACE SCREAM SIDE TAKE COLD NOTICE LEAVE KM".split():
+for _k in "OUT CLOSE LUMP BIKER IDIOT NOD GO SLOW BETTER PSST CHASE SNORE RING CALL BESIDE FINN2 FREEZE TURN LIFT KNOCK FACE SCREAM SIDE SAY TAKE COLD NOTICE LEAVE KM".split():
     globals()[_k] = MK[_k]
 
 
@@ -57,7 +57,7 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 
 def title(im, t):
     """hook: two big lines, complete from the very first frame (cover picture)"""
-    end = STILL + .02
+    end = LUMP + .02
     if t > end:
         return
     k = 1 if t < end - .1 else max(.05, (end - t) / .1)
@@ -73,11 +73,11 @@ def title(im, t):
 
 def way(im, t, i):
     """the clock of this episode: kilometres since she is missing; at the end the same clock starts for him"""
-    if t < STILL or SIDE - .02 < t < LEAVE + .25:
+    if t < LUMP or SIDE - .02 < t < LEAVE + .25:
         return
     last = t >= LEAVE
     found = not last and t >= w("o3", "RECHTS")
-    a = t - (LEAVE + .25 if last else STILL)
+    a = t - (LEAVE + .25 if last else LUMP)
     km = 1 if last else KM[i]
     hop = 0 if last or i < 1 else max((math.exp(-j / 2.5) for j in range(8) if i - j > 0 and KM[i - j] != KM[i - j - 1]), default=0)
     g = Image.new("RGBA", (1500, 480), (0, 0, 0, 0))
@@ -108,7 +108,7 @@ def grade(im, t):
     return im.point([int(v * 255) for c in f for v in c])
 
 
-PUNCH = [("o1", "HERBERT"), ("p1", "STILL"), ("o2", "NACH"), ("o2", "IDIOT"), ("p2", "BESSER"), ("p3", "BELEIDIGT"), ("f1", "OMA"), ("f2", "TANK"), ("o3", "RECHTS"), ("o3", "RAN"), ("p7", "HILDE")]
+PUNCH = [("o1", "HERBERT"), ("o2", "NACH"), ("o2", "IDIOT"), ("p2", "LANGSAM"), ("p3", "PSST"), ("p4", "GAR"), ("f1", "OMA"), ("f2", "TANK"), ("o3", "RECHTS"), ("o3", "RAN"), ("p7", "HILDE")]
 FLASH = [(SCREAM, .3)]
 
 
@@ -347,6 +347,19 @@ def oompa(o, a, b, g=1.):
             add(o, t, sum(np.sin(2 * np.pi * f * h * x) / h ** 2 for h in (1, 2, 3)) * np.exp(-x * 7) * np.minimum(1, x / .004) * .06 * g)
 
 
+def lullaby(o, a, b, g=1.):
+    """a small music box: Brahms' cradle song, he thinks she is asleep"""
+    N, st, t = {"g": 392., "e": 329.6, "c": 523.3, "b": 493.9, "a": 440., "d": 293.7, "f": 349.2}, .2, a
+    for k, n in (("e", 1), ("e", 1), ("g", 3), ("e", 1), ("e", 1), ("g", 3), ("e", 1), ("g", 1), ("c", 2), ("b", 2), ("a", 2), ("a", 2), ("g", 2)):
+        if t > b - .1:
+            break
+        m = int(min(1.1, b - t + .25) * film.SR)
+        x = np.arange(m) / film.SR
+        f = N[k] * 2
+        add(o, t, sum(np.sin(2 * np.pi * f * h * x) * z for h, z in ((1, 1), (2, .3), (4.1, .12))) * np.exp(-x * 4.5) * np.minimum(1, np.minimum(x / .003, (x[-1] - x) / .05)) * .11 * g)
+        t += n * st
+
+
 def hush(o, a, b, g=1.):
     """crickets while the coat does not answer"""
     t = a
@@ -364,18 +377,19 @@ def ringtone(o, t):
 
 def sound(s):
     o, sr = s.out, film.SR
-    s.put("whoosh", .02, .5)
-    motor(o, 0, STILL, .07, 58, 92)
-    s.put("ping", .25, .2)
+    lullaby(o, .02, OUT, 1.)
+    motor(o, .1, OUT, .025, 45, 50)
+    s.put("whoosh", OUT - .05, .5)
+    motor(o, OUT, LUMP, .08, 55, 95)
     bang(s, w("o1", "HERBERT") - .02, .45)
     for q in (.25, .85):                                               # coffee on the asphalt
         s.put("pop", CLOSE + q, .5)
         drop(o, CLOSE + q + .3, .25, 500)
-    race(o, .3, STILL - .1)
-    for a, b in ((STILL, COAT), (SLOW, CHASE), (SWEET, STARE), (SORRY, RING), (BESIDE, FINN2)):
-        oompa(o, a, b, .8)
-        motor(o, a, b, .02, 58, 58)
-    hush(o, COAT + .1, BIKER)
+    race(o, OUT + .1, LUMP - .1)
+    s.put("ping", LUMP + .35, .45)
+    for a, b in ((LUMP, BIKER), (SLOW, BETTER), (SNORE, RING), (BESIDE, FINN2)):
+        lullaby(o, a, b, .9)
+        motor(o, a, b, .03, 58, 58)
     s.put("whoosh", BIKER - .06, .5)
     bang(s, w("o2", "NACH") - .02, .35)
     bang(s, w("o2", "IDIOT") - .02, .6)
@@ -385,15 +399,14 @@ def sound(s):
     s.put("screech", GO + .02, .6)
     s.put("whoosh", GO + .3, .8)
     for i in range(7):                                                 # everybody hoots behind him
-        horn(o, BETTER + .1 + i * .27, .3 + .12 * (i % 3), (392, 330, 440, 294)[i % 4], .035 + .006 * i)
-    horn(o, BETTER + .55, .9, 185, .06)
-    motor(o, CHASE - .05, SWEET + .05, .15, 120, 165)
+        horn(o, BETTER + .04 + i * .24, .3 + .12 * (i % 3), (392, 330, 440, 294)[i % 4], .035 + .006 * i)
+    horn(o, BETTER + .3, 1.1, 185, .07)
+    motor(o, CHASE - .05, SNORE + .05, .15, 120, 165)
     s.put("whoosh", CHASE - .05, .8)
     s.put("whoosh", CHASE + .5, .5)
-    s.put("ping", SWEET + .3, .35)
-    hush(o, STARE + .05, SORRY)
+    s.put("pop", PSST + .08, .5)
     for i in range(3):
-        thump(o, w("p4", "ENT") + .12 + i * .24, .14)                  # pats her sleeve
+        horn(o, PSST + .5 + i * .3, .18, (392, 330, 440)[i], .012)
     ringtone(o, RING + .05)
     s.put("pop", CALL - .03, .5)
     scratch_off(o, w("f2", "TANK") + .5)
@@ -410,8 +423,8 @@ def sound(s):
     s.put("boom", SCREAM, .7)
     s.rise(SCREAM + .6, .5, 2.0)
     s.put("screech", SCREAM + .3, .7)
-    hush(o, SIDE + .1, COLD - .1)
-    s.put("ping", SIDE + .5, .35)
+    hush(o, SIDE + .1, SAY)
+    hush(o, TAKE + .05, COLD - .1)
     s.put("pop", TAKE + .27, .35)
     motor(o, COLD, LEAVE, .025, 40, 40)
     bang(s, w("o4", "EH") - .02, .3)
