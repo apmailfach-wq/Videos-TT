@@ -21,7 +21,7 @@ Es gilt zuerst die Zuschauer-Regel aus `CLAUDE.md`.
 ## Inhalt
 - **Humor aus dem echten Leben**: Papa, Mama, Oma, Familiengruppe. Man muss die eigenen Leute wiedererkennen. Ausgedachte Witze
   ("Herr Bärchen") fand der Nutzer nicht lustig. Lustige Ideen erst als Text zeigen, er wählt aus. Einen Witz nie strecken.
-- Fotos im Chat: `["foto","vorn"]` (gezeichnet in `kurz.js`, nie echte Geldscheine abbilden).
+- Fotos im Chat: `["foto","vorn"]` (Geldschein: nur das offizielle EZB-Bild aus `geld/`, "specimen" muss lesbar bleiben).
 - Lustige und traurige Videos im Wechsel. Wiederkehrende Figur: der Chef, **Herr Krause**.
 - Humor muss richtig sitzen, ungewöhnlich und einfach. Traurig: ein einziges Detail, das trifft. Nie über Kranke oder Trauernde lachen.
 - Ideen, noch nicht gebaut: Familiengruppe ("Wer hat meinen Joghurt gegessen?" ... "Papa hat die Gruppe verlassen."), Oma mit Schnitzel vor der Tür, Mama und das Auto,
