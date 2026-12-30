@@ -16,7 +16,9 @@ def add(b,x,t,g=1,p=0):
 from musik import build, note
 ton=P["ton"]; segs=[]; a=.1
 for x,y in P["still"]: segs.append((a,x)); a=y
-segs.append((a,P["ende"])); mus=build(ton,segs,D,P["ende"]+.5); mus=np.pad(mus,((0,0),(0,max(0,N+SR*6-mus.shape[1]))))[:,:N+SR*6]
+ENDE=P["msgs"][-1]["t"]+.35 if P.get("kurz") else P["ende"]+.5
+if not P.get("kurz"): segs.append((a,P["ende"]))
+mus=build(ton,segs,D,ENDE); mus=np.pad(mus,((0,0),(0,max(0,N+SR*6-mus.shape[1]))))[:,:N+SR*6]
 # keys
 base=[filt(rng.normal(size=1500),700,3200)*np.exp(-np.arange(1500)/(70+20*i)) for i in range(5)]
 body=lambda f:np.sin(2*np.pi*f*np.arange(1500)/SR)*np.exp(-np.arange(1500)/220)
@@ -34,7 +36,7 @@ def lufs(x):
     r=subprocess.run(["ffmpeg","-nostats","-f","f32le","-ar",str(SR),"-ac","2","-i","-","-af","ebur128","-f","null","-"],input=x.T.astype(np.float32).tobytes(),capture_output=True).stderr.decode()
     return float(r[r.rindex("I:")+2:].split()[0])
 # fixed levels, no automatic loudness control: pauses stay quiet
-m=mus[:,:N]; m=m*10**((-23-lufs(m))/20); k=fx[:,:N]*.20
-out=(m+k)*np.minimum(1,(D-np.arange(N)/SR)/.8)
+m=mus[:,:N]; m=m*10**(((-19 if P.get('kurz') else -23)-lufs(m))/20); k=fx[:,:N]*(.34 if P.get('kurz') else .20)
+out=(m+k)*np.minimum(1,(D-np.arange(N)/SR)/(.15 if P.get('kurz') else .8))
 rms=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1); print(n,"music",rms(m),"keys/messages",rms(k),"peak",rms(np.array([abs(k).max()])),"total LUFS",lufs(out),"peak",round(abs(out).max(),2))
 subprocess.run(["ffmpeg","-y","-v","error","-f","f32le","-ar",str(SR),"-ac","2","-i","-","-ar","44100",str(B/f"{n}.wav")],input=out.T.astype(np.float32).tobytes(),check=True)

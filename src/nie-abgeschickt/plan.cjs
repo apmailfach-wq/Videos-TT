@@ -6,4 +6,4 @@ for(const[a,x,v]of f.akte){if(a==='p')t+=x;
  else if(a==='d'){const n=cur.length;for(let i=0;i<n;i++){t+=v?v*(.8+r()*.4):i<2?.13:Math.max(.011,1.15/n);cur.pop();set();keys.push([t,'<'])}}
  else if(a==='s'){sends.push(t);msgs.push({t,von:0,text:cur.join(''),uhr:f.uhr});cur=[];set()}
  else if(a==='dots'){dots.push([t,t+x]);t+=x}else if(a==='in')msgs.push({t,von:1,text:x,uhr:f.uhr});else if(a==='still'){if(x)still.push([t,1e9]);else still[still.length-1][1]=t}else if(a==='glanz')glanz=t}
-return{inp,keys,msgs,dots,sends,still,glanz,ende:t,D:t+3.9}};
+return{inp,keys,msgs,dots,sends,still,glanz,ende:t,D:f.kurz?t:t+3.9,kurz:f.kurz}};

@@ -161,3 +161,4 @@ Messages someone types and never sends. Source: `src/nie-abgeschickt/`. Stories 
 Backgrounds: `regen`, `lichter`, `nacht`. Music (`musik.py`): one own channel melody in a sad and a funny version, played with recordings of real instruments (`klang/`, licences in `klang/QUELLEN.md`; the piano must be credited, the end card does it). Its last note is missing until the end card. `node render.cjs <folge> ton` swaps only the sound. Stories are fictional, font Instrument Serif (OFL).
 Build: `cd src/nie-abgeschickt && node render.cjs papa` (stills: `node render.cjs papa bild 0 5 ende`) -> `build/na/`.
 Covers: `node src/nie-abgeschickt/cover.cjs` -> `nie-abgeschickt-cover-*.png`.
+Fast format (`"kurz":1` in `folgen.json`, drawn by `kurz.js`): 13 s, bright, big bubbles, hook on the first frame, no end card. Made after the first upload was watched only 2.8 s on average.
