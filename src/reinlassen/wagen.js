@@ -22,7 +22,7 @@ export function transporter() {
   u.air = new T.Group(); b.add(u.air); ball(u.air, 0xf0f2f6, -.45, 1.22, -1.14, .19, .15, .13); u.air.visible = false;
   u.lamps = [-1, 1].map(s => glow(b, 0xfff2cc, s * .72, .86, -2.72, 1.6, .8)); u.blink = [[-.8, .95, -2.62], [.8, .95, -2.62], [-.92, 1.4, 2.74], [.92, 1.4, 2.74]].map(a => glow(b, 0xff9a18, ...a, 1.3, 1)); u.seat = [-.45, .84, -.74]; return g;
 }
-export const wheelAt2 = (st, q) => { const an = st + (q > 0 ? .3 : Math.PI - .3), r = .18, s = Math.sin(an) * r; return [-.45 + Math.cos(an) * r, 1.23 + s * .81, -1.2 + s * .58 + .02]; };
+export const wheelAt2 = (st, q) => { const an = st + (q > 0 ? .3 : Math.PI - .3), r = .18, s = Math.sin(an) * r; return [-.45 + Math.cos(an) * r, 1.23 + s * .81, -1.2 - s * .58 + .02]; };
 export function apple(c = 0xd3202c) { const g = new T.Group(); ball(g, M(c, {soft: 1}), 0, 0, 0, .058, .053, .058); ball(g, M(0xf0b640, {soft: 1}), .02, .026, -.02, .034, .024, .034, N); rod(g, 0x5a3a22, [0, .045, 0], [.008, .078, 0], .004, N); ball(g, 0x4f9a3a, .026, .066, 0, .022, .005, .011, N); return g; }
 // brown paper bag, origin at the middle of its bottom; the note is on the -z side
 export function shopping(full = true) {
