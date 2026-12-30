@@ -28,6 +28,7 @@ Stand: 29. Dezember 2026, Vorbild ist Folge 7.
 | **Mia** (etwa 5, Folge 7) | dunkelbraun, zwei Zöpfe mit gelben Gummis | große Augen | rosa Pulli, blaue Hose, rote Gummistiefel | 64 % so groß wie die Erwachsenen (`KIND`) |
 | **Fremdes Mädchen** (`kind`, Folge 9) | blond, zwei Zöpfe mit roten Gummis | graublaue Augen | grüner Pulli, lila Hose, blaue Stiefel | so groß wie Mia, Stimme wie Mia |
 | **Biker** (`biker`, Folge 10) | rotbraun, langer Bart | graublaue Augen | schwarzes Leder mit Reißverschluss | schwarzer Helm mit gelbem Streifen (im Film), spricht nie |
+| **Prüfer** (`pruefer`, Folge 11) | graues, kurzes Haar | graublaue Augen, schwarze runde Brille | dunkelblaue Jacke, weißes Hemd, rote Krawatte | Stimme wie der Sanitäter, Untertitel hellblau |
 | **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
 | **Dackel** | braun | dunkle Augen | – | im Auto auf einem Spitzendeckchen |
 
@@ -76,6 +77,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Abschlepper | `VatflTWtrbEh3nBzvwpy` | orange (255, 160, 80) | `[casual, loud]`, `[shocked, pale]`, `[singing loudly, off-key]` |
 | Polizist | dieselbe wie Dennis, normale Höhe | hellblau (120, 205, 255) | `[serious police officer, firm]`, `[dry]` |
 | Sanitäter | `5hobNnfFWAwxjwZSecAE` | hellrot (255, 160, 150) | `[experienced paramedic, urgent, focused, in control]`, `[firm, loud, clear command]`, `[calm, serious, low voice]`, nicht `[desperate]` oder `[voice breaking]` |
+| Prüfer | dieselbe wie Sanitäter, normale Höhe | hellblau (120, 205, 255) | `[calm, friendly, professional]`, `[screaming, panicking]`, `[quiet, serious, shaken]` |
 
 - Zwischen zwei Sätzen `[long pause]`, damit man sie schneiden kann.
 - Betonte Wörter in GROSSBUCHSTABEN.
@@ -129,7 +131,7 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 ## 7. Für Claude: so bleiben die Figuren gleich
 
-- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `kind`, `abschlepper`, `biker`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
+- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `kind`, `abschlepper`, `biker`, `pruefer`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
 - Lippen: Oma, Mutter und Mia haben echte Ober- und Unterlippen (`LIPS` in `mimik.js`), keinen Strich.
 - Pupille `dil`: .92 nah, 1.38 Blick in die Ferne, 1.48 kurz vor dem Weinen (der farbige Ring bleibt sichtbar). Scham: `blush` 0 bis 1.

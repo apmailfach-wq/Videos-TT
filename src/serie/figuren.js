@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball, box} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic', biker: 'medic'};
-const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper']);      // on duty: never in tears
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic', biker: 'medic', pruefer: 'medic'};
+const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper', 'pruefer']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); if (name === 'biker') biker(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); if (name === 'biker') biker(p); if (name === 'pruefer') examiner(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -120,6 +120,12 @@ function biker(p) {
   recolour(p, {top: 0x23252e, collar: 0x3a3e4a, legs: 0x30384c, hair: [0x6e3a22, 0x7c452a, 0x5f301b, 0x8a5032], brow: 0x5f301b, shoes: 0x16171c}); beard(p, 0x74402a); const h = p.userData.head, B = W.M(0x74402a, {soft: 1}), b = W.M(0x84502f, {soft: 1});
   for (const [x, y, r] of [[0, -.2, .062], [-.05, -.18, .05], [.05, -.18, .05], [0, -.265, .046], [-.028, -.235, .045], [.03, -.235, .045], [0, -.315, .03]]) ball(h, x > 0 ? b : B, x, y, -.105, r, r * 1.15, r * .75, {ink: false});
   box(p, 0xc9ced8, 0, .2, -.165, .012, .34, .008);
+}
+// examiner (episode 11): navy jacket, white shirt, red tie, grey hair, black glasses
+function examiner(p) {
+  recolour(p, {top: 0x2c4470, collar: 0xf4f6fa, legs: 0x3a4152, hair: [0x8d9099, 0x9b9ea7, 0x7e818b, 0xa9acb5], brow: 0x5d606a, shoes: 0x16171c}); const h = p.userData.head, F = {ink: false};
+  p.userData.eyes.forEach(q => { const e = q.e.position; W.mesh(h, new T.TorusGeometry(.058, .0058, 10, 36), 0x1b1d26, e.x, e.y, -.176, {...F, s: [1.05, .92, 1]}); W.rod(h, 0x1b1d26, [e.x + Math.sign(e.x) * .06, e.y + .01, -.172], [Math.sign(e.x) * .172, e.y + .015, -.02], .0055, F); }); W.rod(h, 0x1b1d26, [-.014, .01, -.18], [.014, .01, -.18], .0055, F);
+  ball(p, 0xf4f6fa, 0, .33, -.125, .06, .13, .04, F); box(p, 0xc0282f, 0, .425, -.142, .034, .035, .02, .006); box(p, 0xc0282f, 0, .32, -.17, .036, .17, .012, .005, {r: [.2, 0, 0]});
 }
 function beard(p, col) {
   const h = p.userData.head, B = W.M(col, {soft: 1}), F = {ink: false, shadow: false}, on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 24, r, 8), B, 0, 0, 0, F);
