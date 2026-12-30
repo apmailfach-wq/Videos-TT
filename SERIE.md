@@ -31,6 +31,7 @@ Stand: 29. Dezember 2026
 - Schreibt kurz, auf Deutsch oder Russisch: in der Sprache der letzten Nachricht antworten, kurz und einfach.
 - Will nur starke, virale Szenarien. Mittelmäßiges selbst verwerfen und ehrlich sagen, was schwach ist. Eine gute Folge ist spannend, logisch und wie im Leben.
 - Ablauf: Idee, dann Drehbuch zeigen, auf „Ja“ warten, dann Stimmen, bauen, Sekunde für Sekunde prüfen, verbessern, **Video ohne Nachfrage schicken**. Danach auf Wunsch Beschreibung und Kommentare zum Kopieren (Abschnitt 8).
+- **Jede neue Folge am erfolgreichsten Video ausrichten** (Wunsch vom Nutzer, 30.12.2026), zurzeit Folge 2 „Rettungsgasse“ (150.000). Gemessen: 44,7 s; 86 Wörter, 30 s Sprache; bis Sekunde 16 fast keine Pause zwischen den Sätzen (0,1 s); 27 Schnitte, im Schnitt alle 1,6 s; eine einzige Lage ab Sekunde 0 ohne Zeitsprung; Oma ist lustig und sicher, dass sie recht hat; persönlicher Schock bei 19,5 s („das ist Opas Auto“); danach Stille; letzter Satz mit doppeltem Boden, den nur der Zuschauer versteht. Zum Vergleich Folge 11: 73 Wörter, 24 s Sprache.
 - Länge höchstens 45 s. Nicht jedes Mal „Oma blockiert etwas“, nicht immer Autobahn, kein Schnee ohne Grund.
 
 **Was er bei Folge 7 verbessert haben wollte (gilt für alle Folgen)**
