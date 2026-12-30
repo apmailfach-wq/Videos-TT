@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "WHO PA FIND F1 STARE DRIVE INN PROUD STEP YELL PEDAL SURGE STOMP HIT PRAM SAFE SHAKE NEIN FAIL HOME ASK TELL DU CRY LONG KEY GOES SHUT LAST".split():
+for _k in "CUT BACK WHO PA FIND DRIVE INN PROUD STEP YELL SNAP PEDAL SURGE STOMP HIT PRAM SAFE SHAKE NEIN FAIL HOME ASK TELL DU CRY LONG KEY GOES SHUT LAST".split():
     globals()[_k] = MK[_k]
 
 
@@ -57,16 +57,17 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 
 def title(im, t):
     """hook: two big lines, complete from the very first frame (cover picture)"""
-    end = PA + .02
+    end = CUT if t < BACK else PA + .02
     if t > end:
         return
-    k = 1 if t < end - .1 else max(.05, (end - t) / .1)
+    A, B = ("GAS STATT", "BREMSE!") if t < BACK else ("WER HAT OMA", "VERRATEN?")
+    k = 1 if t < end - .1 or t < BACK else max(.05, (end - t) / .1)
     g = Image.new("RGBA", (1900, 760), (0, 0, 0, 0))
     d = ImageDraw.Draw(g)
     fit = lambda q, w0: R.font(BLK, int(170 * w0 / R.font(BLK, 170).getlength(q)))
-    d.text((950, 200), "WER HAT OMA", font=fit("WER HAT OMA", 1300), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
+    d.text((950, 200), A, font=fit(A, 1300 if t > BACK else 1150), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
     d.rounded_rectangle([190, 330, 1710, 670], 44, fill=RED, outline=INK, width=20)
-    d.text((950, 502), "VERRATEN?", font=fit("VERRATEN?", 1300), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
+    d.text((950, 502), B, font=fit(B, 1300 if t > BACK else 1150), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
     g = g.rotate(2, Image.BICUBIC).resize((int(950 * k), int(380 * k)), Image.LANCZOS)
     im.paste(g, (int(510 - g.width / 2), int(300 - g.height / 2)), g)
 
@@ -100,8 +101,8 @@ def stamp(im, t):
 
 
 PB, PG = (330, 850), (560, 420)      # where the two pedals are in the picture
-PUNCH = [("o1", "GEMELDET"), ("o2", "WER"), ("p1", "MICH"), ("o3", "GNADE"), ("c2", "KIND"), ("c2", "BREMSEN"), ("c3", "GAS"), ("f2", "ICH"), ("f3", "RETTUNG")]
-FLASH = [(HIT, .5)]
+PUNCH = [("z1", "BREMSEN"), ("o1", "GEMELDET"), ("o2", "WER"), ("p1", "MICH"), ("o3", "GNADE"), ("c2", "KIND"), ("c2", "BREMSEN"), ("c3", "GAS"), ("f2", "ICH"), ("f3", "RETTUNG")]
+FLASH = [(HIT, .5), (BACK, .75)]
 
 
 def lens(im, t):
@@ -134,13 +135,15 @@ def finish(i):
     im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(lens(im, t), t), vig())
     title(im, t)
+    if BACK <= t < WHO:
+        chip(im, 505, 1560, "EINE WOCHE VORHER", INK, WHITE, 66, .6 + .4 * eb(min(1, (t - BACK) / .2), 1.8))
     if DRIVE <= t < STEP:
         a = t - DRIVE
         chip(im, 505, 235, "FAHRPRÜFUNG", (29, 63, 122), WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
         if a > .45:
             chip(im, 505, 350, "1 FEHLER = FÜHRERSCHEIN WEG", RED, WHITE, 50, .6 + .4 * eb(min(1, (a - .45) / .2), 1.8), tilt=-1)
-    if PEDAL + .05 < t < SURGE:
-        a = t - PEDAL - .05
+    if PEDAL + .05 < t < SURGE or CUT <= t < BACK:
+        a = t - PEDAL - .05 if t > BACK else t - CUT
         chip(im, PB[0], PB[1], "BREMSE", (14, 128, 86), WHITE, 62, .6 + .4 * eb(min(1, a / .15), 1.8), tip=True)
         if a > .33:
             chip(im, PG[0], PG[1], "GAS!", RED, WHITE, 96, .6 + .4 * eb(min(1, (a - .33) / .12), 1.8), tip=True)
@@ -347,16 +350,22 @@ def low(o, a, b, g=1.):
 
 def sound(s):
     o, sr = s.out, film.SR
-    s.put("boom", .02, .5)
-    low(o, 0, DRIVE, 1.)
+    motor(o, 0, BACK, .16, 70, 170)
+    s.put("rev", CUT + .25, .8)
+    s.put("boom", CUT + .31, .9)
+    s.put("screech", .25, .5)
+    pulse(o, 0, BACK - .1)
+    quiet(o, BACK - .1)
+    s.put("whoosh", BACK - .12, .9)
+    s.put("boom", BACK, .6)
+    low(o, BACK, DRIVE, 1.)
     race(o, WHO, PA)
     bang(s, w("o1", "GEMELDET") - .02, .4)
     bang(s, w("o2", "WER") - .02, .55)
     s.put("pop", PA, .5)
     bang(s, w("o3", "GNADE") - .02, .55)
-    for q in np.arange(F1, DRIVE - .3, .62):
+    for q in np.arange(FIND, DRIVE - .3, .62):
         heart(o, q, .3)
-    s.put("ping", STARE + .1, .3)
     s.put("whoosh", DRIVE - .06, .6)
     motor(o, DRIVE, YELL, .05, 52, 66)
     light(o, INN, STEP - .1)
@@ -389,7 +398,7 @@ def sound(s):
     for i in range(4):
         beep(o, KEY + .38 + i * .035, 3900 + 700 * (i % 3), .06, .07)
     for i in range(3):
-        thump(o, GOES + .1 + i * .42, .16)
+        thump(o, GOES + (.08, .4, 1.0)[i], .16)
     s.put("door", SHUT + .22, .9)
     thump(o, SHUT + .3, .6)
     s.put("pop", LAST + .1, .5)
