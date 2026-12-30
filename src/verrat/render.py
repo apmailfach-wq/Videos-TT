@@ -189,7 +189,7 @@ def finish(i):
         chip(im, 505, 1560, "EINE WOCHE VORHER", INK, WHITE, 66, .6 + .4 * eb(min(1, (t - BACK) / .2), 1.8))
     if DRIVE <= t < STEP and m is None:
         a = t - DRIVE
-        chip(im, 505, 235, "FAHRPRÜFUNG", (29, 63, 122), WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 505, 235, "EIGNUNGSTEST", (29, 63, 122), WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
         if a > .45:
             chip(im, 505, 350, "1 FEHLER = FÜHRERSCHEIN WEG", RED, WHITE, 50, .6 + .4 * eb(min(1, (a - .45) / .2), 1.8), tilt=-1)
     if PEDAL + .05 < t < SURGE or CUT <= t < BACK:
