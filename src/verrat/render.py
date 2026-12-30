@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "CUT BACK WHO PA FIND DRIVE INN PROUD STEP YELL SNAP PEDAL SURGE STOMP HIT PRAM SAFE SHAKE NEIN FAIL HOME ASK TELL DU CRY LONG KEY GOES SHUT LAST".split():
+for _k in "CUT BACK WHO PA FIND DRIVE INN REC MEM PROUD STEP YELL SNAP PEDAL SURGE FACE STOMP HIT PRAM SAFE SHAKE NEIN FAIL HOME ASK TELL DU CRY MEM2 LONG COLD KEY GOES SHUT LAST".split():
     globals()[_k] = MK[_k]
 
 
@@ -60,14 +60,14 @@ def title(im, t):
     end = CUT if t < BACK else PA + .02
     if t > end:
         return
-    A, B = ("GAS STATT", "BREMSE!") if t < BACK else ("WER HAT OMA", "VERRATEN?")
+    A, B = ("RETTUNGSGASSEN-OMA", "FÄHRT WIEDER!") if t < BACK else ("WER HAT OMA", "VERRATEN?")
     k = 1 if t < end - .1 or t < BACK else max(.05, (end - t) / .1)
     g = Image.new("RGBA", (1900, 760), (0, 0, 0, 0))
     d = ImageDraw.Draw(g)
     fit = lambda q, w0: R.font(BLK, int(170 * w0 / R.font(BLK, 170).getlength(q)))
-    d.text((950, 200), A, font=fit(A, 1300 if t > BACK else 1150), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
+    d.text((950, 200), A, font=fit(A, 1560), fill=WHITE, anchor="mm", stroke_width=28, stroke_fill=INK)
     d.rounded_rectangle([190, 330, 1710, 670], 44, fill=RED, outline=INK, width=20)
-    d.text((950, 502), B, font=fit(B, 1300 if t > BACK else 1150), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
+    d.text((950, 502), B, font=fit(B, 1300), fill=WHITE, anchor="mm", stroke_width=9, stroke_fill=INK)
     g = g.rotate(2, Image.BICUBIC).resize((int(950 * k), int(380 * k)), Image.LANCZOS)
     im.paste(g, (int(510 - g.width / 2), int(300 - g.height / 2)), g)
 
@@ -102,7 +102,7 @@ def stamp(im, t):
 
 PB, PG = (330, 850), (560, 420)      # where the two pedals are in the picture
 PUNCH = [("z1", "BREMSEN"), ("o1", "GEMELDET"), ("o2", "WER"), ("p1", "MICH"), ("o3", "GNADE"), ("c2", "KIND"), ("c2", "BREMSEN"), ("c3", "GAS"), ("f2", "ICH"), ("f3", "RETTUNG")]
-FLASH = [(HIT, .5), (BACK, .75)]
+FLASH = [(HIT, .5), (BACK, .75), (MEM, .8), (PROUD, .5), (MEM2, .7), (LONG, .4)]
 
 
 def lens(im, t):
@@ -128,16 +128,66 @@ def look(im):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
 
 
+MEMO = R.BUILD / "memo"                 # pictures from the Rettungsgasse episode, without its captions: 0-31 the blocked ambulance, 32-49 from above, 50-83 Opa
+if not (MEMO / "084.jpg").exists():
+    MEMO.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(HERE / "rueckblende.mp4"), "-q:v", "2", str(MEMO / "%03d.jpg")], check=True)
+
+
+def memory(t):
+    """number of the old picture to show at t, or None"""
+    if MEM <= t < PROUD:
+        return min(49, int((t - MEM) * FPS))
+    return min(83, 50 + int((t - MEM2) * FPS)) if MEM2 <= t < LONG else None
+
+
+def aged(im, t):
+    """a memory: paler, colder, dark bars, a little restless"""
+    im = Image.blend(im, im.convert("L").convert("RGB"), .3)
+    d = ImageDraw.Draw(im)
+    for y0, y1 in ((0, 150), (H - 150, H)):
+        d.rectangle([0, y0, W, y1], fill=(8, 8, 14))
+    return ImageEnhance.Contrast(im).enhance(1.1 + .05 * math.sin(t * 50))
+
+
+def metres(im, t):
+    """how far the car still is from the child"""
+    q = SURGE + .2 + t * .55 if t < CUT else t if SURGE <= t < FACE else t if FACE <= t < STOMP else None
+    if q is None:
+        return
+    d = float(np.interp(q, [SURGE, FACE, HIT], [14.6, 3., .7]))
+    chip(im, 505, 590 if t < CUT else 1480 if t >= FACE else 300, f"NOCH {d:.1f} m".replace(".", ","), YEL, INK, 84 if t < CUT else 118, 1 + .05 * math.sin(t * 26), tilt=-2)
+
+
+def beams(im, t):
+    """headlights from outside sweep over his face"""
+    a = t - LAST - .55
+    if a <= 0:
+        return im
+    y, x = np.mgrid[0:H // 8, 0:W // 8] / (W / 8)
+    c = 1.35 - 1.5 * min(1, a / 1.1)
+    g = np.exp(-((x - c + .18 * (y - .9)) / .24) ** 2) * min(1, a / .12) * max(0, 1 - max(0, a - .8) / .5) * .6
+    g = Image.fromarray((np.stack([g, g * .93, g * .72], 2) * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)
+    return ImageChops.screen(im, g)
+
+
 def finish(i):
     t = i / FPS
-    im = look(Image.open(FR / f"{i:05d}.jpg").convert("RGB"))
+    m = memory(t)
+    im = look(Image.open(FR / f"{i:05d}.jpg" if m is None else MEMO / f"{m + 1:03d}.jpg").convert("RGB"))
+    if m is not None:
+        im = aged(im, t)
+    im = beams(im, t)
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
-    im = ImageChops.multiply(grade(lens(im, t), t), vig())
+    im = ImageChops.multiply(grade(lens(im, t), t) if m is None else lens(im, t), vig())
     title(im, t)
+    metres(im, t)
+    if MEM <= t < PROUD:
+        chip(im, 505, 300, "DAMALS IN DER RETTUNGSGASSE", (29, 63, 122), WHITE, 48, .6 + .4 * eb(min(1, (t - MEM) / .15), 1.8))
     if BACK <= t < WHO:
         chip(im, 505, 1560, "EINE WOCHE VORHER", INK, WHITE, 66, .6 + .4 * eb(min(1, (t - BACK) / .2), 1.8))
-    if DRIVE <= t < STEP:
+    if DRIVE <= t < STEP and m is None:
         a = t - DRIVE
         chip(im, 505, 235, "FAHRPRÜFUNG", (29, 63, 122), WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
         if a > .45:
@@ -148,11 +198,11 @@ def finish(i):
         if a > .33:
             chip(im, PG[0], PG[1], "GAS!", RED, WHITE, 96, .6 + .4 * eb(min(1, (a - .33) / .12), 1.8), tip=True)
     stamp(im, t)
-    a = t - LAST - .1
+    a = t - LAST - .75
     if a > 0:
-        chip(im, 505, 1330, "WAR DAS VERRAT", INK, WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
-        if a > .4:
-            chip(im, 505, 1460, "ODER LIEBE?", RED, WHITE, 92, .6 + .4 * eb(min(1, (a - .4) / .2), 1.8), tilt=-2)
+        chip(im, 505, 1330, "WÜRDEST DU SIE", INK, WHITE, 78, .6 + .4 * eb(min(1, a / .2), 1.8))
+        if a > .3:
+            chip(im, 505, 1460, "NOCH MAL MELDEN?", RED, WHITE, 82, .6 + .4 * eb(min(1, (a - .3) / .2), 1.8), tilt=-2)
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
@@ -371,6 +421,14 @@ def sound(s):
     light(o, INN, STEP - .1)
     s.put("pop", DRIVE + .02, .5)
     s.put("pop", DRIVE + .45, .5)
+    bang(s, w("c0", "SIE") - .02, .5)
+    quiet(o, MEM - .02)
+    s.put("whoosh", MEM - .12, .8)
+    s.put("boom", MEM, .8)
+    siren(o, MEM, PROUD + .1, .1)
+    low(o, MEM, PROUD, 1.4)
+    motor(o, PROUD, YELL, .05, 52, 66)
+    light(o, PROUD + .05, STEP - .1)
     pulse(o, STEP, PEDAL)
     s.rise(HIT, HIT - STEP, 1.2)
     bang(s, w("c2", "KIND") - .02, .5)
@@ -379,8 +437,11 @@ def sound(s):
     s.put("rev", PEDAL + .36, .7)
     s.put("boom", STOMP + .1, .8)
     s.put("screech", STOMP + .12, 1.)
-    tyres(o, STOMP + .12, HIT + .2, .07)
+    for i in range(3):
+        heart(o, FACE + .02 + i * .2, .7)
+    tyres(o, STOMP + .12, HIT + .35, .07)
     crash(o, HIT)
+    s.put("boom", HIT + .02, 1.)
     quiet(o, PRAM)
     ring(o, PRAM, FAIL - PRAM)
     for i in range(9):                                                 # the last wheel runs out
@@ -394,15 +455,38 @@ def sound(s):
     s.put("boom", w("f2", "ICH") - .02, .35)
     for q in np.arange(DU, CRY, .6):
         heart(o, q, .3)
-    warm(o, LONG, TOTAL - .05)
-    for i in range(4):
-        beep(o, KEY + .38 + i * .035, 3900 + 700 * (i % 3), .06, .07)
+    s.put("boom", MEM2, .5)
     for i in range(3):
-        thump(o, GOES + (.08, .4, 1.0)[i], .16)
-    s.put("door", SHUT + .22, .9)
-    thump(o, SHUT + .3, .6)
-    s.put("pop", LAST + .1, .5)
-    s.put("pop", LAST + .5, .6)
+        beep(o, MEM2 + .1 + i * .36, 980, .11, .09)
+    low(o, LONG, SHUT + .2, 1.5)
+    for q in np.arange(LONG + .1, KEY, .8):
+        heart(o, q, .35)
+    s.put("boom", w("n1", "NIE") - .02, .8)
+    for i in range(6):
+        beep(o, KEY + .3 + i * .04, 3900 + 700 * (i % 3), .06, .09)
+    for i in range(3):
+        thump(o, GOES + (.08, .36, .8)[i], .16)
+    s.put("door", SHUT + .22, 1.)
+    thump(o, SHUT + .3, .8)
+    motor(o, LAST + .3, TOTAL, .2, 46, 128)
+    s.put("rev", LAST + .5, 1.)
+    s.put("boom", LAST + .5, .7)
+    s.put("screech", LAST + 1.0, .6)
+    pulse(o, LAST + .55, TOTAL - .05)
+    s.put("pop", LAST + .75, .5)
+    s.put("pop", LAST + 1.05, .6)
+
+
+def siren(o, a, b, g):
+    """German two-tone horn, a memory: soft and far away"""
+    t, k = a, 0
+    while t < b - .05:
+        d = min(.42, b - t)
+        x = np.arange(int(d * film.SR)) / film.SR
+        f = (440, 587.3)[k % 2]
+        add(o, t, sum(np.sin(2 * np.pi * f * h * x) / h for h in range(1, 7)) * np.minimum(1, np.minimum(x, d - x) / .012) * g * .6)
+        t += d
+        k += 1
 
 
 def beat(o, a, b, g, tinny=False):
