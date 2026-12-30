@@ -67,3 +67,11 @@ Verbindliches Format, vom Nutzer am 28.12.2026 freigegeben, seit 29.12.2026 mit 
 7. `build/<ep>/out.mp4` ins Hauptverzeichnis kopieren, committen, pushen, schicken.
 
 `tools/whisper.py` braucht `pip install faster-whisper`, der Rest Python mit numpy, ffmpeg und Playwright.
+
+## Kurzformat „5 Schlagzeilen, ein Wort fehlt“ (20 bis 25 s)
+Vorlage: `schlagzeilen-2026-12-30/`. Nur Schlagzeilen, kein Globus, kein Abschied; das Ende führt direkt zurück zum Anfang.
+- Einstieg: „Fünf Schlagzeilen! Errätst du die letzte?“, die letzte Schlagzeile steht mit Lücke schon im Bild.
+- Countdown 5 bis 1: zuerst ernste Themen ohne Lücke und ohne Witz, dann drei mit Lücke, die überraschendste zuletzt.
+- Nach der Lücke etwa 0,6 s Denkzeit; Rafael löst auf, bei der letzten rät er falsch und Klaus löst auf. Jede Lücke wird im Video gelöst.
+- Pro Schlagzeile ein Foto und höchstens drei Textzeilen plus Lücke. Unsicheres mit „wohl“, „rund“ oder Quelle.
+- Keine erfundenen Schlagzeilen.

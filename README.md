@@ -119,3 +119,8 @@ Ländergrenzen: Natural Earth (gemeinfrei). Alle Geräusche werden in `audio.py`
 
 Abendausgabe vom 29.12.2026 (58,9 s): Globus, echte Fotos, Studio. Themen: UN/Kuba, Leverkusen, Tanken, Hirschbaby in Köln, Kuhmilch-Aufpreis in Freiburg; Frage: Hafermilch im Kaffee, Ja oder Nein?
 Quellcode: `src/news/ep-2026-12-29-abend/`, Ablauf und Regeln: `src/news/FORMAT.md`, Quellen und Fotolizenzen: `QUELLEN.md` im Episodenordner.
+
+## schlagzeilen-2026-12-30.mp4 (Kurzformat „5 Schlagzeilen, ein Wort fehlt“)
+
+Probefolge mit Klaus und Rafael (25 s): Leverkusen, Kuba, Tanken, Kino, Brot am Amazonas.
+Quellcode: `src/news/schlagzeilen-2026-12-30/`, Regeln: letzter Abschnitt in `src/news/FORMAT.md`.

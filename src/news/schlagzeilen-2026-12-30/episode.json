@@ -1,0 +1,220 @@
+{
+ "tempo": 1.18,
+ "tail": 0.25,
+ "track": 0.1,
+ "show": {
+  "date": "30. Dezember 2026",
+  "formal": true,
+  "refined": true
+ },
+ "lines": [
+  {
+   "id": "K1",
+   "who": "klaus",
+   "cut": [
+    0.64,
+    3.14
+   ],
+   "gap": 0.12,
+   "text": "Fünf Schlagzeilen! Errätst du die letzte?",
+   "take": "auftakt"
+  },
+  {
+   "id": "K2",
+   "who": "klaus",
+   "cut": [
+    2.92,
+    3.8
+   ],
+   "gap": 0.05,
+   "text": "Leverkusen:"
+  },
+  {
+   "id": "K2b",
+   "who": "klaus",
+   "cut": [
+    4.11,
+    6.76
+   ],
+   "gap": 0.14,
+   "text": "Nach dem Hauseinsturz sind acht Menschen tot."
+  },
+  {
+   "id": "R1",
+   "who": "rafael",
+   "cut": [
+    0.03,
+    4.26
+   ],
+   "gap": 0.14,
+   "text": "Trump sagt: Die USA reden nach dem Angriff jetzt täglich mit Kuba."
+  },
+  {
+   "id": "K3",
+   "who": "klaus",
+   "cut": [
+    7.12,
+    9.93
+   ],
+   "gap": 0.58,
+   "text": "Tanken wird ab Neujahr wohl teurer, um rund"
+  },
+  {
+   "id": "R2",
+   "who": "rafael",
+   "cut": [
+    4.42,
+    5.47
+   ],
+   "gap": 0.22,
+   "text": "Zwanzig Cent"
+  },
+  {
+   "id": "K4",
+   "who": "klaus",
+   "cut": [
+    10.2,
+    13.5
+   ],
+   "gap": 0.58,
+   "text": "Der erfolgreichste Kinofilm des Jahres in Deutschland ist wohl"
+  },
+  {
+   "id": "R3",
+   "who": "rafael",
+   "cut": [
+    6.46,
+    7.64
+   ],
+   "gap": 0.12,
+   "text": "Spider-Man!"
+  },
+  {
+   "id": "K5",
+   "who": "klaus",
+   "cut": [
+    13.72,
+    17.35
+   ],
+   "gap": 0.65,
+   "text": "Und am Amazonas beißen Forscher in jahrhundertealtes"
+  },
+  {
+   "id": "R4",
+   "who": "rafael",
+   "cut": [
+    7.78,
+    8.47
+   ],
+   "gap": 0.1,
+   "text": "Eis?"
+  },
+  {
+   "id": "K6",
+   "who": "klaus",
+   "cut": [
+    17.95,
+    19.34
+   ],
+   "gap": 0.1,
+   "text": "Nein: Brot!"
+  },
+  {
+   "id": "R5",
+   "who": "rafael",
+   "cut": [
+    8.98,
+    10.26
+   ],
+   "gap": 0.05,
+   "text": "Und, schmeckt's?"
+  }
+ ],
+ "sfx": [
+  [
+   "pop",
+   "K3",
+   "$",
+   0.08
+  ],
+  [
+   "pop",
+   "K3",
+   "$",
+   0.32
+  ],
+  [
+   "pop",
+   "K4",
+   "$",
+   0.08
+  ],
+  [
+   "pop",
+   "K4",
+   "$",
+   0.32
+  ],
+  [
+   "pop",
+   "K5",
+   "$",
+   0.08
+  ],
+  [
+   "pop",
+   "K5",
+   "$",
+   0.32
+  ],
+  [
+   "ding",
+   "R2",
+   "^",
+   0.05
+  ],
+  [
+   "ding",
+   "R3",
+   "^",
+   0.05
+  ],
+  [
+   "ding",
+   "K6",
+   "Brot",
+   0.0
+  ],
+  [
+   "pop",
+   "K2",
+   "^",
+   -0.16
+  ],
+  [
+   "pop",
+   "R1",
+   "^",
+   -0.16
+  ],
+  [
+   "pop",
+   "K3",
+   "^",
+   -0.16
+  ],
+  [
+   "pop",
+   "K4",
+   "^",
+   -0.16
+  ],
+  [
+   "pop",
+   "K5",
+   "^",
+   -0.16
+  ]
+ ],
+ "music_low": []
+}
