@@ -135,7 +135,7 @@ Lehren vom Nutzer: Oma nimmt Beschwerden ernst und hilft sofort, sie sagt nie �
 
 ---
 
-**Folge 10 – Opa hat Oma vergessen** (41 s, `fort-video.mp4`) – die erste reine Komödie
+**Folge 10 – Opa hat Oma vergessen** (40 s, `fort-video.mp4`) – die erste reine Komödie
 Tankstelle. Opa fährt los, Oma steht mit zwei Kaffee da: „Herbert? HERBERT!“ Auf dem Beifahrersitz sind nur ihr Mantel, ihr Hut und ihre Handtasche, angeschnallt. Zähler **OMA FEHLT SEIT … km**. Opa zufrieden: „Heute bist du aber schön STILL, Hilde.“ Oma hält einen stummen Biker an: „Dem blauen Auto NACH! Da sitzt ein IDIOT drin!“, er hebt den Daumen. Opa mit 60 links, hinter ihm hupt die ganze Autobahn: „Ohne dein Gemecker fahr ich viel BESSER.“ Er bietet dem Mantel ein Bonbon an, „Bist du etwa BELEIDIGT?“, und entschuldigt sich beim Mantel. Finn ruft an: „Opa, wo ist OMA?“ – „Na, neben MIR. Sie schmollt.“ – „Die hat grad von der TANKSTELLE angerufen!“ Opa hebt den Hut: nur die Kopfstütze. Da klopft Oma vom Motorrad ans Fenster: „RECHTS RAN!“ Auf dem Standstreifen hält er ihr das Bonbon hin, der Biker nimmt es. Oma steigt wieder auf: „Fahren Sie. Er merkt's ja EH nicht.“ Zähler **OPA FEHLT SEIT 1 km**, Opa rennt hinterher: „Hilde? HILDE!“ (spiegelt den Anfang). Endfrage: **WER WÜRDE DICH VERGESSEN?**
 
 ## 4. Der Ablauf einer Folge
@@ -184,7 +184,7 @@ Ziel: **35 bis 45 Sekunden**, nie länger als 45.
 | 7 Da ist KEINER drin! | 44,74 s | gepostet 29.12. 18:11, nach 56 min (Bild vom Nutzer, zu früh für ein Urteil) | 281 | 22,0 s (49 %) | 27,87 % | 6 | 0 | 1 | 0 | 0 |
 | 8 Zettel am Auto: Reicht das? | 42,0 s | zurückgestellt (Nutzer: fesselt nicht), nicht posten, Knall bei 0,9 s, Nummer verschwindet ab 8,6 s, Scheibenwischer bei 10 s, Ampel ROT bei 15,7 s, letzte Ziffer bei 21 s, „Was machen SIE da?!“ bei 23,5 s, FAHRERFLUCHT bei 31,5 s, Frage ab 40 s | | | | | | | | |
 | 9 Opa wird ohnmächtig bei 130 km/h | 42,07 s | gepostet 30.12. 17:46, nach 1 Std. 39 min (Bild vom Nutzer, zu früh für ein Urteil); Schild P bei 2,4 s, Kopf aufs Lenkrad bei 3,9 s, Spiegel ab bei 9,2 s, „Da steht EINER!“ bei 12,1 s, Stau bei 14,6 s, Kind winkt bei 18,4 s, Parkbremse bei 24 s, Stillstand bei 29,6 s, Augen auf bei 35,5 s, Frage ab 40 s | 286 | 21,6 s (51 %) | 32,88 % | 3 | 0 | 1 | 1 | 1 |
-| 10 Opa hat Oma vergessen | 41,0 s | noch nicht gepostet; Frage an dieses Video: Bringt etwas Lustiges, das man dem Partner schickt, mehr Teilen und Likes als die Notfälle (Folge 9: 1,0 % Likes)? |
+| 10 Opa hat Oma vergessen | 40,2 s | noch nicht gepostet; Frage an dieses Video: Bringt etwas Lustiges, das man dem Partner schickt, mehr Teilen und Likes als die Notfälle (Folge 9: 1,0 % Likes)? |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Folge 4 lief sehr schlecht (300 am ersten Abend).** Woran es lag, wissen wir ohne die Absprungkurve nicht. Vermutung: Oma ist nicht die Hauptfigur, es fehlt ihr Fehler, über den man streitet. Deshalb Folge 6 (Wunsch vom Nutzer): nicht auf der Autobahn, Oma und Opa im Mittelpunkt, eine Zwickmühle, die jeder Autofahrer kennt. Erst nach 24–48 Stunden urteilen, Folge 2 kam auch erst nach 13 Stunden in Fahrt.
