@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "NEXT GA BL LAMP SELF KR DICHT BR FI LIC OH HELP HONK END1 WALL NOW GO SEE TIP SLIDE JOLT QUIET NOTE HURT BLAME TAKE STAU NOBLUE PLEASE NIX END ASK".split():
+for _k in "NEXT GA BL LAMP SELF KR DICHT SHUT BR FI LIC OH HELP HONK END1 WALL NOW GO SEE TIP SLIDE JOLT QUIET NOTE HURT BLAME TAKE STAU NOBLUE PLEASE NIX END ASK".split():
     globals()[_k] = MK[_k]
 DIST = MK["DIST"]
 
@@ -175,9 +175,11 @@ def finish(i):
     clock(im, t)
     a = t - ASK
     if a > 0:
-        chip(im, 505, 1460, "WÜRDEST DU", INK, WHITE, 100, .6 + .4 * eb(min(1, a / .2), 1.8))
-        chip(im, 505, 1590, "PLATZ MACHEN?", RED, WHITE, 100, .6 + .4 * eb(min(1, max(0, a - .1) / .2), 1.8))
+        chip(im, 505, 1490, "WÜRDEST DU", INK, WHITE, 100, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 505, 1620, "PLATZ MACHEN?", RED, WHITE, 100, .6 + .4 * eb(min(1, max(0, a - .1) / .2), 1.8))
     cy = 1400
+    if TAKE <= t < STAU:
+        cy = 1560                                                      # keep the label on the box free
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
@@ -391,7 +393,7 @@ def sound(s):
     s.put("boom", .02, .5)
     for k, p in (("o1", "RÜBER"), ("g1", "PLATZ"), ("n1", "BLAU"), ("n2", "SELBER"), ("n3", "BREMSEN"), ("f1", "FÜHRER"), ("k1", "VORFAHRT"), ("k1", "DICHT")):
         bang(s, w(k, p) - .02, .32)
-    for q in (NEXT, BL, LAMP, SELF, KR, BR, FI, LIC):
+    for q in (NEXT, BL, LAMP, SELF, KR, SHUT, BR, FI, LIC):
         s.put("whoosh", q - .06, .22)
     horn(o, HONK, .34, 415, .075)
     horn(o, HONK + .42, .5, 415, .085)
