@@ -21,7 +21,7 @@ Es gilt zuerst die Zuschauer-Regel aus `CLAUDE.md`.
 ## Inhalt
 - Lustige und traurige Videos im Wechsel. Wiederkehrende Figur: der Chef, **Herr Krause**.
 - Humor muss richtig sitzen, ungewöhnlich und einfach. Traurig: ein einziges Detail, das trifft. Nie über Kranke oder Trauernde lachen.
-- Ideen, noch nicht gebaut: Bärchen (Liebesnachricht geht an den Chef: "Ich dich auch. Bis Montag."), Mama und das Auto,
+- Ideen, noch nicht gebaut: Mama und das Auto,
   Ex und das Netflix-Passwort, Nachbar ("Nochmal Lied 3, Oma tanzt"), Bruder (beide tippen, keiner schickt ab), Oma (Essen am Sonntag), Bello.
 
 ## Zum Video mitliefern
