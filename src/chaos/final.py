@@ -1,4 +1,4 @@
-"""Texte + Encoding -> ../../chaos-2027-video.mp4 (python3 final.py [FRAME ...] = Vorschau)"""
+"""Texte + Encoding -> ../../ziege-2027-video.mp4 (python3 final.py [FRAME ...] = Vorschau)"""
 import os, sys, math, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -24,9 +24,9 @@ TXT = [(0, T.POP, 'PASS GENAU', 540, 900, 118, 'white', 0), (0, T.POP, 'AUF!', 5
        (2.55, 4.15, 'DAS IST', 560, 1230, 90, 'white', 0), (2.9, 4.15, 'KEIN ZUFALL', 560, 1350, 110, YEL, -3),
        (T.POUR_END - .1, T.BLASTS[-1] + .5, 'NUR CHAOS?', 540, 300, 118, 'white', 0),
        (T.BLASTS[-1] + .8, T.REVEAL - .1, 'WARTE …', 540, 300, 118, YEL, 0),
-       (T.REVEAL + .95, T.FLY, 'FROHES NEUES JAHR!', 540, 300, 100, YEL, 0),
-       (T.FORM - .1, T.SUCK - .8, 'WER IST DEIN', 540, 215, 78, 'white', 0), (T.FORM - .1, T.SUCK - .8, 'GLÜCKSSCHWEIN?', 540, 325, 104, YEL, 0),
-       (T.FORM + 1.45, T.SUCK, 'MARKIER IHN!', 540, 1545, 84, PIN, 0)]
+       (14.05, 16.4, 'MÄÄÄH!', 540, 300, 170, YEL, -3), (16.55, 18.3, 'FROHES NEUES JAHR!', 540, 300, 100, YEL, 0),
+       (18.5, 21.2, '2027 IST DAS', 540, 215, 78, 'white', 0), (19.3, 21.2, 'JAHR DER ZIEGE!', 540, 325, 104, YEL, 0),
+       (21.65, 22.65, 'WER IST DEINE ZIEGE?', 540, 1545, 80, 'white', 0), (22.65, 23.5, 'MARKIER SIE!', 540, 1545, 100, PIN, 0)]
 
 
 def frame(i):
@@ -48,7 +48,7 @@ if __name__ == '__main__':
     from multiprocessing import Pool
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(T.FPS), '-i', '-', '-i', f'{H}/build/mix.wav',
                           '-vf', 'unsharp=5:5:0.5', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ar', '48000',
-                          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', str(T.END), f'{H}/../../chaos-2027-video.mp4'], stdin=subprocess.PIPE)
+                          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', str(T.END), f'{H}/../../ziege-2027-video.mp4'], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for im in pool.imap(frame, range(T.FRAMES), chunksize=4): p.stdin.write(im.tobytes())
     p.stdin.close(); sys.exit(p.wait())

@@ -99,10 +99,10 @@ python3 audio.py && python3 final.py     # Ton, Zähler, Texte, Encoding
   Musik und Geräusche sind synthetisch erzeugt.
 
 
-## chaos-2027-video.mp4 (Kugel-Chaos)
+## ziege-2027-video.mp4 (Kugel-Chaos)
 
 Eine Sektflasche knallt, 5.500 Kugeln fallen in einen Glaskasten, vier Böller wirbeln alles durcheinander – und die Kugeln
-landen als Schwein mit Partyhut. Danach fliegen sie zur Zahl 2027 und zurück in die Flasche (Loop). 24 s · 1080×1920 · 30 fps.
+landen als Ziege mit Partyhut (2027 = Jahr der Ziege). Danach fliegen sie zur Zahl 2027 und zurück in die Flasche (Loop). 24 s · 1080×1920 · 30 fps.
 Trick: Erst wird die Physik gerechnet (`sim.py`), dann bekommt jede Kugel die Farbe ihrer Endposition (`colors.py`).
 
 ```bash
@@ -112,4 +112,4 @@ python3 scene.py 0 720 1 720 4 4       # 3D-Frames, ca. 1–1,5 h
 python3 audio.py && python3 final.py
 ```
 
-Foto: iNaturalist, Beobachtung 63519312 (CC0). Stimme: ElevenLabs „Nicholas – Gentle Santa Claus“.
+Foto: iNaturalist, Beobachtung 129465857 (CC0). Stimme: ElevenLabs „Nicholas – Gentle Santa Claus“.

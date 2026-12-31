@@ -198,7 +198,7 @@ def setup(t):
     def put(p, c, s, e_): P.append(p); C.append(np.broadcast_to(c, p.shape)); S_.append(np.broadcast_to(s, len(p))); E_.append(np.broadcast_to(e_, len(p)))
     if T.POP <= t < T.FLY:
         q = SIM[min(f, len(SIM) - 1)]; ok = ~np.isnan(q[:, 0]); q = q[ok]; pz = np.zeros(len(q)); out = q[:, 1] > T.TOP
-        pz[out] = RN[ok][out, 1] * .06; pz += -.10 * ENV[min(f, T.FRAMES - 1)] * (t > T.REVEAL) * np.exp(-((q[:, 0] - .0) / .8) ** 2 - ((q[:, 1] + 1.75) / .35) ** 2) * 2.2
+        pz[out] = RN[ok][out, 1] * .06; pz += -.10 * ENV[min(f, T.FRAMES - 1)] * (t > T.REVEAL) * np.exp(-((q[:, 0] + .32) / .5) ** 2 - ((q[:, 1] + 1.85) / .3) ** 2) * 2.2
         put(np.c_[q[:, 0], pz, q[:, 1]], COL[ok], 1., .22 + .18 * float(ss((t - T.REVEAL + .4) / .5)))
     elif T.FLY <= t < T.PLUG:
         a = t - T.FLY; q = np.clip((a - .35 * RU[:, 0] - .25 * (1 - (P0[:, 2] + 2.5) / 4.2)) / 1.15, 0, 1); e_ = ss(q)[:, None]
