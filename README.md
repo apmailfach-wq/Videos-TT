@@ -88,3 +88,7 @@ cd src/neujahr                 # benötigt zusätzlich Node + Playwright (Chromi
 python3 tts.py && python3 mix.py && node render.js
 node render.js preview 1 9 20  # Standbilder -> build/neujahr/stills/
 ```
+
+Persönliche Fassung: Namen als JSON-Liste in `src/neujahr/names.json` (gitignored), dann
+`VIDEO_OUT=neujahr-video-familie.mp4 node render.js` (ebenfalls gitignored, da das Repo öffentlich ist).
+`neujahr-video.mp4` im Repo ist noch die erste Fassung ohne Namensszene.

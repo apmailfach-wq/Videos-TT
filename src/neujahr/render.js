@@ -18,5 +18,5 @@ const grab=async(p,t,q)=>Buffer.from(await p.evaluate(([t,q])=>frame(t,q),[t,q])
     for(let i=Math.floor(N*k/K);i<Math.floor(N*(k+1)/K);i++)if(!ff.stdin.write(await grab(p,i/FPS,.95)))await new Promise(r=>ff.stdin.once('drain',r));
     ff.stdin.end();await done;await br.close();return f}));
   fs.writeFileSync(path.join(B,'segs.txt'),segs.map(s=>`file '${s}'`).join('\n'));
-  execFileSync('ffmpeg',['-y','-v','error','-f','concat','-safe','0','-i',path.join(B,'segs.txt'),'-i',path.join(B,'mix.wav'),'-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-t',String(N/FPS),'-movflags','+faststart',path.join(ROOT,'neujahr-video.mp4')]);
+  execFileSync('ffmpeg',['-y','-v','error','-f','concat','-safe','0','-i',path.join(B,'segs.txt'),'-i',path.join(B,'mix.wav'),'-c:v','copy','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','-c:a','aac','-b:a','192k','-t',String(N/FPS),'-movflags','+faststart',path.join(ROOT,process.env.VIDEO_OUT||'neujahr-video.mp4')]);
   console.log(N,'frames',(Date.now()-t0)/1000,'s')})();

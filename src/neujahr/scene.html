@@ -65,7 +65,7 @@ function landscape(t,zoom,fw){
   c.fillStyle=lin(1500,H,'rgba(20,25,80,0)','rgba(20,25,80,.55)');c.fillRect(0,1500,W,420)}
 function bokeh(t,cols,n=34){for(let i=0;i<n;i++){const x=R(i+3)*W+Math.sin(t*.4+i)*30,y=(R(i+77)*2100-t*18*(1+R(i))+6300)%2100-90,r=40+R(i+20)*95;
   c.fillStyle=`rgba(${cols[i%cols.length]},${.07+.09*(1+Math.sin(t*1.5+i*2))/2})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
-function subs(t){const l=TL.lines.find(l=>['intro2','chat'].includes(l.key)&&t>=l.start-.1&&t<l.end+.25);if(!l)return;
+function subs(t){const l=TL.lines.find(l=>['names','chat'].includes(l.key)&&t>=l.start-.1&&t<l.end+.25);if(!l)return;
   const g=[];let cur=[];for(const w of l.words){cur.push(w);if(cur.length>=4||/[.!?,]$/.test(w[0])){g.push(cur);cur=[]}}if(cur.length)g.push(cur);
   let k=g[0];for(const q of g)if(t>=q[0][1]-.08)k=q;
   let size=50;c.font=`700 ${size}px Unb`;let ws=k.map(w=>c.measureText(w[0]).width),sp=20,tot=ws.reduce((a,b)=>a+b,0)+sp*(k.length-1);
@@ -73,7 +73,7 @@ function subs(t){const l=TL.lines.find(l=>['intro2','chat'].includes(l.key)&&t>=
   const y=1490;rr(W/2-tot/2-34,y-52,tot+68,104,34,'rgba(12,14,48,.78)');let x=W/2-tot/2;
   k.forEach((w,i)=>{text(w[0],x,y+2,size,{w:700,al:'left',sh:0,c:t>=w[1]-.05?GOLD:'#fff'});x+=ws[i]+sp})}
 
-const MSG=[['Всем привет! С наступающим! 🎄',0,'#fff'],['Обнимаю каждого! 🤗❤️',1,'#ffe2b8'],['Кто режет оливье? 😄🥗',0,'#fff'],['Мы лучшая семья! 🥰',1,'#ffe2b8']];
+const MSG=[['Всем привет! С наступающим! 🎄',0,'#fff'],['Обнимаю каждого! 🤗❤️',1,'#ffe2b8'],['Главное, что мы вместе! 🎉',0,'#fff'],['Мы лучшая семья! 🥰',1,'#ffe2b8']];
 function chat(t){const t0=L.chat.start;c.fillStyle=lin(0,H,'#3a1230','#7a2338','#b8503a');c.fillRect(0,0,W,H);bokeh(t,['255,200,110','255,130,110','255,235,190']);
   const e=back(p(t,t0-.55,.7));c.save();c.translate(W/2,860+(1-e)*1500);c.rotate(-.025+Math.sin(t*.9)*.008);
   c.shadowColor='rgba(20,0,15,.6)';c.shadowBlur=70;c.shadowOffsetY=30;rr(-370,-590,740,1140,80,'#1b1b2c');c.shadowColor='transparent';
@@ -122,16 +122,34 @@ function finale(t){const m=L.final.start,z=t-m;landscape(t,1.12-.07*io(p(z,0,6))
   c.fillStyle=rad(W/2,740,640,'rgba(6,8,40,.6)','rgba(6,8,40,0)');c.fillRect(0,0,W,1400);
   text('С Новым',W/2,520,112,{sc:back(p(z,0,.45))});text('годом!',W/2,655,132,{sc:back(p(z,.25,.45))});
   text('2027',W/2,855,215,{sc:back(p(z,.7,.55)),c:goldFill(215),bl:50});
-  const b=t-L.final2.start;if(b>0){c.globalAlpha=p(b,0,.4);rr(W/2-430,955,860,128,64,'rgba(12,14,48,.72)');c.globalAlpha=1}if(b>0)text('Мы вас очень любим! ❤️',W/2,1016,92,{f:'Cav',w:700,sc:back(p(b,0,.5))*(1+.02*Math.sin(b*5))});
+  const b=t-L.final2.words[5][1]+.1;if(b>0){c.globalAlpha=p(b,0,.4);rr(W/2-430,955,860,128,64,'rgba(12,14,48,.72)');c.globalAlpha=1}if(b>0)text('Мы вас очень любим! ❤️',W/2,1016,92,{f:'Cav',w:700,sc:back(p(b,0,.5))*(1+.02*Math.sin(b*5))});
+  const q=p(z,1.3,.5);if(q>0){const s=TL.names.join(' · ');c.font='700 40px Unb';const fs=Math.min(40,40*810/c.measureText(s).width);
+    c.globalAlpha=q;rr(W/2-440,1440,880,96,48,'rgba(12,14,48,.8)');text(s,W/2,1490,fs,{w:700,c:GOLD,sh:0});c.globalAlpha=1}
   const g=1-p(z,0,.5);if(g>0){c.fillStyle=`rgba(255,248,225,${g})`;c.fillRect(0,0,W,H)}}
-function intro(t){landscape(t,1+.022*t,0);snow(t);const k=1-p(t,L.intro2.end+.1,.4);
+function names(t){const t0=L.names.start-.3,z=t-t0,N=TL.names,sh=[0,1,2,3,4,5].slice(0,N.length).reduce((a,i)=>{const d=z-.25-i*.5;return a+(d>0?Math.exp(-d*11)*22:0)},0);
+  c.fillStyle=rad(W/2,850,1250,'#c22a4e','#5b1550','#12082f');c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,850);c.rotate(z*.22);for(let i=0;i<16;i++){c.rotate(Math.PI/8);poly('rgba(255,205,100,.11)',[0,0],[-150,-1500],[150,-1500])}c.restore();
+  bokeh(t,['255,215,120','255,140,170'],22);
+  c.save();c.translate(Math.sin(t*95)*sh,Math.cos(t*80)*sh);
+  text('Для вас! 🎁',W/2,330,72,{sc:back(p(z,0,.25))});
+  const cols=[['#ffe08a','#f0a02e'],['#ffffff','#ffd9e2'],['#8ff0d0','#2fb98e'],['#ffb3a0','#ff6a5e']];
+  N.forEach((s,i)=>{const d=z-.25-i*.5;if(d<-.18)return;const k=p(d,-.18,.18),y=560+i*215,x=W/2,rot=(i%2?1:-1)*.03;
+    c.save();c.globalAlpha=k;c.translate(x,y);c.scale(3-2*k*k,3-2*k*k);c.rotate(rot);const pu=1+.025*Math.exp(-((z+9.75)%.5)*9);c.scale(pu,pu);
+    c.font='900 100px Unb';const fs=Math.min(104,100*760/c.measureText(s).width),g=lin(-85,85,...cols[i%4]);
+    c.shadowColor='rgba(20,0,30,.55)';c.shadowBlur=40;c.shadowOffsetY=14;rr(-430,-85,860,170,44,g);c.shadowColor='transparent';
+    text(s,0,5,fs,{sh:0,c:'#3a0f3e'});c.restore();
+    if(d>0&&d<.7)for(let j=0;j<26;j++){const a=j/26*6.283,r=(300+R(j+i*9)*330)*out(d/.7);circ(x+Math.cos(a)*r*1.1,y+Math.sin(a)*r*.6,9*(1-d/.7),j%2?GOLD:'#fff')}});
+  c.restore();
+  if(z>.25)for(let i=0;i<80;i++){const y=(R(i+30)*2100+z*(260+R(i)*260))%2100-90,x=R(i+60)*W+Math.sin(z*3+i)*40;c.save();c.translate(x,y);c.rotate(z*4+i);c.scale(1,Math.sin(z*7+i));c.fillStyle=[GOLD,'#ff6a8a','#7fe3ff','#9dffb8'][i%4];c.globalAlpha=Math.min(.85,(z-.25)*2);c.fillRect(-10,-6,20,12);c.restore()}
+  const f=1-p(z,0,.25);if(f>0){c.fillStyle=`rgba(255,248,225,${f})`;c.fillRect(0,0,W,H)}}
+function intro(t){landscape(t,1+.022*t,0);snow(t);const k=1;
   text('Дорогая',W/2,560,104,{a:k});text('наша',W/2,680,104,{a:k});text('семья!',W/2,825,158,{a:k,c:goldFill(158),sc:1+.05*Math.sin(p(t,L.intro.words[2][1],.5)*Math.PI)});
   text('❤️',W/2,980,96,{f:'Inter',a:k,sc:1+.09*Math.max(0,Math.sin(t*6)),sh:0})}
 
-const CUT=()=>[[0,intro],[L.chat.start-.55,chat],[L.w1.start-.5,wishes],[L.c3.start-.8,clock],[L.final.start,finale]];
-window.draw=t=>{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;const s=CUT();let i=0;while(i<4&&t>=s[i+1][0])i++;
+const CUT=()=>[[0,intro],[L.names.start-.3,names],[L.chat.start-.55,chat],[L.w1.start-.5,wishes],[L.c3.start-.8,clock],[L.final.start,finale]];
+window.draw=t=>{c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;const s=CUT();let i=0;while(i<5&&t>=s[i+1][0])i++;
   const d=t-s[i][0];
-  if(i>0&&i<4&&d<.35){s[i-1][1](t);const layer=document.createElement('canvas');layer.width=W;layer.height=H;layer.getContext('2d').drawImage(c.canvas,0,0);
+  if(i>1&&i<5&&d<.35){s[i-1][1](t);const layer=document.createElement('canvas');layer.width=W;layer.height=H;layer.getContext('2d').drawImage(c.canvas,0,0);
     s[i][1](t);c.save();c.globalAlpha=1-d/.35;c.drawImage(layer,0,0);c.restore()}else s[i][1](t);
   subs(t);return true};
 window.setup=async tl=>{TL=tl;tl.lines.forEach(l=>L[l.key]=l);

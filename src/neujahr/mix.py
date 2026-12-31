@@ -27,35 +27,52 @@ def tone(f, dur, parts, decay):
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 BOX = [(1, 1), (3, .25), (5.4, .12)]
 BELL = [(1, 1), (2.0, .6), (2.4, .4), (3, .25), (4.5, .2)]
-# Walzer: Akkord je Takt + eigene Melodie (3 Schläge)
-CH = [(48, 64, 67), (45, 60, 64), (41, 60, 65), (43, 62, 65)] * 2
-MEL = [(76, 79, 84), (83, 79, 76), (77, 81, 84), (83, 81, 79), (84, 88, 86), (84, 79, 76), (77, 81, 79), (74, 79, 83)]
-beat = 0.42
+# Pop-Beat 120 bpm: C–Am–F–G mit eigener Glockenmelodie (8 Achtel je Takt)
+CH = [(36, 64, 67, 72), (33, 64, 69, 72), (29, 65, 69, 72), (31, 62, 67, 71)]
+MEL = [(76, 0, 79, 84, 0, 83, 79, 0), (81, 0, 84, 88, 0, 84, 81, 0), (77, 0, 81, 84, 0, 86, 84, 0),
+       (83, 0, 86, 91, 0, 86, 83, 79)]
+E8 = .25
 
 
-def waltz(t0, t1, gain, up=0):
-    t, i = t0, 0
-    while t < t1 - .1:
-        c, m = CH[i % 8], MEL[i % 8]
-        add(music, t, tone(hz(c[0]), 1.6, [(1, 1), (2, .3)], 2), .35 * gain)
-        for b in range(3):
-            tb = t + b * beat
-            if tb >= t1:
-                break
-            add(music, tb, tone(hz(m[b] + up), 1.8, BOX, 3), .30 * gain, .25)
-            if b:
-                for n in c[1:]:
-                    add(music, tb, tone(hz(n), .9, BOX[:2], 5), .13 * gain, -.3)
-            n = rng.standard_normal(int(.09 * SR))      # Schellen
-            n = np.diff(n, prepend=0) * np.exp(-np.arange(len(n)) / SR * 45)
-            add(music, tb, n, .035 * gain, .1)
-        t += 3 * beat
+def noise(dur, decay, hp=True):
+    n = rng.standard_normal(int(dur * SR))
+    return (np.diff(n, prepend=0) if hp else n) * np.exp(-np.arange(int(dur * SR)) / SR * decay)
+
+
+_t = np.arange(int(.35 * SR)) / SR
+KICK = np.sin(2 * np.pi * (48 * _t + 5 * (1 - np.exp(-_t * 32)))) * np.exp(-_t * 11)
+
+
+def pop(t0, t1, gain, drums_from=0):
+    i = 0
+    while t0 + i * E8 < t1 - .05:
+        t, bar, s = t0 + i * E8, i // 8, i % 8
+        c = CH[bar % 4]
+        if MEL[bar % 4][s]:
+            add(music, t, tone(hz(MEL[bar % 4][s]), 1.4, BOX, 3.5), .26 * gain, .25)
+        if s in (0, 3, 6):
+            for n in c[1:]:
+                add(music, t, tone(hz(n), .6, [(1, 1), (2, .4), (3, .2)], 6), .12 * gain, -.3)
+        if t >= drums_from:
+            add(music, t, tone(hz(c[0] + 12 * (s % 2)), .24, [(1, 1), (2, .5), (3, .25)], 5), .34 * gain)
+            if s % 2 == 0:
+                add(music, t, KICK, .75 * gain)
+            if s in (2, 6):
+                add(music, t, noise(.18, 26, False), .17 * gain)
+            add(music, t, noise(.07, 70 if s % 2 == 0 else 38), .06 * gain, .15)
         i += 1
 
 
 mid = L["final"]["start"]
-waltz(0, L["c3"]["start"] - .3, 1)
-waltz(mid, TL["total"], 1.35)
+NM = L["names"]["start"] - .3        # Szenenbeginn der Namen (wie in scene.html)
+pop(0, NM, .9, 99)
+pop(NM, L["c3"]["start"] - .3, 1)
+for i in range(len(TL["names"])):    # Einschlag je Name
+    add(fx, NM + .25 + i * .5, KICK, 1.3)
+    add(fx, NM + .25 + i * .5, noise(.6, 9, False), .22, (i % 2 - .5) * .6)
+ris = noise(.8, 0) * np.linspace(0, 1, int(.8 * SR)) ** 2
+add(fx, NM - .6, ris, .16)
+pop(mid, TL["total"], 1.2)
 for k in ("c3", "c2", "c1"):
     add(fx, L[k]["start"], tone(hz(52), 2.2, BELL, 2), .3)
 for i in range(3):

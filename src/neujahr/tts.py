@@ -12,17 +12,20 @@ if os.path.exists(_ca):
 VOICE = "ru-RU-SvetlanaNeural"
 # (Schlüssel, Text, Tempo, Pause danach in s)
 LINES = [
-    ("intro", "Дорогая наша семья!", "-6%", 0.35),
-    ("intro2", "Старый год уходит, и хочется сказать самое главное.", "-2%", 0.7),
+    ("intro", "Дорогая наша семья!", "+0%", 0.7),
+    ("names", "Это поздравление для вас, самых родных и самых крутых!", "+0%", 0.9),
     ("chat", "Спасибо каждому из вас! За звонки, за шутки, за наш семейный чат, где всегда тепло.", "-2%", 0.8),
-    ("w1", "Пусть в новом году будет крепкое здоровье,", "-2%", 0.25),
+    ("w1", "Пусть новый год принесёт крепкое здоровье,", "-2%", 0.25),
     ("w2", "мир и уют в каждом доме,", "-2%", 0.25),
-    ("w3", "много радости и смеха,", "-2%", 0.25),
+    ("w3", "море радости и смеха,", "-2%", 0.25),
     ("w4", "и пусть сбудутся все мечты!", "-2%", 0.9),
     ("c3", "Три!", "+0%", 0), ("c2", "Два!", "+0%", 0), ("c1", "Один!", "+0%", 0),
     ("final", "С Новым годом, родные!", "+0%", 0.5),
-    ("final2", "Мы вас очень любим!", "-6%", 3.6),
+    ("final2", "Вы у нас самые лучшие! Мы вас очень любим!", "-2%", 3.6),
 ]
+# Namen nur lokal (names.json, nicht im Repo) und nur im Bild – sie gehen nicht an den Sprachdienst.
+_n = Path(__file__).with_name("names.json")
+NAMES = json.loads(_n.read_text()) if _n.exists() else ["Наша", "большая", "семья"]
 OUT = Path(__file__).resolve().parents[2] / "build" / "neujahr"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -61,7 +64,7 @@ async def main():
         res.append({"key": key, "start": round(t, 3), "end": round(t + end, 3),
                     "words": [[w, round(t + a, 3), round(t + b, 3)] for w, (a, b) in zip(text.split(), words)]})
         t += 1.0 if key in ("c3", "c2", "c1") else end + pause
-    (OUT / "timeline.json").write_text(json.dumps({"total": round(t, 2), "lines": res}, ensure_ascii=False, indent=1))
+    (OUT / "timeline.json").write_text(json.dumps({"total": round(t, 2), "names": NAMES, "lines": res}, ensure_ascii=False, indent=1))
     for r in res:
         print(r["key"], r["start"], r["end"])
     print("total", t)
