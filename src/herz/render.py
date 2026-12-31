@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "WIDE GA ST FACE GO FI DE POL P1 WIN O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE A1 JOY P5 O7 P6 SHE END ASK".split():
+for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 END ASK".split():
     globals()[_k] = MK[_k]
 
 
@@ -57,10 +57,13 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 
 def title(im, t):
     """hook: the question of the whole film, complete from the very first frame (cover picture)"""
-    end = GA + .1
+    if COLD <= t < WIDE:
+        chip(im, 505, 300, "7 MINUTEN VORHER", INK, WHITE, 96, .6 + .4 * eb(min(1, (t - COLD) / .15), 1.8))
+        return
+    end = COLD if t < COLD else GA + .1
     if t > end:
         return
-    A, B = "DARF SIE IN DIE", "RETTUNGSGASSE?"
+    A, B = ("DA IST EIN ECHTES", "HERZ DRIN!") if t < COLD else ("DARF SIE IN DIE", "RETTUNGSGASSE?")
     k = 1 if t < end - .1 else max(.05, (end - t) / .1)
     g = Image.new("RGBA", (1900, 760), (0, 0, 0, 0))
     d = ImageDraw.Draw(g)
@@ -85,7 +88,7 @@ def grade(im, t):
 
 def blue(im, t):
     """the blue light of the police pulses over the picture"""
-    if not (POL - .7 < t < BOX or RIDE < t < F2 or DOOR < t < HALL):
+    if not (t < COLD or POL - .7 < t < BOX or RIDE < t < F2 or DOOR < t < HALL):
         return im
     y, x = np.mgrid[0:H // 8, 0:W // 8] / (W / 8)
     p = t * 2.1 % 1
@@ -94,8 +97,8 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("f1", "HINTERHER"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("p1", "ABGE"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HER"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("p5", "FÜHRER"), ("o7", "LEBEN"), ("p6", "SIE")]
-FLASH = [(BRK, .35), (GRAB, .5)]
+PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HER"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE")]
+FLASH = [(COLD, .8), (BRK, .35), (GRAB, .5)]
 
 
 def lens(im, t):
@@ -154,10 +157,11 @@ def finish(i):
     clock(im, t)
     a = t - ASK
     if a > 0:
-        chip(im, 505, 1470, "STRAFE FÜR GABI?", RED, WHITE, 96, .6 + .4 * eb(min(1, a / .2), 1.8))
-        chip(im, 340, 1610, "JA", (31, 157, 98), WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .15) / .2), 1.8))
-        chip(im, 660, 1610, "NEIN", INK, WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .3) / .2), 1.8))
-    if LATE - .05 <= t < A1:
+        chip(im, 505, 1310, "WÜRDEST DU", INK, WHITE, 96, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 505, 1455, "IHM VERZEIHEN?", RED, WHITE, 104, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 340, 1610, "JA", (31, 157, 98), WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
+        chip(im, 660, 1610, "NEIN", INK, WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
+    if LATE - .05 <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
@@ -371,13 +375,21 @@ def bike(o, a, b, g, f0, f1):
 
 def sound(s):
     o, sr = s.out, film.SR
-    s.put("whoosh", .0, .5)
-    s.put("boom", .02, .5)
-    motor(o, 0, GO, .03, 58, 62)
-    race(o, .1, POL)
-    for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("f1", "HINTERHER"), ("d1", "AUCH")):
+    s.put("screech", .0, .7)                                           # cold open: the box falls, then everything stops
+    s.put("boom", .0, .9)
+    siren(o, 0, COLD - .3, .05)
+    for q in (.35, .75):
+        heart(o, q, .7)
+    s.rise(COLD - .02, .8, 1.)
+    knock(o, COLD - .24, .5)
+    scratch_off(o, COLD - .2)
+    s.put("whoosh", COLD - .03, .6)
+    s.put("boom", COLD + .02, .5)
+    motor(o, COLD, GO, .03, 58, 62)
+    race(o, COLD + .1, POL)
+    for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "AUCH")):
         bang(s, w(k, p) - .02, .34)
-    for q in (WIDE, ST, FACE, FI, DE, WIN, O3, P2, GIVE, FIT, O4, SIDE):
+    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, GIVE, FIT, O4, SIDE):
         s.put("whoosh", q - .06, .2)
     s.put("boom", GO, .8)
     s.put("screech", GO + .02, .6)
@@ -392,7 +404,6 @@ def sound(s):
     tyres(o, POL + .3, POL + .95, .05)
     s.put("boom", POL + .85, .8)
     bang(s, w("p1", "AUS") - .02, .5)
-    bang(s, w("p1", "ABGE") - .02, .35)
     low(o, P1, BOX, 1.5)
     for q in np.arange(P1, BOX, .5):
         tick(o, q, .28)
@@ -439,26 +450,26 @@ def sound(s):
     quiet(o, SHUT - .02)
     s.put("boom", SHUT, .55)
     ring(o, SHUT, .8)
+    s.put("boom", HE, .5)
     for q in np.arange(LATE, A1, .5):
         tick(o, q, .3)
     low(o, LATE, A1, 1.2)
     s.put("whoosh", A1 - .05, .5)
     for i in range(3):
         beep(o, w("a1", "SCHLÄGT") + i * .62, 1050, .1, .08)
-    warm(o, w("a1", "SCHLÄGT"), P5 + .5)
-    scratch_off(o, w("p5", "FÜHRER") - .1)
-    s.put("boom", w("p5", "FÜHRER"), .7)
-    low(o, w("p5", "FÜHRER"), TOTAL, 1.5)
-    s.put("boom", w("p5", "Einen"), .5)
-    bang(s, w("o7", "LEBEN") - .02, .4)
-    bang(s, w("p6", "SIE") - .02, .45)
-    for q in np.arange(SHE, TOTAL, .8):
-        heart(o, q, .45)
-    s.put("boom", ASK, .8)
-    s.put("pop", ASK + .15, .5)
-    s.put("pop", ASK + .3, .5)
-    for q in np.arange(END, TOTAL, .5):
-        tick(o, q, .3)
+    warm(o, w("a1", "SCHLÄGT"), A2 + .3)
+    s.put("boom", w("a2", "MAMA"), .4)
+    quiet(o, TURN)
+    s.put("whoosh", TURN + .02, .25)
+    for q in np.arange(TURN + .1, O8, .82):
+        heart(o, q, .6)
+    s.put("boom", w("d2", "MEINE"), .7)
+    low(o, D2, O8, .9)
+    s.put("boom", O8, .35)
+    sad(o, O8 - .1, TOTAL)
+    s.put("boom", ASK, .7)
+    s.put("pop", ASK + .35, .5)
+    s.put("pop", ASK + .5, .5)
 
 
 def slide(o, a, b):
