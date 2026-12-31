@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 END ASK NAH RUECK ZURUECK".split():
+for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
     globals()[_k] = MK[_k]
 
 
@@ -78,7 +78,7 @@ def title(im, t):
 def grade(im, t):
     """while they wait in the hospital the colours are gone, with the good news they come back"""
     k = float(np.interp(t, [TAKE, SHUT, A1, A1 + .4], [0, .6, .6, 0]))
-    if RUECK <= t < ZURUECK:
+    if RUECK <= t < ZURUECK or KIPP <= t < SHAME:
         k = .6                                                          # the memory
     if k < .01:
         return im
@@ -100,7 +100,7 @@ def blue(im, t):
 
 
 PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HER"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE")]
-FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (BRK, .35), (GRAB, .5)]
+FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
 
 
 def lens(im, t):
@@ -149,9 +149,18 @@ def clock(im, t):
     im.paste(g, (int(505 - g.width / 2), int(235 - g.height / 2)), g)
 
 
+def memory(t):
+    """second look back: Gabi pushes in, the van tips over (frames of episode 12, build/reinlassen/frames)"""
+    if not KIPP <= t < SHAME:
+        return None
+    m, a = json.load(open(R.BUILD.parent / "reinlassen" / "marks.json")), t - KIPP
+    q = m["GO"] - .1 + a if a < .4 else m["TIP"] + .55 + (a - .4) * 1.5
+    return R.BUILD.parent / "reinlassen" / "frames" / f"{round(q * 30):05d}.jpg"
+
+
 def finish(i):
     t = i / FPS
-    im = blue(look(Image.open(FR / f"{i:05d}.jpg").convert("RGB")), t)
+    im = blue(look(Image.open(memory(t) or FR / f"{i:05d}.jpg").convert("RGB")), t)
     b = im.resize((W // 8, H // 8), Image.BOX).point(lambda v: max(0, v - 205) * 3).filter(ImageFilter.GaussianBlur(6))
     im = ImageChops.screen(im, b.point(lambda v: int(v * .32)).resize((W, H), Image.BILINEAR))
     im = ImageChops.multiply(grade(lens(im, t), t), vig())
@@ -159,10 +168,9 @@ def finish(i):
     clock(im, t)
     a = t - ASK
     if a > 0:
-        chip(im, 505, 1310, "WÜRDEST DU", INK, WHITE, 96, .6 + .4 * eb(min(1, a / .2), 1.8))
-        chip(im, 505, 1455, "IHM VERZEIHEN?", RED, WHITE, 104, .6 + .4 * eb(min(1, a / .2), 1.8))
-        chip(im, 340, 1610, "JA", (31, 157, 98), WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
-        chip(im, 660, 1610, "NEIN", INK, WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
+        chip(im, 505, 1430, "WER IST SCHULD?", RED, WHITE, 92, .6 + .4 * eb(min(1, a / .2), 1.8))
+        chip(im, 285, 1590, "OMA", (150, 60, 170), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
+        chip(im, 675, 1590, "DENNIS", (222, 132, 20), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
     if LATE <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
@@ -463,15 +471,21 @@ def sound(s):
     s.put("boom", w("a2", "MAMA"), .4)
     quiet(o, TURN)
     s.put("whoosh", TURN + .02, .25)
-    for q in np.arange(TURN + .1, O8, .82):
+    for q in [*np.arange(TURN + .1, O8, .82), *np.arange(SHAME, ASK, .82)]:
         heart(o, q, .6)
     s.put("boom", w("d2", "MEINE"), .7)
     low(o, D2, O8, .9)
     s.put("boom", O8, .35)
-    sad(o, O8 - .1, TOTAL)
+    sad(o, O8 - .1, SHAME + .1)
     s.put("whoosh", RUECK - .05, .4)
     s.put("boom", RUECK, .5)
     s.put("whoosh", ZURUECK - .05, .3)
+    s.put("whoosh", KIPP - .05, .4)
+    s.put("screech", KIPP, .45)
+    crash(o, KIPP + .75)
+    quiet(o, SHAME + .15)
+    s.put("boom", SHAME + .16, .45)
+    sad(o, SHAME + .16, TOTAL)
     s.put("boom", ASK, .7)
     s.put("pop", ASK + .35, .5)
     s.put("pop", ASK + .5, .5)
