@@ -51,7 +51,7 @@ function crown(p) {
 // Dennis: orange jumper, dark blue trousers, black hair, white headphones
 function dress(dennis) {
   { const u = dennis.userData, C = {0xc2242c: 0xe09a2e, 0xa81e26: 0x2c3a5c, 0x4a3226: 0x1d1a20, 0x563c2e: 0x2a262e, 0x432c21: 0x151318, 0x5f4433: 0x332e38, 0x3a261c: 0x1d1a20}, c = {}; u.vest.visible = false; dennis.traverse(m => { const h = m.isMesh && m.material.color?.getHex(); if (C[h] !== undefined) { c[h] ??= m.material.clone(); c[h].color.setHex(C[h]); m.material = c[h]; } });
-    const h = u.head; W.mesh(h, new T.TorusGeometry(.232, .02, 10, 40, Math.PI), 0xf4f6fa, 0, .0, .02, {s: [1, 1.03, 1], ink: false, shadow: false}); for (const s of [-1, 1]) { ball(h, 0xf4f6fa, s * .222, -.02, .02, .042, .078, .07); ball(h, 0xe0283a, s * .252, -.02, .02, .02, .052, .046, {ink: false}); }
+    const h = u.head, n0 = h.children.length; W.mesh(h, new T.TorusGeometry(.232, .02, 10, 40, Math.PI), 0xf4f6fa, 0, .0, .02, {s: [1, 1.03, 1], ink: false, shadow: false}); for (const s of [-1, 1]) { ball(h, 0xf4f6fa, s * .222, -.02, .02, .042, .078, .07); ball(h, 0xe0283a, s * .252, -.02, .02, .02, .052, .046, {ink: false}); } u.phones = h.children.slice(n0);
     W.mesh(dennis, new T.TorusGeometry(.085, .03, 10, 24), 0xbd7a1c, 0, .475, 0, {r: [Math.PI / 2, 0, 0]}); }
 }
 // new clothes and hair colour for people built on the medic body: {top, legs, hair: [4 tones], brow, shoes}
