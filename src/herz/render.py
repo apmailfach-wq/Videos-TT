@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 END ASK".split():
+for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 END ASK NAH RUECK ZURUECK".split():
     globals()[_k] = MK[_k]
 
 
@@ -78,6 +78,8 @@ def title(im, t):
 def grade(im, t):
     """while they wait in the hospital the colours are gone, with the good news they come back"""
     k = float(np.interp(t, [TAKE, SHUT, A1, A1 + .4], [0, .6, .6, 0]))
+    if RUECK <= t < ZURUECK:
+        k = .6                                                          # the memory
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -98,7 +100,7 @@ def blue(im, t):
 
 
 PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HER"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE")]
-FLASH = [(COLD, .8), (BRK, .35), (GRAB, .5)]
+FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (BRK, .35), (GRAB, .5)]
 
 
 def lens(im, t):
@@ -161,7 +163,7 @@ def finish(i):
         chip(im, 505, 1455, "IHM VERZEIHEN?", RED, WHITE, 104, .6 + .4 * eb(min(1, a / .2), 1.8))
         chip(im, 340, 1610, "JA", (31, 157, 98), WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
         chip(im, 660, 1610, "NEIN", INK, WHITE, 104, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
-    if LATE - .05 <= t < HE:
+    if LATE <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
@@ -467,6 +469,9 @@ def sound(s):
     low(o, D2, O8, .9)
     s.put("boom", O8, .35)
     sad(o, O8 - .1, TOTAL)
+    s.put("whoosh", RUECK - .05, .4)
+    s.put("boom", RUECK, .5)
+    s.put("whoosh", ZURUECK - .05, .3)
     s.put("boom", ASK, .7)
     s.put("pop", ASK + .35, .5)
     s.put("pop", ASK + .5, .5)
