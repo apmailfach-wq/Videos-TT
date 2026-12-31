@@ -2,10 +2,10 @@
 import * as W from './world.js';
 import {pose as strong} from './mimik.js';
 const {T, ball, box} = W;
-const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic', biker: 'medic', pruefer: 'medic', gabi: 'medic', krause: 'opa'};
-const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper', 'pruefer']);      // on duty: never in tears
+const BASE = {oma: 'oma', opa: 'opa', finn: 'finn', polizist: 'cop', sanitaeter: 'medic', fahrer: 'driver', dennis: 'medic', gaffer: 'medic', betrueger: 'medic', erna: 'oma', mutter: 'medic', mia: 'medic', kind: 'medic', abschlepper: 'medic', biker: 'medic', pruefer: 'medic', gabi: 'medic', krause: 'opa', aerztin: 'medic'};
+const PROFI = new Set(['sanitaeter', 'fahrer', 'polizist', 'abschlepper', 'pruefer', 'aerztin']);      // on duty: never in tears
 export function make(name) {
-  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); if (name === 'biker') biker(p); if (name === 'pruefer') examiner(p); if (name === 'gabi') aunt(p); if (name === 'krause') neighbour(p); return p;
+  if (!BASE[name]) throw new Error('unknown figure ' + name); const p = W.person(BASE[name]); p.userData.name = name; nape(p); if (name === 'dennis') dress(p); if (name === 'finn') crown(p); if (name === 'gaffer') streamer(p); if (name === 'betrueger') crook(p); if (name === 'oma') { aged(p); jewels(p); } if (name === 'erna') friend(p); if (name === 'mutter') mother(p); if (name === 'mia') girl(p); if (name === 'kind') girl(p, {top: 0x3fae6a, collar: 0xfff2c8, legs: 0x5a4a8a, hair: [0xd9a950, 0xe4b964, 0xc99840, 0xeec878], brow: 0xa07a3c, boots: 0x2f73c4, band: 0xe0252c}); if (name === 'abschlepper') tower(p); if (name === 'biker') biker(p); if (name === 'pruefer') examiner(p); if (name === 'gabi') aunt(p); if (name === 'krause') neighbour(p); if (name === 'aerztin') surgeon(p); return p;
 }
 export function pose(p, o) { const u = p.userData; if (u.crown) u.crown.visible = !u.cap.visible; if (u.fringe) u.fringe.forEach(m => { m.visible = !u.cap.visible; }); strong(p, PROFI.has(p.userData.name) ? {...o, cry: 0, tear: 0} : o); }
 // Oma: a few more fine wrinkles on the same face, nothing else changes
@@ -140,6 +140,11 @@ function neighbour(p) {
   const u = p.userData, C = {0x2f73c4: 0x567a48, 0xcfc6bc: 0x77716e, 0xb9afa4: 0x686260, 0xa9988a: 0x4f4a48, 0xeef2fa: 0xf0c04a, 0x3a4246: 0x4a4238}, c = {}; p.traverse(m => { const h = m.isMesh && m.material.color?.getHex(); if (C[h] !== undefined) { c[h] ??= m.material.clone(); c[h].color.setHex(C[h]); m.material = c[h]; } });
   u.fringe = u.head.children.filter(m => m.isMesh && m.position.y > .14 && Math.abs(m.position.z + .075) < .002);
   const g = u.cap = new T.Group(), K = W.M(0xb4472f, {soft: 1}); g.position.set(0, .06, .012); g.rotation.x = .1; u.head.add(g); W.mesh(g, new T.SphereGeometry(.197, 44, 22, 0, Math.PI * 2, 0, 1.4), K, 0, 0, 0, {s: [1, .92, 1]}); W.mesh(g, new T.TorusGeometry(.193, .008, 8, 60), 0x8c3422, 0, .034, 0, {r: [Math.PI / 2, 0, 0], ink: false}); ball(g, 0x8c3422, 0, .03, -.225, .125, .013, .095, {r: [-.16, 0, 0]}); ball(g, 0x8c3422, 0, .183, 0, .016, .01, .016, {ink: false});
+}
+// surgeon (episode 13): green scrubs and cap, light brown hair at the back, face mask pulled down to her chin (userData.mask)
+function surgeon(p) {
+  recolour(p, {top: 0x2f9f86, collar: 0x23806c, legs: 0x2f9f86, hair: [0x8a5e38, 0x9a6c42, 0x7a522f, 0xa87a4e], brow: 0x6a4626, shoes: 0xf2f4f8}); beanie(p, 0x37ad92, 0x23806c, false);
+  const h = p.userData.head, m = W.M(0x8a5e38, {soft: 1}), n = W.M(0x7a522f, {soft: 1}); ball(h, n, 0, -.06, .085, .172, .215, .1); for (const s of [-1, 1]) { ball(h, m, s * .172, -.05, .012, .036, .15, .055); ball(h, n, s * .15, -.14, .05, .05, .12, .06); ball(h, 0xf4f0e4, s * .187, -.1, -.03, .012, .012, .012); } const g = p.userData.mask = new T.Group(); h.add(g); ball(g, 0xdff1f7, 0, -.158, -.088, .085, .042, .062); for (const s of [-1, 1]) W.rod(g, 0xdff1f7, [s * .07, -.15, -.1], [s * .165, -.05, .0], .004, {ink: false});
 }
 function beard(p, col) {
   const h = p.userData.head, B = W.M(col, {soft: 1}), F = {ink: false, shadow: false}, on = (x, y, d = 0) => { const q = y / 1.09; return new T.Vector3(x, y, -Math.sqrt(Math.max(1e-4, .0289 - q * q - x * x)) * .97 - d); }, line = (P, r) => W.mesh(h, new T.TubeGeometry(new T.CatmullRomCurve3(P), 24, r, 8), B, 0, 0, 0, F);

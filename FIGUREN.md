@@ -29,6 +29,7 @@ Stand: 29. Dezember 2026, Vorbild ist Folge 7.
 | **Fremdes Mädchen** (`kind`, Folge 9) | blond, zwei Zöpfe mit roten Gummis | graublaue Augen | grüner Pulli, lila Hose, blaue Stiefel | so groß wie Mia, Stimme wie Mia |
 | **Biker** (`biker`, Folge 10) | rotbraun, langer Bart | graublaue Augen | schwarzes Leder mit Reißverschluss | schwarzer Helm mit gelbem Streifen (im Film), spricht nie |
 | **Prüfer** (`pruefer`, Folge 11) | graues, kurzes Haar | graublaue Augen, schwarze runde Brille | dunkelblaue Jacke, weißes Hemd, rote Krawatte | Stimme wie der Sanitäter, Untertitel hellblau |
+| **Ärztin** (`aerztin`, Folge 13) | braun, schulterlang | graublaue Augen, Lippen | grüne OP-Kleidung, grüne Haube, Mundschutz am Kinn | Perlenohrringe |
 | **Tante Gabi** (`gabi`, Folge 12) | weinrote Locken | graublaue Augen | safrangelber Pulli, türkiser Schal, türkise Creolen | fährt das mintgrüne Auto GA 81 |
 | **Kurierfahrer** (`krause`, fährt den Organtransport, Folge 12) | dunkelgrau, Schnurrbart | grüne Augen | grüne Arbeitsjacke, gelber Kragen, rostrote Schirmmütze (`userData.cap`) | fährt den weißen Transporter KR 604 mit Blaulicht |
 | **Abschlepper** (Folge 7) | schwarz, Bart | graublaue Augen | oranger Pulli mit hellen Streifen, dunkle Hose | dunkelblaue Mütze |
@@ -82,6 +83,7 @@ ElevenLabs, Modell `eleven_v4`, Flow `4tCSPXrhGlbCNuoLB0Ow`, Einstellungen auf S
 | Tante Gabi | `vPFocGjG5CEBbSByU2UY` | gelb (255, 214, 92) | `[panicking]`, `[crying, furious]` |
 | Kurierfahrer (`krause`) | `4Xg9AicinH9mkjyX3jai` | orange (255, 186, 120) | `[old man, annoyed, shouting]`, `[in pain, gasping, urgent]` |
 | Prüfer | dieselbe wie Sanitäter, normale Höhe | hellblau (120, 205, 255) | `[calm, friendly, professional]`, `[screaming, panicking]`, `[quiet, serious, shaken]` |
+| Ärztin | `Ns3AEOIovhjdrxad17pt` | türkis (120, 240, 215) | `[exhausted surgeon, relieved]` |
 
 - Zwischen zwei Sätzen `[long pause]`, damit man sie schneiden kann.
 - Betonte Wörter in GROSSBUCHSTABEN.
@@ -135,7 +137,7 @@ Zur Kontrolle, Wörter pro Sekunde im fertigen Video, gemessen in Folge 2 und 3:
 
 ## 7. Für Claude: so bleiben die Figuren gleich
 
-- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `kind`, `abschlepper`, `biker`, `pruefer`, `gabi`, `krause`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
+- Figuren **nur** so holen: `import {make, pose} from './figuren.js'`, dann `make('oma')`. Namen: `oma`, `opa`, `finn`, `dennis`, `sanitaeter`, `fahrer`, `polizist`, `gaffer`, `betrueger`, `erna`, `mutter`, `mia`, `kind`, `abschlepper`, `biker`, `pruefer`, `gabi`, `krause`, `aerztin`. Zuschauer am Rand: `zuschauer(0…5)`. Nie in einer Folge neu bauen oder umfärben.
 - `src/serie/figuren.js` = feste Besetzung, `src/serie/mimik.js` = Gesichter und Hände, `src/geist/world.js` = Körper, Haare, Kleidung. `shoot.mjs` findet die Dateien von selbst.
 - Lippen: Oma, Mutter und Mia haben echte Ober- und Unterlippen (`LIPS` in `mimik.js`), keinen Strich.
 - Pupille `dil`: .92 nah, 1.38 Blick in die Ferne, 1.48 kurz vor dem Weinen (der farbige Ring bleibt sichtbar). Scham: `blush` 0 bis 1.

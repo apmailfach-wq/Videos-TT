@@ -23,7 +23,7 @@ function setHands(u, o) {
   });
 }
 // Real lips for the women: upper lip with a cupid's bow, fuller lower lip, a dark line between them. Closed: two pads; open: a ring around the mouth.
-const LIPS = {oma: [0xb8616a, 0xcf7c82, 1], mutter: [0xc4535f, 0xdc7078, 1.05], gabi: [0xc23a5e, 0xd95a7a, 1.05], mia: [0xc9727a, 0xdc8c90, .72], kind: [0xc9727a, 0xdc8c90, .72]}, NU = 28, NV = 6, NA = 56;
+const LIPS = {oma: [0xb8616a, 0xcf7c82, 1], mutter: [0xc4535f, 0xdc7078, 1.05], gabi: [0xc23a5e, 0xd95a7a, 1.05], mia: [0xc9727a, 0xdc8c90, .72], kind: [0xc9727a, 0xdc8c90, .72], aerztin: [0xb9585f, 0xd07a7e, .95]}, NU = 28, NV = 6, NA = 56;
 const grid = (a, b, col) => { const g = new T.BufferGeometry(), n = [], w = b + 1; g.setAttribute('position', new T.BufferAttribute(new Float32Array((a + 1) * w * 3), 3)); for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const p = i * w + j; n.push(p, p + 1, p + w, p + 1, p + w + 1, p + w); } g.setIndex(n); const q = new T.Mesh(g, new T.MeshToonMaterial({color: col, side: T.DoubleSide, gradientMap: M(0xffffff, {soft: 1}).gradientMap})); q.frustumCulled = false; return q; };
 function lips(u, name) { const [a, b, k] = LIPS[name], m = u.mouth, l = {k, up: grid(NU, NV, a), lo: grid(NU, NV, b), line: grid(NU, 2, 0x5e2226), ring: grid(NA, NV, b), ringUp: grid(NA, NV, a)}; m.add(l.up, l.lo, l.line, l.ring, l.ringUp); return l; }
 const bow = x => 1 - .34 * Math.exp(-((x / .13) ** 2)) + .16 * Math.exp(-(((Math.abs(x) - .27) / .17) ** 2));
