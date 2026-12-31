@@ -77,3 +77,14 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## neujahr-video.mp4 (Neujahrsgruß für den Familienchat, Russisch)
+
+„Дорогая наша семья!“ → Familienchat → Wünsche als Christbaumkugeln → Countdown → Feuerwerk „С Новым годом! 2027“.
+Ca. 36 s · Stimme `ru-RU-SvetlanaNeural` · Musik und Effekte selbst synthetisiert (`mix.py`).
+
+```bash
+cd src/neujahr                 # benötigt zusätzlich Node + Playwright (Chromium)
+python3 tts.py && python3 mix.py && node render.js
+node render.js preview 1 9 20  # Standbilder -> build/neujahr/stills/
+```
