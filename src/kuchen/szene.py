@@ -203,7 +203,7 @@ def setup(t):
         if d: d.show(k == i)
     for o in BO: o.hide_render = i != 1
     th = .20                                               # Dauer des Schnitts
-    zk = top + 1.0 + .07 * math.sin(t * 4) + .35 * ss((u - 1.05) / .35) if w < 0 else None
+    hi = .45 if i == 2 else 1.; zk = top + hi + .07 * math.sin(t * 4) + .35 * (i != 2) * ss((u - 1.05) / .35) + (5 * (1 - ss((u - .12) / .26)) if i else 0) if w < 0 else None
     if w < 0 and w > -.09: zk = top + (zk - top) * (-w / .09)
     if real:
         if w >= 0: zk = top + 1.35 * (1 - math.exp(-w * 9)) + .25 * math.exp(-w * 5) * math.sin(w * 40) * .5
