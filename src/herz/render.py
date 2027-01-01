@@ -178,7 +178,7 @@ def finish(i):
     cy = 1570 if R.SCENES[k]["key"] in ("p0", "p4") else cy          # the word on the box stays readable
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
-        if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
+        if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12) and not (R.SCENES[k]["key"] == "p4" and t >= MHH):
             act = max([j for j, x in enumerate(c["words"]) if t >= x["start"]] or [0])
             ws = [x["text"].upper() for x in c["words"]]
             tw = R.font(BLK, 86).getlength(" ".join(ws))

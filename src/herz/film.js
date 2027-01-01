@@ -100,7 +100,7 @@ function flurAt(t, k = 0, red = true) { hall.visible = true; hu.sign.visible = t
 const at0 = (p, x, z, turn, o, y) => put(p, HX + x, z, turn, o, y);
 const SHOTS = [
   // the forbidden order; in her lap the donor heart
-  [0, WIDE, t => { const f = Math.sin(t * 13); world(t); crew(t, true, {oma: () => ({...RAGE, mouth: Math.max(.15, talk(mO(t), 1.6)), yaw: .65, look: [-.3, 0], roll: .03 * f, ...lapBag(.12), ...(q => ({hands: [q.hands[0], lapBag(.12).hands[1]], hdir: [q.hdir[0], [-.25, .1, -.95]], palm: [q.palm[0], [-1, 0, .1]], grip: ['point', .35]}))(point(1 - .15 * Math.max(0, f)))}), gabi: {...SHOUT, yaw: .1 + .3 * Math.sin(t * 4), look: [-.3, 0], mouth: .25}, finn: {...FEAR, yaw: .4, look: [-.3, 0]}}); finn.position.z = .62; look(us, [.24, 1.38, mix(-1.42, -1.28, t / WIDE)], [.0, 1.1, .1], 66, .25, t, -.03); }],
+  [0, WIDE, t => { const a = t - COLD, f = Math.sin(t * 13); world(t); crew(t, false, {oma: () => ({...RAGE, mouth: Math.max(.15, talk(mO(t), 1.6)), yaw: .5, look: [-.3, 0], roll: .03 * f, ...lapBag(.06), ...(q => ({hands: [q.hands[0], lapBag(.06).hands[1]], hdir: [q.hdir[0], [-.25, .1, -.95]], palm: [q.palm[0], [-1, 0, .1]], grip: ['point', .35]}))(point(1 - .15 * Math.max(0, f)))}), gabi: {...SHOUT, yaw: .1, look: [-.3, 0], mouth: .25}, finn: {...FEAR, yaw: .3}}); view.light = [6, 9, -6]; const z = us.position.z; at(V(XH - .1, 1.75, z - mix(5.6, 4.7, sm(a / .8))), V(XH - .15, 1.05, z), 50, .15, t, .02); }],
   // the corridor: empty, and everybody keeps it free
   [WIDE, GA, t => { const a = (t - WIDE) / (GA - WIDE); world(t); crew(t, false, {oma: () => ({...RAGE, yaw: .6, ...lapBag()}), gabi: SHOUT}); view.light = [6, 9, -6]; at(V(XG + .1, mix(4.6, 3.8, a), mix(7, 3, a)), V(XG, .3, -22), 56, .1, t); }],
   [GA, ST, t => { const a = t - GA; world(t); crew(t, true, {gabi: () => ({...SHOUT, mouth: talk(mG(t), 1.7), yaw: -.35 + .1 * Math.sin(t * 9), look: [.3, 0]})}); oma.visible = finn.visible = false; look(us, [-.12, 1.3, mix(-1.02, -.88, sm(a))], [-.4, 1.18, .05], 50, .3, t, .02); }],
@@ -170,7 +170,7 @@ const SHOTS = [
   [END, 1e9, t => { const a = t - END; flurAt(t, 0, false); arme(t, .35 + .25 * sm(a / .7), 0); hu.doors.forEach(q => q.d.visible = false); at(H(.3, 1.42, mix(.1, -.3, sm(a / 1.8))), H(.3, 1.0, -2.6), 50, 0, t); }],
 ];
 // the cold open: the box falls
-const fall = t => { const a = (t - BRK - .42) / 1.1; flight(t, a, 0); look(us, [.12, 1.5, mix(-1.5, -1.44, a)], [.17, 1.04, .1], 66, .12, t, -.03); };
+const fall = t => { const a = (t - BRK - .42) / 1.1; flight(t, a, 0); const b = c01((a - .05) / .93); look(us, [mix(.3, .1, b), mix(1.44, 1.5, b), mix(-1.62, -1.36, b)], [mix(.3, .15, b), 1.05, .1], mix(70, 64, b), .25 + 1.6 * Math.exp(-b * 6), view.real, mix(.1, -.07, b)); };
 // ---- pieces that several shots share
 function parkBike(t) { bike.visible = true; bike.position.set(XG + .1, 0, BZ); bike.rotation.set(0, .95, 0); flash(t); bu.lamp.visible = false; cap(false); }
 function window_(t, c, o) { world(t); crew(t, true, {...o, oma: () => ({...lapBag(.03), ...val(o.oma)})}); parkBike(t); put(cop, us.position.x + 1.27, us.position.z + .08, Math.PI / 2, c, .62); cop.userData.legs.forEach(q => [q.a, q.b, q.k, q.f].forEach(m => m.visible = false)); view.light = [7, 8, -3]; }
@@ -210,7 +210,7 @@ function light() {
   const q = sun.shadow.camera, e = view.inside || view.ward ? 9 : 22; q.left = -e; q.right = e; q.top = e; q.bottom = -e; q.near = 5; q.far = 140; q.updateProjectionMatrix();
 }
 window.frame = t => {
-  if (t < COLD) { const a = .3 + .68 * Math.min(1, t / (COLD - .2)); view.cold = true; view.real = t; t = BRK + .42 + a * 1.1; } else { view.cold = false; view.real = null; }
+  if (t < COLD) { const a = .05 + .93 * Math.min(1, t / (COLD - .2)); view.cold = true; view.real = t; t = BRK + .42 + a * 1.1; } else { view.cold = false; view.real = null; }
   den.userData.head.visible = true; reset(); W.clock.t = t; (view.cold ? fall : (SHOTS.find(q => t < q[1]) || SHOTS.at(-1))[2])(t); road.place(cam.position.z); light(); R.render(S, cam);
   const cross = all.filter(p => p.visible).map(p => { p.updateMatrixWorld(true); const [l, q] = p.userData.arms.map(a => p.worldToLocal(a.hand.getWorldPosition(V())).x); return [p.userData.name, +(l - q).toFixed(3)]; }).filter(q => q[1] > -.005); return cross.length ? {cross} : {};
 };
