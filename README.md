@@ -118,3 +118,8 @@ Foto: iNaturalist, Beobachtung 129465857 (CC0). Stimme: ElevenLabs „Nicholas �
 
 14 s, Endlosschleife, Stimme von ElevenLabs (Fiona), ein verstecktes goldenes Jahr bei 11,7 s. Alle zwei Bilder ein neues lesbares Ergebnis, der Zuschauer drückt Pause.
 Quelle in `src/automat/`: `maschine.py` (Blender, Standbilder der Maschine), `ton.py` (Musik), `film.py` (Walzen, Licht, Texte, Export), Wörter und Zeiten in `layout.py`.
+
+## echt-oder-kuchen-video.mp4 (Echt oder Kuchen?)
+
+17 s, 5 Runden: Messer zerteilt Zauberwürfel, Goldbarren, Sektflasche, Fußball und am Ende ein Messer.
+Quelle in `src/kuchen/`: `ablauf.py` (Zeiten), `szene.py` (Blender), `ton.py` (Musik, Geräusche), `film.py` (Texte, Export).
