@@ -11,11 +11,13 @@ L = [
     ("p3", "polizist", "Fahren Sie mir HINTERHER!", 0.5083),
     ("n1", "polizist", "SIE nicht!", 1.0),                               # to Dennis
     ("o5", "oma", "PLATZ DA!", .95),
-    ("p4", "finn", "Oma, das HERZ!", 5.9),
+    ("p4", "finn", "Oma, das HERZ!", .88),
+    ("o6", "oma", "Wo ist der OP?", .08),
+    ("a3", "aerztin", "Hoffentlich nicht zu SPÄT!", 3.42),
     ("a1", "aerztin", "Es SCHLÄGT!", .5),
     ("u1", "polizist", "Und jetzt zum UNFALL.", .3),
     ("u2", "polizist", "Wer ist SCHULD?", .85),
     ("g4", "gabi", "SIE hat RÜBER gerufen!", .1),
-    ("o9", "oma", "Und SIE ist GEFAHREN!", 2.6),
+    ("o9", "oma", "Und SIE ist GEFAHREN!", 2.35),
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]

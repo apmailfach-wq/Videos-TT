@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE TAIL POL P1 O3 P2 BOX FIT N0 N1 N2 RIDE O5 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 JOY U1 U2 LOOK GB OM END ASK".split():
+for _k in "COLD WIDE GA ST FACE GO DE TAIL POL P1 O3 P2 BOX FIT N0 N1 N2 RIDE O5 DOOR BRK GRAB MHH REIN HALL TAKE RUN SHUT LATE HE A1 JOY U1 U2 LOOK GB OM END ASK".split():
     globals()[_k] = MK[_k]
 
 
@@ -94,7 +94,7 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("r1", "RÜBER"), ("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("n1", "SIE"), ("o5", "PLATZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("u1", "UNFALL"), ("u2", "SCHULD"), ("g4", "SIE"), ("g4", "RÜBER"), ("o9", "SIE"), ("o9", "GEFAHREN")]
+PUNCH = [("r1", "RÜBER"), ("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("n1", "SIE"), ("o5", "PLATZ"), ("p4", "HERZ"), ("o6", "OP"), ("a3", "SPÄT"), ("a1", "SCHLÄGT"), ("u1", "UNFALL"), ("u2", "SCHULD"), ("g4", "SIE"), ("g4", "RÜBER"), ("o9", "SIE"), ("o9", "GEFAHREN")]
 FLASH = [(1.5, .5), (COLD, .8), (BRK, .35), (GRAB, .5)]
 
 
@@ -456,12 +456,15 @@ def sound(s):
     for q in np.arange(REIN, HALL, .21):
         thump(o, q, .22)
     s.put("whoosh", HALL - .06, .7)
-    race(o, HALL, TAKE + .5)
+    race(o, HALL, RUN + .3)
     for q in np.arange(HALL, TAKE + .2, .21):
         thump(o, q, .22)                                               # running feet
     for i in range(5):
         beep(o, HALL + i * .5, 1500, .09, .09)
-    s.put("whoosh", TAKE + .1, .6)
+    s.put("whoosh", TAKE, .6)
+    bang(s, w("a3", "SPÄT") - .02, .5)
+    for q in np.arange(RUN, SHUT - .2, .21):
+        thump(o, q, .22)
     s.put("whoosh", SHUT - .45, .5)
     quiet(o, SHUT - .02)
     s.put("boom", SHUT, .55)
