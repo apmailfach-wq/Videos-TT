@@ -113,3 +113,8 @@ python3 audio.py && python3 final.py
 ```
 
 Foto: iNaturalist, Beobachtung 129465857 (CC0). Stimme: ElevenLabs „Nicholas – Gentle Santa Claus“.
+
+## dein-2027-video.mp4 (Jahres-Maschine)
+
+Entwurf, 12 s, Endlosschleife, noch ohne Stimme. Alle zwei Bilder ein neues lesbares Ergebnis, der Zuschauer drückt Pause.
+Quelle in `src/automat/`: `maschine.py` (Blender, Standbilder der Maschine), `ton.py` (Musik), `film.py` (Walzen, Licht, Texte, Export), Wörter und Zeiten in `layout.py`.
