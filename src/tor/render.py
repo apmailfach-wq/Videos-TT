@@ -14,7 +14,7 @@ FR = Path(os.environ.get("FRAMES", B / "frames"))
 MK = json.load(open(B / "marks.json"))
 FPS, SR, TOTAL = 30, 48000, json.load(open(B / "data.json"))["total"]
 INK, WHITE, RED, YEL, BLUE = (16, 16, 26), (255, 255, 255), (222, 40, 52), (255, 214, 60), (36, 74, 170)
-LEVEL, HINT = "LEVEL 1", "HINT: 1986"
+LEVEL, HINT = "LEVEL 1", "NO NAME. NO NUMBER."
 font = lambda s: ImageFont.truetype(str(ROOT / "fonts" / "Unbounded_900Black.ttf"), s)
 eb = lambda x, s=1.7: 1 + (s + 1) * (min(1, max(0, x)) - 1) ** 3 + s * (min(1, max(0, x)) - 1) ** 2
 pop = lambda a, d=.18: .5 + .5 * eb(a / d)
@@ -143,7 +143,7 @@ if __name__ == "__main__":
     sound().tofile(wav)
     out = ROOT / "tor-video.mp4"
     aud = ["-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", str(wav)]
-    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *aud, "-af", "volume=-1dB,aresample=192000,alimiter=limit=0.7:level=false,aresample=48000", "-ar", "48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], stdin=subprocess.PIPE)
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", *aud, "-af", "volume=2.5dB,aresample=192000,alimiter=limit=0.7:level=false,aresample=48000", "-ar", "48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], stdin=subprocess.PIPE)
     for i in range(int(TOTAL * FPS)):
         p.stdin.write(finish(i))
     p.stdin.close()

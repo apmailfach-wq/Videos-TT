@@ -40,7 +40,7 @@ for (a, b), (c, d) in zip(S, S[1:]):                                   # nobody 
 for s in np.arange(0, T - 2, .5):
     if move[int(s * 10):int(s * 10) + 15].mean() < .6 and not any(a < s + 1.5 and b > s for a, b in S):
         bad.append((s, "Bild fast still und keiner spricht"))
-if S[0][0] > .4:
+if S and S[0][0] > .4:
     bad.append((0, "der erste Satz kommt zu spaet"))
 if T > 45.05:
     bad.append((T, f"zu lang: {T:.1f} s"))
