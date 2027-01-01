@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE TAIL POL P1 O3 P2 BOX FIT RIDE O5 SIDE F2 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 JOY U1 LOOK GB KIPP SHAME END ASK".split():
+for _k in "COLD WIDE GA ST FACE GO DE TAIL POL P1 O3 P2 BOX FIT N0 N1 N2 RIDE O5 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 JOY U1 U2 LOOK GB OM END ASK".split():
     globals()[_k] = MK[_k]
 
 
@@ -57,9 +57,6 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 
 def title(im, t):
     """hook: the question of the whole film, complete from the very first frame (cover picture)"""
-    if COLD <= t < WIDE:
-        chip(im, 505, 300, "8 MINUTEN VORHER", INK, WHITE, 96, .6 + .4 * eb(min(1, (t - COLD) / .15), 1.8))
-        return
     end = COLD if t < COLD else GA + .1
     if t > end:
         return
@@ -78,8 +75,6 @@ def title(im, t):
 def grade(im, t):
     """while they wait in the hospital the colours are gone, with the good news they come back"""
     k = float(np.interp(t, [TAKE, SHUT, A1, A1 + .4], [0, .6, .6, 0]))
-    if KIPP <= t < SHAME:
-        k = .6                                                          # the memory
     if k < .01:
         return im
     im = Image.blend(im, im.convert("L").convert("RGB"), .5 * k)
@@ -90,7 +85,7 @@ def grade(im, t):
 
 def blue(im, t):
     """the blue light of the police pulses over the picture"""
-    if not (t < COLD or POL - .7 < t < BOX or RIDE < t < F2 or DOOR < t < HALL):
+    if not (t < COLD or POL - .7 < t < BOX or RIDE < t < DOOR or DOOR < t < HALL):
         return im
     y, x = np.mgrid[0:H // 8, 0:W // 8] / (W / 8)
     p = t * 2.1 % 1
@@ -99,8 +94,8 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p0", "HERZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("u1", "UNFALL"), ("u1", "GEFAHREN"), ("g4", "SIE"), ("g4", "RÜBER"), ("r1", "RÜBER")]
-FLASH = [(COLD, .8), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
+PUNCH = [("r1", "RÜBER"), ("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("n1", "SIE"), ("o5", "PLATZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("u1", "UNFALL"), ("u2", "SCHULD"), ("g4", "SIE"), ("g4", "RÜBER"), ("o9", "SIE"), ("o9", "GEFAHREN")]
+FLASH = [(1.5, .5), (COLD, .8), (BRK, .35), (GRAB, .5)]
 
 
 def lens(im, t):
@@ -126,7 +121,7 @@ def look(im):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
 
 
-CLOCK = [(11, GA + .1), (10, POL), (9, BOX), (8, RIDE), (6, F2), (3, DOOR), (1, MHH)]
+CLOCK = [(11, GA + .1), (10, POL), (9, BOX), (8, RIDE), (3, DOOR), (1, MHH)]
 
 
 def clock(im, t):
@@ -148,12 +143,11 @@ def clock(im, t):
 
 
 def memory(t):
-    """second look back: Gabi pushes in, the van tips over (frames of episode 12, build/reinlassen/frames)"""
-    if not KIPP <= t < SHAME:
+    """the accident, pictures of episode 12 (build/reinlassen/frames): she shouts, Gabi pushes in, the van tips over, the box slides out"""
+    if t >= COLD:
         return None
-    m, a = json.load(open(R.BUILD.parent / "reinlassen" / "marks.json")), t - KIPP
-    q = m["GO"] - .1 + a if a < .55 else m["TIP"] + .5 + (a - .55) * 1.5
-    return R.BUILD.parent / "reinlassen" / "frames" / f"{round(q * 30):05d}.jpg"
+    f = np.interp(t, [0, .4], [566, 576]) if t < .4 else np.interp(t, [.4, .95], [580, 601]) if t < .95 else np.interp(t, [.95, 1.95], [618, 663]) if t < 1.95 else np.interp(t, [1.95, COLD], [706, 750])
+    return R.BUILD.parent / "reinlassen" / "frames" / f"{round(float(f)):05d}.jpg"
 
 
 def finish(i):
@@ -171,6 +165,8 @@ def finish(i):
         chip(im, 725, 1590, "GABI", (222, 132, 20), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
     if LATE <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
+    if HE <= t < s0("a1") - .1:
+        chip(im, 505, 215, "SCHLÄGT ES NOCH?", RED, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - HE + .05) / .2), 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
     cy = 1570 if R.SCENES[k]["key"] in ("p0", "p4") else cy          # the word on the box stays readable
@@ -384,21 +380,24 @@ def bike(o, a, b, g, f0, f1):
 
 def sound(s):
     o, sr = s.out, film.SR
-    s.put("screech", .0, .7)                                           # cold open: the box falls, then everything stops
-    s.put("boom", .0, .9)
-    siren(o, 0, COLD - .3, .05)
-    for q in (.35, .75):
-        heart(o, q, .7)
-    s.rise(COLD - .02, .8, 1.)
-    knock(o, COLD - .24, .5)
-    scratch_off(o, COLD - .2)
-    s.put("whoosh", COLD - .03, .6)
+    motor(o, 0, 1.0, .08, 80, 120)                                     # the accident
+    siren(o, 0, 1.9, .05)
+    s.put("whoosh", .02, .4)
+    horn(o, .4, .5, 370, .07)
+    s.put("screech", .5, .8)
+    tyres(o, .6, 1.5, .08)
+    crash(o, 1.5)
+    s.put("boom", 1.5, 1.)
+    slide(o, 1.95, 2.8)
+    for q in (2.1, 2.6):
+        heart(o, q, .8)
+    s.put("whoosh", COLD - .05, .6)
     s.put("boom", COLD + .02, .5)
     motor(o, COLD, GO, .03, 58, 62)
     race(o, COLD + .1, POL)
     for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "AUCH")):
         bang(s, w(k, p) - .02, .34)
-    for q in (WIDE, ST, FACE, DE, TAIL, O3, P2, FIT, SIDE):
+    for q in (WIDE, ST, FACE, DE, TAIL, O3, P2, FIT, N0, N1, N2):
         s.put("whoosh", q - .06, .2)
     s.put("boom", GO, .8)
     s.put("screech", GO + .02, .6)
@@ -420,20 +419,20 @@ def sound(s):
     s.put("whoosh", BOX, .5)
     s.put("boom", BOX + .3, .9)
     heart(o, BOX + .32, .6)
-    race(o, FIT, RIDE)
+    race(o, FIT, N1)
+    quiet(o, N1)                                                        # the music stops at his hand
     bang(s, w("p3", "HINTER") - .02, .5)
-    s.rise(RIDE + .02, .5, 1.)
+    bang(s, w("n1", "SIE") - .02, .7)
+    s.put("pop", N2 + .2, .4)
+    s.rise(RIDE + .02, .4, 1.)
     s.put("boom", RIDE, .9)
     s.put("screech", RIDE + .02, .5)
-    siren(o, RIDE, F2, .05)
-    bike(o, RIDE, F2, .05, 70, 165)
-    motor(o, RIDE, F2, .07, 66, 125)
-    lane(o, RIDE, F2, .045)
-    race(o, RIDE, F2)
+    siren(o, RIDE, DOOR, .05)
+    bike(o, RIDE, DOOR, .05, 70, 165)
+    motor(o, RIDE, DOOR, .07, 66, 125)
+    lane(o, RIDE, DOOR, .045)
+    race(o, RIDE, DOOR)
     bang(s, w("o5", "PLATZ") - .02, .5)
-    bang(s, w("o5", "GELERNT") - .02, .3)
-    hush(o, F2 + .1, DOOR - .1, .6)
-    s.put("pop", w("f2", "RICHTIGE"), .4)
     siren(o, DOOR, BRK + .2, .05)
     bike(o, DOOR, BRK, .08, 160, 172)
     for q, x in CLOCK[1:]:
@@ -471,29 +470,25 @@ def sound(s):
     for q in np.arange(LATE, A1, .5):
         tick(o, q, .3)
     low(o, LATE, A1, 1.2)
-    for q in (LATE + .1, LATE + .6, LATE + 1.1):                       # the monitor behind the door, then it stays on one tone
+    for q in (LATE + .1, LATE + .6):                       # the monitor behind the door, then it stays on one tone
         beep(o, q, 1050, .1, .09)
     beep(o, HE + .55, 1050, A1 + .1 - HE - .55, .07)
     quiet(o, A1 + .12)
     heart(o, A1 + .3, .5)
     for i in range(3):
         beep(o, w("a1", "SCHLÄGT") + i * .62, 1050, .1, .08)
-    warm(o, w("a1", "SCHLÄGT"), U1 + .3)
-    quiet(o, U1)                                                        # his first word stops the joy
-    s.put("boom", U1 + .02, .5)
-    low(o, U1, KIPP, 1.5)
+    warm(o, w("a1", "SCHLÄGT"), U1)
+    quiet(o, s0("u1"))                                                  # his first word stops the joy
+    s.put("boom", s0("u1") + .02, .5)
+    low(o, s0("u1"), END, 1.5)
     for q in np.arange(U1, GB, .5):
         tick(o, q, .3)
-    s.put("boom", w("u1", "GEFAHREN"), .7)
-    for q in [*np.arange(LOOK, GB, .45), *np.arange(SHAME, TOTAL - .3, .62)]:
+    bang(s, w("u2", "SCHULD") - .02, .7)
+    for q in [*np.arange(LOOK, GB, .45), *np.arange(END + .1, TOTAL - .3, .62)]:
         heart(o, q, .6)
     bang(s, w("g4", "SIE") - .02, .5)
-    s.put("whoosh", KIPP - .05, .4)
-    s.put("screech", KIPP, .45)
-    crash(o, KIPP + .95)
-    quiet(o, SHAME + .15)
-    s.put("boom", SHAME + .16, .45)
-    sad(o, SHAME + .16, TOTAL)
+    bang(s, w("o9", "SIE") - .02, .5)
+    sad(o, END, TOTAL)
     s.put("boom", ASK, .7)
     s.put("pop", ASK + .35, .5)
     s.put("pop", ASK + .5, .5)
