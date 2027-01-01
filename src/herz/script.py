@@ -12,11 +12,9 @@ L = [
     ("o5", "oma", "PLATZ DA! Habt ihr das nie GELERNT?", .08),
     ("f2", "finn", "Das sagt die RICHTIGE!", .95),
     ("p4", "finn", "Oma, das HERZ!", 7.25),
-    ("a1", "aerztin", "Es SCHLÄGT!", .12),
-    ("a2", "aerztin", "Ihre MAMA lebt.", .7),
-    ("d2", "dennis", "Das Herz … war für MEINE Mama?", .35),
-    ("o8", "oma", "Und du wolltest uns nicht REINLASSEN.", .3),
-    ("f3", "finn", "Und wer hat RÜBER gerufen, Oma?", .12),
-    ("r1", "oma", "RÜBER!", 4.1),                                       # her own voice from episode 12
+    ("a1", "aerztin", "Es SCHLÄGT!", 1.0),
+    ("u1", "polizist", "Und jetzt zum UNFALL. Wer ist GEFAHREN?", .95),
+    ("g4", "gabi", "SIE hat RÜBER gerufen!", .1),
+    ("r1", "oma", "RÜBER!", 4.05),                                       # her own voice from episode 12
 ]
 SCENES = [dict(key=k, who=w, text=t, gap=g) for k, w, t, g in L]

@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX FIT RIDE O5 SIDE F2 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
+for _k in "COLD WIDE GA ST FACE GO DE TAIL POL P1 O3 P2 BOX FIT RIDE O5 SIDE F2 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 JOY U1 LOOK GB KIPP SHAME END ASK".split():
     globals()[_k] = MK[_k]
 
 
@@ -78,7 +78,7 @@ def title(im, t):
 def grade(im, t):
     """while they wait in the hospital the colours are gone, with the good news they come back"""
     k = float(np.interp(t, [TAKE, SHUT, A1, A1 + .4], [0, .6, .6, 0]))
-    if RUECK <= t < ZURUECK or KIPP <= t < SHAME:
+    if KIPP <= t < SHAME:
         k = .6                                                          # the memory
     if k < .01:
         return im
@@ -99,8 +99,8 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p0", "HERZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("d2", "MEINE"), ("f3", "RÜBER"), ("r1", "RÜBER")]
-FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
+PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p0", "HERZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("u1", "UNFALL"), ("u1", "GEFAHREN"), ("g4", "SIE"), ("g4", "RÜBER"), ("r1", "RÜBER")]
+FLASH = [(COLD, .8), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
 
 
 def lens(im, t):
@@ -168,9 +168,7 @@ def finish(i):
     if a > 0:
         chip(im, 505, 1430, "WER IST SCHULD?", RED, WHITE, 92, .6 + .4 * eb(min(1, a / .2), 1.8))
         chip(im, 285, 1590, "OMA", (150, 60, 170), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
-        chip(im, 675, 1590, "DENNIS", (222, 132, 20), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
-    if TAIL + .05 <= t < P1:
-        chip(im, 505, 500, "ER WEISS ES NOCH NICHT", INK, WHITE, 62, .6 + .4 * eb(min(1, (t - TAIL - .05) / .2), 1.8))
+        chip(im, 725, 1590, "GABI", (222, 132, 20), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
     if LATE <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
@@ -400,7 +398,7 @@ def sound(s):
     race(o, COLD + .1, POL)
     for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "AUCH")):
         bang(s, w(k, p) - .02, .34)
-    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, FIT, SIDE):
+    for q in (WIDE, ST, FACE, DE, TAIL, O3, P2, FIT, SIDE):
         s.put("whoosh", q - .06, .2)
     s.put("boom", GO, .8)
     s.put("screech", GO + .02, .6)
@@ -480,19 +478,16 @@ def sound(s):
     heart(o, A1 + .3, .5)
     for i in range(3):
         beep(o, w("a1", "SCHLÄGT") + i * .62, 1050, .1, .08)
-    warm(o, w("a1", "SCHLÄGT"), TURN + .3)
-    s.put("boom", w("a2", "MAMA"), .4)
-    quiet(o, TURN)
-    s.put("whoosh", TURN + .02, .25)
-    for q in [*np.arange(TURN + .1, O8, .82), *np.arange(SHAME, TOTAL - .3, .62)]:
+    warm(o, w("a1", "SCHLÄGT"), U1 + .3)
+    quiet(o, U1)                                                        # his first word stops the joy
+    s.put("boom", U1 + .02, .5)
+    low(o, U1, KIPP, 1.5)
+    for q in np.arange(U1, GB, .5):
+        tick(o, q, .3)
+    s.put("boom", w("u1", "GEFAHREN"), .7)
+    for q in [*np.arange(LOOK, GB, .45), *np.arange(SHAME, TOTAL - .3, .62)]:
         heart(o, q, .6)
-    s.put("boom", w("d2", "MEINE"), .7)
-    low(o, D2, O8, .9)
-    s.put("boom", O8, .35)
-    sad(o, O8 - .1, SHAME + .1)
-    s.put("whoosh", RUECK - .05, .4)
-    s.put("boom", RUECK, .5)
-    s.put("whoosh", ZURUECK - .05, .3)
+    bang(s, w("g4", "SIE") - .02, .5)
     s.put("whoosh", KIPP - .05, .4)
     s.put("screech", KIPP, .45)
     crash(o, KIPP + .95)
