@@ -8,7 +8,7 @@ L = [
     ("p1", "polizist", "Motor AUS!", .1),
     ("o3", "oma", "Wir haben ein HERZ dabei!", .12),
     ("p2", "polizist", "Das haben wir ALLE.", .85),
-    ("p3", "polizist", "Fahren Sie mir HINTERHER!", .6),
+    ("p3", "polizist", "Fahren Sie mir HINTERHER!", 0.5083),
     ("n1", "polizist", "SIE nicht!", 1.0),                               # to Dennis
     ("o5", "oma", "PLATZ DA!", .95),
     ("p4", "finn", "Oma, das HERZ!", 5.9),
