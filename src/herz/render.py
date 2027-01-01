@@ -131,9 +131,9 @@ def clock(im, t):
     if not GA + .1 <= t < SHUT + .05:
         return
     if t >= HALL:
-        left, b, hot = max(4.2, 9 - (t - HALL)), t - HALL, True
+        left, b, hot = max(1.2, 4 - 1.5 * (t - HALL)), t - HALL, True
     elif t >= MHH:
-        left, b, hot = 11.9 - (t - MHH), t - MHH, True
+        left, b, hot = 6.9 - (t - MHH), t - MHH, True
     elif t >= DOOR:
         left, b, hot = 4 * 60 + 10 - (t - DOOR), t - DOOR, True
     else:
@@ -173,6 +173,8 @@ def finish(i):
         chip(im, 505, 1430, "WER IST SCHULD?", RED, WHITE, 92, .6 + .4 * eb(min(1, a / .2), 1.8))
         chip(im, 285, 1590, "OMA", (150, 60, 170), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .35) / .2), 1.8))
         chip(im, 675, 1590, "DENNIS", (222, 132, 20), WHITE, 108, .6 + .4 * eb(min(1, max(0, a - .5) / .2), 1.8))
+    if TAIL + .05 <= t < P1:
+        chip(im, 505, 500, "ER WEISS ES NOCH NICHT", INK, WHITE, 62, .6 + .4 * eb(min(1, (t - TAIL - .05) / .2), 1.8))
     if LATE <= t < HE:
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
@@ -472,14 +474,18 @@ def sound(s):
     for q in np.arange(LATE, A1, .5):
         tick(o, q, .3)
     low(o, LATE, A1, 1.2)
-    s.put("whoosh", A1 - .05, .5)
+    for q in (LATE + .1, LATE + .6, LATE + 1.1):                       # the monitor behind the door, then it stays on one tone
+        beep(o, q, 1050, .1, .09)
+    beep(o, HE + .55, 1050, A1 + .1 - HE - .55, .07)
+    quiet(o, A1 + .12)
+    heart(o, A1 + .3, .5)
     for i in range(3):
         beep(o, w("a1", "SCHLÄGT") + i * .62, 1050, .1, .08)
     warm(o, w("a1", "SCHLÄGT"), TURN + .3)
     s.put("boom", w("a2", "MAMA"), .4)
     quiet(o, TURN)
     s.put("whoosh", TURN + .02, .25)
-    for q in [*np.arange(TURN + .1, O8, .82), *np.arange(SHAME, ASK, .82)]:
+    for q in [*np.arange(TURN + .1, O8, .82), *np.arange(SHAME, TOTAL - .3, .62)]:
         heart(o, q, .6)
     s.put("boom", w("d2", "MEINE"), .7)
     low(o, D2, O8, .9)
