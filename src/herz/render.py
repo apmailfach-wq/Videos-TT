@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX GIVE FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK SLIP GRAB HALL TAKE SHUT LATE HE A1 JOY A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
+for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
     globals()[_k] = MK[_k]
 
 
@@ -99,7 +99,7 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HER"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE")]
+PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE"), ("f3", "RÜBER"), ("r1", "RÜBER")]
 FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
 
 
@@ -132,6 +132,8 @@ def clock(im, t):
         return
     if t >= HALL:
         left, b, hot = max(4.2, 9 - (t - HALL)), t - HALL, True
+    elif t >= MHH:
+        left, b, hot = 11.9 - (t - MHH), t - MHH, True
     elif t >= DOOR:
         left, b, hot = 4 * 60 + 10 - (t - DOOR), t - DOOR, True
     else:
@@ -154,7 +156,7 @@ def memory(t):
     if not KIPP <= t < SHAME:
         return None
     m, a = json.load(open(R.BUILD.parent / "reinlassen" / "marks.json")), t - KIPP
-    q = m["GO"] - .1 + a if a < .4 else m["TIP"] + .55 + (a - .4) * 1.5
+    q = m["GO"] - .1 + a if a < .55 else m["TIP"] + .5 + (a - .55) * 1.5
     return R.BUILD.parent / "reinlassen" / "frames" / f"{round(q * 30):05d}.jpg"
 
 
@@ -399,7 +401,7 @@ def sound(s):
     race(o, COLD + .1, POL)
     for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "AUCH")):
         bang(s, w(k, p) - .02, .34)
-    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, GIVE, FIT, O4, SIDE):
+    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, FIT, O4, SIDE):
         s.put("whoosh", q - .06, .2)
     s.put("boom", GO, .8)
     s.put("screech", GO + .02, .6)
@@ -421,7 +423,7 @@ def sound(s):
     s.put("whoosh", BOX, .5)
     s.put("boom", BOX + .3, .9)
     heart(o, BOX + .32, .6)
-    race(o, GIVE, RIDE)
+    race(o, FIT, RIDE)
     for i in range(4):
         knock(o, FIT + .1 + i * .285, .3)
     bang(s, w("o4", "ICH") - .02, .4)
@@ -442,13 +444,19 @@ def sound(s):
     s.put("boom", DOOR + .25, .9)
     bang(s, w("p4", "FEST") - .02, .6)
     s.put("screech", BRK, .9)
-    tyres(o, BRK, SLIP + .3, .08)
-    low(o, SLIP, GRAB, 2.4)
-    for i in range(3):
-        heart(o, SLIP + .08 + i * .38, .7)
+    tyres(o, BRK, GRAB + .1, .08)
     knock(o, GRAB, .9)
     s.put("boom", GRAB, 1.)
-    s.rise(HALL, HALL - GRAB - .3, 1.1)
+    heart(o, GRAB + .3, .8)
+    s.rise(MHH, .5, 1.)
+    s.put("boom", MHH, .8)
+    siren(o, MHH, REIN + .5, .05)
+    bike(o, MHH, MHH + 1.0, .07, 150, 70)
+    tyres(o, MHH + .4, MHH + 1.05, .05)
+    s.put("screech", MHH + .45, .5)
+    s.put("whoosh", REIN - .05, .5)
+    for q in np.arange(REIN, HALL, .21):
+        thump(o, q, .22)
     s.put("whoosh", HALL - .06, .7)
     race(o, HALL, TAKE + .5)
     for q in np.arange(HALL, TAKE + .2, .21):
@@ -467,7 +475,7 @@ def sound(s):
     s.put("whoosh", A1 - .05, .5)
     for i in range(3):
         beep(o, w("a1", "SCHLÄGT") + i * .62, 1050, .1, .08)
-    warm(o, w("a1", "SCHLÄGT"), A2 + .3)
+    warm(o, w("a1", "SCHLÄGT"), TURN + .3)
     s.put("boom", w("a2", "MAMA"), .4)
     quiet(o, TURN)
     s.put("whoosh", TURN + .02, .25)
@@ -482,7 +490,7 @@ def sound(s):
     s.put("whoosh", ZURUECK - .05, .3)
     s.put("whoosh", KIPP - .05, .4)
     s.put("screech", KIPP, .45)
-    crash(o, KIPP + .75)
+    crash(o, KIPP + .95)
     quiet(o, SHAME + .15)
     s.put("boom", SHAME + .16, .45)
     sad(o, SHAME + .16, TOTAL)

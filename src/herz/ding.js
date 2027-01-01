@@ -19,6 +19,23 @@ export function polizeirad() {
   u.blue = [[-.3, 1.02, -.66], [.3, 1.02, -.66], [-.26, 1.32, 1.24]].map(([x, y, z], i) => { if (i > 1) rod(g, DK, [x, .9, z], [x, 1.28, z], .012, N); ball(g, M(0x2f8dff, {glow: 1}), x, y, z, .05, .06, .05); return glow(g, 0x3f8dff, x, y, z, 1.5, 1); });
   return g;
 }
+// name of the hospital: big green MHH, below it the full name
+const mhh = (c, a, h) => { c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(4, 4, a - 8, h - 8, 26); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#0d7a5f'; c.font = `900 ${h * .5}px Inter`; c.fillText('MHH HANNOVER', a / 2, h * .36, a * .92); c.fillStyle = '#39404f'; c.font = `800 ${h * .2}px Inter`; c.fillText('Medizinische Hochschule Hannover', a / 2, h * .77, a * .9); };
+// the hospital from outside, entrance at z = 0, seen from +z. userData: leaf(k) opens the sliding doors
+export function klinik() {
+  const g = new T.Group(), u = g.userData, WA = 0xe9eef2, GL = 0x7fb0d2, R = 0xd2222c;
+  box(g, 0x6d7482, 0, -.05, 12, 60, .1, 26, .01, N); box(g, 0xb9c2c9, 0, .02, 1.1, 26, .1, 2.2, .01, N); box(g, 0x8fc46a, 0, -.06, 40, 90, .1, 32, .01, N); for (let i = -4; i < 5; i++) box(g, 0xf4f6f8, i * 2.9, .005, 13.5, .1, .01, 4, .003, N);
+  box(g, WA, 0, 6.2, -3.2, 26, 6.6, 6, .03); for (const s of [-1, 1]) box(g, WA, s * 7.3, 1.5, -3.2, 11.4, 3.1, 6, .03); box(g, 0xcfe3e4, 0, 1.5, -2.6, 3.4, 3.1, .1, .01, N); box(g, 0xffffff, 0, 9.55, -3.2, 26.4, .2, 6.4, .03);
+  for (const y of [4.25, 8.3]) for (let i = -5; i < 6; i++) { box(g, 0xffffff, i * 2.1, y, -.2, 1.62, 1.3, .1, .02, N); box(g, GL, i * 2.1, y, -.16, 1.44, 1.12, .1, .01, N); box(g, 0xffffff, i * 2.1, y, -.1, .05, 1.12, .03, .005, N); }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { box(g, 0xffffff, s * (3.2 + i * 2.1), 1.6, -.2, 1.62, 1.5, .1, .02, N); box(g, GL, s * (3.2 + i * 2.1), 1.6, -.16, 1.44, 1.32, .1, .01, N); }
+  pic(g, 5.0, 1.35, 1500, 405, mhh, 0, 6.3, .02);
+  box(g, R, 0, 3.0, 1.0, 4.2, .5, 2.4, .04); pic(g, 3.7, .42, 1480, 168, (c, a, h) => { c.fillStyle = '#fff'; c.font = '900 150px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NOTAUFNAHME', a / 2, h / 2 + 8, a - 20); }, 0, 3.0, 2.215); for (const s of [-1, 1]) rod(g, 0xdfe5ea, [s * 1.95, 0, 2.0], [s * 1.95, 2.8, 2.0], .07);
+  box(g, M(0xffffff, {flat: 1}), 0, 2.74, 1.0, 2.6, .03, .5, .01, N);
+  u.doors = [-1, 1].map(s => { const d = new T.Group(); d.position.set(s * .78, 0, -.1); g.add(d); const q = new T.Mesh(new T.BoxGeometry(1.5, 2.5, .05), new T.MeshBasicMaterial({color: 0xbfe2f2, transparent: true, opacity: .55})); q.position.y = 1.3; d.add(q); for (const x of [-.74, .74]) box(d, 0x8b98a4, x, 1.3, 0, .06, 2.55, .08, .01, N); return {s, d}; }); u.leaf = k => u.doors.forEach(q => q.d.position.x = q.s * (.78 + 1.0 * k));
+  for (let i = 0; i < 16; i++) { const x = -26 + i * 3.5 + Math.sin(i * 5) * .8, z = 27 + 3 * Math.sin(i * 2.3), k = 1 + .25 * Math.sin(i * 7); cyl(g, 0x7a5a42, x, .7 * k, z, .16, 1.4 * k); ball(g, i % 3 ? 0x4f9a4e : 0x63ab55, x, 2.5 * k, z, 1.25 * k, 1.5 * k, 1.25 * k); }
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) ball(g, 0x4f9a4e, s * (2.9 + i * .95), .42, .75, .55, .45, .42);
+  return g;
+}
 // corridor along z, doors of the theatre at z = 0 (seen from -z), 3.6 m wide. userData: leaf(k) 0..1 opens the doors, lamp(on)
 export function flur() {
   const g = new T.Group(), u = g.userData, WA = 0xdcebec, F = 0xa9c4c6, D = 0x3f9f97;
@@ -29,6 +46,7 @@ export function flur() {
   u.doors = [-1, 1].map(s => { const d = new T.Group(); d.position.set(s * 1.13, 0, 0); g.add(d); box(d, M(0x5fb8ae, {soft: 1}), -s * .56, 1.13, 0, 1.11, 2.24, .07, .02); box(d, 0xc9d6da, -s * .56, .28, -.04, 1.0, .4, .01, .004, N); mesh(d, new T.TorusGeometry(.17, .022, 10, 36), 0xf4f8f8, -s * .56, 1.62, -.04, N); const w = new T.Mesh(new T.CircleGeometry(.165, 30), new T.MeshBasicMaterial({color: 0xeafaff})); w.position.set(-s * .56, 1.62, -.041); w.rotation.y = Math.PI; d.add(w); box(d, 0x9fb0b6, -s * .98, 1.1, -.06, .035, .34, .03, .01, N); return {s, d}; });
   u.leaf = k => u.doors.forEach(q => q.d.rotation.y = q.s * -1.45 * k);
   const sign = (bg, fg) => new T.MeshBasicMaterial({map: label(700, 220, (c, a, h) => { c.fillStyle = bg; c.fillRect(0, 0, a, h); c.fillStyle = fg; c.font = '900 150px Inter'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('OP', a / 2, h / 2 + 8); })}), on = sign('#e0202c', '#ffffff'), off = sign('#1f9d62', '#ffffff'); box(g, 0x2a2e3a, 0, 2.62, -.08, .96, .34, .08, .02); const m = new T.Mesh(new T.PlaneGeometry(.9, .28), on); m.position.set(0, 2.62, -.125); m.rotation.y = Math.PI; g.add(m); const gl = glow(g, 0xff3030, 0, 2.62, -.2, 1.7, .7); u.lamp = q => { m.material = q ? on : off; gl.material.color.setHex(q ? 0xff3030 : 0x40e090); };
+  u.sign = pic(g, 2.3, .62, 1150, 310, mhh, 0, 2.3, -9.83);
   for (const z of [-2.1, -2.82]) { box(g, 0x4a8fc0, 1.62, .46, z, .5, .06, .56, .03); box(g, 0x4a8fc0, 1.87, .82, z, .06, .56, .56, .03); rod(g, 0x8d9aa4, [1.62, .4, z], [1.62, 0, z], .02); }
   // chairs along the wall at -x (they look to +x)
   for (let i = 0; i < 3; i++) { const z = -1.5 - i * .72; box(g, 0x4a8fc0, -1.62, .46, z, .5, .06, .56, .03); box(g, 0x4a8fc0, -1.87, .82, z, .06, .56, .56, .03); } rod(g, 0x8d9aa4, [-1.62, .4, -1.2], [-1.62, .4, -3.2], .02); for (const z of [-1.3, -3.1]) rod(g, 0x8d9aa4, [-1.62, .4, z], [-1.62, 0, z], .02);
