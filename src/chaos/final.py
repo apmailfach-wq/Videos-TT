@@ -47,8 +47,8 @@ if __name__ == '__main__':
         sys.exit()
     from multiprocessing import Pool
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{HH}', '-r', str(T.FPS), '-i', '-', '-i', f'{H}/build/mix.wav',
-                          '-vf', 'unsharp=5:5:0.5', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.2:LRA=11', '-ar', '48000',
-                          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', str(T.END), f'{H}/../../ziege-2027-video.mp4'], stdin=subprocess.PIPE)
+                          '-vf', 'unsharp=5:5:0.5', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-af', 'volume=-0.5dB,lowpass=f=15000,aresample=192000,alimiter=limit=0.77:level=false:attack=2:release=60,aresample=48000', '-ar', '48000',
+                          '-c:a', 'aac', '-aac_coder', 'fast', '-b:a', '256k', '-movflags', '+faststart', '-t', str(T.END), f'{H}/../../ziege-2027-video.mp4'], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for im in pool.imap(frame, range(T.FRAMES), chunksize=4): p.stdin.write(im.tobytes())
     p.stdin.close(); sys.exit(p.wait())
