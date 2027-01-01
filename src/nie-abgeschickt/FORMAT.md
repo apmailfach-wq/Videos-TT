@@ -3,6 +3,11 @@
 Nachrichten, die jemand tippt und nicht (oder anders) abschickt. Mal zum Lachen, mal zum Weinen, immer einfach.
 Es gilt zuerst die Zuschauer-Regel aus `CLAUDE.md`.
 
+## Neue Richtung: kleine Filme statt Chat (Januar 2027, Urteil des Nutzers steht noch aus)
+Der Nutzer fand die reinen Chat-Videos schlecht; gewünscht: **ohne Stimmen, aber spannend**. Darum gezeichnete Szene, in der man
+beide Seiten sieht und fast nichts lesen muss (`film.js`, `film.cjs`, `film_audio.py`, Muster: "Zwei Brüder. Ein Haus.").
+Gestrichelte Blase = nie abgeschickt, feste farbige Blase = abgeschickt. Am Ende wird "Nie" durchgestrichen, wenn doch gesendet wurde.
+
 ## Aufbau (schnelles Format, `"kurz":1` in `folgen.json`)
 - **10 bis 14 Sekunden**, keine Schlusstafel, das Video läuft von vorn weiter.
 - **Bild 1:** Situation groß als Titel (zwei kurze Zeilen), der Chat läuft schon.
@@ -25,7 +30,7 @@ Es gilt zuerst die Zuschauer-Regel aus `CLAUDE.md`.
 - Lustige und traurige Videos im Wechsel. Wiederkehrende Figur: der Chef, **Herr Krause**.
 - Humor muss richtig sitzen, ungewöhnlich und einfach. Traurig: ein einziges Detail, das trifft. Nie über Kranke oder Trauernde lachen.
 - Ideen, noch nicht gebaut: Familiengruppe ("Wer hat meinen Joghurt gegessen?" ... "Papa hat die Gruppe verlassen."), Oma mit Schnitzel vor der Tür, Mama und das Auto,
-  Ex und das Netflix-Passwort, Nachbar ("Nochmal Lied 3, Oma tanzt"), Bruder (beide tippen, keiner schickt ab), Oma (Essen am Sonntag), Bello.
+  Ex und das Netflix-Passwort, Nachbar ("Nochmal Lied 3, Oma tanzt"), Oma (Essen am Sonntag), Bello.
 
 ## Zum Video mitliefern
 Text mit 5 Hashtags (`#nieabgeschickt` zuerst), Kommentar zum Anpinnen, Erinnerung an die KI-Kennzeichnung.
