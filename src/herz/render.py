@@ -38,7 +38,7 @@ RED, INK, WHITE = (214, 32, 44), (16, 14, 24), (255, 255, 255)
 CAPS = R.build_caps()
 NF = int(TOTAL * FPS)
 MK = json.load(open(R.BUILD / "marks.json"))
-for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX FIT O4 RIDE O5 SIDE F2 DOOR P4 BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
+for _k in "COLD WIDE GA ST FACE GO DE HANDY TAIL POL P1 O3 P2 BOX FIT RIDE O5 SIDE F2 DOOR BRK GRAB MHH REIN HALL TAKE SHUT LATE HE A1 A2 TURN D2 O8 F3 KIPP SHAME END ASK NAH RUECK ZURUECK".split():
     globals()[_k] = MK[_k]
 
 
@@ -58,7 +58,7 @@ def chip(im, x, y, text, fill, col, size, k=1., tilt=0., tip=False):
 def title(im, t):
     """hook: the question of the whole film, complete from the very first frame (cover picture)"""
     if COLD <= t < WIDE:
-        chip(im, 505, 300, "7 MINUTEN VORHER", INK, WHITE, 96, .6 + .4 * eb(min(1, (t - COLD) / .15), 1.8))
+        chip(im, 505, 300, "8 MINUTEN VORHER", INK, WHITE, 96, .6 + .4 * eb(min(1, (t - COLD) / .15), 1.8))
         return
     end = COLD if t < COLD else GA + .1
     if t > end:
@@ -99,7 +99,7 @@ def blue(im, t):
     return ImageChops.screen(im, g)
 
 
-PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "KOFFER"), ("o4", "ICH"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p4", "FEST"), ("a1", "SCHLÄGT"), ("d2", "MEINE"), ("f3", "RÜBER"), ("r1", "RÜBER")]
+PUNCH = [("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "DIE"), ("d1", "AUCH"), ("p1", "AUS"), ("o3", "HERZ"), ("p2", "ALLE"), ("p3", "HINTERHER"), ("o5", "PLATZ"), ("o5", "GELERNT"), ("f2", "RICHTIGE"), ("p0", "HERZ"), ("p4", "HERZ"), ("a1", "SCHLÄGT"), ("d2", "MEINE"), ("f3", "RÜBER"), ("r1", "RÜBER")]
 FLASH = [(COLD, .8), (RUECK, .7), (ZURUECK, .5), (KIPP, .7), (SHAME, .5), (BRK, .35), (GRAB, .5)]
 
 
@@ -126,27 +126,23 @@ def look(im):
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
 
 
+CLOCK = [(11, GA + .1), (10, POL), (9, BOX), (8, RIDE), (6, F2), (3, DOOR), (1, MHH)]
+
+
 def clock(im, t):
     """how long the heart lasts"""
     if not GA + .1 <= t < SHUT + .05:
         return
-    if t >= HALL:
-        left, b, hot = max(1.2, 4 - 1.5 * (t - HALL)), t - HALL, True
-    elif t >= MHH:
-        left, b, hot = 6.9 - (t - MHH), t - MHH, True
-    elif t >= DOOR:
-        left, b, hot = 4 * 60 + 10 - (t - DOOR), t - DOOR, True
-    else:
-        left, b, hot = 11 * 60 + 30 - (t - GA), t - GA - .1, False
+    n, a = [(q, x) for q, x in CLOCK if t >= x][-1]                    # whole minutes: nobody counts a heart in seconds
+    b, hot = t - a, n < 5
     g = Image.new("RGBA", (1200, 520), (0, 0, 0, 0))
     d = ImageDraw.Draw(g)
     d.rounded_rectangle([20, 20, 1180, 500], 56, fill=(16, 14, 24), outline=RED, width=16)
     d.rounded_rectangle([20, 20, 1180, 150], 56, fill=RED)
     d.rectangle([20, 100, 1180, 150], fill=RED)
     d.text((600, 90), "DAS HERZ HÄLT NOCH", font=R.font(BLK, 84), fill=WHITE, anchor="mm")
-    n = math.ceil(left)
-    d.text((600, 325), f"{n // 60}:{n % 60:02d}", font=R.font(BLK, 250), fill=(255, 92, 70) if hot and left % 1 > .5 else WHITE, anchor="mm")
-    k = (.6 + .4 * eb(min(1, b / .2), 1.8)) * .42 * (1.12 if t >= HALL else 1)
+    d.text((600, 325), f"{n} MINUTE" + "N" * (n > 1), font=R.font(BLK, 168), fill=(255, 92, 70) if hot and b % .6 < .3 else WHITE, anchor="mm")
+    k = (.6 + .4 * eb(min(1, b / .2), 1.8)) * .42 * (1.12 if t >= MHH else 1)
     g = g.resize((int(1200 * k), int(520 * k)), Image.LANCZOS)
     im.paste(g, (int(505 - g.width / 2), int(235 - g.height / 2)), g)
 
@@ -179,6 +175,7 @@ def finish(i):
         chip(im, 505, 420, "5 STUNDEN SPÄTER", INK, WHITE, 92, .6 + .4 * eb(min(1, max(0, t - LATE + .05) / .2), 1.8))
     cy = 1400
     k = next((j for j in range(len(R.OFF) - 1, -1, -1) if t >= R.OFF[j] - .02), 0)
+    cy = 1570 if R.SCENES[k]["key"] in ("p0", "p4") else cy          # the word on the box stays readable
     col = SPEAK[R.SCENES[k]["who"]]
     for c in CAPS:
         if R.OFF[k] - .1 <= c["start"] <= t < min(c["end"], s1(R.SCENES[k]["key"]) + .12):
@@ -403,7 +400,7 @@ def sound(s):
     race(o, COLD + .1, POL)
     for k, p in (("o1", "RETTUNGS"), ("g1", "VERBOTEN"), ("o2", "STIRBT"), ("d1", "AUCH")):
         bang(s, w(k, p) - .02, .34)
-    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, FIT, O4, SIDE):
+    for q in (WIDE, ST, FACE, DE, HANDY, TAIL, O3, P2, FIT, SIDE):
         s.put("whoosh", q - .06, .2)
     s.put("boom", GO, .8)
     s.put("screech", GO + .02, .6)
@@ -426,14 +423,13 @@ def sound(s):
     s.put("boom", BOX + .3, .9)
     heart(o, BOX + .32, .6)
     race(o, FIT, RIDE)
-    for i in range(4):
-        knock(o, FIT + .1 + i * .285, .3)
-    bang(s, w("o4", "ICH") - .02, .4)
+    bang(s, w("p3", "HINTER") - .02, .5)
     s.rise(RIDE + .02, .5, 1.)
     s.put("boom", RIDE, .9)
     s.put("screech", RIDE + .02, .5)
     siren(o, RIDE, F2, .05)
-    bike(o, RIDE, F2, .075, 70, 165)
+    bike(o, RIDE, F2, .05, 70, 165)
+    motor(o, RIDE, F2, .07, 66, 125)
     lane(o, RIDE, F2, .045)
     race(o, RIDE, F2)
     bang(s, w("o5", "PLATZ") - .02, .5)
@@ -442,9 +438,11 @@ def sound(s):
     s.put("pop", w("f2", "RICHTIGE"), .4)
     siren(o, DOOR, BRK + .2, .05)
     bike(o, DOOR, BRK, .08, 160, 172)
+    for q, x in CLOCK[1:]:
+        s.put("pop", x + .03, .3)
     s.put("whoosh", DOOR - .05, .7)
     s.put("boom", DOOR + .25, .9)
-    bang(s, w("p4", "FEST") - .02, .6)
+    bang(s, w("p4", "HERZ") - .02, .6)
     s.put("screech", BRK, .9)
     tyres(o, BRK, GRAB + .1, .08)
     knock(o, GRAB, .9)
@@ -453,7 +451,8 @@ def sound(s):
     s.rise(MHH, .5, 1.)
     s.put("boom", MHH, .8)
     siren(o, MHH, REIN + .5, .05)
-    bike(o, MHH, MHH + 1.0, .07, 150, 70)
+    bike(o, MHH, MHH + 1.0, .06, 150, 70)
+    motor(o, MHH, MHH + 1.2, .07, 110, 60)
     tyres(o, MHH + .4, MHH + 1.05, .05)
     s.put("screech", MHH + .45, .5)
     s.put("whoosh", REIN - .05, .5)
