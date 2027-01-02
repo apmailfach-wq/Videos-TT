@@ -34,6 +34,8 @@ Stand: 30. Dezember 2026
 - **Jede neue Folge am erfolgreichsten Video ausrichten** (Wunsch vom Nutzer, 30.12.2026), zurzeit Folge 2 „Rettungsgasse“ (150.000). Gemessen: 44,7 s; 86 Wörter, 30 s Sprache; bis Sekunde 16 fast keine Pause zwischen den Sätzen (0,1 s); 27 Schnitte, im Schnitt alle 1,6 s; eine einzige Lage ab Sekunde 0 ohne Zeitsprung; Oma ist lustig und sicher, dass sie recht hat; persönlicher Schock bei 19,5 s („das ist Opas Auto“); danach Stille; letzter Satz mit doppeltem Boden, den nur der Zuschauer versteht. Zum Vergleich Folge 11: 73 Wörter, 24 s Sprache.
 - Länge höchstens 45 s. Nicht jedes Mal „Oma blockiert etwas“, nicht immer Autobahn, kein Schnee ohne Grund.
 
+- **Jede Folge zuerst mit den Augen der Zuschauer prüfen** (Wunsch vom Nutzer, 02.01.2027): Sekunde für Sekunde fragen, wo man wegwischt. Jede solche Stelle ändern oder neu ausdenken. „Lieber ein starkes Video als zehn schwache.“ Warnzeichen: Das Auto steht, jemand erlaubt es einfach, Nebenfigur redet, Leute sitzen und warten, zwei reden im Stehen.
+
 **Was er bei Folge 7 verbessert haben wollte (gilt für alle Folgen)**
 - Niemand übersieht etwas, das im Bild offen zu sehen ist. Was Figuren nicht wissen, darf auch nicht sichtbar herumliegen, höchstens ein kleiner Hinweis für den Zuschauer (Mias Zopf).
 - Daumen, Finger und Arme anatomisch richtig, auf der richtigen Seite. Bei `hand.scale.x = -1` wird die Hand gespiegelt.
@@ -151,6 +153,26 @@ Rechtslage für einen späteren Kommentar: § 18 Abs. 3 StVO, der Verkehr auf de
 **Folge 13 – „Darf sie in die Rettungsgasse?“** (40,4 s, `herz-video.mp4`, achte Fassung)
 Teil 2 von Folge 12. **Einstieg mit dem Unfall aus Teil 1** (echte Bilder, `memory()` in `render.py` braucht `build/reinlassen/frames`): Oma „RÜBER!“, der Transporter kippt, die Herzbox rutscht vor die Kamera, Titel DA IST EIN ECHTES HERZ DRIN! So versteht es auch, wer Teil 1 nicht kennt, und das Ende läuft in den Anfang hinein. „Fahr in die RETTUNGSGASSE, Gabi!“ – „Das ist VERBOTEN!“ – „Da STIRBT sonst jemand!“ Dennis fährt hinterher: „Wenn DIE das darf, darf ich das AUCH!“ Motorradpolizist: „Wir haben ein HERZ dabei!“ – „Das haben wir ALLE.“ Er sieht die Box: „Fahren Sie mir HINTERHER!“ Dennis will mit: „SIE nicht!“ „PLATZ DA!“, eine Autotür geht auf, Vollbremsung, Oma erwischt die Box am Griff. MHH Hannover (Wunsch vom Nutzer) bei 1 MINUTE. Oma rennt: „Wo ist der OP?“ Ärztin: „Hoffentlich nicht zu SPÄT!“ 5 STUNDEN SPÄTER, SCHLÄGT ES NOCH? „Es SCHLÄGT!“ In den Jubel hinein der Polizist: „Und jetzt zum UNFALL. Wer ist SCHULD?“ Gabi: „SIE hat RÜBER gerufen!“ Oma: „Und SIE ist GEFAHREN!“ Beide stehen sich gegenüber, der Polizist dazwischen (`duel()`), **nichts wird aufgelöst**: WER IST SCHULD? OMA / GABI.
 **Lehren:** Teil 2 muss ohne Teil 1 verständlich sein. Fragen der Figuren auf Logik prüfen (falsch war: Polizist fragt „Wer ist GEFAHREN?“, obwohl er Gabi am Steuer gestoppt hat). Jede Nebenfigur braucht einen Abschluss (Dennis). Sätze über frühere Folgen am Skript prüfen (falsch war: „von der Straße gedrängt“). **Abgelehnt vom Nutzer:** das Herz ist für Dennis' Mama („aus dem Finger gesaugt“: keine Zufälle, die nur der Rührung dienen), „Und du wolltest uns nicht reinlassen“, Oma auf dem Polizeimotorrad („soll ans echte Leben angelehnt sein“), Streit um Gabis Bußgeld (nur Gerede). Dennis trägt hier keine Kopfhörer (`userData.phones`). **Schwach:** In echt würde die Polizei die Box wohl selbst übernehmen, und Angehörige erfahren normalerweise nichts über ein Spenderorgan.
+
+### Folge 13 NEU – „Ausfahrt verpasst!“ (Drehbuch, wartet auf „Ja“ vom Nutzer)
+Der Nutzer fand die achte Fassung zu lahm (02.01.2027): mehr Action, sie verpassen die Ausfahrt und setzen auf der Autobahn zurück; am Ende sah man Omas Beine nicht.
+**Wo man bei der achten Fassung wegwischt:** 7,7–10,4 s Dennis redet; 12–17,6 s das Auto steht, der Polizist löst das Problem; 19–24 s Eskorte ohne Gegner; 28–33 s Flur und Warten; 33–40 s Streit im Stehen. Entfällt alles.
+
+| Zeit | Bild | Text |
+|---|---|---|
+| 0–2 | Vollgas, Herzbox auf Omas Schoß, das Schild MHH HANNOVER und die Ausfahrt fliegen vorbei. Titel AUSFAHRT VERPASST! | Finn: „Das war unsere AUSFAHRT!“ |
+| 2–5 | Vollbremsung auf den Standstreifen, Box fliegt, Oma fängt sie. Uhr NOCH 6 MINUTEN | Finn: „Die nächste kommt in 14 KILOMETERN!“ |
+| 5–8 | Oma dreht sich um, blickt zur Ausfahrt 200 m hinter ihnen. Blitz: der Unfall aus Folge 12 (1 s) | Oma: „Dann fahr ZURÜCK!“ Gabi: „Auf der AUTOBAHN?!“ Oma: „Da STIRBT sonst jemand!“ |
+| 8–14 | Rückwärtsgang. Autos schießen hupend vorbei, Spiegel ab. Zähler 200, 120, 60 m | Gabi: „Ich seh NICHTS!“ Oma: „LINKS! Das ANDERE Links!“ |
+| 14–19 | Liegengebliebenes Auto auf dem Standstreifen: sie müssen auf die Fahrspur. Motor geht aus. Ein Lkw kommt. Musik aus (Schock) | Finn: „Oma … LKW!“ |
+| 19–23 | Finn hält die Box ans Heckfenster, der Fahrer sieht das Herz, Vollbremsung, der Lkw stellt sich quer. Zentimeter. Stille. | Fahrer: „Ich mach DICHT! FAHRT!“ |
+| 23–28 | Reifen quietschen, Ausfahrt, vor der Klinik Stau. Oma steigt aus und rennt mit der Box (ganze Figur, beide Beine). Uhr 0:30 | Oma: „Ich LAUFE!“ |
+| 28–31 | Türen auf, Ärztin greift die Box, Schnitt: Monitor, Linie flach … Ausschlag | Ärztin: „Es SCHLÄGT!“ |
+| 31–38 | In den Jubel: Polizist mit Foto des Autos. Gabi wird blass, Oma tritt vor sie (ganze Figur) | Polizist: „WER ist rückwärts gefahren?“ Oma: „ICH!“ – „Sie haben doch gar KEINEN Führerschein!“ Oma: „Eben! Den kann mir KEINER wegnehmen!“ |
+| ab 36 | STRAFE FÜR OMA? JA / NEIN | |
+
+**Logik:** Der Polizist kennt nur das Foto, deshalb darf er nach dem Fahrer fragen. Oma schützt Gabi, zum ersten Mal schiebt sie die Schuld nicht weg. Kommentar: Rückwärtsfahren auf der Autobahn ist verboten (§ 18 Abs. 7 StVO). Vor dem Posten Bußgeld prüfen.
+**Beine:** Im alten Schluss schneidet das Bild die Füße ab 31 s ab, und bei 38–40 s verdeckt Omas vorderes Bein das hintere, die Schrift liegt auf den Schuhen. Neu: Oma schräg stellen, Füße versetzt, Schrift nicht über die Füße.
 
 ## 4. Der Ablauf einer Folge
 
