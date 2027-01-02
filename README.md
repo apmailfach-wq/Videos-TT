@@ -77,3 +77,18 @@ python3 render.py              # rendert ../../fuehrerschein-video-neon.mp4
 python3 render.py shots        # Schnittliste
 python3 render.py preview 5 30 # Standbilder
 ```
+
+## pov-trend-lab.mp4
+
+**Titel:** POV Trend Lab · 15 s · 1080×1920 · 30 fps · Englisch (edge-tts `en-US-AndrewMultilingualNeural`)
+**Hashtags:** #viraltrends #trendhack #shortvideo #duochallenge
+
+Comic-Look, 5 Teile zu je 3 s auf einem 120-BPM-Beat: Hook (Handy in beiden Händen, Stativ) · Split-Screen aus
+zwei Stiften und Haftnotiz · 4 Schnipser = 4 Looks (7,0/7,5/8,0/8,5 s) · Point, Cross, Spin mit Trendlinie · Close-up mit
+Suchleiste „Viral Trends“. Beat und Geräusche sind selbst synthetisiert (keine fremde Musik).
+
+```bash
+cd src/trendlab          # braucht zusätzlich Node + Playwright (Chromium)
+python3 tts.py && python3 audio.py && node render.mjs
+node render.mjs still 1.4 7.1    # Standbilder -> build/trendlab/stills/
+```
