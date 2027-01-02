@@ -256,7 +256,7 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     S.render.threads_mode, S.render.threads = "FIXED", 2
     test = len(sys.argv) > 4
-    S.cycles.samples = 10 if test else 24
+    S.cycles.samples = 10 if test else 12
     if test:
         S.render.resolution_percentage = 62
     L = [(f"v{i:02d}", float(x)) for i, x in enumerate(sys.argv[4].split(","))] if test else [(f"{i:05d}", i / FPS) for i in range(int(END * FPS))]
