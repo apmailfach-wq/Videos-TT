@@ -1,15 +1,15 @@
 """Folge 13 neu, "Ausfahrt verpasst!". One entry per spoken line: key, speaker, text, pause after the line (s)."""
 L = [
-    ("f1", "finn", "Oma! Das war unsere AUSFAHRT!", 1.15),               # full braking, the box flies
+    ("f1", "finn", "Gabi! Das war unsere AUSFAHRT!", 1.15),               # full braking, the box flies
     ("f2", "finn", "Die nächste kommt in vierzehn KILOMETERN!", .06),
     ("o1", "oma", "Dann fahr ZURÜCK!", .06),
     ("g1", "gabi", "Auf der AUTOBAHN?!", .06),
     ("o2", "oma", "Da STIRBT sonst jemand!", 1.65),                      # the accident of episode 12, then she reverses
     ("g2", "gabi", "Ich seh NICHTS!", .1),
     ("o3", "oma", "LINKS, Gabi! Das ANDERE Links!", .75),                # the mirror goes
-    ("f3", "finn", "Da steht ein AUTO!", 1.95),                          # into the lane, the engine dies
+    ("f3", "finn", "Da steht ein AUTO, Gabi!", 1.75),                          # into the lane, the engine dies
     ("g3", "gabi", "Der Motor ist AUS!", .45),
-    ("f4", "finn", "Oma … ein LKW!", 4.0),                               # the box in the rear window, the lorry stops
+    ("f4", "finn", "Gabi … ein LKW!", 4.0),                               # the box in the rear window, the lorry stops
     ("k1", "trucker", "Ich mach DICHT! FAHRT!", 1.7),
     ("o4", "oma", "Ich LAUFE!", 3.7),                                    # she runs, the surgeon, the flat line
     ("a1", "aerztin", "Es SCHLÄGT!", .75),
