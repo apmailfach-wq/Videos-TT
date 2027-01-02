@@ -36,7 +36,7 @@ def finish(i):
     t = i / FPS
     im = Image.open(FR / f"{i:05d}.jpg").convert("RGB")
     if t < 17.3:
-        R.text(im, 540, 232, "WILL HE SURVIVE?", 88, R.WHITE, 1, 15)
+        R.text(im, 540, 232, "WILL HE SURVIVE?", 76, R.WHITE, 1, 15)
         if t > MK["S3"]:
             n = 1 if t >= MK["HIT"] else 0
             a = t - (MK["HIT"] if n else MK["S3"])
@@ -50,7 +50,7 @@ if __name__ == "__main__":
     wav = B / "sound.f32"
     ton.mix(TOTAL, MK).tofile(wav)
     out = ROOT / "ei-video.mp4"
-    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", str(wav), "-af", f"volume={os.environ.get('VOL', '4')}dB,aresample=192000,alimiter=limit=0.7:level=false,aresample=48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], stdin=subprocess.PIPE)
+    p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", str(wav), "-af", f"volume={os.environ.get('VOL', '-.8')}dB,aresample=192000,alimiter=limit=0.7:level=false,aresample=48000", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(out)], stdin=subprocess.PIPE)
     for i in range(int(TOTAL * FPS)):
         p.stdin.write(finish(i))
     p.stdin.close()
