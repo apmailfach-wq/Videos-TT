@@ -132,8 +132,8 @@ def mix(total, M):
     # ---- the look
     add(M["LOOK"] + .08, pluck(1568, .25, .1))
     say(M["LOOK"] + .28, [1100, 820], .17, .14, (500, 1300))
-    add(M["STARE"], thud(48, .25, 1.2, 0), 0, .4)
-    add(M["STARE"] + .38, thud(41, .3, 1.4, 0), 0, .4)
+    add(M["STARE"], thud(48, .2, .7, 0), 0, .4)
+    add(M["STARE"] + .38, thud(41, .22, .75, 0), 0, .4)
     x = X(.85)
     for f in (233.1, 246.9, 466.2):
         add(M["STARE"] + .02, sum(np.sin(2 * np.pi * f * h * x) / h for h in (1, 2, 3)) * .035 * (x / .85) ** 1.5 * np.minimum(1, (.85 - x) / .02), 0, .2)
