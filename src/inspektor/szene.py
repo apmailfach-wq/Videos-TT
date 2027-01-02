@@ -255,8 +255,31 @@ def paint():
     d.line([(272, 225), (400, 225)], fill=255, width=40)
     d.line([(470, 515), (530, 495)], fill=255, width=40)
     d.arc((110, 260, 420, 570), 20, 262, fill=255, width=40)
+    a.save(B / "tex" / "roll0.png")
     worn(a).save(B / "tex" / "roll.png")
     worn(Image.new("L", (60, 1400), 255)).save(B / "tex" / "linie.png")
+
+
+def sign():
+    """Parking sign with the wheelchair symbol."""
+    from PIL import Image
+    a = Image.open(B / "tex" / "roll0.png").resize((360, 420))
+    im = Image.new("RGB", (512, 512), (12, 62, 150))
+    im.paste((245, 245, 245), (76, 46), a)
+    im.save(B / "tex" / "schild.png")
+    m = mat("schild", (1, 1, 1), .35)
+    i = m.node_tree.nodes.new("ShaderNodeTexImage")
+    i.image = bpy.data.images.load(str(B / "tex" / "schild.png"))
+    p = m.node_tree.nodes["Principled BSDF"]
+    m.node_tree.links.new(i.outputs[0], p.inputs["Base Color"])
+    m.node_tree.links.new(i.outputs[0], p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = .25
+    grey = mat("mast", (.35, .36, .37), .35, .8)
+    bpy.ops.mesh.primitive_cylinder_add(radius=.035, depth=2.7, location=(-.35, 5.1, 1.35))
+    bpy.context.object.data.materials.append(grey)
+    box((.74, .02, .74), (-.35, 5.07, 2.35), grey, -.25)
+    bpy.ops.mesh.primitive_plane_add(size=.7, location=(-.355, 5.045, 2.35), rotation=(math.pi / 2, 0, -.25))
+    bpy.context.object.data.materials.append(m)
 
 
 def lamp(at, power, col, size=.25, aim=None, spot=None, blend=.5):
@@ -327,22 +350,27 @@ def build():
     bpy.ops.mesh.primitive_plane_add(size=90)
     bpy.context.object.data.materials.append(pbr("boden", "asphalt_02", 3.2, wet=True, tint=.6))
     wall = pbr("wand", "concrete_wall_008", 4, tint=.55)
-    box((40, .4, 11), (0, 15, 5.5), wall)
-    box((40, 1.1, .35), (0, 14.6, 11.1), mat("dach", (.05, .05, .055), .6))
+    box((90, .4, 11), (-8, 15, 5.5), wall)
+    box((90, 1.1, .35), (-8, 14.6, 11.1), mat("dach", (.05, .05, .055), .6))
     door = mat("tor", (.12, .13, .14), .45, .6)
     for i in range(16):                                   # roller door
-        box((3.6, .08, .17), (-5, 14.76, .12 + i * .2), door)
-    box((40, .35, .16), (0, 13.4, .08), mat("bord", (.3, .3, .3), .9))
+        for x in (-5, -11.5, -17):
+            box((3.6, .08, .17), (x, 14.76, .12 + i * .2), door)
+    for x in (-8.2, -14.2):                               # wall lamps
+        box((.35, .2, .14), (x, 14.7, 3.9), mat("leuchte", (1, .9, .7), emit=14))
+        lamp((x, 14.3, 3.7), 90, (1, .85, .6), .1)
+    box((90, .35, .16), (-8, 13.4, .08), mat("bord", (.3, .3, .3), .9))
     for x in (-7.6, -4.9, -2.2, .5, 3.2, 5.9, 8.6):       # parking bays
         decal(B / "tex" / "linie.png", .12, 5, (x, 10.6), 0)
-    for x in (-3.5, .6):
-        decal(B / "tex" / "linie.png", .13, 5.2, (x, .6), 0)
-    decal(B / "tex" / "roll.png", 2.0, 2.4, (-1.45, -.2), 0)
+    for x in (-1.5, 2.6):
+        decal(B / "tex" / "linie.png", .13, 5.6, (x, 2.6), 0)
+    decal(B / "tex" / "roll.png", 2.1, 2.5, (.35, 1.75), 0)
+    sign()
     hub, parts = cars()
     hub.location, hub.rotation_euler = (-6.3, 10.4, 0), (0, 0, .03)
     copy_tree(hub, parts, (4.6, 10.7), math.pi - .04, (.75, .35, .3))
     copy_tree(hub, parts, (7.3, 10.3), .05, (.9, .9, .95))
-    copy_tree(hub, parts, (-5.6, .9), .04, (.35, .38, .42))
+    copy_tree(hub, parts, (-5.2, 3.2), .04, (.35, .38, .42))
     O["man"], O["trex"] = man(), trex()
     board(O["man"])
     W = bpy.data.worlds.new("w")
