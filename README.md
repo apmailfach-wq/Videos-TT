@@ -119,3 +119,14 @@ cd src/oma && python3 audio.py     # schneidet die Stimmen, Musik + Geräusche -
 node render.mjs                    # ca. 1 Minute
 node render.mjs still 1.2 8.9      # Standbilder -> build/oma/stills/
 ```
+
+Seit der Überarbeitung sind beide Figuren immer im Bild (keine Großaufnahmen mehr).
+
+## oma-action.mp4 (Action-Fassung, 27 s)
+
+Gleiche Figuren, Stimmen und Format wie `oma-schnipst.mp4`, aber in Ganzkörper und mit mehr Bewegung: Wirbelsturm,
+Verfolgungsjagd mit Riesenkloß, Küchendisco. Benutzt die Aufnahmen aus `src/oma/voice/`.
+
+```bash
+cd src/oma-action && python3 audio.py && node render.mjs   # ca. 1-2 Minuten
+```

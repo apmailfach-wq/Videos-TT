@@ -23,6 +23,7 @@ const at = (x, y, r, s, f) => { g.save(); g.translate(x, y); g.rotate(r); Array.
 function ink(P, w = 7, c = INK) { g.lineWidth = w; g.strokeStyle = c; g.lineCap = g.lineJoin = 'round'; g.stroke(P); }
 function paint(P, fill, { lw = 8, sh = .26, dx = 26, dy = 22, rim = .35, deco } = {}) {
   g.fillStyle = fill; g.fill(P); g.save(); g.clip(P); deco && deco();
+  if (sh) { const G = g.createLinearGradient(-60, -260, 60, 380); G.addColorStop(0, 'rgba(255,244,200,.24)'); G.addColorStop(.45, 'rgba(255,200,160,0)'); G.addColorStop(1, 'rgba(66,16,110,.3)'); g.fillStyle = G; g.fillRect(-900, -900, 1800, 1800); }
   const cut = (x, y) => { const Q = new Path2D; Q.rect(-3000, -3000, 6000, 6000); Q.addPath(P, new DOMMatrix([1, 0, 0, 1, x, y])); return Q; };
   if (sh) { g.fillStyle = `rgba(72,20,92,${sh})`; g.fill(cut(-dx, -dy), 'evenodd'); }
   if (rim) { g.fillStyle = `rgba(255,236,190,${rim})`; g.fill(cut(9, 9), 'evenodd'); }
@@ -82,17 +83,22 @@ function eye(x, y, a, b, { lx = 0, ly = 0, lid = .1, low = 0, skin, iris = '#3d2
 function ink2(w) { g.lineWidth = w; g.strokeStyle = INK; g.stroke(); }
 const blink = (t, o) => { const p = (t + o) % 3.1; return p < .14 ? .84 : 0; };
 
+// leg = [knee, foot, foot angle]; shoe points to side d
+function leg(hip, [k, f, r = 0], w, c, shoe, d) { tube([hip, k, f], w, c); at(f[0], f[1], r, [d, 1], shoe); }
+const sneaker = () => { paint(blob([[-44, -24], [0, -44], [34, -24], [92, 2], [98, 30], [-46, 30]]), '#fff', { dx: 10, dy: 12, deco() { g.fillStyle = '#ff5a4e'; g.fillRect(-60, 14, 180, 24); } }); for (const x of [10, 30]) ink(curve([[x, -26], [x + 16, -8]]), 5); };
+const slipper = () => { paint(blob([[-46, -14], [-10, -34], [50, -26], [84, 4], [80, 30], [-48, 30]]), '#ff7fb0', { dx: 10, dy: 12 }); paint(blob(Array.from({ length: 14 }, (_, i) => { const R = i % 2 ? 19 : 28, u = i / 14 * TAU; return [44 + Math.cos(u) * R, -24 + Math.sin(u) * R]; })), '#fff6ea', { dx: 6, dy: 6, lw: 5 }); };
 // ---------- the boy: lanky, broccoli hair ----------
 function boy(p) {                                                     // origin: neck
-  const sk = SKIN.boy, f = p.face || 0, knit = p.knit, main = knit ? '#d8502f' : '#20c7a2';
-  const body = blob([[-150, 130], [-120, 52], [-40, 18], [40, 18], [120, 52], [150, 130], [158, 330], [168, 640], [-168, 640], [-158, 330]]);
+  const sk = p.skin || SKIN.boy, f = p.face || 0, knit = p.knit, main = knit ? '#d8502f' : '#20c7a2';
+  const body = blob([[-150, 130], [-120, 52], [-40, 18], [40, 18], [120, 52], [150, 130], [158, 330], [146, 432], [-146, 432], [-158, 330]]);
+  const Lg = p.legs || [[[-74, 590], [-84, 772]], [[74, 590], [84, 772]]]; Lg.forEach((l, i) => leg([i ? 62 : -62, 410], l, 92, '#3d5a9e', sneaker, p.fd?.[i] ?? (i ? 1 : -1)));
   if (p.aBack) arm(p.aBack, 74, main, knit ? '#f4e3c0' : '#14967b', sk, null, .95, p.pBack);
   paint(body, main, { deco() {
     if (knit) {                                                       // Oma's hand-knitted cat jumper
       for (let y = 20; y < 640; y += 26) for (let x = -180; x < 190; x += 26) { g.strokeStyle = 'rgba(60,10,20,.2)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 13, y + 14); g.lineTo(x + 26, y); g.stroke(); }
-      for (const y of [110, 440]) { g.fillStyle = '#f4e3c0'; g.fillRect(-200, y, 400, 54); g.fillStyle = '#2d6a5f'; for (let x = -190; x < 200; x += 44) g.fill(poly([[x, y + 50], [x + 22, y + 6], [x + 44, y + 50]])); }
-      at(0, 300, 0, 1.1, () => { g.fillStyle = '#f6c23e'; g.fill(poly([[-74, -20], [-70, -98], [-26, -62], [26, -62], [70, -98], [74, -20], [58, 52], [-58, 52]])); ink(poly([[-74, -20], [-70, -98], [-26, -62], [26, -62], [70, -98], [74, -20], [58, 52], [-58, 52]]), 6); g.fillStyle = INK; g.fill(ell(-32, -14, 11, 15)); g.fill(ell(22, -10, 15, 9)); g.fillStyle = '#e8596b'; g.fill(ell(0, 12, 12, 8)); ink(curve([[-24, 24], [-10, 34], [0, 20], [12, 34], [30, 20]]), 5); for (const s of [-1, 1]) for (const y of [4, 18]) ink(curve([[s * 44, y + 6], [s * 92, y]]), 4); });
-    } else { g.fillStyle = '#17a586'; g.fill(blob([[-110, 400], [110, 400], [140, 560], [-140, 560]])); g.fillStyle = '#fff'; g.font = '900 62px Unb'; g.textAlign = 'center'; g.fillText('SWAG', 0, 300); }
+      for (const y of [110, 372]) { g.fillStyle = '#f4e3c0'; g.fillRect(-200, y, 400, 54); g.fillStyle = '#2d6a5f'; for (let x = -190; x < 200; x += 44) g.fill(poly([[x, y + 50], [x + 22, y + 6], [x + 44, y + 50]])); }
+      at(0, 276, 0, .92, () => { g.fillStyle = '#f6c23e'; g.fill(poly([[-74, -20], [-70, -98], [-26, -62], [26, -62], [70, -98], [74, -20], [58, 52], [-58, 52]])); ink(poly([[-74, -20], [-70, -98], [-26, -62], [26, -62], [70, -98], [74, -20], [58, 52], [-58, 52]]), 6); g.fillStyle = INK; g.fill(ell(-32, -14, 11, 15)); g.fill(ell(22, -10, 15, 9)); g.fillStyle = '#e8596b'; g.fill(ell(0, 12, 12, 8)); ink(curve([[-24, 24], [-10, 34], [0, 20], [12, 34], [30, 20]]), 5); for (const s of [-1, 1]) for (const y of [4, 18]) ink(curve([[s * 44, y + 6], [s * 92, y]]), 4); });
+    } else { g.fillStyle = '#17a586'; g.fill(blob([[-96, 330], [96, 330], [116, 410], [-116, 410]])); g.fillStyle = '#fff'; g.font = '900 62px Unb'; g.textAlign = 'center'; g.fillText('SWAG', 0, 272); }
   } });
   if (!knit) { paint(blob([[-120, 62], [-60, -6], [60, -6], [120, 62], [60, 110], [-60, 110]]), '#1bb191', { dx: 10 }); for (const s of [-1, 1]) { ink(curve([[s * 34, 84], [s * 40, 150], [s * 34, 200]]), 9, '#fff'); } }
   tube([[0, 50], [f * 14, -20]], 70, sk, { lw: 7 });
@@ -123,12 +129,13 @@ function boy(p) {                                                     // origin:
 // ---------- Oma: small, round, in charge ----------
 function oma(p) {
   const sk = SKIN.oma, f = p.face || 0, y0 = p.young, dress = y0 ? '#d9303f' : '#7a55c7', slv = y0 ? sk : '#f0a13a';
+  if (!y0) { const Lg = p.legs || [[[-66, 560], [-72, 632]], [[66, 560], [72, 632]]]; Lg.forEach((l, i) => leg([i ? 62 : -62, 450], l, 72, '#d9a98a', slipper, p.fd?.[i] ?? (i ? 1 : -1))); }
   if (p.aBack) arm(p.aBack, y0 ? 52 : 84, slv, y0 ? null : '#d98520', sk, '#d9303f', 1.0, p.pBack);
-  paint(blob(y0 ? [[-96, 120], [-70, 50], [0, 30], [70, 50], [96, 120], [70, 290], [170, 640], [-170, 640], [-70, 290]] : [[-182, 170], [-130, 66], [-40, 30], [40, 30], [130, 66], [182, 170], [208, 340], [220, 640], [-220, 640], [-208, 340]]), slv === sk ? dress : slv, { deco() {
+  paint(blob(y0 ? [[-96, 120], [-70, 50], [0, 30], [70, 50], [96, 120], [70, 290], [170, 640], [-170, 640], [-70, 290]] : [[-182, 170], [-130, 66], [-40, 30], [40, 30], [130, 66], [182, 170], [208, 340], [206, 500], [0, 520], [-206, 500], [-208, 340]]), slv === sk ? dress : slv, { deco() {
     if (y0) { g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) g.fill(ell((i % 8) * 52 - 190 + (i >> 3) % 2 * 26, (i >> 3) * 70 + 70, 13, 13, 7)); return; }
     const P = blob([[-106, 40], [0, 96], [106, 40], [128, 200], [150, 640], [-150, 640], [-128, 200]]); g.fillStyle = dress; g.fill(P); g.save(); g.clip(P);   // the legendary Kittelschürze
     for (let i = 0; i < 42; i++) { const x = (i % 6) * 62 - 160 + (Math.floor(i / 6) % 2) * 31, y = Math.floor(i / 6) * 66 + 90, c = ['#ffd75e', '#ff8fb0', '#8fe3ff'][i % 3]; g.fillStyle = c; for (let k = 0; k < 5; k++) g.fill(ell(x + Math.cos(k * 1.257) * 11, y + Math.sin(k * 1.257) * 11, 8, 8, 6)); g.fillStyle = '#fff'; g.fill(ell(x, y, 6, 6, 6)); }
-    g.restore(); ink(P, 7); for (const y of [170, 270, 370, 470]) { g.fillStyle = '#fff3d6'; g.fill(ell(0, y, 13)); ink(ell(0, y, 13), 5); }
+    g.restore(); ink(P, 7); for (const y of [170, 270, 370, 450]) { g.fillStyle = '#fff3d6'; g.fill(ell(0, y, 13)); ink(ell(0, y, 13), 5); }
   } });
   tube([[0, 60], [f * 10, 0]], y0 ? 58 : 86, sk, { lw: 7 });
   if (!y0) for (let i = -3; i <= 3; i++) paint(ell(i * 24, 66 - i * i * 3, 14), '#fffaf0', { lw: 5, dx: 6, dy: 6 });
@@ -151,12 +158,13 @@ function oma(p) {
       if (y0) { ink(curve([[x + s * 28, ey - 14], [x + s * 56, ey - 36]]), 9); } else {
         const G = ell(x, ey, R, R * .98, 12); g.save(); g.clip(G); g.fillStyle = 'rgba(190,235,255,.16)'; g.fillRect(x - 90, ey - 90, 180, 180); g.fillStyle = `rgba(255,255,255,${p.glare ?? .4})`; const q = x - 34 + (p.gl || 0) * 120; g.beginPath(); g.moveTo(q, ey - 80); g.lineTo(q + 26, ey - 80); g.lineTo(q - 24, ey + 80); g.lineTo(q - 50, ey + 80); g.fill(); g.restore(); ink(G, 21); ink(G, 10, '#e2483d');
       }
+      if (p.shades && !y0) { const G = ell(x, ey, R, R * .98, 12); paint(G, '#1b1030', { lw: 0, deco() { g.fillStyle = 'rgba(255,120,220,.75)'; g.fillRect(x - 60, ey + 6, 120, 16); g.fillStyle = 'rgba(110,230,255,.75)'; g.fillRect(x - 60, ey - 26, 120, 14); } }); ink(G, 21); ink(G, 10, '#ffd75e'); }
       const b = p.brow || [0, 0], y = ey - R - 20 - b[0] * 22 - (s > 0 ? b[2] || 0 : 0) * 24; ink(curve([[x - 34, y - s * b[1] * 15 + 5], [x, y - 8], [x + 34, y + s * b[1] * 15 + 5]]), y0 ? 11 : 19, y0 ? hd : '#a79bca');
     }
     if (!y0) { ink(curve([[f * 38 - 10, ey], [f * 38, ey - 7], [f * 38 + 10, ey]]), 15); paint(ell(f * 58, 56, 36, 31), '#eda48c', { dx: 10, dy: 9, lw: 7 }); for (const s of [-1, 1]) ink(curve([[f * 44 + s * 48, 78], [f * 44 + s * 74, 104], [f * 44 + s * 70, 134]]), 5, '#b9775f'); } else ink(curve([[f * 50 - 6, 36], [f * 50 + 14, 52], [f * 50 - 8, 58]]), 6);
     mouth(f * 42, y0 ? 98 : 118, y0 ? 36 : 46, p.m || [0, 1, 0], p.mood || 0, { old: !y0 });
   });
-  if (p.aFront) arm(p.aFront, y0 ? 52 : 84, slv, y0 ? null : '#d98520', sk, '#d9303f', 1.0, p.pFront);
+  if (p.aFront) arm(p.aFront, y0 ? 52 : 84, slv, y0 ? null : '#d98520', sk, '#d9303f', p.hs || 1, p.pFront);
 }
 // ---------- props ----------
 const phone = k => { if (k) return hand('grip', SKIN.boy); at(0, -84, 0, 1, () => { paint(rr(-62, -112, 124, 224, 22), '#26283a', { dx: 8 }); paint(rr(-50, -98, 44, 62, 14), '#3a3d55', { lw: 5, sh: 0 }); for (const y of [-82, -54]) { g.fillStyle = '#0d0d16'; g.fill(ell(-28, y, 11)); g.fillStyle = '#7fc4ff'; g.fill(ell(-31, y - 3, 4, 4, 6)); } g.fillStyle = '#ffd75e'; g.fill(ell(30, 50, 20)); ink(curve([[20, 54], [30, 62], [40, 54]]), 4); }); };
@@ -174,3 +182,9 @@ const FOOD = [
   () => { plate(128); for (const [x, y] of [[-60, -30], [56, -30], [0, -62]]) { paint(blob([[x - 62, y], [x - 54, y - 26], [x + 54, y - 26], [x + 62, y], [x + 54, y + 22], [x - 54, y + 22]]), '#c4622f', { dx: 10, dy: 10 }); for (const k of [-26, 0, 26]) ink(curve([[x + k, y - 14], [x + k + 10, y + 8]]), 5, '#7c3212'); } },   // Würste
   () => { paint(blob([[-76, -4], [-92, -70], [-60, -120], [60, -120], [92, -70], [76, -4]]), '#8fc7e8', { deco() { g.fillStyle = '#fff'; for (const x of [-50, 0, 50]) g.fill(ell(x, -56, 16)); } }); paint(blob([[-70, -116], [-40, -160], [0, -142], [36, -168], [72, -116]]), '#f4e6a4', { dx: 10 }); for (const x of [-30, 14]) ink(curve([[x - 16, -128], [x, -142], [x + 18, -126]]), 5, '#c9b25a'); },   // Sauerkraut
 ];
+
+function klossFace(R, t, mad = 1) {                                      // giant dumpling with a personality
+  for (const s of [-1, 1]) { eye(s * R * .3 - R * .22, -R * .12, R * .19, R * .21, { lx: -.8, ly: .2, lid: .3, tilt: mad ? .35 : 0, skin: '#e5cf8e', iris: '#c0392b', side: s, pup: .8 }); ink(curve([[s * R * .3 - R * .22 - s * R * .2, -R * .27], [s * R * .3 - R * .22, -R * .37], [s * R * .3 - R * .22 + s * R * .2, -R * .5]]), 20, '#7a3f1c'); }
+  mouth(-R * .22, R * .34, R * .36, [.45 + .4 * Math.abs(Math.sin(t * 11)), 1, .1], .5);
+}
+function kloss(x, y, R, rot, t, sq = 0) { at(x, y, 0, [1 + sq, 1 - sq], () => { paint(ell(0, 0, R, R, 16), '#f8e6b0', { dx: R * .24, dy: R * .2, lw: 11, deco() { g.save(); g.rotate(rot); for (let i = 0; i < 26; i++) { const a = i * 2.4, d = R * .95 * Math.sqrt(rnd(i + 2)); g.fillStyle = i % 3 ? 'rgba(190,150,80,.5)' : '#4fa83d'; g.fill(ell(Math.cos(a) * d, Math.sin(a) * d, 9 + rnd(i) * 11, 6 + rnd(i) * 5, 7, a)); } g.fillStyle = '#7a3f1c'; g.fill(blob([[R * .2, -R * 1.1], [R * 1.1, -R * .6], [R * 1.1, R * .1], [R * .76, -R * .1], [R * .7, -R * .44], [R * .42, -R * .4], [R * .3, -R * .7]])); g.restore(); } }); klossFace(R, t); }); }
