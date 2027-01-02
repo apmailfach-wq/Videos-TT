@@ -106,3 +106,16 @@ node render.mjs                              # bricht es ab, macht ein neuer Sta
 node render.mjs --fresh                      # nach Änderungen an der Szene: alle Bilder neu
 node render.mjs still 1.0 7.3                # Standbilder -> build/trendlab3d/stills/
 ```
+
+## oma-schnipst.mp4 (Zeichentrick, 31 s, Deutsch)
+
+Der Enkel zeigt Oma einen Schnips-Trend, Oma schnipst zurück: Strickpulli, Festessen, Kartoffel statt Handy, und am Ende
+ist der Zuschauer dran. Gezeichnet mit Canvas 2D (Tuschelinie, Schatten, Mimik, Lippenbewegung aus der Tonspur).
+Stimmen: ElevenLabs v4, Oma = „Lisa - Tea, Takes & TikTok“, Enkel = „Lars“ (fertige Aufnahmen in `src/oma/voice/`).
+Musik und Geräusche: selbst synthetisiert.
+
+```bash
+cd src/oma && python3 audio.py     # schneidet die Stimmen, Musik + Geräusche -> build/oma/
+node render.mjs                    # ca. 1 Minute
+node render.mjs still 1.2 8.9      # Standbilder -> build/oma/stills/
+```
