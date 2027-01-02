@@ -154,7 +154,7 @@ def photo(im, t):
     if not PH <= t < PALE:
         return im
     a = t - PH
-    q = look(Image.open(FR / f"{round((REV + 1.35) * FPS):05d}.jpg").convert("RGB")).crop((0, 330, 1080, 1410))
+    q = look(Image.open(FR / f"{round((REV + .7) * FPS):05d}.jpg").convert("RGB")).crop((0, 330, 1080, 1410))
     q = Image.blend(q, q.convert("L").convert("RGB"), .45).resize((860, 860), Image.LANCZOS)
     g = Image.new("RGBA", (940, 1080), (250, 250, 246, 255))
     g.paste(q, (40, 40))
@@ -474,9 +474,10 @@ def sound(s):
     race(o, K1, FLAT - .1)
     bang(s, w("k1", "FAHRT") - .02, .8)
     motor(o, GAS, KLI, .12, 60, 160)
-    s.put("screech", GO2 + .3, .9)
-    tyres(o, GO2 + .1, KLI - .2, .08)
-    s.put("rev", GO2 + .5, .6)
+    s.put("screech", NOSE, .9)
+    tyres(o, NOSE - .1, KLI - .2, .08)
+    s.put("rev", NOSE + .15, .6)
+    s.put("whoosh", GO2 + .3, .6)
     s.put("whoosh", KLI - .06, .6)
     for q in (KLI + .05, KLI + .4):
         horn(o, q, .25, 392, .05)

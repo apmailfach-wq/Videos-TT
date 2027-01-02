@@ -11,9 +11,9 @@ Stand: 30. Dezember 2026
 
 ## 0. Übergabe an einen neuen Chat (für Claude, zuerst lesen)
 
-**Alles liegt nur auf dem Zweig `claude/funny-mayer-szwq4c`.** Der Standardzweig und `main` kennen die Serie nicht. Fehlt diese Datei oder `src/haken/`: `git fetch origin claude/funny-mayer-szwq4c` und davon weiterarbeiten.
+**Neuester Stand mit Folge 13 neu: Zweig `claude/peaceful-maxwell-rij345`.** Bis Folge 12 liegt alles auf `claude/funny-mayer-szwq4c`. Der Standardzweig und `main` kennen die Serie nicht. Fehlt diese Datei oder `src/haken/`: `git fetch origin claude/funny-mayer-szwq4c` und davon weiterarbeiten.
 
-**Stand:** Folge 1 bis 13 sind fertig. Folge 12 ist gepostet, der Nutzer: „läuft gut“ (Zahlen fehlen noch), deshalb Folge 13 (`src/herz/`, `herz-video.mp4`) als Teil 2. Folge 6 und 7 sind gepostet (Zahlen in Abschnitt 5). Folge 8 (`src/zettel/`, `zettel-video.mp4`) (zurückgestellt, nicht posten) und Folge 9 (`src/lenk/`, `lenk-video.mp4`) und Folge 10 (`src/fort/`, `fort-video.mp4`, Komödie; der Nutzer mag die Idee nicht, nicht posten) und Folge 11 (`src/verrat/`, `verrat-video.mp4`, Familiendrama) und Folge 12 (`src/reinlassen/`, `reinlassen-video.mp4`, Streit auf dem Beschleunigungsstreifen, neueste Vorlage für Autobahn bei Tag) liegen auf dem Zweig **`claude/peaceful-davinci-zmdx85`**, der auch alles von `claude/funny-mayer-szwq4c` enthält: von dort weiterarbeiten. Ziel des Nutzers: 10.000 Follower (Stand 29.12.2026: 250).
+**Stand:** Folge 1 bis 13 sind fertig. Folge 12 ist gepostet, der Nutzer: „läuft gut“ (Zahlen fehlen noch), deshalb Folge 13 als Teil 2: gültig ist die neue Fassung „Ausfahrt verpasst!“ (`src/abfahrt/`, `abfahrt-video.mp4`), `src/herz/` ist die alte. Folge 6 und 7 sind gepostet (Zahlen in Abschnitt 5). Folge 8 (`src/zettel/`, `zettel-video.mp4`) (zurückgestellt, nicht posten) und Folge 9 (`src/lenk/`, `lenk-video.mp4`) und Folge 10 (`src/fort/`, `fort-video.mp4`, Komödie; der Nutzer mag die Idee nicht, nicht posten) und Folge 11 (`src/verrat/`, `verrat-video.mp4`, Familiendrama) und Folge 12 (`src/reinlassen/`, `reinlassen-video.mp4`, Streit auf dem Beschleunigungsstreifen, neueste Vorlage für Autobahn bei Tag) liegen auf dem Zweig **`claude/peaceful-davinci-zmdx85`**, der auch alles von `claude/funny-mayer-szwq4c` enthält: von dort weiterarbeiten. Ziel des Nutzers: 10.000 Follower (Stand 29.12.2026: 250).
 
 **Vorlage für Grafik und Format ist Folge 7, `src/haken/`** (Bildlook, moderne Autos, nasse Straße, Lippen, Tränen, Omas Schmuck). Für Explosion und laufende Uhr `src/bruder/`, für Kreuzung, Blitzer und E-Scooter `src/ampel/`.
 
@@ -154,7 +154,7 @@ Rechtslage für einen späteren Kommentar: § 18 Abs. 3 StVO, der Verkehr auf de
 Teil 2 von Folge 12. **Einstieg mit dem Unfall aus Teil 1** (echte Bilder, `memory()` in `render.py` braucht `build/reinlassen/frames`): Oma „RÜBER!“, der Transporter kippt, die Herzbox rutscht vor die Kamera, Titel DA IST EIN ECHTES HERZ DRIN! So versteht es auch, wer Teil 1 nicht kennt, und das Ende läuft in den Anfang hinein. „Fahr in die RETTUNGSGASSE, Gabi!“ – „Das ist VERBOTEN!“ – „Da STIRBT sonst jemand!“ Dennis fährt hinterher: „Wenn DIE das darf, darf ich das AUCH!“ Motorradpolizist: „Wir haben ein HERZ dabei!“ – „Das haben wir ALLE.“ Er sieht die Box: „Fahren Sie mir HINTERHER!“ Dennis will mit: „SIE nicht!“ „PLATZ DA!“, eine Autotür geht auf, Vollbremsung, Oma erwischt die Box am Griff. MHH Hannover (Wunsch vom Nutzer) bei 1 MINUTE. Oma rennt: „Wo ist der OP?“ Ärztin: „Hoffentlich nicht zu SPÄT!“ 5 STUNDEN SPÄTER, SCHLÄGT ES NOCH? „Es SCHLÄGT!“ In den Jubel hinein der Polizist: „Und jetzt zum UNFALL. Wer ist SCHULD?“ Gabi: „SIE hat RÜBER gerufen!“ Oma: „Und SIE ist GEFAHREN!“ Beide stehen sich gegenüber, der Polizist dazwischen (`duel()`), **nichts wird aufgelöst**: WER IST SCHULD? OMA / GABI.
 **Lehren:** Teil 2 muss ohne Teil 1 verständlich sein. Fragen der Figuren auf Logik prüfen (falsch war: Polizist fragt „Wer ist GEFAHREN?“, obwohl er Gabi am Steuer gestoppt hat). Jede Nebenfigur braucht einen Abschluss (Dennis). Sätze über frühere Folgen am Skript prüfen (falsch war: „von der Straße gedrängt“). **Abgelehnt vom Nutzer:** das Herz ist für Dennis' Mama („aus dem Finger gesaugt“: keine Zufälle, die nur der Rührung dienen), „Und du wolltest uns nicht reinlassen“, Oma auf dem Polizeimotorrad („soll ans echte Leben angelehnt sein“), Streit um Gabis Bußgeld (nur Gerede). Dennis trägt hier keine Kopfhörer (`userData.phones`). **Schwach:** In echt würde die Polizei die Box wohl selbst übernehmen, und Angehörige erfahren normalerweise nichts über ein Spenderorgan.
 
-### Folge 13 NEU – „Ausfahrt verpasst!“ (Drehbuch, wartet auf „Ja“ vom Nutzer)
+### Folge 13 NEU – „Ausfahrt verpasst!“ ✅ fertig (`src/abfahrt/`, `abfahrt-video.mp4`, 43,2 s)
 Der Nutzer fand die achte Fassung zu lahm (02.01.2027): mehr Action, sie verpassen die Ausfahrt und setzen auf der Autobahn zurück; am Ende sah man Omas Beine nicht.
 **Wo man bei der achten Fassung wegwischt:** 7,7–10,4 s Dennis redet; 12–17,6 s das Auto steht, der Polizist löst das Problem; 19–24 s Eskorte ohne Gegner; 28–33 s Flur und Warten; 33–40 s Streit im Stehen. Entfällt alles.
 
@@ -172,7 +172,9 @@ Der Nutzer fand die achte Fassung zu lahm (02.01.2027): mehr Action, sie verpass
 | ab 36 | STRAFE FÜR OMA? JA / NEIN | |
 
 **Logik:** Der Polizist kennt nur das Foto, deshalb darf er nach dem Fahrer fragen. Oma schützt Gabi, zum ersten Mal schiebt sie die Schuld nicht weg. Kommentar: Rückwärtsfahren auf der Autobahn ist verboten (§ 18 Abs. 7 StVO). Vor dem Posten Bußgeld prüfen.
-**Beine:** Im alten Schluss schneidet das Bild die Füße ab 31 s ab, und bei 38–40 s verdeckt Omas vorderes Bein das hintere, die Schrift liegt auf den Schuhen. Neu: Oma schräg stellen, Füße versetzt, Schrift nicht über die Füße.
+**Beine:** Im alten Schluss schnitt das Bild die Füße ab, und die Schrift lag auf den Schuhen. Neu: Im Schluss stehen alle vier vom Kopf bis zu den Schuhen im Bild, die Frage steht oben über den Köpfen.
+**Nach der ersten Fassung selbst verbessert:** Rückwärtsfahrt in zwei Blicken (einer von oben auf den Gegenverkehr), abgerissener Spiegel fliegt sichtbar, Meterzähler springt nicht mehr zurück, Finns Gesicht und die Schrift auf der Box sind im Heckfenster gleichzeitig zu sehen, Stau vor der Klinik sichtbar, Knie geht beim Rennen nicht durch den Rock.
+**Technik:** neue Stimmen 602 Credits. `shots.js` ändern, dann `build.py`; siehe `src/abfahrt/README.md`. Whisper hört „Ich mach DICHT“ manchmal als „nicht“ oder „dich“, der Untertitel macht es klar.
 
 ## 4. Der Ablauf einer Folge
 
@@ -223,6 +225,7 @@ Ziel: **35 bis 45 Sekunden**, nie länger als 45.
 | 10 Opa hat Oma vergessen | 40,7 s | noch nicht gepostet; Frage an dieses Video: Bringt etwas Lustiges, das man dem Partner schickt, mehr Teilen und Likes als die Notfälle (Folge 9: 1,0 % Likes)? |
 | 12 Muss er uns reinlassen? | 43,07 s | gepostet, laut Nutzer „läuft gut“, Zahlen fehlen noch |
 | 13 Darf sie in die Rettungsgasse? | 40,4 s | Teil 2, achte Fassung: Unfall als Einstieg, Polizei-Eskorte, MHH Hannover, Oma oder Gabi schuld, noch nicht gepostet |
+| 13 neu: Ausfahrt verpasst! | 43,2 s | noch nicht gepostet; ersetzt „Darf sie in die Rettungsgasse?“. Ausfahrt verpasst bei 0,8 s, Vollbremsung 1,8 s, „ZURÜCK!“ 5,2 s, Rückwärtsgang 8,8 s, Spiegel ab 13,5 s, Motor aus 16,7 s, Lkw 18,9 s, Stille 22,8 s, „FAHRT!“ 25,2 s, Herz schlägt 31,7 s, Polizist 33,9 s, „ICH!“ 36,3 s, Frage 41,3 s |
 | Opa sucht den Idioten | 35,6 s | zurückgestellt, nicht posten | | | | | | | | |
 
 **Folge 4 lief sehr schlecht (300 am ersten Abend).** Woran es lag, wissen wir ohne die Absprungkurve nicht. Vermutung: Oma ist nicht die Hauptfigur, es fehlt ihr Fehler, über den man streitet. Deshalb Folge 6 (Wunsch vom Nutzer): nicht auf der Autobahn, Oma und Opa im Mittelpunkt, eine Zwickmühle, die jeder Autofahrer kennt. Erst nach 24–48 Stunden urteilen, Folge 2 kam auch erst nach 13 Stunden in Fahrt.
