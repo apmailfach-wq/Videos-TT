@@ -3,12 +3,11 @@
 Nachrichten, die jemand tippt und nicht (oder anders) abschickt. Mal zum Lachen, mal zum Weinen, immer einfach.
 Es gilt zuerst die Zuschauer-Regel aus `CLAUDE.md`.
 
-## Neue Richtung: kleine Filme statt Chat (Januar 2027, Urteil des Nutzers steht noch aus)
-Der Nutzer fand die reinen Chat-Videos schlecht; gewünscht: **ohne Stimmen, aber spannend**. Darum gezeichnete Szene, in der man
-beide Seiten sieht und fast nichts lesen muss (`film.js`, `film.cjs`, `film_audio.py`, Muster: "Zwei Brüder. Ein Haus.").
-Gestrichelte Blase = nie abgeschickt, feste farbige Blase = abgeschickt. "Nie" wird durchgestrichen, sobald doch gesendet wurde.
-Zweite Fassung nach "Mach es besser": erste Nachricht ab Sekunde 0, Kamera geht nah an die Gesichter, weiße Titelzeile führt
-durch die Geschichte, und die Belohnung wird gezeigt (Wiedersehen, Umarmung, Pose wie auf dem Kinderfoto).
+## Entscheidung des Nutzers (2. Januar 2027)
+- **Wieder normale Chat-Nachrichten** wie bei "Papa schickt 50 €"; laut Nutzer holten die wenigstens 500-600 Aufrufe.
+- **Nur Extreme: entweder zum Totlachen oder zum Heulen.** Nette, mittelmäßige Ideen fliegen raus.
+- Drehbücher zuerst als Text zeigen, der Nutzer wählt aus.
+- Der gezeichnete Film "Zwei Brüder" (`film.js`, `film.cjs`, `film_audio.py`) bleibt als Versuch liegen.
 
 ## Aufbau (schnelles Format, `"kurz":1` in `folgen.json`)
 - **10 bis 14 Sekunden**, keine Schlusstafel, das Video läuft von vorn weiter.
