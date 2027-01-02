@@ -429,9 +429,9 @@ def sound(s):
     s.rise(REV, .4, 1.)
     s.put("boom", REV, 1.)
     s.put("screech", REV + .02, .5)
-    motor(o, REV, OUT + .9, .11, 74, 150)                               # first gear backwards: it howls
-    lane(o, REV, OUT + .9, .03)
-    race(o, REV, OUT + .9)
+    motor(o, REV, PASS + .7, .11, 74, 150)                               # first gear backwards: it howls
+    lane(o, REV, PASS + .7, .03)
+    race(o, REV, PASS + .7)
     for q in (REV + .35, REV + .8, REV + 1.25, G2 + .4, G2 + .85, O3 + .35, O3 + .8, AND + .3, AND + .75, F3 + .2, AUTO + .3, OUT + .35):
         zoom(q)
     for q, d, f, g in ((REV + .5, .5, 330, .07), (G2 + .6, .5, 415, .05), (AND + .5, .6, 370, .08), (OUT + .5, .6, 349, .06)):
@@ -443,10 +443,12 @@ def sound(s):
     scratch(o, TEAR, TEAR + .2, .12)
     s.put("tick", TEAR + .45, .6)
     bang(s, w("f3", "AUTO") - .02, .6)
-    tyres(o, OUT, OUT + .9, .07)
-    s.put("fail", OUT + .95, .35)
-    knock(o, OUT + .95, .5)
-    quiet(o, OUT + 1.0)
+    tyres(o, OUT, PASS + .7, .08)
+    s.put("screech", OUT + .1, .6)
+    s.put("whoosh", OUT + .45, .7)
+    s.put("fail", PASS + .72, .35)
+    knock(o, PASS + .72, .5)
+    quiet(o, PASS + .77)
     for i in range(3):                                                  # the starter turns, nothing
         motor(o, G3 + .15 + i * .42, G3 + .43 + i * .42, .05, 30, 27)
     bang(s, w("g3", "AUS") - .02, .5)

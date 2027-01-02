@@ -7,7 +7,7 @@ L = [
     ("o2", "oma", "Da STIRBT sonst jemand!", 1.65),                      # the accident of episode 12, then she reverses
     ("g2", "gabi", "Ich seh NICHTS!", .1),
     ("o3", "oma", "LINKS, Gabi! Das ANDERE Links!", .75),                # the mirror goes
-    ("f3", "finn", "Da steht ein AUTO!", 1.35),                          # into the lane, the engine dies
+    ("f3", "finn", "Da steht ein AUTO!", 1.95),                          # into the lane, the engine dies
     ("g3", "gabi", "Der Motor ist AUS!", .45),
     ("f4", "finn", "Oma … ein LKW!", 4.0),                               # the box in the rear window, the lorry stops
     ("k1", "trucker", "Ich mach DICHT! FAHRT!", 1.7),
