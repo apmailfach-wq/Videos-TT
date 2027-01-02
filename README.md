@@ -130,3 +130,13 @@ Verfolgungsjagd mit Riesenkloß, Küchendisco. Benutzt die Aufnahmen aus `src/om
 ```bash
 cd src/oma-action && python3 audio.py && node render.mjs   # ca. 1-2 Minuten
 ```
+
+## pov-trend-lab-oma.mp4 (Zeichentrick-Fassung von „POV Trend Lab“, 15 s, Englisch)
+
+Skript, Stimme und Musik wie `pov-trend-lab-3d.mp4`, gezeichnet im Stil von `oma-action.mp4` mit Enkel und Oma.
+Vier Schnipser = vier Looks für beide, beim vierten tauschen sie die Kleidung. Ende = Anfang (Loop).
+
+```bash
+(cd src/trendlab && python3 tts.py) && (cd src/trendlab3d && python3 audio.py)   # Stimme und Musik
+cd src/trendlab-oma && python3 prep.py && node render.mjs
+```
