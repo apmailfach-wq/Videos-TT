@@ -92,3 +92,17 @@ cd src/trendlab          # braucht zusätzlich Node + Playwright (Chromium)
 python3 tts.py && python3 audio.py && node render.mjs
 node render.mjs still 1.4 7.1    # Standbilder -> build/trendlab/stills/
 ```
+
+## pov-trend-lab-3d.mp4 (3D-Version)
+
+Gleiches Skript und gleiche Stimme wie `pov-trend-lab.mp4`, komplett neu in 3D (three.js): Vinyl-Figuren, aufgeblasene
+Buchstaben, Neon-Licht, Bewegungsunschärfe, Flug durch den Handy-Bildschirm, nahtloser Loop (Ende = Anfang).
+Musik: selbst synthetisierter Phonk-House-Beat, 120 BPM.
+
+```bash
+cd src/trendlab && python3 tts.py            # Stimme + Wort-Timings (gemeinsam genutzt)
+cd ../trendlab3d && npm install && python3 audio.py
+node render.mjs                              # bricht es ab, macht ein neuer Start bei den fehlenden Bildern weiter
+node render.mjs --fresh                      # nach Änderungen an der Szene: alle Bilder neu
+node render.mjs still 1.0 7.3                # Standbilder -> build/trendlab3d/stills/
+```
