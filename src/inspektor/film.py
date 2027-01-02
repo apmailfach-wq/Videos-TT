@@ -210,10 +210,11 @@ def frame(t):
         wf = u * 26
         head = mix(-4, -27, sm((u - .55) / .4)) + 30 * sm((u - 1.45) / .25) * (1 - sm((u - 2.25) / .2))
         wr = sm((u - 1.5) / .2)
-        right = V((-.16, -.27, 1.1)).lerp(V((-.02, -.36, 1.15)) + scr, wr)
+        hy = -26 * k * (1 - sm((u - 1.45) / .25) + sm((u - 2.25) / .2))        # eyes into the lens
+        right = V((-.2, -.27, 1.18)).lerp(V((-.1, -.33, 1.24)) + scr, wr)
         tp = V((60, 60, 0))
         z = sm((u - .5) / .9)
-        cam = (CAM4[0], tuple(V(CAM4[1]).lerp(MP + V((0, 0, 1.28)), z)), mix(30, 92, z))
+        cam = (CAM4[0], tuple(V(CAM4[1]).lerp(MP + V((0, 0, 1.47)), z)), mix(30, 128, z))
     # T-Rex
     T["root"].location, T["root"].rotation_euler.z = tp, ty
     rt.apply(at(TR, tf - 1), list(bend) + [("Jaw", (1, 0, 0), jaw)])
@@ -233,9 +234,9 @@ def frame(t):
         back = V((-.16, -.3, 1.25))
         right = V((-.02, -.33, 1.18)).lerp(back, sm(u / .3)).lerp(g + V((0, .06, .0)), sm((u - .72) / .25)).lerp(back + V((0, 0, -.2)), sm((u - 1.18) / .4))
         lean = 9 * sm((u - .7) / .25) * (1 - sm((u - 1.2) / .4))
-    rm.apply(P, [("Spine_", (1, 0, 0), lean), ("Neck", (1, 0, 0), head * .4), ("Head_", (1, 0, 0), head * .6), ("Spine2", (0, 0, 1), 1.5 * sway)])
+    rm.apply(P, [("Spine_", (1, 0, 0), lean), ("Neck", (1, 0, 0), head * .4), ("Head_", (1, 0, 0), head * .6), ("Head_", (0, 0, 1), hy), ("Spine2", (0, 0, 1), 1.5 * sway)])
     set_ik(ik, left, right)
-    Z.hold(M)
+    Z.hold(M, 16 if shot == "F" else -32)
     M["stift"].hide_render = paper == "hand"
     for o in [zet] + list(zet.children):
         o.hide_render = paper is None

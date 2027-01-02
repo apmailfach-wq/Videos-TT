@@ -81,7 +81,10 @@ def frame(t):
     P = {n: (x[n][0].slerp(y[n][0], w), x[n][1]) for n in x}
     rm.apply(P, [("Spine_", (1, 0, 0), lean), ("Neck", (1, 0, 0), head * .4), ("Head_", (1, 0, 0), head * .6)])
     set_ik(1., left, right)
-    Z.hold(M)
+    if a:
+        right = V((-.1, -.33, 1.24)) + V((.018 * math.sin(t * 23), 0, .014 * math.sin(t * 31)))
+        set_ik(1., left, right)
+    Z.hold(M, 16 if a else -32)
     M["stift"].hide_render = False
     for o in [zet] + list(zet.children):
         o.hide_render = True

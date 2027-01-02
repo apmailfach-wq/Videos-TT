@@ -332,13 +332,13 @@ def board(M):
     M["brett"], M["stift"] = g, p
 
 
-def hold(M):
+def hold(M, tilt=-32):
     """Board lies on the left forearm/hand, pen sits in the right hand. Call after every frame change."""
     bpy.context.view_layer.update()
     a = M["arm"]
     H = {s: a.matrix_world @ next(p for p in a.pose.bones if p.name.startswith(f"mixamorig:{s}Hand_")).tail for s in ("Left", "Right")}
     w = M["root"].rotation_euler.z
-    M["brett"].matrix_world = Matrix.Translation(H["Left"] + Matrix.Rotation(w, 3, "Z") @ V((-.07, -.05, .035))) @ Matrix.Rotation(w + math.pi, 4, "Z") @ Matrix.Rotation(math.radians(-32), 4, "X")
+    M["brett"].matrix_world = Matrix.Translation(H["Left"] + Matrix.Rotation(w, 3, "Z") @ V((-.07, -.05, .035))) @ Matrix.Rotation(w + math.pi, 4, "Z") @ Matrix.Rotation(math.radians(tilt), 4, "X")
     M["stift"].matrix_world = Matrix.Translation(H["Right"]) @ Matrix.Rotation(w, 4, "Z") @ Matrix.Rotation(.5, 4, "X")
 
 
