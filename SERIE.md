@@ -174,7 +174,7 @@ Der Nutzer fand die achte Fassung zu lahm (02.01.2027): mehr Action, sie verpass
 **Logik:** Der Polizist kennt nur das Foto, deshalb darf er nach dem Fahrer fragen. Oma schützt Gabi, zum ersten Mal schiebt sie die Schuld nicht weg. Kommentar: Rückwärtsfahren auf der Autobahn ist verboten (§ 18 Abs. 7 StVO). Vor dem Posten Bußgeld prüfen.
 **Beine:** Im alten Schluss schnitt das Bild die Füße ab, und die Schrift lag auf den Schuhen. Neu: Im Schluss stehen alle vier vom Kopf bis zu den Schuhen im Bild, die Frage steht oben über den Köpfen.
 **Nach der ersten Fassung selbst verbessert:** Rückwärtsfahrt in zwei Blicken (einer von oben auf den Gegenverkehr), abgerissener Spiegel fliegt sichtbar, Meterzähler springt nicht mehr zurück, Finns Gesicht und die Schrift auf der Box sind im Heckfenster gleichzeitig zu sehen, Stau vor der Klinik sichtbar, Knie geht beim Rennen nicht durch den Rock.
-**Technik:** neue Stimmen 602 Credits. `shots.js` ändern, dann `build.py`; siehe `src/abfahrt/README.md`. Whisper hört „Ich mach DICHT“ manchmal als „nicht“ oder „dich“, der Untertitel macht es klar.
+**Technik:** neue Stimmen 602 Credits. `shots.js` ändern, dann `build.py`; siehe `src/abfahrt/README.md`. Kein Schlag (`bang`) auf „DICHT“: Er verdeckte das D, Whisper hörte „nicht“.
 
 ## 4. Der Ablauf einer Folge
 

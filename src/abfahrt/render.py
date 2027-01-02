@@ -470,7 +470,6 @@ def sound(s):
     ring(o, STOP + .05, 1.1)
     for q in (STOP + .35, STOP + .9):
         heart(o, q, .55)
-    bang(s, w("k1", "DICHT") - .02, .6)
     race(o, K1, FLAT - .1)
     bang(s, w("k1", "FAHRT") - .02, .8)
     motor(o, GAS, KLI, .12, 60, 160)
